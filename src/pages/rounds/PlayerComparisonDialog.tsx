@@ -31,6 +31,7 @@ type ComparisonPlayer = {
   name: string
   position: number
   wins: number
+  draws: number
   losses: number
   played: number
   setsWon: number
@@ -41,7 +42,7 @@ type ComparisonPlayer = {
 
 type DirectStats = Pick<
   ComparisonPlayer,
-  'played' | 'wins' | 'losses' | 'setsWon' | 'setsLost' | 'scored' | 'conceded'
+  'played' | 'wins' | 'draws' | 'losses' | 'setsWon' | 'setsLost' | 'scored' | 'conceded'
 >
 
 type ComparisonView = 'current' | 'beforeRound'
@@ -49,6 +50,7 @@ type ComparisonView = 'current' | 'beforeRound'
 const emptyDirectStats = (): DirectStats => ({
   played: 0,
   wins: 0,
+  draws: 0,
   losses: 0,
   setsWon: 0,
   setsLost: 0,
@@ -66,6 +68,7 @@ const getStats = (players: Participant[], rounds: Round[], ctx: EvaluationContex
         name: player.name,
         position: position + 1,
         wins: player.wins,
+        draws: player.draws,
         losses: player.losses,
         played: player.wins + player.draws + player.losses,
         setsWon: player.setsWon,
@@ -80,7 +83,7 @@ const getStats = (players: Participant[], rounds: Round[], ctx: EvaluationContex
 const isMatchBetween = (match: Match, firstId: string, secondId: string) =>
   (match.a === firstId && match.b === secondId) || (match.a === secondId && match.b === firstId)
 
-const getDirectStats = (
+export const getDirectStats = (
   ctx: EvaluationContext,
   firstId: string,
   secondId: string,
@@ -97,7 +100,10 @@ const getDirectStats = (
         const second = stats[1]
         first.played += 1
         second.played += 1
-        if (result.winner === firstId) {
+        if (result.outcome === 'draw') {
+          first.draws += 1
+          second.draws += 1
+        } else if (result.winner === firstId) {
           first.wins += 1
           second.losses += 1
         } else if (result.winner === secondId) {
@@ -196,6 +202,9 @@ export function PlayerComparisonDialog({
     ? [
         [t('position'), comparison.first.position, comparison.second.position],
         [t('wins'), comparison.first.wins, comparison.second.wins],
+        ...(comparison.first.draws + comparison.second.draws > 0
+          ? [[t('draw'), comparison.first.draws, comparison.second.draws]]
+          : []),
         [t('losses'), comparison.first.losses, comparison.second.losses],
         [t('games'), comparison.first.played, comparison.second.played],
         [term('gamesHeader'), formatSets(comparison.first), formatSets(comparison.second)],
@@ -319,6 +328,13 @@ export function PlayerComparisonDialog({
                         <td>{formatRecord(comparison.direct[0])}</td>
                         <td>{formatRecord(comparison.direct[1])}</td>
                       </tr>
+                      {comparison.direct[0].draws > 0 && (
+                        <tr>
+                          <th scope="row">{t('draw')}</th>
+                          <td>{comparison.direct[0].draws}</td>
+                          <td>{comparison.direct[1].draws}</td>
+                        </tr>
+                      )}
                       <tr>
                         <th scope="row">{term('gamesHeader')}</th>
                         <td>{formatSets(comparison.direct[0])}</td>
