@@ -86,8 +86,9 @@ export function TournamentsPage() {
     if (!renaming) return
     const to = name.trim()
     if (!to) return
+    // Both cases go through the storage, which only succeeds when the index is updated as well.
+    if (!renameTournament(renaming.id, to)) return fail(t('libraryCreateError'))
     if (renaming.id === library.activeId) dispatch(renameActiveTournament(to))
-    else if (!renameTournament(renaming.id, to)) return fail(t('libraryCreateError'))
     announce(tf('libraryRenamed', { from: renaming.name, to }))
     setVersion((value) => value + 1)
   }

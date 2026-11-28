@@ -365,14 +365,15 @@ describe('tournament library', () => {
 
   it('reports a failed rename when the index cannot be updated and keeps the old name', () => {
     stubLocalStorage()
-    loadTournamentState()
-    const id = createTournament('B')!
+    const first = loadTournamentState().snapshot.id
+    const id = createTournament('B')! // B is the active tournament, the first one is not
     const setItem = localStorage.setItem
     vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
       if (key === prefix + 'tournaments') throw new Error('quota')
       setItem.call(localStorage, key, value)
     })
     expect(renameTournament(id, 'Renamed')).toBe(false)
+    expect(renameTournament(first, 'Renamed')).toBe(false)
     expect(getStoredSnapshot(id)?.tournamentName).toBe('B')
     expect(listTournaments().items.find((item) => item.id === id)?.name).toBe('B')
   })
