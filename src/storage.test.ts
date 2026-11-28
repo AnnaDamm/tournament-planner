@@ -378,6 +378,31 @@ describe('tournament library', () => {
     expect(listTournaments().items.find((item) => item.id === id)?.name).toBe('B')
   })
 
+  it('reports a persist as failed when the index is not updated and self-heals the listed name', () => {
+    const data = stubLocalStorage()
+    const a = loadTournamentState()
+    const setItem = localStorage.setItem
+    const failIndex = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key: string, value: string) => {
+        if (key === prefix + 'tournaments') throw new Error('quota')
+        setItem.call(localStorage, key, value)
+      })
+    // The settings page saves a new name through persistTournamentState.
+    const saved = persistTournamentState(
+      { ...a.snapshot, tournamentName: 'From settings' },
+      createNextRevision(a.revision),
+    )
+    expect(saved).toBe(false)
+    expect(JSON.parse(data.get(prefix + 'tournaments')!).items[0].name).toBe('Tourny')
+    // The library never shows the stale name, even while the index cannot be written.
+    expect(listTournaments().items[0].name).toBe('From settings')
+    failIndex.mockRestore()
+    // Once storage works again, listing repairs the stored index as well.
+    expect(listTournaments().items[0].name).toBe('From settings')
+    expect(JSON.parse(data.get(prefix + 'tournaments')!).items[0].name).toBe('From settings')
+  })
+
   it('does not keep an imported snapshot whose index entry could not be stored', () => {
     const data = stubLocalStorage()
     const a = loadTournamentState()

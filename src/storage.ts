@@ -204,16 +204,17 @@ const removeLegacyKeys = () => {
   }
 }
 
-/** Returns whether the snapshot itself was stored; the index is only updated after that. */
+/** True only when the snapshot and its index entry were both stored; the index follows the snapshot. */
 const writeEnvelope = (value: PersistedTournamentState, broadcast: boolean) => {
   try {
     localStorage.setItem(snapshotStorageKey(value.snapshot.id), JSON.stringify(value))
   } catch {
     return false
   }
-  writeIndex(upsertIndexItem(readIndex(), value.snapshot))
+  const indexed = writeIndex(upsertIndexItem(readIndex(), value.snapshot))
   if (broadcast) channel?.postMessage({ tournamentId: value.snapshot.id, ...value })
-  return true
+  // Only a fully stored tournament counts: a stale index would show an old name in the library.
+  return indexed
 }
 
 const activate = (state: PersistedTournamentState) => {
@@ -338,8 +339,35 @@ const notifyLibraryChanged = () => {
   if (activeId) for (const listener of [...libraryListeners]) listener(activeId)
 }
 
-export const listTournaments = (): TournamentIndex =>
-  readIndex() ?? { storageVersion: 2, activeId: '', items: [] }
+/** Reads name and revision of a stored tournament without parsing or migrating it. */
+const readStoredHeader = (id: string) => {
+  const envelope = readJson<{
+    snapshot?: { tournamentName?: unknown }
+    revision?: { updatedAt?: unknown }
+  } | null>(snapshotStorageKey(id), null)
+  const name = envelope?.snapshot?.tournamentName
+  const updatedAt = envelope?.revision?.updatedAt
+  return typeof name === 'string' && name.trim() && typeof updatedAt === 'number'
+    ? { name: name.trim(), updatedAt }
+    : null
+}
+
+/** Lists the library. Entries whose name differs from the stored snapshot are repaired (self-healing). */
+export const listTournaments = (): TournamentIndex => {
+  const index = readIndex()
+  if (!index) return { storageVersion: 2, activeId: '', items: [] }
+  let repaired = false
+  const items = index.items.map((item) => {
+    const header = readStoredHeader(item.id)
+    if (!header || header.name === item.name) return item
+    repaired = true
+    return { ...item, name: header.name, updatedAt: Math.max(item.updatedAt, header.updatedAt) }
+  })
+  if (!repaired) return index
+  const healed = { ...index, items }
+  writeIndex(healed)
+  return healed
+}
 
 /** Creates an empty tournament and makes it the active one; returns its id. */
 export const createTournament = (name: string) => {
