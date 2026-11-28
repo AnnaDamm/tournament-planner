@@ -402,8 +402,18 @@ export const renameTournament = (id: string, name: string) => {
     },
     true,
   )
-  if (renamed) notifyLibraryChanged()
-  return renamed
+  // Only a rename that reached the index as well counts; otherwise restore the previous copy.
+  const indexed = readIndex()?.items.some((item) => item.id === id && item.name === tournamentName)
+  if (!renamed || !indexed) {
+    try {
+      localStorage.setItem(snapshotStorageKey(id), JSON.stringify(stored))
+    } catch {
+      // Nothing more can be done when storage is unavailable.
+    }
+    return false
+  }
+  notifyLibraryChanged()
+  return true
 }
 
 /** Deletes a tournament; deleting the active one activates another or a new empty tournament. */
