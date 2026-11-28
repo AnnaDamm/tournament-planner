@@ -1,5 +1,6 @@
 import styles from './PlayerHistoryDialog.module.css'
 import sharedStyles from '../styles/shared.module.css'
+import { getByeHistory } from './byeCredit'
 import { classNames } from '../styles/classNames'
 import { useEffect, useMemo, useRef } from 'react'
 import { X } from 'lucide-react'
@@ -47,16 +48,14 @@ const getSetScore = (playerId: string, match: Round['matches'][number]) =>
     { own: 0, opponent: 0 },
   )
 
-const getByeSetScore = (round: Round) => ({
-  own: Math.max(1, round.format.winningGames || 1),
-  opponent: 0,
-})
-
-const getByePlayerScores = (round: Round, ctx: EvaluationContext) =>
-  Array.from({ length: Math.max(1, round.format.winningGames || 1) }, () => ({
-    own: ctx.defaultFormat.gamePoints ?? 21,
-    opponent: 0,
-  }))
+const getResultGames = (
+  playerId: string,
+  match: Round['matches'][number],
+  result: { gamesA: number; gamesB: number },
+) =>
+  match.a === playerId
+    ? { own: result.gamesA, opponent: result.gamesB }
+    : { own: result.gamesB, opponent: result.gamesA }
 
 // oxlint-disable-next-line eslint/max-lines-per-function
 export function PlayerHistoryDialog({
@@ -70,6 +69,7 @@ export function PlayerHistoryDialog({
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const term = useTerm()
+  const hasGames = ctx.rules.entry !== 'outcome'
   const scopeFor = usePhaseScopes(players, rounds)
 
   useEffect(() => {
@@ -148,9 +148,15 @@ export function PlayerHistoryDialog({
                 ? '—'
                 : (positionsAfterRounds[roundIndex].get(player.id) ?? '—'),
             opponent: isBye ? t('bye') : opponentId ? name(opponentId) : '—',
-            sets: isBye ? getByeSetScore(round) : !match ? null : getSetScore(player.id, match),
+            sets: isBye
+              ? getByeHistory(round, ctx).sets
+              : !match
+                ? null
+                : result
+                  ? getResultGames(player.id, match, result)
+                  : getSetScore(player.id, match),
             score: isBye
-              ? getByePlayerScores(round, ctx)
+              ? getByeHistory(round, ctx).score
               : !match
                 ? []
                 : getPlayerScores(player.id, match),
@@ -220,8 +226,8 @@ export function PlayerHistoryDialog({
                 <th scope="col">{t('round')}</th>
                 <th scope="col">{t('positionAfterRound')}</th>
                 <th scope="col">{t('opponent')}</th>
-                <th scope="col">{term('gamesHeader')}</th>
-                <th scope="col">{t('score')}</th>
+                {hasGames && <th scope="col">{term('gamesHeader')}</th>}
+                {hasGames && <th scope="col">{t('score')}</th>}
                 <th scope="col">{t('result')}</th>
               </tr>
             </thead>
@@ -231,25 +237,29 @@ export function PlayerHistoryDialog({
                   <td>{entry.round}</td>
                   <td>{entry.positionAfter}</td>
                   <td>{entry.opponent}</td>
-                  <td>
-                    {entry.sets ? (
-                      <>
-                        <strong>{entry.sets.own}</strong>:{entry.sets.opponent}
-                      </>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td>
-                    {entry.score.length > 0
-                      ? entry.score.map((set, index) => (
-                          <span key={index}>
-                            {index > 0 && ', '}
-                            <strong>{set.own}</strong>:{set.opponent}
-                          </span>
-                        ))
-                      : '—'}
-                  </td>
+                  {hasGames && (
+                    <>
+                      <td>
+                        {entry.sets ? (
+                          <>
+                            <strong>{entry.sets.own}</strong>:{entry.sets.opponent}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        {entry.score.length > 0
+                          ? entry.score.map((set, index) => (
+                              <span key={index}>
+                                {index > 0 && ', '}
+                                <strong>{set.own}</strong>:{set.opponent}
+                              </span>
+                            ))
+                          : '—'}
+                      </td>
+                    </>
+                  )}
                   <td className={classNames(sharedStyles, styles, entry.outcomeClass)}>
                     {entry.outcome}
                   </td>
