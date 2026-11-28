@@ -1,5 +1,6 @@
 import styles from './PlayerHistoryDialog.module.css'
 import sharedStyles from '../styles/shared.module.css'
+import { getByeHistory } from './byeCredit'
 import { classNames } from '../styles/classNames'
 import { useEffect, useMemo, useRef } from 'react'
 import { X } from 'lucide-react'
@@ -55,17 +56,6 @@ const getResultGames = (
   match.a === playerId
     ? { own: result.gamesA, opponent: result.gamesB }
     : { own: result.gamesB, opponent: result.gamesA }
-
-const getByeSetScore = (round: Round) => ({
-  own: Math.max(1, round.format.winningGames || 1),
-  opponent: 0,
-})
-
-const getByePlayerScores = (round: Round, ctx: EvaluationContext) =>
-  Array.from({ length: Math.max(1, round.format.winningGames || 1) }, () => ({
-    own: ctx.defaultFormat.gamePoints ?? 21,
-    opponent: 0,
-  }))
 
 // oxlint-disable-next-line eslint/max-lines-per-function
 export function PlayerHistoryDialog({
@@ -158,14 +148,14 @@ export function PlayerHistoryDialog({
                 : (positionsAfterRounds[roundIndex].get(player.id) ?? '—'),
             opponent: isBye ? t('bye') : opponentId ? name(opponentId) : '—',
             sets: isBye
-              ? getByeSetScore(round)
+              ? getByeHistory(round, ctx).sets
               : !match
                 ? null
                 : result
                   ? getResultGames(player.id, match, result)
                   : getSetScore(player.id, match),
             score: isBye
-              ? getByePlayerScores(round, ctx)
+              ? getByeHistory(round, ctx).score
               : !match
                 ? []
                 : getPlayerScores(player.id, match),
