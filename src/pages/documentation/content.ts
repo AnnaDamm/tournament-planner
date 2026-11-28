@@ -394,6 +394,7 @@ const en: DocPage[] = [
               'Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.',
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
+              'Presenter view: show the current round first (finished rounds below) and return to it on every view switch.',
             ],
           },
           {
@@ -401,6 +402,7 @@ const en: DocPage[] = [
             items: [
               'Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).',
               'Hide table and round action controls from print views.',
+              'Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.',
             ],
           },
         ],
@@ -960,6 +962,7 @@ const de: DocPage[] = [
               'Schweizer-Variante pro Phase wählbar: beschleunigte (Baker) oder dänische Paarung.',
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Präsentationsansicht: Die aktuelle Runde steht zuerst (beendete Runden darunter) und wird bei jedem Ansichtswechsel wieder angezeigt.',
             ],
           },
           {
@@ -967,6 +970,7 @@ const de: DocPage[] = [
             items: [
               'Live-Zuschauer im lokalen Netzwerk erhalten Turnier-Updates wieder, wenn die App installiert oder gecacht ist (der Service Worker fängt die Live-API nicht mehr ab).',
               'Aktionsschaltflächen der Tabellen- und Rundenansicht in Druckansichten ausgeblendet.',
+              'Präsentationsansicht: Einzelne Satzergebnisse sind so groß wie die Namen, Spielernamen nutzen die freie Tabellenbreite und helle Tabellenköpfe im Dunkelmodus korrigiert.',
             ],
           },
         ],

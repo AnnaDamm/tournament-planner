@@ -14,11 +14,13 @@
 - Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
 - Link the footer version to the version history documentation.
+- Presenter view: show the current round first (finished rounds below) and return to it on every view switch.
 
 ### Bugfixes
 
 - Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).
 - Hide table and round action controls from print views.
+- Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.
 
 ## v3.0.0
 

@@ -248,7 +248,7 @@
   }
 
   :global(.ranking-table) .player-name-button {
-    max-width: 280px;
+    max-width: min(60ch, 100%);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -273,6 +273,15 @@
   :global(.readonly-focus-mode) :global(.ranking-table) .table-player-name,
   :global(.readonly-focus-mode) :global(.ranking-table) .cell-value {
     font-size: clamp(36px, 2.4vw, 54px);
+  }
+
+  /* Presenter view: the name column uses the free width; very long names wrap instead of being cut. */
+  :global(.readonly-focus-mode) :global(.ranking-table) .player-name-button {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   :global(.readonly-focus-mode) :global(.ranking-table) .rank {

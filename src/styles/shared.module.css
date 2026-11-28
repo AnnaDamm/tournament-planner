@@ -624,7 +624,7 @@
       [player-a] minmax(0, 1fr)
       [versus] clamp(72px, 5cqw, 110px)
       [player-b] minmax(0, 1fr)
-      [scores] clamp(220px, 24cqw, 360px);
+      [scores] clamp(240px, 28cqw, 520px);
     grid-template-areas: 'court start compare player-a versus player-b scores';
     gap: clamp(8px, 0.8cqw, 16px);
     padding-block: clamp(5px, 0.5cqw, 10px);
@@ -660,13 +660,16 @@
     font-size: clamp(18px, 1.6cqw, 35px);
   }
 
-  :global(.readonly-focus-mode) :global(.score-readonly) :global(.score-value),
   :global(.readonly-focus-mode) :global(.match-score) {
     font-size: clamp(4px, calc(19.5cqw / var(--set-count)), 66px);
   }
 
+  /* Individual game scores ("19:21") are as large as the names. The scores column
+     is 28cqw wide, so the size is capped by what fits per game; cqw resolves against
+     the content container because .set-scores is not a container in focus mode. */
+  :global(.readonly-focus-mode) :global(.score-readonly) :global(.score-value),
   :global(.readonly-focus-mode) :global(.score) b {
-    font-size: clamp(4px, calc(19.5cqw / var(--set-count)), 66px);
+    font-size: clamp(16px, min(2.6cqw, calc(28cqw / (var(--set-count) * 3.1))), 56px);
   }
 
   :global(.readonly-focus-mode) :global(.score) + :global(.score) {
@@ -1507,6 +1510,15 @@
   @media (prefers-color-scheme: dark) and (min-width: 901px) {
     :global(.ranking-table) thead th,
     .participants-table thead th {
+      background: #1d2822;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) and (min-width: 901px) {
+    :global(.ranking-table) thead th:first-child,
+    :global(.ranking-table) thead th:nth-child(2),
+    .participants-table thead th:first-child,
+    .participants-table thead th:nth-child(2) {
       background: #1d2822;
     }
   }
