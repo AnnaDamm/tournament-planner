@@ -390,6 +390,9 @@ const en: DocPage[] = [
               'Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.',
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
+              'Choose a sport (volleyball, badminton, football, eSports, snooker, darts) that sets the scoring rules and terminology (sets, goals, maps, frames, legs).',
+              'Allow draws: football scores, a fixed number of games per match, and win/draw points in the table (with draws and table points columns).',
+              'Record matches without sets as win, draw or loss.',
             ],
           },
           {
@@ -952,6 +955,9 @@ const de: DocPage[] = [
               'Schweizer-Variante pro Phase wählbar: beschleunigte (Baker) oder dänische Paarung.',
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Sportart wählen (Volleyball, Badminton, Fußball, eSports, Snooker, Darts), die Wertungsregeln und Begriffe festlegt (Sätze, Tore, Maps, Frames, Legs).',
+              'Unentschieden zulassen: Fußball-Ergebnisse, eine feste Anzahl Spiele pro Begegnung und Punkte für Sieg und Unentschieden in der Tabelle (mit Spalten für Unentschieden und Tabellenpunkte).',
+              'Begegnungen ohne Sätze als Sieg, Unentschieden oder Niederlage erfassen.',
             ],
           },
           {
