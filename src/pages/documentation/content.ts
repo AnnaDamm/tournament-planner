@@ -390,6 +390,7 @@ const en: DocPage[] = [
               'Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.',
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
+              'Manage several independent tournaments in one browser: create, switch, rename, export, import and delete them from a new tournament list.',
             ],
           },
           {
@@ -952,6 +953,7 @@ const de: DocPage[] = [
               'Schweizer-Variante pro Phase wählbar: beschleunigte (Baker) oder dänische Paarung.',
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Verwalte mehrere unabhängige Turniere in einem Browser: anlegen, wechseln, umbenennen, exportieren, importieren und löschen über eine neue Turnierliste.',
             ],
           },
           {
