@@ -199,18 +199,22 @@ export function PlayerComparisonDialog({
   }, [comparison, onClose])
 
   const hasGames = ctx.rules.entry !== 'outcome'
+  // One score line (football): the goals are already shown as the games row.
+  const hasPoints = hasGames && ctx.rules.entry !== 'single'
   const rows = comparison
     ? [
         [t('position'), comparison.first.position, comparison.second.position],
         [t('wins'), comparison.first.wins, comparison.second.wins],
         ...(comparison.first.draws + comparison.second.draws > 0
-          ? [[t('draw'), comparison.first.draws, comparison.second.draws]]
+          ? [[t('sportsDrawsHeader'), comparison.first.draws, comparison.second.draws]]
           : []),
         [t('losses'), comparison.first.losses, comparison.second.losses],
         [t('games'), comparison.first.played, comparison.second.played],
         ...(hasGames
+          ? [[term('gamesHeader'), formatSets(comparison.first), formatSets(comparison.second)]]
+          : []),
+        ...(hasPoints
           ? [
-              [term('gamesHeader'), formatSets(comparison.first), formatSets(comparison.second)],
               [
                 term('pointsHeader'),
                 formatPoints(comparison.first),
@@ -351,11 +355,13 @@ export function PlayerComparisonDialog({
                             <td>{formatSets(comparison.direct[0])}</td>
                             <td>{formatSets(comparison.direct[1])}</td>
                           </tr>
-                          <tr>
-                            <th scope="row">{term('pointsHeader')}</th>
-                            <td>{formatPoints(comparison.direct[0])}</td>
-                            <td>{formatPoints(comparison.direct[1])}</td>
-                          </tr>
+                          {hasPoints && (
+                            <tr>
+                              <th scope="row">{term('pointsHeader')}</th>
+                              <td>{formatPoints(comparison.direct[0])}</td>
+                              <td>{formatPoints(comparison.direct[1])}</td>
+                            </tr>
+                          )}
                         </>
                       )}
                     </tbody>
