@@ -11,7 +11,7 @@ import {
 } from '../../../domain/phases/elimination/config'
 import type { MatchFormat } from '../../../domain/types'
 import { useAppSelector } from '../../../storeHooks'
-import { selectScoring } from '../../../tournamentSelectors'
+import { selectEvaluationContext, selectScoring } from '../../../tournamentSelectors'
 import { RoundFormatField } from './RoundFormatField'
 
 type Props = {
@@ -29,6 +29,8 @@ const formatRounds: MessageKey[] = [
 
 export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
   const term = useTerm()
+  // Rules without games (football, no sets) have no number of games to win per round.
+  const hasGames = useAppSelector(selectEvaluationContext).rules.entry === 'games'
   const value = parseEliminationConfig(config) ?? defaultEliminationConfig()
   const defaultWinningGames = useAppSelector(selectScoring).format.winningGames
   const update = (patch: Partial<EliminationConfig>) => onChange({ ...value, ...patch })
@@ -70,23 +72,25 @@ export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
         />{' '}
         {t('eliminationThirdPlaceMatch')}
       </label>
-      <fieldset className={classNames(sharedStyles, 'settings-field')} disabled={disabled}>
-        <legend>
-          <b>{t('eliminationFormats')}</b>
-        </legend>
-        <small>{tf('eliminationFormatsHelp', { term: term('winningGames') })}</small>
-        {formatRounds.map((roundKey, index) => (
-          <RoundFormatField
-            key={roundKey}
-            idPrefix={`${idPrefix}-format-${index}`}
-            roundKey={roundKey}
-            override={value.formatByRoundFromEnd[index]}
-            defaultWinningGames={defaultWinningGames}
-            disabled={disabled}
-            onChange={(override) => setOverride(index, override)}
-          />
-        ))}
-      </fieldset>
+      {hasGames && (
+        <fieldset className={classNames(sharedStyles, 'settings-field')} disabled={disabled}>
+          <legend>
+            <b>{t('eliminationFormats')}</b>
+          </legend>
+          <small>{tf('eliminationFormatsHelp', { term: term('winningGames') })}</small>
+          {formatRounds.map((roundKey, index) => (
+            <RoundFormatField
+              key={roundKey}
+              idPrefix={`${idPrefix}-format-${index}`}
+              roundKey={roundKey}
+              override={value.formatByRoundFromEnd[index]}
+              defaultWinningGames={defaultWinningGames}
+              disabled={disabled}
+              onChange={(override) => setOverride(index, override)}
+            />
+          ))}
+        </fieldset>
+      )}
     </>
   )
 }

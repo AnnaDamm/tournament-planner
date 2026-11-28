@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { createEvaluationContext } from '../../evaluation'
+import { getMatchFormat } from '../../format'
 import { createTournamentStore } from '../../../store'
 import {
   isRoundUpdateBlocked,
@@ -182,7 +184,11 @@ describe('single elimination brackets', () => {
 
   it('never uses a fixed number of games', () => {
     const bracket = createBracket(makeSnapshot(4, {}, { winningGames: 2, fixedGames: 2 }))
-    expect(bracket.rounds.every((round) => round.format.fixedGames === undefined)).toBe(true)
+    expect(
+      bracket.rounds.every(
+        (round) => round.format.fixedGames === undefined && round.format.noDraws === true,
+      ),
+    ).toBe(true)
   })
 
   it('keeps the participants of a match that already has scores', () => {
@@ -257,11 +263,38 @@ describe('conflicts introduced by a change', () => {
     const number = store.getState().tournament.rounds[0].number
     store.dispatch(setRoundFormat(number, { winningGames: 2, fixedGames: 2 }, 4))
     expect(store.getState().tournament.rounds[0].format.fixedGames).toBeUndefined()
+    expect(store.getState().tournament.rounds[0].format.noDraws).toBe(true)
     const matchId = store.getState().tournament.rounds[0].matches[0].id
     store.dispatch(setMatchFormat(number, matchId, { winningGames: 3, fixedGames: 2 }))
     const format = store.getState().tournament.rounds[0].matches[0].format
     expect(format?.fixedGames).toBeUndefined()
     expect(format?.winningGames).toBe(3)
+  })
+})
+
+describe('score-less rules in a knockout phase', () => {
+  it.each(['football', 'noSets'] as const)('always produces a winner (%s)', (kind) => {
+    const snapshot = makeSnapshot(4)
+    const scoring: TournamentSnapshot['scoring'] =
+      kind === 'football'
+        ? { ...snapshot.scoring, sport: 'football' }
+        : { ...snapshot.scoring, sport: 'other', rules: 'outcomeOnly' }
+    const withRules = { ...snapshot, scoring }
+    const bracket = createBracket(withRules)
+    const first = bracket.rounds[0].matches[0]
+    const rules = createEvaluationContext(bracket).rules
+    const format = getMatchFormat(bracket.rounds[0], first)
+    expect(rules.allowsDraw(format)).toBe(false)
+    const decided =
+      rules.entry === 'outcome'
+        ? { ...first, outcome: 'a' as const }
+        : { ...first, sets: [{ a: '2', b: '1' }] }
+    expect(rules.getResult(decided, format)?.winner).toBe(first.a)
+    const drawn =
+      rules.entry === 'outcome'
+        ? { ...first, outcome: 'draw' as const }
+        : { ...first, sets: [{ a: '1', b: '1' }] }
+    expect(rules.getResult(drawn, format)).toBeNull()
   })
 })
 

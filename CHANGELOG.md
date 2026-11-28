@@ -6,8 +6,14 @@
 
 - Store tournaments in a versioned format (v2) with automatic migration of existing data.
 - Configure several tournament phases with participant transitions.
-- Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Set the match format per round and per match.
+- Manage several independent tournaments in one browser: create, switch, rename, export, import and delete them from a new tournament list.
+- Choose a sport (volleyball, badminton, football, eSports, snooker, darts) that sets the scoring rules and terminology (sets, goals, maps, frames, legs).
+- Allow draws: football scores, a fixed number of games per match, and win/draw points in the table (with draws and table points columns).
+- Record matches without sets as win, draw or loss.
+- Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
+- Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
+- Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Link the footer version to the version history documentation.
 
 ### Bugfixes

@@ -11,6 +11,8 @@ import type { SortValue } from '../../tournamentStats'
 
 export type RankingRow = Participant & {
   wins: number
+  draws: number
+  matchPoints: number
   losses: number
   scored: number
   conceded: number
@@ -20,12 +22,16 @@ export type RankingRow = Participant & {
   setsLost: number
   played: number
   position: number
+  /** Value of every configured tie-breaker by id (tie-breakers package). */
+  tieBreakerValues?: Record<string, number>
 }
 
 export type RankingColumnEnv = {
   rules: ScoringRules
   tieBreakers: TieBreakerId[]
   phaseMode: PhaseModeId
+  /** Some configured format of the tournament can end in a draw. */
+  drawsPossible: boolean
 }
 
 /** A sortable statistics column of the ranking table; `id` is the sort key of the row field. */
@@ -39,11 +45,32 @@ export type RankingColumn = {
   visible?: (env: RankingColumnEnv) => boolean
 }
 
+const formatDecimal = (value: number) => String(Math.round(value * 100) / 100)
+const formatPercent = (value: number) => `${Math.round(value * 1000) / 10} %`
+
+const tieBreakerColumn = (
+  id: TieBreakerId,
+  labelKey: Parameters<typeof t>[0],
+  format: (value: number) => string,
+): RankingColumn => ({
+  id,
+  header: () => t(labelKey).toLocaleUpperCase(),
+  sortValue: (row) => row.tieBreakerValues?.[id] ?? 0,
+  value: (row) => format(row.tieBreakerValues?.[id] ?? 0),
+  visible: (env) => env.tieBreakers.includes(id),
+})
+
 const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(value))
 
-// Append-only: one entry line per column (a later package adds draws, Buchholz, ...).
+// Append-only: one entry line per column (a later package adds Buchholz, ...).
 export const rankingColumns: RankingColumn[] = [
   { id: 'wins', header: () => t('wins'), value: (row) => row.wins },
+  {
+    id: 'draws',
+    header: () => t('sportsDrawsHeader'),
+    value: (row) => row.draws,
+    visible: (env) => env.drawsPossible,
+  },
   {
     id: 'played',
     header: () => t('games'),
@@ -64,14 +91,28 @@ export const rankingColumns: RankingColumn[] = [
   {
     id: 'setsWon',
     header: (term) => term('gamesHeader'),
+    // Score-less rules (no sets) have no games to count.
+    visible: (env) => env.rules.entry !== 'outcome',
     value: (row) =>
       `${row.setsWon}:${row.setsLost} (${formatDifference(row.setsWon - row.setsLost)})`,
+  },
+  {
+    id: 'matchPoints',
+    header: () => t('sportsMatchPointsHeader'),
+    value: (row) => row.matchPoints,
+    strong: true,
+    visible: (env) => env.drawsPossible,
   },
   {
     id: 'points',
     header: (term) => term('pointsHeader'),
     strong: true,
+    // One score line (football): the goals are already shown as the games column.
+    visible: (env) => env.rules.entry !== 'single' && env.rules.entry !== 'outcome',
     value: (row) =>
       `${row.scored}:${row.conceded} (${formatDifference(row.scored - row.conceded)})`,
   },
+  tieBreakerColumn('buchholz', 'tieBreakersBuchholz', formatDecimal),
+  tieBreakerColumn('medianBuchholz', 'tieBreakersMedianBuchholz', formatDecimal),
+  tieBreakerColumn('opponentPerformance', 'tieBreakersOpponentPerformance', formatPercent),
 ]

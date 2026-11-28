@@ -51,7 +51,7 @@ const finishRoundChange = (
   )
 }
 
-/** Knockout matches need a winner: phases that resolve their rounds take no fixed game count. */
+/** Knockout matches need a winner: no draws and no fixed game count (see withoutDraws). */
 const sanitizeFormat = <T extends Partial<MatchFormat>>(
   state: State,
   phaseId: string,
@@ -60,7 +60,7 @@ const sanitizeFormat = <T extends Partial<MatchFormat>>(
   const phase = state.phases.find((item) => item.id === phaseId)
   if (!phase || !getPhaseMode(phase.mode)?.capabilities.resolvesRounds) return format
   const { fixedGames: _fixedGames, ...rest } = format
-  return rest as T
+  return { ...rest, noDraws: true } as T
 }
 
 /** True when the new rounds introduce a score conflict that did not exist before. */

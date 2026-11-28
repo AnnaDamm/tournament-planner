@@ -1,5 +1,5 @@
-import { clampFormat } from '../../format'
-import type { MatchFormat, Participant, ParticipantId, Round } from '../../types'
+import { clampFormat, withoutDraws } from '../../format'
+import type { Participant, ParticipantId, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
 import { buildSingleEliminationRounds, getLoserPlaces } from './bracket'
@@ -8,19 +8,13 @@ import { seedEntrants } from './seeding'
 
 type Elimination = PhaseContext<EliminationConfig>
 
-/** Knockout matches always need a winner: a fixed number of games would allow draws. */
-const withoutFixedGames = (format: Partial<MatchFormat> | undefined): Partial<MatchFormat> => {
-  const { fixedGames: _fixedGames, ...rest } = format ?? {}
-  return rest
-}
-
 /** The format of a round counted from the end: the phase format with the configured override. */
 const getFormatFor = (p: Elimination) => {
-  const base = clampFormat(withoutFixedGames(p.phase.format ?? p.ctx.scoring.format))
+  const base = clampFormat(p.phase.format ?? p.ctx.scoring.format)
+  // Knockout matches need a winner: no draws, no fixed number of games.
   return (roundFromEnd: number) =>
-    clampFormat(
-      withoutFixedGames({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }),
-      base,
+    withoutDraws(
+      clampFormat({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }, base),
     )
 }
 
