@@ -1,7 +1,7 @@
 import { clampFormat } from '../../format'
 import type { MatchFormat, Participant, ParticipantId, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
-import { getDecision, hasResolveConflict, resolveBracketRounds } from './advance'
+import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
 import { buildSingleEliminationRounds, getLoserPlaces } from './bracket'
 import { defaultEliminationConfig, parseEliminationConfig, type EliminationConfig } from './config'
 import { seedEntrants } from './seeding'
@@ -89,6 +89,7 @@ export const singleEliminationMode: PhaseMode<EliminationConfig> = {
     rerollBye: false,
     swapParticipants: false,
     fillUnknown: false,
+    resolvesRounds: true,
   },
   defaultConfig: defaultEliminationConfig,
   parseConfig: parseEliminationConfig,
@@ -107,7 +108,7 @@ export const singleEliminationMode: PhaseMode<EliminationConfig> = {
   // The bracket is built completely when the phase starts: planning a round keeps its matches.
   planRound: (_p, round) => ({ bye: null, matches: round.matches }),
   resolveRounds: (p) => resolveBracketRounds(p.ctx.rules, p.rounds),
-  hasResolveConflict: (p) => hasResolveConflict(p.ctx.rules, p.rounds),
+  getResolveConflicts: (p) => getResolveConflicts(p.ctx.rules, p.rounds),
   isComplete: (p) =>
     p.rounds.length > 0 &&
     p.rounds.every((round) =>

@@ -145,7 +145,10 @@ export const buildSingleEliminationRounds = ({
   return rounds
 }
 
-/** The id of the participants that skip the first round (they enter the bracket later). */
+/**
+ * The participants that skip the first round (they enter the bracket in the second round).
+ * The rounds are the rounds of one phase, in order (the index is local to the phase).
+ */
 export const getByeParticipantIds = (rounds: Round[]): ParticipantId[] =>
   rounds
     .slice(1, 2)

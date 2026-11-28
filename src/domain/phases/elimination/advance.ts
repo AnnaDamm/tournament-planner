@@ -23,7 +23,7 @@ export const getDecision = (rules: ScoringRules, round: Round, match: Match): De
  * as the same objects.
  */
 const resolve = (rules: ScoringRules, rounds: Round[]) => {
-  let conflict = false
+  const conflicts = new Set<string>()
   const origins = new Map<string, { round: Round; match: Match }>()
   const resolved = rounds.map((round) => {
     let changed = false
@@ -42,25 +42,36 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
           : unknownParticipantId(round.number, matchIndex * 2 + sideIndex)
         if (match[side] === wanted) return
         if (hasEnteredScore(match)) {
-          conflict = true
+          conflicts.add(match.id)
           return
         }
         // The court and the start belong to the old pairing.
         match = { ...match, [side]: wanted, court: undefined, startedAt: undefined }
       })
       if (match !== original) changed = true
+      // A result on a side that is not known yet cannot be attributed to anybody.
+      if (
+        (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b)) &&
+        hasEnteredScore(match)
+      ) {
+        conflicts.add(match.id)
+      }
       return match
     })
     const next = changed ? { ...round, matches } : round
     next.matches.forEach((match) => origins.set(match.id, { round: next, match }))
     return next
   })
-  return { rounds: resolved, conflict }
+  return { rounds: resolved, conflicts }
 }
 
 export const resolveBracketRounds = (rules: ScoringRules, rounds: Round[]): Round[] =>
   resolve(rules, rounds).rounds
 
-/** True when a result would change a participant of a later match that already has scores. */
-export const hasResolveConflict = (rules: ScoringRules, rounds: Round[]): boolean =>
-  resolve(rules, rounds).conflict
+/**
+ * The matches that are in conflict: they have scores although a side is not known, or a result
+ * would change a participant of a match that already has scores.
+ */
+export const getResolveConflicts = (rules: ScoringRules, rounds: Round[]): string[] => [
+  ...resolve(rules, rounds).conflicts,
+]

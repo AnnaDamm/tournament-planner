@@ -1,6 +1,7 @@
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
-import { t } from '../../../i18n'
+import { t, tf } from '../../../i18n'
+import { useTerm } from '../../../i18n/useTerm'
 import type { MessageKey } from '../../../i18n'
 import {
   defaultEliminationConfig,
@@ -27,6 +28,7 @@ const formatRounds: MessageKey[] = [
 ]
 
 export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
+  const term = useTerm()
   const value = parseEliminationConfig(config) ?? defaultEliminationConfig()
   const defaultWinningGames = useAppSelector(selectScoring).format.winningGames
   const update = (patch: Partial<EliminationConfig>) => onChange({ ...value, ...patch })
@@ -72,7 +74,7 @@ export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
         <legend>
           <b>{t('eliminationFormats')}</b>
         </legend>
-        <small>{t('eliminationFormatsHelp')}</small>
+        <small>{tf('eliminationFormatsHelp', { term: term('winningGames') })}</small>
         {formatRounds.map((roundKey, index) => (
           <RoundFormatField
             key={roundKey}

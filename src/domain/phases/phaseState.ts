@@ -65,13 +65,15 @@ export const applyPhaseResolution = <T extends PhaseSnapshot>(snapshot: T): T =>
   return rounds === snapshot.rounds ? snapshot : { ...snapshot, rounds }
 }
 
-/** True when applying the resolution would change participants of matches that have scores. */
-export const hasResolutionConflict = (snapshot: PhaseSnapshot): boolean =>
-  snapshot.phases.some((phase) => {
-    const mode = getPhaseMode(phase.mode)
-    const p = mode?.hasResolveConflict && buildPhaseContext(snapshot, phase.id)
-    return Boolean(p && mode.hasResolveConflict!(p))
-  })
+/** The matches whose scores conflict with the resolution of their phase. */
+export const getResolutionConflicts = (snapshot: PhaseSnapshot): Set<string> =>
+  new Set(
+    snapshot.phases.flatMap((phase) => {
+      const mode = getPhaseMode(phase.mode)
+      const p = mode?.getResolveConflicts && buildPhaseContext(snapshot, phase.id)
+      return p ? mode.getResolveConflicts!(p) : []
+    }),
+  )
 
 /** The phase after the active one when it can be started now: the active phase is complete. */
 const getNextPhaseToStart = (snapshot: PhaseSnapshot) => {

@@ -14,7 +14,7 @@ export const eliminationEn = {
   eliminationThirdPlaceMatch: 'Play a match for third place',
   eliminationFormats: 'Format of the last rounds',
   eliminationFormatsHelp:
-    'Give the final, the semifinals or the quarterfinals their own number of games to win. All other rounds use the format of the phase.',
+    'Give the final, the semifinals or the quarterfinals their own value for "{term}". All other rounds use the format of the phase.',
   eliminationOwnFormat: '{round}: own format',
   eliminationStartLabel: 'Create bracket',
   eliminationStartHelp:
@@ -44,7 +44,7 @@ export const eliminationDe: { [Key in keyof typeof eliminationEn]: string } = {
   eliminationThirdPlaceMatch: 'Spiel um Platz 3 austragen',
   eliminationFormats: 'Format der letzten Runden',
   eliminationFormatsHelp:
-    'Finale, Halbfinale oder Viertelfinale erhalten eine eigene Anzahl zum Sieg nötiger Gewinnsätze. Alle anderen Runden nutzen das Format der Phase.',
+    'Finale, Halbfinale oder Viertelfinale erhalten einen eigenen Wert für „{term}“. Alle anderen Runden nutzen das Format der Phase.',
   eliminationOwnFormat: '{round}: eigenes Format',
   eliminationStartLabel: 'Turnierbaum erstellen',
   eliminationStartHelp:

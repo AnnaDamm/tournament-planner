@@ -386,9 +386,9 @@ const en: DocPage[] = [
             items: [
               'Store tournaments in a versioned format (v2) with automatic migration of existing data.',
               'Configure several tournament phases with participant transitions.',
+              'Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.',
               'Set the match format per round and per match.',
               'Link the footer version to the version history documentation.',
-              'Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.',
             ],
           },
           {
@@ -947,9 +947,9 @@ const de: DocPage[] = [
             items: [
               'Turniere werden in einem versionierten Format (v2) gespeichert; bestehende Daten werden automatisch migriert.',
               'Mehrere Turnierphasen mit Übergängen der Teilnehmenden konfigurieren.',
+              'K.-o.-Modus (einfach) mit Freilosen, optionalem Spiel um Platz 3, Format pro Runde und Platzierungen ergänzt.',
               'Das Spielformat pro Runde und pro Begegnung festlegen.',
               'Footer-Version mit der Versionshistorie verknüpft.',
-              'K.-o.-Modus (einfach) mit Freilosen, optionalem Spiel um Platz 3, Format pro Runde und Platzierungen ergänzt.',
             ],
           },
           {

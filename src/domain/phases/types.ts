@@ -17,6 +17,8 @@ export type PhaseCapabilities = {
   rerollBye: boolean
   swapParticipants: boolean
   fillUnknown: boolean
+  /** Sides of later matches are filled in from earlier results (knockout): no scores before. */
+  resolvesRounds?: boolean
 }
 
 /** Used for rounds whose phase is unknown: nothing can be edited. */
@@ -61,8 +63,8 @@ export type PhaseMode<C> = {
   fillUnknown?(p: PhaseContext<C>, round: Round): Round
   rerollBye?(p: PhaseContext<C>, round: Round): Round
   resolveRounds?(p: PhaseContext<C>): Round[] // after any result change: fill sources (KO advancement)
-  /** True when resolving would change a participant of a match that already has scores. */
-  hasResolveConflict?(p: PhaseContext<C>): boolean
+  /** Ids of matches whose scores conflict with the resolution (see resolveRounds). */
+  getResolveConflicts?(p: PhaseContext<C>): string[]
   isComplete(p: PhaseContext<C>): boolean
   getPlacements(p: PhaseContext<C>): Placement[] // table + transitions
 }

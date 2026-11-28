@@ -32,6 +32,8 @@ type Props = {
   setCount: number
   isRunning?: boolean
   readOnly?: boolean
+  /** Scores cannot be entered yet (a side of a knockout match is still unknown). */
+  scoresLocked?: boolean
 }
 
 const isCompleteSet = (set: SetScore) =>
@@ -100,6 +102,7 @@ export const MatchRow = memo(function MatchRow({
   setCount,
   isRunning = false,
   readOnly = false,
+  scoresLocked = false,
 }: Props) {
   const initialSets = useMemo<SetScore[]>(
     () => (match.sets?.length ? match.sets : [{ a: match.scoreA ?? '', b: match.scoreB ?? '' }]),
@@ -394,7 +397,7 @@ export const MatchRow = memo(function MatchRow({
         draftSets={draftSets}
         visibleSetCount={visibleSetCount}
         setCount={setCount}
-        readOnly={readOnly}
+        readOnly={readOnly || scoresLocked}
         playerA={nameA}
         playerB={nameB}
         updateSet={updateSet}

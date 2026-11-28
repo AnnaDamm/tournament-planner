@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createTournamentStore } from '../../../store'
 import {
   isRoundUpdateBlocked,
+  setMatchFormat,
+  setRoundFormat,
   startFirstPhase,
   updateRoundMatch,
   updateRoundMatches,
@@ -212,6 +214,54 @@ describe('changing an earlier result', () => {
     expect(isRoundUpdateBlocked(current, 0, otherWinner)).toBe(true)
     store.dispatch(updateRoundMatches(0, otherWinner))
     expect(store.getState().tournament.rounds[0].matches[0].sets).toEqual([{ a: '21', b: '5' }])
+  })
+})
+
+describe('conflicts introduced by a change', () => {
+  const scoredFinalState = () => {
+    const bracket = createBracket(makeSnapshot(4))
+    const [first, second] = bracket.rounds[0].matches
+    let state = play(play(bracket, first, 'a'), second, 'a')
+    state = play(state, state.rounds[1].matches[0], 'a')
+    return { state, first }
+  }
+
+  it('does not block edits that keep the winner, also while another conflict exists', () => {
+    const { state, first } = scoredFinalState()
+    const store = createTournamentStore(state)
+    const edited = state.rounds[0].matches.map((item) =>
+      item.id === first.id ? { ...item, sets: [{ a: '21', b: '2' }] } : item,
+    )
+    expect(isRoundUpdateBlocked(store.getState().tournament, 0, edited)).toBe(false)
+  })
+
+  it('refuses scores on a match whose side is not known yet', () => {
+    const store = createTournamentStore(createBracket(makeSnapshot(4)))
+    const state = store.getState().tournament
+    const final = state.rounds[1].matches.map((item) => ({ ...item, sets: [{ a: '21', b: '3' }] }))
+    expect(isRoundUpdateBlocked(state, 1, final)).toBe(true)
+    store.dispatch(updateRoundMatches(1, final))
+    expect(store.getState().tournament.rounds[1].matches[0].sets).toBeUndefined()
+  })
+
+  it('blocks a format change that would change a winner behind a scored follow-up match', () => {
+    const { state } = scoredFinalState()
+    const store = createTournamentStore(state)
+    // Best of three needs two won games: 21:5 alone no longer decides the first match.
+    store.dispatch(setRoundFormat(state.rounds[0].number, { winningGames: 2 }, 4))
+    expect(store.getState().tournament.rounds[0].format.winningGames).toBe(1)
+  })
+
+  it('drops fixedGames from round and match formats of a knockout phase', () => {
+    const store = createTournamentStore(createBracket(makeSnapshot(4)))
+    const number = store.getState().tournament.rounds[0].number
+    store.dispatch(setRoundFormat(number, { winningGames: 2, fixedGames: 2 }, 4))
+    expect(store.getState().tournament.rounds[0].format.fixedGames).toBeUndefined()
+    const matchId = store.getState().tournament.rounds[0].matches[0].id
+    store.dispatch(setMatchFormat(number, matchId, { winningGames: 3, fixedGames: 2 }))
+    const format = store.getState().tournament.rounds[0].matches[0].format
+    expect(format?.fixedGames).toBeUndefined()
+    expect(format?.winningGames).toBe(3)
   })
 })
 
