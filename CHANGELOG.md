@@ -7,10 +7,10 @@
 - Store tournaments in a versioned format (v2) with automatic migration of existing data.
 - Configure several tournament phases with participant transitions.
 - Set the match format per round and per match.
+- Manage several independent tournaments in one browser: create, switch, rename, export, import and delete them from a new tournament list.
 - Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
 - Link the footer version to the version history documentation.
-- Manage several independent tournaments in one browser: create, switch, rename, export, import and delete them from a new tournament list.
 
 ### Bugfixes
 
