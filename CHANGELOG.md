@@ -6,13 +6,13 @@
 
 - Store tournaments in a versioned format (v2) with automatic migration of existing data.
 - Configure several tournament phases with participant transitions.
-- Set the match format per round and per match.
-- Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
-- Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
-- Link the footer version to the version history documentation.
 - Choose a sport (volleyball, badminton, football, eSports, snooker, darts) that sets the scoring rules and terminology (sets, goals, maps, frames, legs).
 - Allow draws: football scores, a fixed number of games per match, and win/draw points in the table (with draws and table points columns).
 - Record matches without sets as win, draw or loss.
+- Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
+- Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
+- Set the match format per round and per match.
+- Link the footer version to the version history documentation.
 
 ### Bugfixes
 
