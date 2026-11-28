@@ -13,6 +13,7 @@
 - Record matches without sets as win, draw or loss.
 - Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
+- Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Link the footer version to the version history documentation.
 - Presenter view: show the current round first (finished rounds below) and return to it on every view switch.
 

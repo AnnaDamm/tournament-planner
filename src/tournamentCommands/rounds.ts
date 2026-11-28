@@ -3,6 +3,7 @@ import {
   buildPhaseContext,
   fillUnknownInSnapshot,
   getActivePhase,
+  getResolutionConflicts,
   rerollByeInSnapshot,
   rerollRoundInSnapshot,
 } from '../domain/phases/phaseState'
@@ -50,12 +51,34 @@ const finishRoundChange = (
   )
 }
 
+/** Knockout matches need a winner: no draws and no fixed game count (see withoutDraws). */
+const sanitizeFormat = <T extends Partial<MatchFormat>>(
+  state: State,
+  phaseId: string,
+  format: T,
+) => {
+  const phase = state.phases.find((item) => item.id === phaseId)
+  if (!phase || !getPhaseMode(phase.mode)?.capabilities.resolvesRounds) return format
+  const { fixedGames: _fixedGames, ...rest } = format
+  return { ...rest, noDraws: true } as T
+}
+
+/** True when the new rounds introduce a score conflict that did not exist before. */
+const introducesConflict = (state: State, rounds: Round[]) => {
+  const before = getResolutionConflicts(state)
+  return [...getResolutionConflicts({ ...state, rounds })].some((id) => !before.has(id))
+}
+
 const updateRoundFormat = (state: State, number: number, format: MatchFormat, courtCount: number) =>
   finishRoundChange(
     state,
     state.rounds.map((round) =>
       round.number === number
-        ? { ...round, format: clampFormat(format, round.format), courtCount }
+        ? {
+            ...round,
+            format: clampFormat(sanitizeFormat(state, round.phaseId, format), round.format),
+            courtCount,
+          }
         : round,
     ),
   )
@@ -86,7 +109,10 @@ const updateMatchFormat = (
             matches: round.matches.map((match) => {
               if (match.id !== matchId || hasEnteredScore(match)) return match
               const { format: _previous, ...rest } = match
-              const override = toMatchOverride(round, format)
+              const override = toMatchOverride(
+                round,
+                format && sanitizeFormat(state, round.phaseId, format),
+              )
               return override ? { ...rest, format: override } : rest
             }),
           }
@@ -133,10 +159,22 @@ export const startRound =
     )
   }
 
+/**
+ * True when the new match data introduces a conflict: it would change the participants of a
+ * later match that already has scores (knockout advancement; the follow-up match has to be
+ * cleared first), or it scores a match whose sides are not known yet.
+ */
+export const isRoundUpdateBlocked = (state: State, index: number, matches: Match[]) =>
+  introducesConflict(
+    state,
+    state.rounds.map((item, roundIndex) => (roundIndex === index ? { ...item, matches } : item)),
+  )
+
 export const updateRoundMatches =
   (index: number, matches: Match[]): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
+    if (isRoundUpdateBlocked(state, index, matches)) return
     const previousMatches = state.rounds[index]?.matches ?? []
     const ctx = createEvaluationContext(state)
     const round = state.rounds[index]
@@ -175,7 +213,9 @@ export const setRoundFormat =
   (number: number, format: MatchFormat, courtCount: number): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    dispatch(roundSettingsChanged(updateRoundFormat(state, number, format, courtCount)))
+    const rounds = updateRoundFormat(state, number, format, courtCount)
+    if (introducesConflict(state, rounds)) return
+    dispatch(roundSettingsChanged(rounds))
   }
 
 /** Sets (or, with undefined, clears) the format override of one match that has no score yet. */
@@ -183,7 +223,9 @@ export const setMatchFormat =
   (number: number, matchId: string, format: Partial<MatchFormat> | undefined): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    dispatch(roundSettingsChanged(updateMatchFormat(state, number, matchId, format)))
+    const rounds = updateMatchFormat(state, number, matchId, format)
+    if (introducesConflict(state, rounds)) return
+    dispatch(roundSettingsChanged(rounds))
   }
 
 export const deleteRound =
