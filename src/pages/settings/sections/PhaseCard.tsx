@@ -223,6 +223,7 @@ export function PhaseCard({
             idPrefix={`${id}-format`}
             sportId={sportId}
             rulesId={rulesId}
+            noDraws={Boolean(mode?.capabilities.resolvesRounds)}
             format={phase.format}
             variant="dialog"
             onChange={(format) => onChange({ ...phase, format })}

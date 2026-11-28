@@ -35,6 +35,8 @@ type Props = {
   setCount: number
   isRunning?: boolean
   readOnly?: boolean
+  /** Scores cannot be entered yet (a side of a knockout match is still unknown). */
+  scoresLocked?: boolean
 }
 
 /** Drops the games after the deciding one; without a result, only the empty trailing games. */
@@ -80,6 +82,7 @@ export const MatchRow = memo(function MatchRow({
   setCount,
   isRunning = false,
   readOnly = false,
+  scoresLocked = false,
 }: Props) {
   const initialSets = useMemo<SetScore[]>(
     () => (match.sets?.length ? match.sets : [{ a: match.scoreA ?? '', b: match.scoreB ?? '' }]),
@@ -94,6 +97,7 @@ export const MatchRow = memo(function MatchRow({
     draftSetsRef.current = initialSets
   }, [initialSets])
   const matchResult = rules.getResult(match, format)
+  const entryLocked = readOnly || scoresLocked
   const canReorder = canSwap && !readOnly && !hasEnteredScore(match)
   const canEditFormat = !readOnly && !hasEnteredScore(match)
   const matchLabel = (id: string) => matchLabels.get(id) ?? id
@@ -391,13 +395,13 @@ export const MatchRow = memo(function MatchRow({
         <OutcomeEntry
           outcome={match.outcome}
           allowsDraw={rules.allowsDraw(format)}
-          readOnly={readOnly}
+          readOnly={entryLocked}
           playerA={nameA}
           playerB={nameB}
           onChange={setOutcome}
           keyboardMoveActive={keyboardMoveActive}
         />
-      ) : rules.id === 'gamesOnly' && !readOnly ? (
+      ) : rules.id === 'gamesOnly' && !entryLocked ? (
         <GameWinnerEntry
           draftGames={draftSets}
           visibleGameCount={visibleSetCount}
@@ -413,7 +417,7 @@ export const MatchRow = memo(function MatchRow({
           draftSets={draftSets}
           visibleSetCount={visibleSetCount}
           setCount={setCount}
-          readOnly={readOnly}
+          readOnly={entryLocked}
           playerA={nameA}
           playerB={nameB}
           gameErrors={gameErrors}

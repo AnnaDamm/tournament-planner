@@ -8,6 +8,7 @@ import { RoundBye } from './RoundBye'
 import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
 import { t, tf } from '../../i18n'
+import { isUnknownParticipantId } from '../../domain/ids'
 import type { PhaseCapabilities } from '../../domain/phases/types'
 import { getMatchFormat, isRoundComplete, sortMatchesByParticipantOrder } from '../../tournament'
 import { selectEvaluationContext } from '../../tournamentSelectors'
@@ -40,6 +41,8 @@ type Props = {
   keyboardMove: { roundIndex: number; participantId: string } | null
   onKeyboardSwap: (roundIndex: number, participantId: string) => void
   readOnly: boolean
+  /** Bumped to rebuild the score inputs of a match from the stored result. */
+  matchResetKeys?: Record<string, number>
   /** 2 for a single phase; 3 below a phase heading. */
   headingLevel: 2 | 3
 }
@@ -71,6 +74,7 @@ export const RoundSection = memo(function RoundSection({
   keyboardMove,
   onKeyboardSwap,
   readOnly,
+  matchResetKeys,
   headingLevel,
 }: Props) {
   const Heading = `h${headingLevel}` as 'h2' | 'h3'
@@ -221,7 +225,7 @@ export const RoundSection = memo(function RoundSection({
           <RoundMatchesHeader setCount={setCount} />
           {orderedMatches.map((match, matchIndex) => (
             <MatchRow
-              key={match.id}
+              key={`${match.id}-${matchResetKeys?.[match.id] ?? 0}`}
               match={match}
               matchIndex={matchIndex}
               roundIndex={roundIndex}
@@ -243,6 +247,10 @@ export const RoundSection = memo(function RoundSection({
               onKeyboardSwap={handleKeyboardSwap}
               keyboardMoveActive={keyboardMoveActive}
               readOnly={readOnly}
+              scoresLocked={
+                Boolean(capabilities.resolvesRounds) &&
+                (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
+              }
             />
           ))}
         </div>

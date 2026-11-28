@@ -18,6 +18,8 @@ type Props = {
   /** 'settings': labelled fields with help text; 'dialog': compact labels without points. */
   variant?: 'settings' | 'dialog'
   disabled?: boolean
+  /** The matches need a winner (knockout phases): no fixed number of games. */
+  noDraws?: boolean
 }
 
 /** The format fields the sport allows to edit, labelled with the terms of the sport. */
@@ -29,6 +31,7 @@ export function MatchFormatFields({
   onChange,
   variant = 'settings',
   disabled = false,
+  noDraws = false,
 }: Props) {
   const sport = getSport(sportId)
   const term = (key: Parameters<typeof getTerm>[1]) => getTerm(sportId, key)
@@ -36,7 +39,8 @@ export function MatchFormatFields({
   // Score-less rules (football, no sets) have no games to configure.
   const has = (key: keyof MatchFormat) =>
     rules.entry !== 'outcome' && rules.entry !== 'single' && sport.editable.includes(key)
-  const supportsFixed = rules.supportsFixedGames && has('fixedGames')
+  // A format that needs a winner (knockout) cannot have a fixed number of games.
+  const supportsFixed = rules.supportsFixedGames && has('fixedGames') && !format.noDraws && !noDraws
   const games = term('gamesPlural')
   const field = (
     key: 'winningGames' | 'gamePoints',
