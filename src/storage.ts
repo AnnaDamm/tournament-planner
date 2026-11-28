@@ -205,16 +205,27 @@ const removeLegacyKeys = () => {
 }
 
 /** True only when the snapshot and its index entry were both stored; the index follows the snapshot. */
-const writeEnvelope = (value: PersistedTournamentState, broadcast: boolean) => {
+const writeEnvelope = (
+  value: PersistedTournamentState,
+  broadcast: boolean,
+  // "update" never adds an entry: a normal persist must not resurrect a deleted tournament.
+  mode: 'upsert' | 'update' = 'upsert',
+) => {
+  const id = value.snapshot.id
   try {
-    localStorage.setItem(snapshotStorageKey(value.snapshot.id), JSON.stringify(value))
+    localStorage.setItem(snapshotStorageKey(id), JSON.stringify(value))
   } catch {
     return false
   }
-  const indexed = writeIndex(upsertIndexItem(readIndex(), value.snapshot))
-  if (broadcast) channel?.postMessage({ tournamentId: value.snapshot.id, ...value })
-  // Only a fully stored tournament counts: a stale index would show an old name in the library.
-  return indexed
+  const index = readIndex()
+  if (mode === 'update' && index && !index.items.some((item) => item.id === id)) {
+    localStorage.removeItem(snapshotStorageKey(id))
+    return false
+  }
+  // Only a fully stored tournament counts, and only that is announced to other tabs.
+  if (!writeIndex(upsertIndexItem(index, value.snapshot))) return false
+  if (broadcast) channel?.postMessage({ tournamentId: id, ...value })
+  return true
 }
 
 const activate = (state: PersistedTournamentState) => {
@@ -324,10 +335,7 @@ export const persistTournamentState = (
   revision: StateRevision,
   broadcast = true,
 ) => {
-  // A tournament deleted from the library must not be resurrected by a late write of a stale tab.
-  const index = readIndex()
-  if (index && !index.items.some((item) => item.id === snapshot.id)) return false
-  return writeEnvelope({ storageVersion: 2, snapshot, revision }, broadcast)
+  return writeEnvelope({ storageVersion: 2, snapshot, revision }, broadcast, 'update')
 }
 
 // --- Tournament library: a local list of independent tournaments (one of them active). ---
@@ -429,6 +437,7 @@ export const renameTournament = (id: string, name: string) => {
       revision: createNextRevision(stored.revision),
     },
     true,
+    'update',
   )
   // Only a rename that reached the index as well counts; otherwise restore the previous copy.
   const indexed = readIndex()?.items.some((item) => item.id === id && item.name === tournamentName)

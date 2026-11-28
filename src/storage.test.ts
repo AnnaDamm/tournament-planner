@@ -418,3 +418,57 @@ describe('tournament library', () => {
     ])
   })
 })
+
+describe('library write safety', () => {
+  it('removes the snapshot again when the entry vanishes while persisting', () => {
+    const data = stubLocalStorage()
+    const a = loadTournamentState()
+    createTournament('B')
+    const setItem = localStorage.setItem
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
+      setItem.call(localStorage, key, value)
+      if (key === prefix + 'tournament:' + a.snapshot.id) {
+        // Another tab deletes the tournament right after its snapshot was written.
+        const index = JSON.parse(data.get(prefix + 'tournaments')!)
+        index.items = index.items.filter((item: { id: string }) => item.id !== a.snapshot.id)
+        data.set(prefix + 'tournaments', JSON.stringify(index))
+      }
+    })
+    expect(persistTournamentState(a.snapshot, createNextRevision(a.revision))).toBe(false)
+    expect(data.has(prefix + 'tournament:' + a.snapshot.id)).toBe(false)
+    expect(listTournaments().items.some((item) => item.id === a.snapshot.id)).toBe(false)
+  })
+
+  it('only broadcasts to other tabs after snapshot and index were stored', async () => {
+    stubLocalStorage()
+    const posted: unknown[] = []
+    vi.stubGlobal(
+      'BroadcastChannel',
+      class {
+        addEventListener() {}
+        removeEventListener() {}
+        postMessage(message: unknown) {
+          posted.push(message)
+        }
+      },
+    )
+    vi.resetModules()
+    const storage = await import('./storage')
+    const a = storage.loadTournamentState()
+    expect(storage.persistTournamentState(a.snapshot, storage.createNextRevision(a.revision))).toBe(
+      true,
+    )
+    expect(posted).toHaveLength(1)
+    const setItem = localStorage.setItem
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
+      if (key === prefix + 'tournaments') throw new Error('quota')
+      setItem.call(localStorage, key, value)
+    })
+    const renamed = { ...a.snapshot, tournamentName: 'Rejected' }
+    expect(storage.persistTournamentState(renamed, storage.createNextRevision(a.revision))).toBe(
+      false,
+    )
+    expect(storage.renameTournament(a.snapshot.id, 'Rejected too')).toBe(false)
+    expect(posted).toHaveLength(1)
+  })
+})
