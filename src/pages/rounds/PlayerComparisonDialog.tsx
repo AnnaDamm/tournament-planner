@@ -198,6 +198,7 @@ export function PlayerComparisonDialog({
     return () => dialog.removeEventListener('click', handleBackdropClick)
   }, [comparison, onClose])
 
+  const hasGames = ctx.rules.entry !== 'outcome'
   const rows = comparison
     ? [
         [t('position'), comparison.first.position, comparison.second.position],
@@ -207,13 +208,21 @@ export function PlayerComparisonDialog({
           : []),
         [t('losses'), comparison.first.losses, comparison.second.losses],
         [t('games'), comparison.first.played, comparison.second.played],
-        [term('gamesHeader'), formatSets(comparison.first), formatSets(comparison.second)],
-        [term('pointsHeader'), formatPoints(comparison.first), formatPoints(comparison.second)],
-        [
-          term('differenceHeader'),
-          formatDifference(comparison.first.scored - comparison.first.conceded),
-          formatDifference(comparison.second.scored - comparison.second.conceded),
-        ],
+        ...(hasGames
+          ? [
+              [term('gamesHeader'), formatSets(comparison.first), formatSets(comparison.second)],
+              [
+                term('pointsHeader'),
+                formatPoints(comparison.first),
+                formatPoints(comparison.second),
+              ],
+              [
+                term('differenceHeader'),
+                formatDifference(comparison.first.scored - comparison.first.conceded),
+                formatDifference(comparison.second.scored - comparison.second.conceded),
+              ],
+            ]
+          : []),
       ]
     : []
 
@@ -335,16 +344,20 @@ export function PlayerComparisonDialog({
                           <td>{comparison.direct[1].draws}</td>
                         </tr>
                       )}
-                      <tr>
-                        <th scope="row">{term('gamesHeader')}</th>
-                        <td>{formatSets(comparison.direct[0])}</td>
-                        <td>{formatSets(comparison.direct[1])}</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">{term('pointsHeader')}</th>
-                        <td>{formatPoints(comparison.direct[0])}</td>
-                        <td>{formatPoints(comparison.direct[1])}</td>
-                      </tr>
+                      {hasGames && (
+                        <>
+                          <tr>
+                            <th scope="row">{term('gamesHeader')}</th>
+                            <td>{formatSets(comparison.direct[0])}</td>
+                            <td>{formatSets(comparison.direct[1])}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{term('pointsHeader')}</th>
+                            <td>{formatPoints(comparison.direct[0])}</td>
+                            <td>{formatPoints(comparison.direct[1])}</td>
+                          </tr>
+                        </>
+                      )}
                     </tbody>
                   </table>
                 </div>

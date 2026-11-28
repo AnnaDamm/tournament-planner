@@ -91,6 +91,8 @@ export const rankingColumns: RankingColumn[] = [
   {
     id: 'setsWon',
     header: (term) => term('gamesHeader'),
+    // Score-less rules (no sets) have no games to count.
+    visible: (env) => env.rules.entry !== 'outcome',
     value: (row) =>
       `${row.setsWon}:${row.setsLost} (${formatDifference(row.setsWon - row.setsLost)})`,
   },
@@ -106,7 +108,7 @@ export const rankingColumns: RankingColumn[] = [
     header: (term) => term('pointsHeader'),
     strong: true,
     // One score line (football): the goals are already shown as the games column.
-    visible: (env) => env.rules.entry !== 'single',
+    visible: (env) => env.rules.entry !== 'single' && env.rules.entry !== 'outcome',
     value: (row) =>
       `${row.scored}:${row.conceded} (${formatDifference(row.scored - row.conceded)})`,
   },

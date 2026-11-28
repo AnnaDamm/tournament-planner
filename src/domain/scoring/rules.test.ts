@@ -182,8 +182,11 @@ describe('outcomeOnly rules', () => {
     expect(rules.getResult(match([], { outcome: 'a' }), format)).toMatchObject({
       winner: 'A',
       loser: 'B',
-      gamesA: 1,
+      gamesA: 0,
+      gamesB: 0,
+      pointsA: 0,
     })
+    expect(rules.getByeCredit(format, format)).toEqual({ gamesWon: 0, points: 0 })
     expect(rules.getResult(match([], { outcome: 'draw' }), format)?.outcome).toBe('draw')
     expect(rules.getResult(match([], { outcome: 'draw' }), withoutDraws(format))).toBeNull()
   })
