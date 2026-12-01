@@ -1,4 +1,5 @@
 import type { PhaseModeId } from '../types'
+import { doubleEliminationMode } from './elimination/double'
 import { singleEliminationMode } from './elimination/single'
 import { swissMode } from './swiss'
 import type { PhaseMode } from './types'
@@ -8,6 +9,7 @@ import type { PhaseMode } from './types'
 export const phaseModes: Partial<Record<PhaseModeId, PhaseMode<any>>> = {
   swiss: swissMode,
   singleElimination: singleEliminationMode,
+  doubleElimination: doubleEliminationMode,
 }
 
 export const getPhaseMode = (id: PhaseModeId): PhaseMode<any> | undefined => phaseModes[id]

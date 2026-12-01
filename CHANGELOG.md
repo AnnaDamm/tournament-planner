@@ -15,6 +15,7 @@
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
 - Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Link the footer version to the version history documentation.
+- Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.
 
 ### Bugfixes
 
