@@ -20,6 +20,8 @@ import { RoundSettingsDialog } from './RoundSettingsDialog'
 import { RoundSection } from './RoundSection'
 import { t, tf } from '../../i18n'
 import { getPhaseMode } from '../../domain/phases/registry'
+import { buildPhaseContext } from '../../domain/phases/phaseState'
+import type { RoundRest } from '../../domain/phases/types'
 import { noCapabilities } from '../../domain/phases/types'
 import { phaseViews } from '../phaseViews/registry'
 import { getPhaseName } from '../phaseViews/phaseName'
@@ -52,6 +54,7 @@ import {
   selectPhases,
   selectScoring,
   selectStartablePhase,
+  selectTournamentSnapshot,
 } from '../../tournamentSelectors'
 
 type Props = {
@@ -122,6 +125,18 @@ export const RoundsPage = memo(function RoundsPage({
       ),
     [phases],
   )
+  const snapshot = useAppSelector(selectTournamentSnapshot)
+  // Resting participants of modes without a bye (odd groups), derived from the rounds.
+  const restsByRound = useMemo(() => {
+    const result = new Map<number, RoundRest[]>()
+    phases.forEach((phase) => {
+      const mode = getPhaseMode(phase.mode)
+      const p = mode?.getRoundRests && buildPhaseContext(snapshot, phase.id)
+      if (!mode?.getRoundRests || !p) return
+      p.rounds.forEach((round) => result.set(round.number, mode.getRoundRests!(p, round)))
+    })
+    return result
+  }, [phases, snapshot])
   const activeCapabilities = capabilitiesByPhase.get(activePhaseId) ?? noCapabilities
   const matchLabels = useMemo(
     () =>
@@ -264,6 +279,7 @@ export const RoundsPage = memo(function RoundsPage({
             capabilitiesByPhase.get(phases[0]?.id ?? '') ??
             noCapabilities
           }
+          rests={restsByRound.get(round.number)}
           matchLabels={matchLabels}
           participantOrder={participantOrderByRound[roundIndex] ?? []}
           currentRoundNumber={currentRoundNumber}
@@ -290,6 +306,7 @@ export const RoundsPage = memo(function RoundsPage({
       )),
     [
       capabilitiesByPhase,
+      restsByRound,
       currentRoundNumber,
       handleCompare,
       handleDelete,

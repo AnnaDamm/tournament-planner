@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
@@ -13,12 +14,14 @@ type Props = {
   config: unknown
   onChange: (config: unknown) => void
   disabled: boolean
+  idPrefix?: string
 }
 
-export function GroupsConfigEditor({ config, onChange, disabled }: Props) {
+export function GroupsConfigEditor({ config, onChange, disabled, idPrefix: given }: Props) {
+  const generated = useId()
   const value = parseRoundRobinConfig(config) ?? defaultRoundRobinConfig()
   const update = (patch: Partial<RoundRobinConfig>) => onChange({ ...value, ...patch })
-  const idPrefix = 'groups-config'
+  const idPrefix = given ?? `groups-${generated}`
   return (
     <>
       <div className={classNames(sharedStyles, 'settings-field')}>

@@ -14,6 +14,10 @@ export const groupsEn = {
   groupsStartHelp:
     'Create the groups and all rounds when all participants are registered. The groups are fixed afterwards.',
   groupsTableCaption: 'Group {group}',
+  groupsResting: 'Rests (group {group}): {names}',
+  groupsBestRemaining: 'Additionally the best of the rest',
+  groupsBestRemainingHelp:
+    'Number of further participants who advance: first the best of the places after the qualified ones, compared by table points per match so that groups of different size are treated fairly. 0 for none.',
   groupsPosition: 'Pos.',
   groupsParticipant: 'Participant',
 } as const
@@ -33,6 +37,10 @@ export const groupsDe: { [Key in keyof typeof groupsEn]: string } = {
   groupsStartHelp:
     'Erstelle die Gruppen und alle Runden, sobald alle Teilnehmenden angemeldet sind. Die Gruppen stehen danach fest.',
   groupsTableCaption: 'Gruppe {group}',
+  groupsResting: 'Spielfrei (Gruppe {group}): {names}',
+  groupsBestRemaining: 'Zusätzlich die Besten der übrigen',
+  groupsBestRemainingHelp:
+    'Anzahl weiterer Teilnehmender, die weiterkommen: zuerst die Besten der Plätze nach den Qualifizierten, verglichen nach Tabellenpunkten pro Spiel, damit unterschiedlich große Gruppen fair behandelt werden. 0 für keine.',
   groupsPosition: 'Pos.',
   groupsParticipant: 'Teilnehmende',
 }

@@ -4,7 +4,7 @@ import type { Match, Participant, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { shuffle } from '../elimination/seeding'
 import { defaultRoundRobinConfig, parseRoundRobinConfig, type RoundRobinConfig } from './config'
-import { getGroupStandings } from './groups'
+import { getGroupStandings, getRestingParticipants } from './groups'
 import { distributeToGroups, getCircleSchedule, getGroupLabel } from './schedule'
 
 type RoundRobin = PhaseContext<RoundRobinConfig>
@@ -71,4 +71,10 @@ export const roundRobinMode: PhaseMode<RoundRobinConfig> = {
   isComplete: (p) =>
     p.rounds.length > 0 && p.rounds.every((round) => isRoundComplete(p.ctx.rules, round)),
   getPlacements,
+  getRoundRests: (p, round) =>
+    getRestingParticipants(p.rounds, round, p.entrants).map(({ group, participantIds }) => ({
+      labelKey: 'groupsResting',
+      params: { group },
+      participantIds,
+    })),
 }

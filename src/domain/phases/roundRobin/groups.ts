@@ -40,3 +40,27 @@ export const getGroupStandings = (
     }))
     return { group, rows: rankParticipants(players, groupRounds, ctx) }
   })
+
+export type RestingGroup = { group: string; participantIds: ParticipantId[] }
+
+/**
+ * The participants of every group that have no match in this round (odd groups). Pure: the
+ * resting player is derived, never stored as the bye of the round.
+ */
+export const getRestingParticipants = (
+  rounds: Round[],
+  round: Round,
+  entrants: Participant[] = [],
+): RestingGroup[] => {
+  const withdrawn = new Set(
+    entrants.filter((player) => player.withdrawn).map((player) => player.id),
+  )
+  return getGroups(rounds).flatMap(({ group, participantIds }) => {
+    const playing = new Set(
+      round.matches.filter((match) => match.group === group).flatMap((m) => [m.a, m.b]),
+    )
+    if (playing.size === 0) return []
+    const resting = participantIds.filter((id) => !playing.has(id) && !withdrawn.has(id))
+    return resting.length > 0 ? [{ group, participantIds: resting }] : []
+  })
+}

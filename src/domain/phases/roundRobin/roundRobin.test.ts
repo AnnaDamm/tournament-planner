@@ -3,6 +3,8 @@ import { createEmptyTournamentSnapshot } from '../../snapshot'
 import type { Match, Phase, TournamentSnapshot } from '../../types'
 import { buildPhaseContext, startFirstPhase, startNextPhase } from '../phaseState'
 import { roundRobinMode } from './index'
+import { parseTournamentSnapshot } from '../../snapshot'
+import { getGroupStandings, getRestingParticipants } from './groups'
 import { distributeToGroups, getCircleSchedule } from './schedule'
 
 const makeSnapshot = (
@@ -142,6 +144,80 @@ describe('group phase', () => {
       }),
     )
     const next = startNextPhase(snapshot)
-    expect(next.phases[1].entrants).toEqual(['p1', 'p2', 'p3'])
+    // Both runners-up are equal per match: the earlier group goes first.
+    expect(next.phases[1].entrants).toEqual(['p1', 'p2', 'p4'])
+  })
+})
+
+describe('resting players and odd groups', () => {
+  it('names the resting participant of the odd group in every round, never as bye', () => {
+    const snapshot = started(makeSnapshot(5))
+    // Groups: A p1 p4 p5, B p2 p3
+    expect(snapshot.rounds.every((round) => round.bye === null)).toBe(true)
+    const rests = snapshot.rounds.map((round) =>
+      getRestingParticipants(snapshot.rounds, round, snapshot.players),
+    )
+    expect(rests.map((round) => round.map((item) => item.group))).toEqual([['A'], ['A'], ['A']])
+    expect(new Set(rests.flatMap((round) => round[0].participantIds))).toEqual(
+      new Set(['p1', 'p4', 'p5']),
+    )
+  })
+
+  it('credits no bye win in the standings of odd groups', () => {
+    const snapshot = playAll(started(makeSnapshot(5)))
+    const p = buildPhaseContext(snapshot, snapshot.phases[0].id)!
+    const standings = getGroupStandings(p.entrants, p.rounds, p.ctx)
+    const rows = standings.flatMap((group) => group.rows)
+    const matches = snapshot.rounds.flatMap((round) => round.matches).length
+    expect(rows.reduce((sum, row) => sum + row.wins, 0)).toBe(matches)
+    expect(
+      rows.every((row) => row.wins + row.losses === (row.id === 'p2' || row.id === 'p3' ? 1 : 2)),
+    ).toBe(true)
+  })
+
+  it('keeps the group of a match in a snapshot round trip', () => {
+    const snapshot = started(makeSnapshot(8))
+    const copy = parseTournamentSnapshot(JSON.parse(JSON.stringify(snapshot)))!
+    expect(copy.rounds.flatMap((round) => round.matches.map((match) => match.group))).toEqual(
+      snapshot.rounds.flatMap((round) => round.matches.map((match) => match.group)),
+    )
+  })
+})
+
+describe('topNPerGroup into a knockout phase', () => {
+  const groupOf = (snapshot: TournamentSnapshot, id: string) =>
+    snapshot.rounds.flatMap((round) => round.matches).find((m) => m.a === id || m.b === id)!.group
+
+  it.each([
+    [3, 24],
+    [4, 16],
+  ])('keeps group members apart in round one with %i groups', (groups, count) => {
+    const snapshot = playAll(
+      started(
+        makeSnapshot(
+          count,
+          { groupCount: groups },
+          {
+            mode: 'singleElimination',
+            config: undefined,
+          },
+        ),
+      ),
+    )
+    const next = startNextPhase(snapshot)
+    const bracket = next.rounds.filter((round) => round.phaseId === 'phase-2')
+    const first = bracket[0].matches.filter((m) => !m.a.startsWith('__') && !m.b.startsWith('__'))
+    expect(first.length).toBeGreaterThan(0)
+    first.forEach((match) => expect(groupOf(next, match.a)).not.toBe(groupOf(next, match.b)))
+    expect(next.phases[1].entrants).toHaveLength(groups * 2)
+  })
+
+  it('compares the best remaining per match across groups of different size', () => {
+    // Groups A (p1 p4 p5) and B (p2 p3): third places are p5 only, B has none.
+    const snapshot = playAll(
+      started(makeSnapshot(5, {}, { entry: { kind: 'topNPerGroup', count: 1, bestRemaining: 2 } })),
+    )
+    const next = startNextPhase(snapshot)
+    expect(next.phases[1].entrants).toEqual(['p1', 'p2', 'p4', 'p3'])
   })
 })

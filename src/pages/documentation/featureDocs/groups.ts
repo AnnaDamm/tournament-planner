@@ -22,7 +22,8 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
           items: [
             'If the group phase is the first phase, open Rounds and select Create groups once all participants are registered. A later group phase is created by Start next phase.',
             'All rounds exist from the start. Every match shows its group; the groups play their rounds at the same time and share the courts.',
-            'In a group with an odd number of participants, one participant is free in every round.',
+            'In a group with an odd number of participants, one participant is free in every round; the round shows who rests as "Rests (group A): name".',
+            'If a participant withdraws during the group phase, the remaining matches of that participant still have to be entered (for example as a walkover result); the group table only counts finished matches.',
           ],
           links: [{ label: 'Open Rounds', to: '/rounds' }],
         },
@@ -30,7 +31,7 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Tables and advancing',
           items: [
             'The table of a group phase shows one table per group, ranked by table points and the configured tie-breakers.',
-            'Choose "The best N of every group" as entry of the next phase. The group winners are seeded first, then the runners-up and so on, so that a bracket pairs the winner of group A with the runner-up of the last group. Optionally the best remaining participants also advance.',
+            'Choose "The best N of every group" as entry of the next phase. The group winners are seeded first, then the runners-up and so on, so that a bracket pairs the winner of group A with the runner-up of the last group. Members of the same group are kept apart in the first bracket round where possible. Optionally the best remaining participants also advance: first the best of the next places, compared by table points per match so that groups of different size are treated fairly.',
           ],
           links: [{ label: 'Open Table', to: '/table' }],
         },
@@ -58,7 +59,8 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
           items: [
             'Ist die Gruppenphase die erste Phase, öffne Runden und wähle Gruppen erstellen, sobald alle Teilnehmenden angemeldet sind. Eine spätere Gruppenphase entsteht durch Nächste Phase starten.',
             'Alle Runden existieren von Anfang an. Jede Begegnung zeigt ihre Gruppe; die Gruppen spielen ihre Runden gleichzeitig und teilen sich die Plätze.',
-            'In einer Gruppe mit ungerader Teilnehmerzahl ist in jeder Runde eine Person spielfrei.',
+            'In einer Gruppe mit ungerader Teilnehmerzahl ist in jeder Runde eine Person spielfrei; die Runde zeigt sie als „Spielfrei (Gruppe A): Name“.',
+            'Zieht sich jemand während der Gruppenphase zurück, müssen die restlichen Begegnungen dieser Person trotzdem eingetragen werden (zum Beispiel als kampfloses Ergebnis); die Gruppentabelle zählt nur beendete Begegnungen.',
           ],
           links: [{ label: 'Runden öffnen', to: '/rounds' }],
         },
@@ -66,7 +68,7 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Tabellen und Weiterkommen',
           items: [
             'Die Tabelle einer Gruppenphase zeigt eine Tabelle pro Gruppe, geordnet nach Tabellenpunkten und den eingestellten Tie-Breakern.',
-            'Wähle „Die besten N jeder Gruppe“ als Zugang der nächsten Phase. Zuerst werden die Gruppensieger gesetzt, dann die Zweiten usw., sodass ein Turnierbaum den Sieger der Gruppe A gegen den Zweiten der letzten Gruppe setzt. Optional kommen zusätzlich die besten Übrigen weiter.',
+            'Wähle „Die besten N jeder Gruppe“ als Zugang der nächsten Phase. Zuerst werden die Gruppensieger gesetzt, dann die Zweiten usw., sodass ein Turnierbaum den Sieger der Gruppe A gegen den Zweiten der letzten Gruppe setzt. Mitglieder derselben Gruppe werden in der ersten Runde des Turnierbaums nach Möglichkeit getrennt. Optional kommen zusätzlich die besten Übrigen weiter: zuerst die Besten der nächsten Plätze, verglichen nach Tabellenpunkten pro Spiel, damit unterschiedlich große Gruppen fair behandelt werden.',
           ],
           links: [{ label: 'Tabelle öffnen', to: '/table' }],
         },

@@ -8,6 +8,8 @@ export type PhaseView = {
     config: unknown
     onChange: (config: unknown) => void
     disabled: boolean
+    /** Prefix for the element ids of the editor; unique per phase card. */
+    idPrefix?: string
   }>
   /** Replaces the default ranking table of the phase. */
   StandingsView?: ComponentType<{ phaseId: string }>
