@@ -395,6 +395,7 @@ const en: DocPage[] = [
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.',
               'Link the footer version to the version history documentation.',
+              'Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.',
             ],
           },
           {
@@ -962,6 +963,7 @@ const de: DocPage[] = [
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'K.-o.-Modus (einfach) mit Freilosen, optionalem Spiel um Platz 3, Format pro Runde und Platzierungen ergänzt.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Gruppenphase (Jeder gegen jeden) mit mehreren Gruppen, ein oder zwei Begegnungen, einer Tabelle pro Gruppe und Weiterkommen der besten N jeder Gruppe in die nächste Phase ergänzt.',
             ],
           },
           {
