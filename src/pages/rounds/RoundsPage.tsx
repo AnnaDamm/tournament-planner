@@ -32,6 +32,7 @@ import {
   isUnknownParticipantId,
   type EvaluationContext,
 } from '../../tournament'
+import { getPresenterRange, splitForPresenter } from './presenterOrder'
 import { useIdleRunningMatchScroll } from '../../hooks/useIdleRunningMatchScroll'
 import {
   createRound,
@@ -84,24 +85,6 @@ const getFirstRunningMatchId = (
 const emptyRunningMatchIds = new Set<string>()
 
 type ListItem = { key: string; roundIndex?: number; node: ReactNode }
-
-/**
- * Presenter order: the group first, then the phase view (bracket overview) that introduced it,
- * the upcoming items and finally everything finished.
- */
-const splitForPresenter = (items: ListItem[], start: number, end: number) => {
-  if (start < 0) return { group: [], after: items }
-  let leadStart = start
-  while (leadStart > 0 && items[leadStart - 1].roundIndex === undefined) leadStart -= 1
-  return {
-    group: items.slice(start, end + 1),
-    after: [
-      ...items.slice(leadStart, start),
-      ...items.slice(end + 1),
-      ...items.slice(0, leadStart),
-    ],
-  }
-}
 
 type ComparisonSelection = {
   playerIds: [string, string]
@@ -398,15 +381,15 @@ export const RoundsPage = memo(function RoundsPage({
     players.filter((player) => !player.withdrawn).length >= 2
   const itemStart = items.findIndex((item) => item.roundIndex === firstRunningRoundIndex)
   const itemEnd = items.map((item) => item.roundIndex).lastIndexOf(lastRunningRoundIndex)
-  // Presenter view: players must see the current round first. Without a running round the
-  // first unfinished round leads; finished rounds follow below.
-  const firstOpenItem = items.findIndex((item) => {
-    const round = item.roundIndex === undefined ? undefined : rounds[item.roundIndex]
-    return Boolean(round && round.matches.length > 0 && !isRoundComplete(ctx.rules, round))
-  })
-
-  const presenterAfter = presenterMode ? splitForPresenter(items, itemStart, itemEnd).after : []
-  const presentOpen = splitForPresenter(items, firstOpenItem, firstOpenItem)
+  // Presenter view: players must see the current round first (running round, else the first
+  // unfinished one, else the latest); the rest follows, finished rounds newest first.
+  const presenterRange = presenterMode
+    ? getPresenterRange(items, { start: itemStart, end: itemEnd }, (roundIndex) => {
+        const round = rounds[roundIndex]
+        return round.matches.length > 0 && !isRoundComplete(ctx.rules, round)
+      })
+    : { start: -1, end: -1 }
+  const presenterSplit = splitForPresenter(items, presenterRange.start, presenterRange.end)
 
   return (
     <>
@@ -430,21 +413,27 @@ export const RoundsPage = memo(function RoundsPage({
         </div>
       ) : (
         <div className={classNames(sharedStyles, styles, 'round-list')} onBlur={handleMatchBlur}>
-          {groupRunningRounds && itemStart >= 0 ? (
+          {presenterMode && presenterRange.start >= 0 ? (
             <>
-              {!presenterMode && items.slice(0, itemStart).map((item) => item.node)}
+              {itemStart >= 0 ? (
+                <div className={classNames(sharedStyles, styles, 'current-round-group')}>
+                  {presenterSplit.group.map((item) => item.node)}
+                </div>
+              ) : (
+                presenterSplit.group.map((item) => item.node)
+              )}
+              {presenterSplit.after.map((item) => item.node)}
+            </>
+          ) : groupRunningRounds && itemStart >= 0 ? (
+            <>
+              {items.slice(0, itemStart).map((item) => item.node)}
               <div className={classNames(sharedStyles, styles, 'current-round-group')}>
                 {items.slice(itemStart, itemEnd + 1).map((item) => item.node)}
               </div>
-              {presenterMode
-                ? presenterAfter.map((item) => item.node)
-                : items.slice(itemEnd + 1).map((item) => item.node)}
+              {items.slice(itemEnd + 1).map((item) => item.node)}
             </>
           ) : (
-            (presenterMode && firstOpenItem >= 0
-              ? [...presentOpen.group, ...presentOpen.after]
-              : items
-            ).map((item) => item.node)
+            items.map((item) => item.node)
           )}
         </div>
       )}

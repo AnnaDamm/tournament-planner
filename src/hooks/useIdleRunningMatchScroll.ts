@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 const idleDelayMs = 5_000
 
@@ -6,43 +6,34 @@ const getScrollBehavior = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 /**
- * Viewer/presenter scrolling. Once per mount (so every view switch) the page jumps to the
- * current round without animation; afterwards an idle viewer is scrolled back to the running
- * match (smoothly unless reduced motion is requested). In the presenter view the current round
- * is rendered first, so the initial jump goes to the top of the page.
+ * Viewer scrolling: an idle viewer is scrolled back to the running match (smoothly unless
+ * reduced motion is requested).
+ *
+ * In the presenter view (`currentRoundFirst`) the current round is rendered first, so the page
+ * jumps to the top on every mount (every view switch) and no idle scrolling happens, which
+ * would otherwise push the round heading off screen.
  */
 export function useIdleRunningMatchScroll(
   readOnly: boolean,
   matchId: string | undefined,
   currentRoundFirst = false,
 ) {
-  const initialScrollDone = useRef(false)
+  useEffect(() => {
+    if (readOnly && currentRoundFirst) window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [currentRoundFirst, readOnly])
 
   useEffect(() => {
-    if (!readOnly || initialScrollDone.current) return
-    if (currentRoundFirst) {
-      initialScrollDone.current = true
-      window.scrollTo({ top: 0, behavior: 'auto' })
-      return
-    }
-    if (!matchId) return
-    const frame = window.requestAnimationFrame(() => {
-      const target = document.getElementById(`match-${matchId}`)
-      if (!target) return
-      initialScrollDone.current = true
-      window.scrollBy({ top: getTargetOffset(target), behavior: 'auto' })
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [currentRoundFirst, matchId, readOnly])
-
-  useEffect(() => {
-    if (!readOnly) return
+    if (!readOnly || currentRoundFirst) return
 
     const scrollToRunningMatch = () => {
       if (!matchId) return
       const target = document.getElementById(`match-${matchId}`)
       if (!target) return
-      window.scrollBy({ top: getTargetOffset(target), behavior: getScrollBehavior() })
+      const targetCenter = target.getBoundingClientRect().top + target.offsetHeight / 2
+      window.scrollBy({
+        top: targetCenter - window.innerHeight * 0.3,
+        behavior: getScrollBehavior(),
+      })
     }
     let idleTimer = window.setTimeout(scrollToRunningMatch, idleDelayMs)
     const resetIdleTimer = () => {
@@ -62,8 +53,5 @@ export function useIdleRunningMatchScroll(
       window.removeEventListener('touchstart', resetIdleTimer)
       window.removeEventListener('wheel', resetIdleTimer)
     }
-  }, [matchId, readOnly])
+  }, [currentRoundFirst, matchId, readOnly])
 }
-
-const getTargetOffset = (target: HTMLElement) =>
-  target.getBoundingClientRect().top + target.offsetHeight / 2 - window.innerHeight * 0.3

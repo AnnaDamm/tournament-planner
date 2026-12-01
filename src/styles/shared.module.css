@@ -669,7 +669,14 @@
      the content container because .set-scores is not a container in focus mode. */
   :global(.readonly-focus-mode) :global(.score-readonly) :global(.score-value),
   :global(.readonly-focus-mode) :global(.score) b {
-    font-size: clamp(16px, min(2.6cqw, calc(28cqw / (var(--set-count) * 3.1))), 56px);
+    /* One game "19:21" is about 3em wide. Per game: the scores column (min(28cqw, 520px))
+       minus the gaps between the games and the end padding, shared by the set count. */
+    --scores-gaps: calc((var(--set-count) - 1) * clamp(8px, 0.8cqw, 16px) + clamp(12px, 1vw, 24px));
+    font-size: clamp(
+      8px,
+      calc((min(28cqw, 520px) - var(--scores-gaps)) / var(--set-count) / 3.2),
+      min(2.6cqw, 56px)
+    );
   }
 
   :global(.readonly-focus-mode) :global(.score) + :global(.score) {
