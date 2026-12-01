@@ -684,6 +684,16 @@
   }
 
   @container content (max-width: 900px) {
+    /* Stacked rows: the scores use the full row width instead of the 28cqw column. */
+    :global(.readonly-focus-mode) :global(.score-readonly) :global(.score-value),
+    :global(.readonly-focus-mode) :global(.score) b {
+      font-size: clamp(
+        16px,
+        calc((100cqw - 40px - var(--scores-gaps)) / var(--set-count) / 3.2),
+        min(2.6cqw, 56px)
+      );
+    }
+
     :global(.readonly-focus-mode) :global(.match),
     :global(.readonly-focus-mode) :global(.matches-header) {
       grid-template-columns: 28px 48px minmax(0, 1fr) 44px minmax(0, 1fr);
@@ -1516,14 +1526,9 @@
 
   @media (prefers-color-scheme: dark) and (min-width: 901px) {
     :global(.ranking-table) thead th,
-    .participants-table thead th {
-      background: #1d2822;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) and (min-width: 901px) {
     :global(.ranking-table) thead th:first-child,
     :global(.ranking-table) thead th:nth-child(2),
+    .participants-table thead th,
     .participants-table thead th:first-child,
     .participants-table thead th:nth-child(2) {
       background: #1d2822;
