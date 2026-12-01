@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createEvaluationContext } from '../../evaluation'
 import { getMatchFormat } from '../../format'
+import { getScoringRules } from '../../scoring/registry'
 import { createTournamentStore } from '../../../store'
 import {
   isRoundUpdateBlocked,
@@ -269,6 +270,44 @@ describe('conflicts introduced by a change', () => {
     const format = store.getState().tournament.rounds[0].matches[0].format
     expect(format?.fixedGames).toBeUndefined()
     expect(format?.winningGames).toBe(3)
+  })
+})
+
+describe('conflicts per side', () => {
+  it('catches a second conflicting change to the other side of a conflicted match', () => {
+    const bracket = createBracket(makeSnapshot(4))
+    const [first, second] = bracket.rounds[0].matches
+    let state = play(play(bracket, first, 'a'), second, 'a')
+    state = play(state, state.rounds[1].matches[0], 'a')
+    // Hand-edited data: the first semifinal result flips behind the scored final.
+    state = setSets(state, first.id, [{ a: '5', b: '21' }])
+    const current = createTournamentStore(state).getState().tournament
+    const flipped = current.rounds[0].matches.map((item) =>
+      item.id === second.id ? { ...item, sets: [{ a: '5', b: '21' }] } : item,
+    )
+    expect(isRoundUpdateBlocked(current, 0, flipped)).toBe(true)
+    const same = current.rounds[0].matches.map((item) =>
+      item.id === second.id ? { ...item, sets: [{ a: '21', b: '1' }] } : item,
+    )
+    expect(isRoundUpdateBlocked(current, 0, same)).toBe(false)
+  })
+})
+
+describe('knockout round formats', () => {
+  it('fall back to the start score of the sport, not 21', () => {
+    const snapshot = makeSnapshot(4, {}, { winningGames: 2 })
+    const darts = { ...snapshot, scoring: { ...snapshot.scoring, sport: 'darts' as const } }
+    const bracket = createBracket(darts)
+    expect(bracket.rounds.every((round) => round.format.gamePoints === 501)).toBe(true)
+  })
+
+  it('reject a draw score with a hint when football needs a winner', () => {
+    const rules = getScoringRules('singleScore')
+    const game = { a: '1', b: '1' }
+    expect(rules.getGameError?.(game, { winningGames: 1, noDraws: true })).toEqual({
+      key: 'eliminationNoDraw',
+    })
+    expect(rules.getGameError?.(game, { winningGames: 1 })).toBeNull()
   })
 })
 
