@@ -193,19 +193,22 @@ export const MatchRow = memo(function MatchRow({
         </span>
       )}
       <span className={classNames(sharedStyles, styles, 'match-tools')}>
-        {!isUnknownParticipantId(match.a) && !isUnknownParticipantId(match.b) && (
-          <button
-            className={classNames(sharedStyles, styles, 'compare-button')}
-            type="button"
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            aria-label={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-            title={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-            onClick={() => onCompare(match.a, match.b)}
-          >
-            <GitCompareArrows size={16} aria-hidden="true" />
-          </button>
-        )}
+        {!isUnknownParticipantId(match.a) &&
+          !isUnknownParticipantId(match.b) &&
+          !match.lineupA &&
+          !match.lineupB && (
+            <button
+              className={classNames(sharedStyles, styles, 'compare-button')}
+              type="button"
+              tabIndex={keyboardMoveActive ? -1 : undefined}
+              inert={keyboardMoveActive}
+              aria-label={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
+              title={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
+              onClick={() => onCompare(match.a, match.b)}
+            >
+              <GitCompareArrows size={16} aria-hidden="true" />
+            </button>
+          )}
         {canEditFormat && (
           <button
             className={classNames(sharedStyles, styles, 'compare-button')}

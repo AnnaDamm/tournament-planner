@@ -12,6 +12,7 @@ import { RoundSection } from './RoundSection'
 import { t, tf } from '../../i18n'
 import { getPhaseMode } from '../../domain/phases/registry'
 import { noCapabilities } from '../../domain/phases/types'
+import { getRoundCapabilities } from '../../domain/teams/lineups'
 import { phaseViews } from '../phaseViews/registry'
 import { getPhaseName } from '../phaseViews/phaseName'
 import { getSideLabel } from './sideLabel'
@@ -219,11 +220,12 @@ export const RoundsPage = memo(function RoundsPage({
           roundIndex={roundIndex}
           nextRoundStarted={Boolean(rounds[roundIndex + 1]?.startedAt)}
           canCalculatePairings={roundIndex === 0 || rounds[roundIndex - 1].matches.length > 0}
-          capabilities={
+          capabilities={getRoundCapabilities(
+            round,
             capabilitiesByPhase.get(round.phaseId) ??
-            capabilitiesByPhase.get(phases[0]?.id ?? '') ??
-            noCapabilities
-          }
+              capabilitiesByPhase.get(phases[0]?.id ?? '') ??
+              noCapabilities,
+          )}
           matchLabels={matchLabels}
           participantOrder={participantOrderByRound[roundIndex] ?? []}
           currentRoundNumber={currentRoundNumber}

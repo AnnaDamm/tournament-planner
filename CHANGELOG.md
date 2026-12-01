@@ -14,6 +14,7 @@
 - Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
 - Link the footer version to the version history documentation.
+- Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).
 
 ### Bugfixes
 

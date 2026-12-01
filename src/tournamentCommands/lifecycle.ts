@@ -1,4 +1,5 @@
-import { buildPhaseContext, getActivePhase } from '../domain/phases/phaseState'
+import { applyRoundPlan, buildPhaseContext, getActivePhase } from '../domain/phases/phaseState'
+import { getAutoDrawnPlayers, getMatchesPerRound } from '../domain/teams/draw'
 import { getPhaseMode } from '../domain/phases/registry'
 import {
   assignCourtsToMatches,
@@ -11,6 +12,7 @@ import {
   predictedStartsUpdated,
   scheduledRoundStarted,
   snapshotImported,
+  teamsDrawn,
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
@@ -40,6 +42,9 @@ export const importTournamentSnapshot =
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
   (dispatch, getState) => {
+    // "Draw once" teams are drawn when the first round starts.
+    const drawn = getAutoDrawnPlayers(getState().tournament)
+    if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
     const state = getState().tournament
     if (
       state.players.filter((player) => !player.withdrawn).length < 2 ||
@@ -63,12 +68,10 @@ export const startScheduledRound =
     const plan = mode.planRound(p, base)
     const firstRound: Round = existing
       ? {
-          ...existing,
-          bye: plan.bye,
+          ...applyRoundPlan(existing, plan),
           matches: existing.matches.length ? existing.matches : plan.matches,
-          standings: plan.standings,
         }
-      : { ...base, bye: plan.bye, matches: plan.matches, standings: plan.standings }
+      : applyRoundPlan(base, plan)
     const rounds = existing ? [firstRound, ...state.rounds.slice(1)] : [firstRound]
     const { rules } = p.ctx
     const startedAt = new Date(startAt).toISOString()
@@ -118,5 +121,5 @@ export const getScheduledRounds = (snapshot: TournamentSnapshot, scheduledStart:
     snapshot.expectedDurationMinutes,
     snapshot.breakBetweenMatchesMinutes,
     scheduledStart,
-    Math.floor(snapshot.players.filter((player) => !player.withdrawn).length / 2),
+    getMatchesPerRound(snapshot),
   )

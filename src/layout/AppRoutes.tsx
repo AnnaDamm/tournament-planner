@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { downloadTournament } from '../tournamentExport'
 import { parseTournamentSnapshot } from '../tournamentSnapshot'
 import { getRoundMatchResult, hasEnteredScore, isUnknownParticipantId } from '../tournament'
+import { getParticipantSide } from '../domain/participants'
 import {
   selectCourtCount,
   selectActivePhaseId,
@@ -76,10 +77,11 @@ export function AppRoutes({
       if (!player) return '—'
 
       const round = rounds[roundIndex]
-      const match = round?.matches.find((item) => item.a === id || item.b === id)
+      const match = round?.matches.find((item) => getParticipantSide(item, id))
       const result = match ? getRoundMatchResult(ctx, round, match) : null
       const isBye = round?.bye === id
-      const won = isBye || (result?.outcome !== 'draw' && result?.winner === id)
+      const won =
+        isBye || Boolean(match && result && result.outcome === getParticipantSide(match, id))
       const nextWins = won ? player.wins + 1 : player.wins
       // A draw is not a win: the number of wins stays, the match still counts as played.
       return result || isBye ? `${player.wins} → ${nextWins}` : String(player.wins)

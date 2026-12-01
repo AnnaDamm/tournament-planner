@@ -8,6 +8,7 @@ import {
 } from '../domain/phases/phaseState'
 import { getPhaseMode } from '../domain/phases/registry'
 import { clampFormat } from '../domain/format'
+import { getAutoDrawnPlayers } from '../domain/teams/draw'
 import {
   assignCourtsToMatches,
   createEvaluationContext,
@@ -26,6 +27,7 @@ import {
   roundSettingsChanged,
   roundStarted,
   roundUnknownParticipantsFilled,
+  teamsDrawn,
 } from '../tournamentSlice'
 import type { RootState } from '../store'
 import type { Match, MatchFormat, Round } from '../tournamentTypes'
@@ -35,7 +37,7 @@ import type { TournamentCommand } from './types'
 type State = RootState['tournament']
 
 /** Lets phases resolve dependent matches (no-op for Swiss), then starts rounds that became ready. */
-const finishRoundChange = (
+export const finishRoundChange = (
   state: State,
   rounds: Round[],
   courtCount = state.courtCount,
@@ -207,6 +209,9 @@ export const fillUnknown =
 export const reroll =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
+    // "Draw once" teams are drawn when the first round is planned.
+    const drawn = getAutoDrawnPlayers(getState().tournament)
+    if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
     const state = getState().tournament
     dispatch(roundRerolled(finishRoundChange(state, rerollRoundInSnapshot(state, number))))
   }

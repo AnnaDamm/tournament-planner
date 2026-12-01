@@ -9,6 +9,7 @@ import type {
   PhaseTransition,
   Round,
   RoundStanding,
+  TeamSettings,
 } from '../types'
 
 export type PhaseCapabilities = {
@@ -34,12 +35,16 @@ export type PhaseContext<C> = {
   entrants: Participant[] // seed order, incl. withdrawn (filtered inside, as before)
   rounds: Round[] // this phase's rounds, ordered
   ctx: EvaluationContext
+  /** Team settings when the participants are teams (a mode may plan per-round teams). */
+  teams?: TeamSettings
 }
 
 export type RoundPlan = {
   bye: ParticipantId | null
   matches: Match[]
   standings?: RoundStanding[]
+  /** Teams drawn every round: the people sitting out when the number of teams is odd. */
+  rest?: ParticipantId[]
 }
 
 export type Placement = {

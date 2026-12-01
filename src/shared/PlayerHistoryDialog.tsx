@@ -16,6 +16,7 @@ import {
   getRunningMatchIdsByRound,
   isRoundByeCounted,
 } from '../tournament'
+import { getParticipantSide } from '../domain/participants'
 import type { Participant, Round } from '../tournamentTypes'
 
 type Props = {
@@ -28,9 +29,19 @@ type Props = {
   onClose: () => void
 }
 
+/** The opponent side: a drawn lineup ("Anna & Ben") or the participant. */
+const getOpponentName = (
+  match: Round['matches'][number],
+  side: 'a' | 'b',
+  name: (id: string) => string,
+) => {
+  const lineup = side === 'a' ? match.lineupA : match.lineupB
+  return lineup?.length ? lineup.map(name).join(' & ') : name(side === 'a' ? match.a : match.b)
+}
+
 const getPlayerScores = (playerId: string, match: Round['matches'][number]) =>
   getMatchSets(match).map((set) =>
-    match.a === playerId
+    getParticipantSide(match, playerId) === 'a'
       ? { own: set.a || '–', opponent: set.b || '–' }
       : { own: set.b || '–', opponent: set.a || '–' },
   )
@@ -53,7 +64,7 @@ const getResultGames = (
   match: Round['matches'][number],
   result: { gamesA: number; gamesB: number },
 ) =>
-  match.a === playerId
+  getParticipantSide(match, playerId) === 'a'
     ? { own: result.gamesA, opponent: result.gamesB }
     : { own: result.gamesB, opponent: result.gamesA }
 
@@ -115,7 +126,7 @@ export function PlayerHistoryDialog({
     ? rounds.flatMap((round, roundIndex) =>
         (isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
           round.bye === player.id) ||
-        round.matches.some((match) => match.a === player.id || match.b === player.id)
+        round.matches.some((match) => getParticipantSide(match, player.id))
           ? [roundIndex]
           : [],
       )
@@ -125,12 +136,11 @@ export function PlayerHistoryDialog({
     : -1
   const entries = player
     ? rounds.flatMap((round, roundIndex) => {
-        const match = round.matches.find(
-          (candidate) => candidate.a === player.id || candidate.b === player.id,
-        )
+        const match = round.matches.find((candidate) => getParticipantSide(candidate, player.id))
         const result = match ? getRoundMatchResult(ctx, round, match) : null
-        const won = result?.winner === player.id
-        const opponentId = match ? (match.a === player.id ? match.b : match.a) : null
+        const side = match ? getParticipantSide(match, player.id) : null
+        const won = Boolean(side) && result?.outcome === side
+        const opponentName = match ? getOpponentName(match, side === 'a' ? 'b' : 'a', name) : null
         const isBye =
           isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
           round.bye === player.id
@@ -147,7 +157,7 @@ export function PlayerHistoryDialog({
               isWithdrawal || (!isBye && !result)
                 ? '—'
                 : (positionsAfterRounds[roundIndex].get(player.id) ?? '—'),
-            opponent: isBye ? t('bye') : opponentId ? name(opponentId) : '—',
+            opponent: isBye ? t('bye') : (opponentName ?? '—'),
             sets: isBye
               ? getByeHistory(round, ctx).sets
               : !match

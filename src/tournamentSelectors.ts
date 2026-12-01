@@ -12,6 +12,8 @@ import {
   isUnknownParticipantId,
 } from './tournament'
 import { getActivePhase, getStartablePhase } from './domain/phases/phaseState'
+import { getMatchParticipantIds } from './domain/participants'
+import { getMatchesPerRound } from './domain/teams/draw'
 import { getPhaseScope } from './domain/phases/scope'
 import { rankingColumns } from './pages/rankings/columns'
 import { sortStats, type SortValue } from './tournamentStats'
@@ -203,15 +205,26 @@ export const selectScheduledRounds = createSelector(
     selectBreakBetweenMatchesMinutes,
     selectScheduledStart,
     selectPlayers,
+    selectParticipantType,
+    selectTeams,
   ],
-  (rounds, courtCount, durationMinutes, breakMinutes, scheduledStart, players) => {
+  (
+    rounds,
+    courtCount,
+    durationMinutes,
+    breakMinutes,
+    scheduledStart,
+    players,
+    participantType,
+    teams,
+  ) => {
     const scheduledRounds = calculateExpectedMatchStarts(
       rounds,
       courtCount,
       durationMinutes,
       breakMinutes,
       scheduledStart,
-      Math.floor(players.filter((player) => !player.withdrawn).length / 2),
+      getMatchesPerRound({ players, participantType, teams }),
     )
 
     return scheduledRounds.map((scheduledRound, roundIndex) => {
@@ -258,8 +271,7 @@ export const selectNextMatchTargets = createSelector(
     rounds.forEach((round) => {
       round.matches.forEach((match) => {
         if (getRoundMatchResult(ctx, round, match) || runningMatchIds.has(match.id)) return
-        targetsByParticipant.get(match.a)?.push(match.id)
-        targetsByParticipant.get(match.b)?.push(match.id)
+        getMatchParticipantIds(match).forEach((id) => targetsByParticipant.get(id)?.push(match.id))
       })
     })
 
