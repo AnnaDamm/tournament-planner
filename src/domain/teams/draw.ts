@@ -1,4 +1,5 @@
 import { createId } from '../ids'
+import { getPhaseMode } from '../phases/registry'
 import { hasEnteredScore } from '../scoring/games'
 import type { Participant, TournamentSnapshot } from '../types'
 
@@ -71,12 +72,18 @@ export const drawTeams = (
   return [...teams, ...withdrawn]
 }
 
-type DrawState = Pick<TournamentSnapshot, 'participantType' | 'teams' | 'players' | 'rounds'>
+type DrawState = Pick<
+  TournamentSnapshot,
+  'participantType' | 'teams' | 'players' | 'rounds' | 'phases'
+>
 
 /** Drawing or undoing is possible until the first score; later rounds were planned with the old teams. */
-export const canChangeDrawnTeams = (state: Pick<DrawState, 'rounds'>) =>
-  state.rounds.length <= 1 &&
-  !state.rounds.some((round) => round.matches.some((match) => hasEnteredScore(match)))
+export const canChangeDrawnTeams = (state: Pick<DrawState, 'rounds' | 'phases'>) =>
+  !state.rounds.some((round) => round.matches.some((match) => hasEnteredScore(match))) &&
+  (state.rounds.length === 0 ||
+    // One planned Swiss round can be planned again; a built bracket references the teams.
+    (state.rounds.length === 1 &&
+      getPhaseMode(state.phases[0]?.mode)?.capabilities.manualRounds === true))
 
 /**
  * The people of a "draw once" tournament turned into teams, when planning the first round

@@ -30,6 +30,19 @@ export function TeamMembersEditor({ team, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [rows, setRows] = useState<Row[]>(() => createRows(team, teamSize))
   const [focusId, setFocusId] = useState<string | null>(null)
+  // After a removal: the input now at that index (or the one before), otherwise "Add member".
+  const [focusIndexAfterRemoval, setFocusIndexAfterRemoval] = useState<number | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const addRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (focusIndexAfterRemoval === null) return
+    const inputs = listRef.current?.querySelectorAll('input') ?? []
+    const target = inputs[Math.min(focusIndexAfterRemoval, inputs.length - 1)] ?? addRef.current
+    target?.focus()
+    // oxlint-disable-next-line react/set-state-in-effect
+    setFocusIndexAfterRemoval(null)
+  }, [focusIndexAfterRemoval, rows])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -95,7 +108,7 @@ export function TeamMembersEditor({ team, onClose }: Props) {
       <p id="team-members-hint" className={classNames(sharedStyles, styles, 'team-members-hint')}>
         {t('teamsMembersHint')}
       </p>
-      <ul className={classNames(sharedStyles, styles, 'team-members-list')}>
+      <ul ref={listRef} className={classNames(sharedStyles, styles, 'team-members-list')}>
         {rows.map((row, index) => {
           const label = tf('teamsMemberLabel', { number: index + 1 })
           return (
@@ -113,7 +126,10 @@ export function TeamMembersEditor({ team, onClose }: Props) {
               <button
                 className={classNames(sharedStyles, styles, 'icon-btn')}
                 type="button"
-                onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
+                onClick={() => {
+                  setRows((current) => current.filter((item) => item.id !== row.id))
+                  setFocusIndexAfterRemoval(index)
+                }}
                 aria-label={`${t('teamsRemoveMember')}: ${label}`}
                 title={`${t('teamsRemoveMember')}: ${label}`}
               >
@@ -125,6 +141,7 @@ export function TeamMembersEditor({ team, onClose }: Props) {
       </ul>
       <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
         <button
+          ref={addRef}
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
           onClick={add}

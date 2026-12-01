@@ -36,7 +36,7 @@ export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Leftover people',
           text: [
-            'If the number of people does not divide by the team size, the leftover people form one smaller team. If the number of teams is odd in a redrawn round, one team sits out; those who sat out least are chosen first.',
+            'If the number of people does not divide by the team size, the leftover people form one smaller team. If the number of teams is odd in a redrawn round, one team sits out; those who sat out least are chosen first. People sitting out get the same credit as a bye (a win plus the bye credit of the scoring rules, counted once the next round has started) and appear as "Sitting out" in their history.',
           ],
         },
       ],
@@ -51,7 +51,7 @@ export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Teambildung wählen',
           text: [
-            'Stelle den Teilnehmertyp in den Einstellungen auf Teams. Der Bereich Teams bietet dann drei Modi und die Personenzahl pro Team. Der Modus lässt sich ändern, bis die erste Runde gestartet ist.',
+            'Stelle den Teilnehmendentyp in den Einstellungen auf Teams. Der Bereich Teams bietet dann drei Modi und die Personenzahl pro Team. Der Modus lässt sich ändern, bis die erste Runde gestartet ist.',
           ],
           links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
         },
@@ -76,7 +76,7 @@ export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Übrige Personen',
           text: [
-            'Geht die Personenzahl nicht durch die Teamgröße auf, bilden die übrigen Personen ein kleineres Team. Ist die Teamzahl in einer neu gelosten Runde ungerade, setzt ein Team aus; wer bisher am seltensten ausgesetzt hat, kommt zuerst.',
+            'Geht die Personenzahl nicht durch die Teamgröße auf, bilden die übrigen Personen ein kleineres Team. Ist die Teamzahl in einer neu gelosten Runde ungerade, setzt ein Team aus; wer bisher am seltensten ausgesetzt hat, kommt zuerst. Wer aussetzt, erhält dieselbe Gutschrift wie bei einem Freilos (ein Sieg plus Freilos-Gutschrift der Wertungsregeln, gezählt sobald die nächste Runde gestartet ist) und steht in seinem Verlauf als „Pausiert“.',
           ],
         },
       ],

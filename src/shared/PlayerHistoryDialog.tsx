@@ -16,6 +16,7 @@ import {
   getRunningMatchIdsByRound,
   isRoundByeCounted,
 } from '../tournament'
+import { getCountedRest } from '../domain/participants'
 import { getParticipantSide } from '../domain/participants'
 import type { Participant, Round } from '../tournamentTypes'
 
@@ -122,10 +123,15 @@ export function PlayerHistoryDialog({
     () => getRunningMatchIdsByRound(ctx.rules, rounds, defaultCourtCount),
     [ctx.rules, defaultCourtCount, rounds],
   )
+  const getCreditKind = (round: Round, roundIndex: number, playerId: string) => {
+    const next = getNextRoundInPhase(roundIndex)
+    const roundCtx = scopeFor(round.phaseId).ctx
+    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) return 'bye'
+    return getCountedRest(round, next, roundCtx).includes(playerId) ? 'rest' : null
+  }
   const playedRoundIndexes = player
     ? rounds.flatMap((round, roundIndex) =>
-        (isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
-          round.bye === player.id) ||
+        getCreditKind(round, roundIndex, player.id) ||
         round.matches.some((match) => getParticipantSide(match, player.id))
           ? [roundIndex]
           : [],
@@ -141,9 +147,8 @@ export function PlayerHistoryDialog({
         const side = match ? getParticipantSide(match, player.id) : null
         const won = Boolean(side) && result?.outcome === side
         const opponentName = match ? getOpponentName(match, side === 'a' ? 'b' : 'a', name) : null
-        const isBye =
-          isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
-          round.bye === player.id
+        const creditKind = getCreditKind(round, roundIndex, player.id)
+        const isBye = creditKind !== null
         const isWithdrawal = !match && !isBye && roundIndex === withdrawalRoundIndex
         if (!match && !isBye && !isWithdrawal) return []
         const isRunning = match
@@ -157,7 +162,9 @@ export function PlayerHistoryDialog({
               isWithdrawal || (!isBye && !result)
                 ? '—'
                 : (positionsAfterRounds[roundIndex].get(player.id) ?? '—'),
-            opponent: isBye ? t('bye') : (opponentName ?? '—'),
+            opponent: isBye
+              ? t(creditKind === 'rest' ? 'teamsResting' : 'bye')
+              : (opponentName ?? '—'),
             sets: isBye
               ? getByeHistory(round, ctx).sets
               : !match

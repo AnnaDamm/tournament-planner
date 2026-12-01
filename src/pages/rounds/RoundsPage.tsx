@@ -2,7 +2,16 @@ import styles from './RoundsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { ArrowRight, Plus, Trophy } from 'lucide-react'
-import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerComparisonDialog } from './PlayerComparisonDialog'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
@@ -27,16 +36,18 @@ import {
   createRound,
   deleteRound,
   fillUnknown,
+  isRoundUpdateBlocked,
   reroll,
   rerollByeCommand,
   setMatchFormat,
   setRoundFormat,
+  startFirstPhase,
   startNextPhase,
   startRound,
   swapPlayers,
   updateRoundMatch,
 } from '../../tournamentCommands'
-import { useAppDispatch, useAppSelector } from '../../storeHooks'
+import { useAppDispatch, useAppSelector, useAppStore } from '../../storeHooks'
 import {
   selectActivePhaseId,
   selectPhases,
@@ -91,6 +102,11 @@ export const RoundsPage = memo(function RoundsPage({
   readOnly = false,
 }: Props) {
   const dispatch = useAppDispatch()
+  const store = useAppStore()
+  const [notice, setNotice] = useState('')
+  const [matchResetKeys, setMatchResetKeys] = useState<Record<string, number>>({})
+  // Matches whose typed scores were refused: the draft stays until the match loses the focus.
+  const blockedMatchIds = useRef(new Set<string>())
   const [historyPlayerId, setHistoryPlayerId] = useState<string | null>(null)
   const [comparisonSelection, setComparisonSelection] = useState<ComparisonSelection | null>(null)
   const [settingsRoundNumber, setSettingsRoundNumber] = useState<number | null>(null)
@@ -186,9 +202,33 @@ export const RoundsPage = memo(function RoundsPage({
     setComparisonSelection({ playerIds: [firstId, secondId], roundIndex })
   }, [])
   const handleUpdate = useCallback(
-    (roundIndex: number, match: Match) => dispatch(updateRoundMatch(roundIndex, match)),
-    [dispatch],
+    (roundIndex: number, match: Match) => {
+      const state = store.getState().tournament
+      const matches = (state.rounds[roundIndex]?.matches ?? []).map((item) =>
+        item.id === match.id ? match : item,
+      )
+      if (isRoundUpdateBlocked(state, roundIndex, matches)) {
+        // Keep the typed draft, show the reason and do not store anything.
+        blockedMatchIds.current.add(match.id)
+        setNotice(t('eliminationChangeBlocked'))
+        return
+      }
+      if (blockedMatchIds.current.delete(match.id) && blockedMatchIds.current.size === 0) {
+        setNotice('')
+      }
+      dispatch(updateRoundMatch(roundIndex, match))
+    },
+    [dispatch, store],
   )
+  // Leaving a match drops its refused draft: the inputs show the stored result again.
+  const handleMatchBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    const fieldset = (event.target as HTMLElement).closest('fieldset[id^="match-"]')
+    if (!fieldset || fieldset.contains(event.relatedTarget as Node | null)) return
+    const id = fieldset.id.slice('match-'.length)
+    if (!blockedMatchIds.current.delete(id)) return
+    setMatchResetKeys((keys) => ({ ...keys, [id]: (keys[id] ?? 0) + 1 }))
+    if (blockedMatchIds.current.size === 0) setNotice('')
+  }, [])
   const handleSettings = useCallback((number: number) => setSettingsRoundNumber(number), [])
   const handleMatchSettings = useCallback(
     (round: number, match: string) => setSettingsMatch({ round, match }),
@@ -246,6 +286,7 @@ export const RoundsPage = memo(function RoundsPage({
           keyboardMove={keyboardMove}
           onKeyboardSwap={handleKeyboardSwap}
           readOnly={readOnly}
+          matchResetKeys={matchResetKeys}
           headingLevel={phases.length >= 2 ? 3 : 2}
         />
       )),
@@ -271,6 +312,7 @@ export const RoundsPage = memo(function RoundsPage({
       phases,
       readOnly,
       record,
+      matchResetKeys,
       rounds,
       runningMatchIdsByRound,
     ],
@@ -281,11 +323,18 @@ export const RoundsPage = memo(function RoundsPage({
   }
   const items = useMemo(() => {
     if (phases.length < 2) {
-      return renderedRounds.map<ListItem>((node, roundIndex) => ({
+      const SinglePhaseView = phases[0] && phaseViews[phases[0].mode]?.RoundsView
+      const roundItems = renderedRounds.map<ListItem>((node, roundIndex) => ({
         key: String(rounds[roundIndex].number),
         roundIndex,
         node,
       }))
+      if (!SinglePhaseView || rounds.length === 0) return roundItems
+      const viewItem: ListItem = {
+        key: 'phase-view',
+        node: <SinglePhaseView key="phase-view" phaseId={phases[0].id} />,
+      }
+      return [viewItem, ...roundItems]
     }
     return phases.flatMap<ListItem>((phase, phaseIndex) => {
       const phaseRounds = rounds.flatMap((round, roundIndex) =>
@@ -321,20 +370,37 @@ export const RoundsPage = memo(function RoundsPage({
       ]
     })
   }, [phases, renderedRounds, rounds])
+  const startView = phases[0] && phaseViews[phases[0].mode]?.start
+  const canStartFirstPhase =
+    !readOnly &&
+    startView &&
+    rounds.length === 0 &&
+    players.filter((player) => !player.withdrawn).length >= 2
   const itemStart = items.findIndex((item) => item.roundIndex === firstRunningRoundIndex)
   const itemEnd = items.map((item) => item.roundIndex).lastIndexOf(lastRunningRoundIndex)
 
   return (
     <>
       <PageTitle title={t('rounds')} />
+      <output className={classNames(sharedStyles, styles, 'setting-status')} aria-live="polite">
+        {notice}
+      </output>
       {rounds.length === 0 ? (
         <div className={classNames(sharedStyles, styles, 'empty')}>
           <Trophy size={30} aria-hidden="true" />
           <h2>{t('noRounds')}</h2>
-          <p>{t('firstRound')}</p>
+          <p>{startView ? t(startView.helpKey) : t('firstRound')}</p>
+          {canStartFirstPhase && (
+            <button
+              className={classNames(sharedStyles, styles, 'button primary')}
+              onClick={() => dispatch(startFirstPhase())}
+            >
+              <Plus size={16} aria-hidden="true" /> {t(startView.labelKey)}
+            </button>
+          )}
         </div>
       ) : (
-        <div className={classNames(sharedStyles, styles, 'round-list')}>
+        <div className={classNames(sharedStyles, styles, 'round-list')} onBlur={handleMatchBlur}>
           {groupRunningRounds && itemStart >= 0 ? (
             <>
               {items.slice(0, itemStart).map((item) => item.node)}

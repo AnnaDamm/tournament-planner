@@ -9,6 +9,7 @@ import { drawTeams, undoTeamDraw } from '../../tournamentCommands'
 import { useAppDispatch, useAppSelector, useAppStore } from '../../storeHooks'
 import {
   selectParticipantType,
+  selectPhases,
   selectPlayers,
   selectRounds,
   selectTeams,
@@ -22,14 +23,17 @@ export function TeamDrawControls() {
   const teams = useAppSelector(selectTeams)
   const players = useAppSelector(selectPlayers)
   const rounds = useAppSelector(selectRounds)
+  const phases = useAppSelector(selectPhases)
   const [status, setStatus] = useState('')
   if (participantType !== 'teams' || teams.mode !== 'drawOnce') return null
 
   const drawn = hasDrawnTeams(players)
-  const editable = canChangeDrawnTeams({ rounds })
+  const editable = canChangeDrawnTeams({ rounds, phases })
   const enough = players.filter((player) => !player.withdrawn).length >= 2
   const drawLabel = drawn ? t('teamsDrawAgain') : t('teamsDraw')
   const lockedHint = editable ? undefined : t('teamsDrawLocked')
+  // Why a button is disabled (also read by screen readers through aria-describedby).
+  const hint = lockedHint ?? (enough ? undefined : t('teamsDrawNeedsPeople'))
   const countTeams = () =>
     store.getState().tournament.players.filter((p) => p.members?.length).length
 
@@ -39,7 +43,8 @@ export function TeamDrawControls() {
         className={classNames(sharedStyles, styles, 'button ghost')}
         type="button"
         disabled={!editable || !enough}
-        title={lockedHint ?? drawLabel}
+        title={hint ?? drawLabel}
+        aria-describedby={hint ? 'team-draw-hint' : undefined}
         onClick={() => {
           dispatch(drawTeams())
           setStatus(tf('teamsAnnounceDrawn', { count: countTeams() }))
@@ -53,6 +58,7 @@ export function TeamDrawControls() {
           type="button"
           disabled={!editable}
           title={lockedHint ?? t('teamsUndoDraw')}
+          aria-describedby={lockedHint ? 'team-draw-hint' : undefined}
           onClick={() => {
             dispatch(undoTeamDraw())
             setStatus(t('teamsAnnounceUndone'))
@@ -60,6 +66,11 @@ export function TeamDrawControls() {
         >
           <Undo2 size={16} aria-hidden="true" /> {t('teamsUndoDraw')}
         </button>
+      )}
+      {hint && (
+        <small id="team-draw-hint" className={classNames(sharedStyles, styles, 'setting-status')}>
+          {hint}
+        </small>
       )}
       <output className={classNames(sharedStyles, styles, 'sr-only')}>{status}</output>
     </>

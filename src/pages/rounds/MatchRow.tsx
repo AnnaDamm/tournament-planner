@@ -11,6 +11,7 @@ import { hasEnteredScore, isUnknownParticipantId } from '../../tournament'
 import { GameWinnerEntry } from './GameWinnerEntry'
 import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
+import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
 
 type Props = {
@@ -35,6 +36,8 @@ type Props = {
   setCount: number
   isRunning?: boolean
   readOnly?: boolean
+  /** Scores cannot be entered yet (a side of a knockout match is still unknown). */
+  scoresLocked?: boolean
 }
 
 /** Drops the games after the deciding one; without a result, only the empty trailing games. */
@@ -80,6 +83,7 @@ export const MatchRow = memo(function MatchRow({
   setCount,
   isRunning = false,
   readOnly = false,
+  scoresLocked = false,
 }: Props) {
   const initialSets = useMemo<SetScore[]>(
     () => (match.sets?.length ? match.sets : [{ a: match.scoreA ?? '', b: match.scoreB ?? '' }]),
@@ -94,6 +98,7 @@ export const MatchRow = memo(function MatchRow({
     draftSetsRef.current = initialSets
   }, [initialSets])
   const matchResult = rules.getResult(match, format)
+  const entryLocked = readOnly || scoresLocked
   const canReorder = canSwap && !readOnly && !hasEnteredScore(match)
   const canEditFormat = !readOnly && !hasEnteredScore(match)
   const matchLabel = (id: string) => matchLabels.get(id) ?? id
@@ -285,16 +290,14 @@ export const MatchRow = memo(function MatchRow({
           </button>
         )}
         <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <button
-            type="button"
-            className={classNames(sharedStyles, styles, 'match-player-name')}
-            title={`${t('history')}: ${nameA}`}
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            onClick={() => onPlayerClick(match.a)}
-          >
-            {nameA}
-          </button>
+          <SideNameButtons
+            id={match.a}
+            label={nameA}
+            lineup={match.lineupA}
+            name={name}
+            keyboardMoveActive={keyboardMoveActive}
+            onPlayerClick={onPlayerClick}
+          />
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordA}</small>
         </span>
       </span>
@@ -377,16 +380,14 @@ export const MatchRow = memo(function MatchRow({
           </button>
         )}
         <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <button
-            type="button"
-            className={classNames(sharedStyles, styles, 'match-player-name')}
-            title={`${t('history')}: ${nameB}`}
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            onClick={() => onPlayerClick(match.b)}
-          >
-            {nameB}
-          </button>
+          <SideNameButtons
+            id={match.b}
+            label={nameB}
+            lineup={match.lineupB}
+            name={name}
+            keyboardMoveActive={keyboardMoveActive}
+            onPlayerClick={onPlayerClick}
+          />
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
         </span>
       </span>
@@ -394,13 +395,13 @@ export const MatchRow = memo(function MatchRow({
         <OutcomeEntry
           outcome={match.outcome}
           allowsDraw={rules.allowsDraw(format)}
-          readOnly={readOnly}
+          readOnly={entryLocked}
           playerA={nameA}
           playerB={nameB}
           onChange={setOutcome}
           keyboardMoveActive={keyboardMoveActive}
         />
-      ) : rules.id === 'gamesOnly' && !readOnly ? (
+      ) : rules.id === 'gamesOnly' && !entryLocked ? (
         <GameWinnerEntry
           draftGames={draftSets}
           visibleGameCount={visibleSetCount}
@@ -416,7 +417,7 @@ export const MatchRow = memo(function MatchRow({
           draftSets={draftSets}
           visibleSetCount={visibleSetCount}
           setCount={setCount}
-          readOnly={readOnly}
+          readOnly={entryLocked}
           playerA={nameA}
           playerB={nameB}
           gameErrors={gameErrors}

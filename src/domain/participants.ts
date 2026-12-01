@@ -28,6 +28,16 @@ export const hasValidBye = (round: Round) =>
 export const isByeCounted = (round: Round, nextRound?: Round) =>
   Boolean(nextRound?.startedAt && hasValidBye(round))
 
+/** The people sitting out of a round with drawn teams count like a bye, under the same rules. */
+export const getCountedRest = (
+  round: Round,
+  nextRound: Round | undefined,
+  ctx: Pick<EvaluationContext, 'countedByeRound'>,
+): ParticipantId[] =>
+  round.rest?.length && (nextRound?.startedAt || ctx.countedByeRound === round.number)
+    ? round.rest
+    : []
+
 /** isByeCounted, also counting the bye of the last round of a phase whose successor started. */
 export const isRoundByeCounted = (
   round: Round,

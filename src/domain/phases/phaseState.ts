@@ -79,6 +79,16 @@ export const applyPhaseResolution = <T extends PhaseSnapshot>(snapshot: T): T =>
   return rounds === snapshot.rounds ? snapshot : { ...snapshot, rounds }
 }
 
+/** The matches whose scores conflict with the resolution of their phase. */
+export const getResolutionConflicts = (snapshot: PhaseSnapshot): Set<string> =>
+  new Set(
+    snapshot.phases.flatMap((phase) => {
+      const mode = getPhaseMode(phase.mode)
+      const p = mode?.getResolveConflicts && buildPhaseContext(snapshot, phase.id)
+      return p ? mode.getResolveConflicts!(p) : []
+    }),
+  )
+
 /** The phase after the active one when it can be started now: the active phase is complete. */
 const getNextPhaseToStart = (snapshot: PhaseSnapshot) => {
   const active = getActivePhase(snapshot)
@@ -109,6 +119,21 @@ export const startNextPhase = <T extends PhaseSnapshot>(snapshot: T): T => {
   const firstRoundNumber = Math.max(0, ...snapshot.rounds.map((round) => round.number)) + 1
   const created = mode.initPhase(buildPhaseContext(started, next.id)!, firstRoundNumber)
   return applyPhaseResolution({ ...started, rounds: [...snapshot.rounds, ...created] })
+}
+
+/**
+ * Creates the rounds of the first phase for modes that plan everything up front (brackets).
+ * Returns the snapshot unchanged when the tournament has rounds already or the mode plans
+ * its rounds one by one (Swiss).
+ */
+export const startFirstPhase = <T extends PhaseSnapshot>(snapshot: T): T => {
+  const first = snapshot.phases[0]
+  const mode = first && getPhaseMode(first.mode)
+  if (!first || !mode || mode.capabilities.manualRounds || snapshot.rounds.length > 0) {
+    return snapshot
+  }
+  const created = mode.initPhase(buildPhaseContext(snapshot, first.id)!, 1)
+  return created.length === 0 ? snapshot : applyPhaseResolution({ ...snapshot, rounds: created })
 }
 
 const findRound = (snapshot: PhaseSnapshot, number: number) =>

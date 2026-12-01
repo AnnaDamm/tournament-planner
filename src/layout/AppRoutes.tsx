@@ -79,7 +79,7 @@ export function AppRoutes({
       const round = rounds[roundIndex]
       const match = round?.matches.find((item) => getParticipantSide(item, id))
       const result = match ? getRoundMatchResult(ctx, round, match) : null
-      const isBye = round?.bye === id
+      const isBye = round?.bye === id || Boolean(round?.rest?.includes(id))
       const won =
         isBye || Boolean(match && result && result.outcome === getParticipantSide(match, id))
       const nextWins = won ? player.wins + 1 : player.wins

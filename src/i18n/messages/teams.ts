@@ -31,6 +31,11 @@ export const teamsEn = {
   teamsRemoveMember: 'Remove member',
   teamsAddMember: 'Add member',
   teamsResting: 'Sitting out',
+  teamsDrawEachRoundStartedNeedsSwiss:
+    'The tournament has started with new teams every round, so all phases must stay Swiss. Other phase modes are not saved.',
+  teamsDissolveWarning:
+    'Existing teams are dissolved into their members when you save; every member becomes a person who is ranked individually.',
+  teamsDrawNeedsPeople: 'Enter at least 2 people first.',
 } as const
 
 export const teamsDe: { [Key in keyof typeof teamsEn]: string } = {
@@ -66,4 +71,9 @@ export const teamsDe: { [Key in keyof typeof teamsEn]: string } = {
   teamsRemoveMember: 'Mitglied entfernen',
   teamsAddMember: 'Mitglied hinzufügen',
   teamsResting: 'Pausiert',
+  teamsDrawEachRoundStartedNeedsSwiss:
+    'Das Turnier wurde mit neuen Teams in jeder Runde gestartet, daher müssen alle Phasen Schweizer System bleiben. Andere Phasenmodi werden nicht gespeichert.',
+  teamsDissolveWarning:
+    'Bestehende Teams werden beim Speichern in ihre Mitglieder aufgelöst; jedes Mitglied wird als Person einzeln gewertet.',
+  teamsDrawNeedsPeople: 'Trage zuerst mindestens 2 Personen ein.',
 }

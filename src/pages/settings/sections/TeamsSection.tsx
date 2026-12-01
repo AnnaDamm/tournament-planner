@@ -4,6 +4,9 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { NumberField } from '../../../shared/form/NumberField'
+import { useAppSelector } from '../../../storeHooks'
+import { selectPlayers } from '../../../tournamentSelectors'
+import { hasDrawnTeams } from '../../../domain/teams/draw'
 import { canRedrawEachRound, MAX_TEAM_SIZE, MIN_TEAM_SIZE } from '../../../domain/teams/settings'
 import type { TeamSettings } from '../../../domain/types'
 import type { SettingsSectionProps } from './types'
@@ -15,6 +18,7 @@ const helpKeys = {
 } as const
 
 export function TeamsSection({ draft, setDraft, started }: SettingsSectionProps) {
+  const hasTeams = hasDrawnTeams(useAppSelector(selectPlayers))
   if (draft.participantType !== 'teams') return null
   const { mode, teamSize } = draft.teams
   const redrawAllowed = canRedrawEachRound(draft.phases)
@@ -51,7 +55,12 @@ export function TeamsSection({ draft, setDraft, started }: SettingsSectionProps)
           className={classNames(sharedStyles, settingsStyles, 'setting-status error')}
           role="alert"
         >
-          {t('teamsDrawEachRoundNeedsSwiss')}
+          {t(started ? 'teamsDrawEachRoundStartedNeedsSwiss' : 'teamsDrawEachRoundNeedsSwiss')}
+        </p>
+      )}
+      {mode === 'drawEachRound' && !started && hasTeams && (
+        <p className={classNames(sharedStyles, settingsStyles, 'setting-status')}>
+          {t('teamsDissolveWarning')}
         </p>
       )}
       {!redrawAllowed && mode !== 'drawEachRound' && (

@@ -1,4 +1,9 @@
-import { applyRoundPlan, buildPhaseContext, getActivePhase } from '../domain/phases/phaseState'
+import {
+  applyRoundPlan,
+  buildPhaseContext,
+  getActivePhase,
+  startFirstPhase,
+} from '../domain/phases/phaseState'
 import { getAutoDrawnPlayers, getMatchesPerRound } from '../domain/teams/draw'
 import { getPhaseMode } from '../domain/phases/registry'
 import {
@@ -42,7 +47,7 @@ export const importTournamentSnapshot =
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
   (dispatch, getState) => {
-    // "Draw once" teams are drawn when the first round starts.
+    // "Draw once" teams are drawn before the first round or a bracket is built.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
     const state = getState().tournament
@@ -52,11 +57,13 @@ export const startScheduledRound =
     )
       return
 
-    const phase = getActivePhase(state)
+    // A bracket is created completely when the tournament starts.
+    const bracket = startFirstPhase(state)
+    const phase = getActivePhase(bracket)
     const mode = getPhaseMode(phase.mode)
-    const p = buildPhaseContext(state, phase.id)
+    const p = buildPhaseContext(bracket, phase.id)
     if (!mode || !p) return
-    const existing = state.rounds[0]
+    const existing = bracket.rounds[0]
     const base: Round = existing ?? {
       number: 1,
       phaseId: phase.id,
@@ -66,13 +73,14 @@ export const startScheduledRound =
       matches: [],
     }
     const plan = mode.planRound(p, base)
+    // A round that has matches keeps them with its bye and people sitting out; only the
+    // standings come from the new plan.
     const firstRound: Round = existing
-      ? {
-          ...applyRoundPlan(existing, plan),
-          matches: existing.matches.length ? existing.matches : plan.matches,
-        }
+      ? existing.matches.length
+        ? { ...existing, standings: plan.standings }
+        : applyRoundPlan(existing, plan)
       : applyRoundPlan(base, plan)
-    const rounds = existing ? [firstRound, ...state.rounds.slice(1)] : [firstRound]
+    const rounds = existing ? [firstRound, ...bracket.rounds.slice(1)] : [firstRound]
     const { rules } = p.ctx
     const startedAt = new Date(startAt).toISOString()
     dispatch(

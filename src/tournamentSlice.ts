@@ -12,6 +12,7 @@ import { createEmptyTournamentSnapshot } from './domain/snapshot'
 export type SettingsSavedPayload = {
   settings: TournamentSettings
   rounds: Round[]
+  players?: Participant[]
 }
 
 export type NextPhaseStartedPayload = {
@@ -48,6 +49,7 @@ const tournamentSlice = createSlice({
     settingsSaved: (state, action: PayloadAction<SettingsSavedPayload>) => {
       Object.assign(state, action.payload.settings)
       state.rounds = action.payload.rounds
+      if (action.payload.players) state.players = action.payload.players
     },
     participantsAdded: (state, action: PayloadAction<Participant[]>) => {
       state.players = [...state.players, ...action.payload]
@@ -108,6 +110,9 @@ const tournamentSlice = createSlice({
       state.phases = action.payload.phases
       state.rounds = action.payload.rounds
     },
+    firstPhaseStarted: (state, action: PayloadAction<Round[]>) => {
+      state.rounds = action.payload
+    },
     tournamentCleared: (state) => {
       state.players = []
       state.rounds = []
@@ -146,6 +151,7 @@ export const {
   roundByeRerolled,
   roundPlayersSwapped,
   nextPhaseStarted,
+  firstPhaseStarted,
   tournamentCleared,
   scheduledRoundStarted,
   predictedStartsUpdated,

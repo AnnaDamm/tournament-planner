@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createEmptyTournamentSnapshot } from '../snapshot'
 import { mulberry32 } from '../../test/seededRandom'
 import type { Participant } from '../types'
 import {
@@ -113,6 +114,7 @@ describe('auto draw and settings', () => {
     teams: { mode, teamSize: 2 },
     players: people(4),
     rounds: [],
+    phases: createEmptyTournamentSnapshot().phases,
   })
 
   it('draws on the first plan only for draw-once tournaments that are not drawn yet', () => {
