@@ -42,7 +42,7 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
           : unknownParticipantId(round.number, matchIndex * 2 + sideIndex)
         if (match[side] === wanted) return
         if (hasEnteredScore(match)) {
-          conflicts.add(match.id)
+          conflicts.add(`${match.id}:${side}`)
           return
         }
         // The court and the start belong to the old pairing.
@@ -54,7 +54,7 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
         (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b)) &&
         hasEnteredScore(match)
       ) {
-        conflicts.add(match.id)
+        conflicts.add(`${match.id}:unknown`)
       }
       return match
     })
@@ -69,8 +69,9 @@ export const resolveBracketRounds = (rules: ScoringRules, rounds: Round[]): Roun
   resolve(rules, rounds).rounds
 
 /**
- * The matches that are in conflict: they have scores although a side is not known, or a result
- * would change a participant of a match that already has scores.
+ * The conflicts, one key per match and side ("id:a", "id:b") or "id:unknown": a match has scores
+ * although a side is not known, or a result would change a participant of a match that already
+ * has scores. Per side, so a second conflicting change to the other side of a match is caught.
  */
 export const getResolveConflicts = (rules: ScoringRules, rounds: Round[]): string[] => [
   ...resolve(rules, rounds).conflicts,

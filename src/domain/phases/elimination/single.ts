@@ -1,4 +1,5 @@
 import { clampFormat, withoutDraws } from '../../format'
+import { getSport } from '../../sports/registry'
 import type { Participant, ParticipantId, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
@@ -10,7 +11,11 @@ type Elimination = PhaseContext<EliminationConfig>
 
 /** The format of a round counted from the end: the phase format with the configured override. */
 const getFormatFor = (p: Elimination) => {
-  const base = clampFormat(p.phase.format ?? p.ctx.scoring.format)
+  // Missing fields (for example the start score of darts) come from the sport's defaults.
+  const base = clampFormat(
+    p.phase.format ?? p.ctx.scoring.format,
+    getSport(p.ctx.scoring.sport).defaults.format,
+  )
   // Knockout matches need a winner: no draws, no fixed number of games.
   return (roundFromEnd: number) =>
     withoutDraws(
