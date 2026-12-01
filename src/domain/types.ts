@@ -75,6 +75,7 @@ export type Round = {
   courtCount?: number
   matches: Match[]
   standings?: RoundStanding[]
+  notNeeded?: boolean // doubleElimination: the grand final reset is decided to be not played
 }
 
 export type PhaseModeId =

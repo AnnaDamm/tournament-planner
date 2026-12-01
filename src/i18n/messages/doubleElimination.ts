@@ -7,6 +7,14 @@ export const doubleEliminationEn = {
   doubleEliminationLosersFinal: 'Losers bracket final',
   doubleEliminationGrandFinal: 'Grand final',
   doubleEliminationGrandFinalReset: 'Grand final reset',
+  doubleEliminationGrandFinalResetNotNeeded: 'Grand final reset – not needed',
+  doubleEliminationRound: 'Round {round}',
+  doubleEliminationResetNotNeededNote:
+    'The reset match is not needed: the winners bracket champion won the grand final.',
+  doubleEliminationResetNotNeeded:
+    'The grand final was decided without a reset: this match is not played.',
+  doubleEliminationFormatsHelp:
+    'Give the grand final or the finals of the winners and losers bracket their own value for "{term}". All other rounds use the format of the phase.',
   doubleEliminationWinnersBracket: 'Winners bracket',
   doubleEliminationLosersBracket: 'Losers bracket',
   doubleEliminationFinals: 'Grand final',
@@ -26,6 +34,14 @@ export const doubleEliminationDe: { [Key in keyof typeof doubleEliminationEn]: s
   doubleEliminationLosersFinal: 'Finale des Verliererbaums',
   doubleEliminationGrandFinal: 'Großes Finale',
   doubleEliminationGrandFinalReset: 'Großes Finale, Rückspiel',
+  doubleEliminationGrandFinalResetNotNeeded: 'Großes Finale, Rückspiel – nicht nötig',
+  doubleEliminationRound: 'Runde {round}',
+  doubleEliminationResetNotNeededNote:
+    'Das Rückspiel ist nicht nötig: Der Sieger des Gewinnerbaums hat das Große Finale gewonnen.',
+  doubleEliminationResetNotNeeded:
+    'Das Große Finale wurde ohne Rückspiel entschieden: Diese Begegnung wird nicht gespielt.',
+  doubleEliminationFormatsHelp:
+    'Das Große Finale oder die Finals von Gewinner- und Verliererbaum erhalten einen eigenen Wert für „{term}“. Alle anderen Runden nutzen das Format der Phase.',
   doubleEliminationWinnersBracket: 'Gewinnerbaum',
   doubleEliminationLosersBracket: 'Verliererbaum',
   doubleEliminationFinals: 'Großes Finale',

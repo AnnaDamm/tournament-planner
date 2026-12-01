@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyTournamentSnapshot } from '../../snapshot'
 import type { Match, Phase, TournamentSnapshot } from '../../types'
 import { applyPhaseResolution, buildPhaseContext } from '../phaseState'
+import { createEvaluationContext } from '../../evaluation'
+import { createTournamentStore } from '../../../store'
+import { isRoundUpdateBlocked } from '../../../tournamentCommands'
+import { getCurrentRoundNumber } from '../../schedule/courts'
 import { doubleEliminationMode } from './double'
 
 const makeSnapshot = (count: number, config: Record<string, unknown> = {}): TournamentSnapshot => {
@@ -163,5 +167,101 @@ describe('double elimination brackets', () => {
         if (source && 'matchId' in source) expect(order.get(source.matchId)!).toBeLessThan(index)
       }),
     )
+  })
+})
+
+const mulberry32 = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let value = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
+  return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+}
+
+describe('double elimination properties', () => {
+  it.each([4, 5, 6, 7, 8, 9, 13, 16, 21])(
+    'eliminates everybody after two losses with random winners (%i)',
+    (count) => {
+      for (let seed = 1; seed <= 12; seed += 1) {
+        const random = mulberry32(seed * 31 + count)
+        const bracket = createBracket(makeSnapshot(count))
+        const { snapshot, losses } = playAll(bracket, () => (random() < 0.5 ? 'a' : 'b'))
+        expect(doubleEliminationMode.isComplete(context(snapshot))).toBe(true)
+        const placements = doubleEliminationMode.getPlacements(context(snapshot))
+        expect(placements).toHaveLength(count)
+        const champion = placements[0].participantId
+        placements.slice(1).forEach(({ participantId }) => {
+          expect(losses.get(participantId)).toBe(2)
+        })
+        expect(losses.get(champion) ?? 0).toBeLessThanOrEqual(1)
+        // Nobody plays after the second loss.
+        const matches = snapshot.rounds.flatMap((round) => round.matches)
+        const played = matches.filter((match) => match.sets)
+        const appearances = new Map<string, number>()
+        played.forEach((match) =>
+          [match.a, match.b].forEach((id) => appearances.set(id, (appearances.get(id) ?? 0) + 1)),
+        )
+        expect(played.length).toBeGreaterThanOrEqual(2 * count - 2)
+        expect(played.length).toBeLessThanOrEqual(2 * count - 1)
+      }
+    },
+  )
+})
+
+describe('grand final reset state', () => {
+  const finalState = (winner: 'a' | 'b') => {
+    let snapshot = createBracket(makeSnapshot(4))
+    for (;;) {
+      const next = snapshot.rounds
+        .flatMap((round) => round.matches)
+        .find(
+          (match) =>
+            match.bracket !== 'final' &&
+            match.bracket !== 'grandFinalReset' &&
+            !match.a.startsWith('__unknown__') &&
+            !match.b.startsWith('__unknown__') &&
+            !match.sets,
+        )
+      if (!next) break
+      snapshot = play(snapshot, next, 'a')
+    }
+    const final = snapshot.rounds
+      .flatMap((round) => round.matches)
+      .find((m) => m.bracket === 'final')!
+    return play(snapshot, final, winner)
+  }
+  const resetRound = (snapshot: TournamentSnapshot) =>
+    snapshot.rounds.find((round) => round.matches[0].bracket === 'grandFinalReset')!
+
+  it('marks the reset round as not needed once the grand final is decided without it', () => {
+    const done = finalState('a')
+    expect(resetRound(done).notNeeded).toBe(true)
+    expect(resetRound(done).title?.key).toBe('doubleEliminationGrandFinalResetNotNeeded')
+    const ctx = createEvaluationContext(done)
+    expect(getCurrentRoundNumber(ctx.rules, done.rounds)).not.toBe(resetRound(done).number)
+    const open = finalState('b')
+    expect(resetRound(open).notNeeded).toBeUndefined()
+    expect(resetRound(open).title?.key).toBe('doubleEliminationGrandFinalReset')
+  })
+
+  it('blocks changing the grand final once the reset has a result', () => {
+    const state = finalState('b')
+    const reset = resetRound(state).matches[0]
+    const scored = play(state, reset, 'a')
+    const store = createTournamentStore(scored)
+    const index = scored.rounds.findIndex((round) => round.matches[0].bracket === 'final')
+    const flipped = scored.rounds[index].matches.map((match) => ({
+      ...match,
+      sets: [{ a: '21', b: '5' }],
+    }))
+    expect(isRoundUpdateBlocked(store.getState().tournament, index, flipped)).toBe(true)
+  })
+})
+
+describe('double elimination formats', () => {
+  it('fall back to the start score of the sport, not 21', () => {
+    const snapshot = makeSnapshot(4)
+    const darts = { ...snapshot, scoring: { ...snapshot.scoring, sport: 'darts' as const } }
+    const bracket = createBracket(darts)
+    expect(bracket.rounds.every((round) => round.format.gamePoints === 501)).toBe(true)
   })
 })

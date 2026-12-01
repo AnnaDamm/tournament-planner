@@ -76,7 +76,7 @@ export function DoubleEliminationConfigEditor({ config, onChange, disabled }: Pr
           <legend>
             <b>{t('eliminationFormats')}</b>
           </legend>
-          <small>{tf('eliminationFormatsHelp', { term: term('winningGames') })}</small>
+          <small>{tf('doubleEliminationFormatsHelp', { term: term('winningGames') })}</small>
           {formatRounds.map((roundKey, index) => (
             <RoundFormatField
               key={roundKey}

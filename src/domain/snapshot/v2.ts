@@ -175,6 +175,7 @@ const parseRound = (
     ...(raw.bye === null || typeof raw.bye === 'string' ? { bye: raw.bye as string | null } : {}),
     format,
     ...(isFiniteNumber(raw.courtCount) ? { courtCount: raw.courtCount } : {}),
+    ...(raw.notNeeded === true ? { notNeeded: true } : {}),
     matches: raw.matches,
     ...(Array.isArray(raw.standings) ? { standings: raw.standings as Round['standings'] } : {}),
   }

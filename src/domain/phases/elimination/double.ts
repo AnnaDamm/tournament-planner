@@ -1,4 +1,5 @@
 import { clampFormat, withoutDraws } from '../../format'
+import { getSport } from '../../sports/registry'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
 import { hasEnteredScore } from '../../scoring/games'
 import type { ScoringRules } from '../../scoring/types'
@@ -42,6 +43,16 @@ export const parseDoubleEliminationConfig = (raw: unknown): DoubleEliminationCon
 }
 
 type Entry = MatchSource | null
+
+/** The order in which the losers of a winners round meet the losers bracket survivors. */
+const orderDrops = (losers: Entry[], pattern: number): Entry[] => {
+  if (pattern === 0) return [...losers].reverse()
+  if (pattern === 1) {
+    const half = losers.length / 2
+    return [...losers.slice(half), ...losers.slice(0, half)]
+  }
+  return [...losers]
+}
 
 export type DoubleBracketOptions = {
   ids: ParticipantId[]
@@ -148,8 +159,9 @@ export const buildDoubleEliminationRounds = ({
       ).winners
       if (winnersRoundCount === 1) champion = played.losers[0]
     } else {
-      // The losers of this winners round drop in (in reverse order, to delay rematches).
-      const dropped = [...played.losers].reverse()
+      // The losers of this winners round drop in; the order cycles (reversed, halves swapped,
+      // straight) so that the same pairs meet again as late as possible.
+      const dropped = orderDrops(played.losers, (round - 2) % 3)
       survivors = addRound(
         survivors.map((entry, index): [Entry, Entry] => [entry, dropped[index] ?? null]),
         'losers',
@@ -219,7 +231,8 @@ export const buildDoubleEliminationRounds = ({
   }
   const grandFinal = addFinal(grandFinalSources, 'final', 'doubleEliminationGrandFinal')
   if (grandFinalReset) {
-    // Between the same two participants as the grand final; only played if the losers bracket wins.
+    // Between the same two participants as the grand final; only played if the losers bracket
+    // wins. It is the winner of the grand final, so the losers bracket champion is side a.
     addFinal(
       [
         { kind: 'winner', matchId: grandFinal.id },
@@ -258,28 +271,54 @@ const placeholders = (round: Round, match: Match): Match => ({
   startedAt: undefined,
 })
 
+/** The reset round, marked as not needed (or not) and with the matching title. */
+const withResetState = (round: Round, match: Match, notNeeded: boolean): Round => {
+  if (match === round.matches[0] && Boolean(round.notNeeded) === notNeeded) return round
+  const { notNeeded: _previous, ...rest } = round
+  return {
+    ...rest,
+    title: {
+      key: notNeeded
+        ? 'doubleEliminationGrandFinalResetNotNeeded'
+        : 'doubleEliminationGrandFinalReset',
+    },
+    matches: [match],
+    ...(notNeeded ? { notNeeded: true } : {}),
+  }
+}
+
 /**
  * The generic resolution with one exception: the reset match is filled in only when it is needed.
- * Returns the resolved rounds and the matches in conflict.
+ * Once the grand final is decided without it, the reset round is marked as not needed. Returns
+ * the resolved rounds and the conflicts.
  */
 const resolveDouble = (rules: ScoringRules, rounds: Round[]) => {
   const reset = findMatch(rounds, 'grandFinalReset')
-  if (!reset || isGrandFinalResetNeeded(rules, rounds)) {
+  if (!reset) {
     return {
       rounds: resolveBracketRounds(rules, rounds),
       conflicts: getResolveConflicts(rules, rounds),
     }
   }
+  if (isGrandFinalResetNeeded(rules, rounds)) {
+    const resolved = resolveBracketRounds(rules, rounds).map((round) =>
+      round.number === reset.round.number ? withResetState(round, round.matches[0], false) : round,
+    )
+    return { rounds: resolved, conflicts: getResolveConflicts(rules, rounds) }
+  }
   // Not needed: resolve the rest and keep the reset match open.
   const rest = rounds.filter((round) => round !== reset.round)
   const resolved = resolveBracketRounds(rules, rest)
   const conflicts = getResolveConflicts(rules, rest)
+  const grandFinal = findMatch(rounds, 'final')
+  const decided = Boolean(grandFinal && getDecision(rules, grandFinal.round, grandFinal.match))
   let match = reset.match
-  if (hasEnteredScore(match)) conflicts.push(match.id)
+  const scored = hasEnteredScore(match)
+  if (scored) conflicts.push(`${match.id}:reset`)
   else if (!isUnknownParticipantId(match.a) || !isUnknownParticipantId(match.b)) {
     match = placeholders(reset.round, match)
   }
-  const round = match === reset.match ? reset.round : { ...reset.round, matches: [match] }
+  const round = withResetState(reset.round, match, decided && !scored)
   const byNumber = new Map(resolved.map((item) => [item.number, item]))
   return {
     rounds: rounds.map((item) =>
@@ -292,7 +331,11 @@ const resolveDouble = (rules: ScoringRules, rounds: Round[]) => {
 type DoubleElimination = PhaseContext<DoubleEliminationConfig>
 
 const getFormatFor = (p: DoubleElimination) => {
-  const base = clampFormat(p.phase.format ?? p.ctx.scoring.format)
+  // Missing fields (for example the start score of darts) come from the sport's defaults.
+  const base = clampFormat(
+    p.phase.format ?? p.ctx.scoring.format,
+    getSport(p.ctx.scoring.sport).defaults.format,
+  )
   return (roundFromEnd: number) =>
     withoutDraws(
       clampFormat({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }, base),

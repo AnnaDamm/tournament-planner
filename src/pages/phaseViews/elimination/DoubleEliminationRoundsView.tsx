@@ -13,6 +13,25 @@ import { useAppSelector } from '../../../storeHooks'
 import { selectEvaluationContext, selectTournamentSnapshot } from '../../../tournamentSelectors'
 import { BracketMatch } from './BracketMatch'
 
+/** Inside a bracket group the group name is the heading, so rounds only carry their own name. */
+const getShortTitle = (round: Round) => {
+  const title = round.title
+  if (!title) return String(round.number)
+  if (
+    title.key === 'doubleEliminationWinnersRound' ||
+    title.key === 'doubleEliminationLosersRound'
+  ) {
+    return tf('doubleEliminationRound', title.params)
+  }
+  if (
+    title.key === 'doubleEliminationWinnersFinal' ||
+    title.key === 'doubleEliminationLosersFinal'
+  ) {
+    return t('eliminationFinal')
+  }
+  return tf(title.key, title.params)
+}
+
 type Labels = { name: (id: string) => string; matchLabel: (id: string) => string }
 
 /** The double elimination bracket: winners bracket, losers bracket and the grand final. */
@@ -49,7 +68,7 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
     },
     {
       id: 'finals',
-      title: t('doubleEliminationFinals'),
+      title: '',
       rounds: rounds.filter(
         (round) => round.matches[0]?.bracket === 'final' || (isReset(round) && resetNeeded),
       ),
@@ -70,9 +89,14 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
           const groupId = `${headingId}-${group.id}`
           return (
             <div key={group.id}>
-              <SubHeading id={groupId} className={classNames(sharedStyles, styles, 'round-title')}>
-                {group.title}
-              </SubHeading>
+              {group.title && (
+                <SubHeading
+                  id={groupId}
+                  className={classNames(sharedStyles, styles, 'round-title')}
+                >
+                  {group.title}
+                </SubHeading>
+              )}
               <div className={classNames(sharedStyles, styles, 'bracket-rounds')}>
                 {group.rounds.map((round) => {
                   const titleId = `${headingId}-round-${round.number}`
@@ -82,7 +106,7 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
                       className={classNames(sharedStyles, styles, 'bracket-round')}
                     >
                       <div id={titleId} className={classNames(sharedStyles, styles, 'round-title')}>
-                        {round.title ? tf(round.title.key, round.title.params) : round.number}
+                        {getShortTitle(round)}
                       </div>
                       <ol
                         aria-labelledby={titleId}
@@ -109,12 +133,17 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
               )}
               {group.id === 'finals' && hasReset && !resetNeeded && (
                 <p className={classNames(sharedStyles, styles, 'byes')}>
-                  {t('doubleEliminationResetPending')}
+                  {t(
+                    rounds.some((round) => round.notNeeded)
+                      ? 'doubleEliminationResetNotNeededNote'
+                      : 'doubleEliminationResetPending',
+                  )}
                 </p>
               )}
             </div>
           )
         })}
+      <p className={classNames(sharedStyles, styles, 'byes')}>{t('eliminationFixedNote')}</p>
     </section>
   )
 }
