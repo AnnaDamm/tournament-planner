@@ -395,6 +395,7 @@ const en: DocPage[] = [
               'Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.',
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
+              'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
             ],
           },
           {
@@ -962,6 +963,7 @@ const de: DocPage[] = [
               'Schweizer-Variante pro Phase wählbar: beschleunigte (Baker) oder dänische Paarung.',
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
             ],
           },
           {
