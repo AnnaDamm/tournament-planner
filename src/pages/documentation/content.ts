@@ -963,6 +963,7 @@ const de: DocPage[] = [
               'Schweizer-Variante pro Phase wählbar: beschleunigte (Baker) oder dänische Paarung.',
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
+              'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
             ],
           },
           {

@@ -4,7 +4,7 @@ export const placementEn = {
   placementRound: 'Round {number}',
   placementPlaces: 'Places {places}',
   placementBracket: 'Placement bracket',
-  placementByes: 'Walkover into the upper places: {names}',
+  placementByes: 'Walkover (no opponent): {names}',
   placementLastRound: 'Last round',
   placementSecondLastRound: 'Second to last round',
   placementThirdLastRound: 'Third to last round',
@@ -14,7 +14,6 @@ export const placementEn = {
   placementStartLabel: 'Create placement bracket',
   placementStartHelp:
     'Create the placement bracket when all participants are registered. The seeding is fixed afterwards. Every participant plays in every round until the exact place is decided.',
-  placementPlacements: 'Placements of the placement bracket',
 } as const
 
 export const placementDe: { [Key in keyof typeof placementEn]: string } = {
@@ -22,7 +21,7 @@ export const placementDe: { [Key in keyof typeof placementEn]: string } = {
   placementRound: 'Runde {number}',
   placementPlaces: 'Plätze {places}',
   placementBracket: 'Platzierungsturnier',
-  placementByes: 'Freilos in die oberen Plätze: {names}',
+  placementByes: 'Freilos (kein Gegner): {names}',
   placementLastRound: 'Letzte Runde',
   placementSecondLastRound: 'Vorletzte Runde',
   placementThirdLastRound: 'Drittletzte Runde',
@@ -32,5 +31,4 @@ export const placementDe: { [Key in keyof typeof placementEn]: string } = {
   placementStartLabel: 'Platzierungsturnier erstellen',
   placementStartHelp:
     'Erstelle das Platzierungsturnier, sobald alle Teilnehmenden angemeldet sind. Die Setzung steht danach fest. Jede Person spielt in jeder Runde, bis der genaue Platz feststeht.',
-  placementPlacements: 'Platzierungen des Platzierungsturniers',
 }

@@ -21,7 +21,7 @@ export const placementDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Odd numbers and byes',
           text: [
-            'If a group of places has an odd number of participants (for example 12 participants: 6, then 3), the middle entry has no opponent. It wins by walkover and keeps playing for the upper half, which is therefore the larger one (3 players: places 1 to 2 and place 3). A bye is not a match and counts nowhere.',
+            'If a group of places has an odd number of participants (for example 12 participants: 6, then 3), the middle entry has no opponent. It wins by walkover and keeps playing for the upper half, which is therefore the larger one (3 players: places 1 to 2 and place 3). A bye is not a match and counts nowhere. The bracket lists the walkovers per group of places, and the table narrows the places of that participant right away (with 5 participants the walkover seed is placed 1 to 3).',
           ],
         },
         {
@@ -56,7 +56,7 @@ export const placementDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Ungerade Zahlen und Freilose',
           text: [
-            'Hat eine Platzgruppe eine ungerade Zahl von Teilnehmenden (zum Beispiel bei 12 Teilnehmenden: 6, dann 3), hat der mittlere Eintrag keinen Gegner. Er gewinnt kampflos und spielt weiter um die obere Hälfte, die deshalb die größere ist (3 Personen: Plätze 1 bis 2 und Platz 3). Ein Freilos ist kein Spiel und wird nirgends gezählt.',
+            'Hat eine Platzgruppe eine ungerade Zahl von Teilnehmenden (zum Beispiel bei 12 Teilnehmenden: 6, dann 3), hat der mittlere Eintrag keinen Gegner. Er gewinnt kampflos und spielt weiter um die obere Hälfte, die deshalb die größere ist (3 Personen: Plätze 1 bis 2 und Platz 3). Ein Freilos ist kein Spiel und wird nirgends gezählt. Der Turnierbaum nennt die Freilose pro Platzgruppe, und die Tabelle grenzt die Plätze dieser Person sofort ein (bei 5 Teilnehmenden hat das Freilos Platz 1 bis 3).',
           ],
         },
         {

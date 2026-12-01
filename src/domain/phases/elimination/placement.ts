@@ -1,10 +1,10 @@
-import { clampFormat, withoutDraws } from '../../format'
 import { unknownParticipantId } from '../../ids'
 import type { Match, MatchSource, Participant, ParticipantId, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
 import { defaultEliminationConfig, parseEliminationConfig, type EliminationConfig } from './config'
 import { seedEntrants } from './seeding'
+import { getBracketFormatFor, getBracketSeededIds } from './shared'
 
 type PlacementPhase = PhaseContext<EliminationConfig>
 
@@ -109,38 +109,22 @@ export const buildPlacementRounds = ({
   return rounds
 }
 
-const getFormatFor = (p: PlacementPhase) => {
-  const base = clampFormat(p.phase.format ?? p.ctx.scoring.format)
-  return (roundFromEnd: number) =>
-    withoutDraws(
-      clampFormat({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }, base),
-    )
-}
-
-/** The seeds of the participants of a started bracket, in seed order. */
-const getSeededIds = (rounds: Round[]): ParticipantId[] => {
-  const seeds = new Map<number, ParticipantId>()
-  rounds.forEach((round) =>
-    round.matches.forEach((match) => {
-      if (match.sourceA?.kind === 'seed') seeds.set(match.sourceA.seed, match.a)
-      if (match.sourceB?.kind === 'seed') seeds.set(match.sourceB.seed, match.b)
-    }),
-  )
-  return [...seeds.entries()].sort(([first], [second]) => first - second).map(([, id]) => id)
-}
-
 /**
  * Everybody shares all places until the first match is decided; every match narrows the places of
  * both participants to the upper or the lower half of its places.
  */
 const getPlacements = (p: PlacementPhase): Placement[] => {
-  const seeded = getSeededIds(p.rounds)
+  const seeded = getBracketSeededIds(p.rounds)
   const ranges = new Map<ParticipantId, [number, number]>(
     seeded.map((id) => [id, [1, seeded.length]]),
   )
   p.rounds.forEach((round) =>
     round.matches.forEach((match) => {
       if (!match.places) return
+      // Everybody who is already seated in a match (also after a walkover) plays for its places.
+      ;[match.a, match.b].forEach((id) => {
+        if (ranges.has(id)) ranges.set(id, match.places!)
+      })
       const decision = getDecision(p.ctx.rules, round, match)
       if (!decision) return
       const halves = splitPlaces(match.places)
@@ -181,7 +165,7 @@ export const placementMode: PhaseMode<EliminationConfig> = {
       ),
       phaseId: p.phase.id,
       firstRoundNumber,
-      formatFor: getFormatFor(p),
+      formatFor: getBracketFormatFor(p),
     }),
   planRound: (_p, round) => ({ bye: null, matches: round.matches }),
   resolveRounds: (p) => resolveBracketRounds(p.ctx.rules, p.rounds),
@@ -192,4 +176,56 @@ export const placementMode: PhaseMode<EliminationConfig> = {
       round.matches.every((match) => getDecision(p.ctx.rules, round, match) !== null),
     ),
   getPlacements,
+}
+
+export type Walkover = {
+  /** The round the participant skips. */
+  roundNumber: number
+  /** The places of the group the walkover happens in. */
+  places: [number, number]
+  /** The match in which the participant is seated afterwards, and the side. */
+  match: Match
+  side: 'a' | 'b'
+}
+
+/**
+ * The walkovers of the bracket: an entry that goes from a group straight into the next round
+ * without a match. They are found as the sides of a match that come from a seed or from a match
+ * that is more than one round back.
+ */
+export const getWalkovers = (rounds: Round[]): Walkover[] => {
+  const roundOf = new Map<string, number>()
+  rounds.forEach((round, index) => round.matches.forEach((match) => roundOf.set(match.id, index)))
+  const result: Walkover[] = []
+  rounds.forEach((round, index) =>
+    round.matches.forEach((match) =>
+      (['a', 'b'] as const).forEach((side) => {
+        const source = side === 'a' ? match.sourceA : match.sourceB
+        if (!source || !match.places) return
+        const origin =
+          source.kind === 'seed'
+            ? -1
+            : source.kind === 'winner' || source.kind === 'loser'
+              ? (roundOf.get(source.matchId) ?? index - 1)
+              : index - 1
+        for (let skipped = origin + 1; skipped < index; skipped += 1) {
+          const group = rounds[skipped].matches.find(
+            (item) =>
+              item.places &&
+              item.places[0] <= match.places![0] &&
+              item.places[1] >= match.places![1],
+          )
+          if (group?.places) {
+            result.push({
+              roundNumber: rounds[skipped].number,
+              places: group.places,
+              match,
+              side,
+            })
+          }
+        }
+      }),
+    ),
+  )
+  return result
 }

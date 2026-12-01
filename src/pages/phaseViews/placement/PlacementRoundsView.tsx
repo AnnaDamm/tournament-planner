@@ -3,7 +3,8 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import styles from '../elimination/EliminationBracket.module.css'
 import { t, tf } from '../../../i18n'
-import { getPlacesLabel } from '../../../domain/phases/elimination/placement'
+import { getPlacesLabel, getWalkovers } from '../../../domain/phases/elimination/placement'
+import { getSideLabel } from '../../rounds/sideLabel'
 import { getPhaseRounds } from '../../../domain/phases/phaseState'
 import type { Match } from '../../../domain/types'
 import { useAppSelector } from '../../../storeHooks'
@@ -38,6 +39,7 @@ export function PlacementRoundsView({ phaseId }: { phaseId: string }) {
     }
   }, [snapshot.players, rounds])
   if (rounds.length === 0) return null
+  const walkovers = getWalkovers(rounds)
   const Heading = snapshot.phases.length >= 2 ? 'h3' : 'h2'
   const headingId = `placement-bracket-${phaseId}`
   return (
@@ -55,13 +57,20 @@ export function PlacementRoundsView({ phaseId }: { phaseId: string }) {
               </div>
               {groupByPlaces(round.matches).map((group) => {
                 const groupId = `${titleId}-${group.label}`
+                const names = walkovers
+                  .filter(
+                    (item) =>
+                      item.roundNumber === round.number &&
+                      getPlacesLabel(item.places) === group.label,
+                  )
+                  .map((item) => getSideLabel(item.match, item.side, labels))
                 return (
                   <div key={group.label}>
                     <p id={groupId} className={classNames(sharedStyles, styles, 'byes')}>
                       {tf('placementPlaces', { places: group.label })}
                     </p>
                     <ol
-                      aria-labelledby={groupId}
+                      aria-labelledby={`${titleId} ${groupId}`}
                       className={classNames(sharedStyles, styles, 'matches')}
                     >
                       {group.matches.map((match) => (
@@ -75,6 +84,11 @@ export function PlacementRoundsView({ phaseId }: { phaseId: string }) {
                         />
                       ))}
                     </ol>
+                    {names.length > 0 && (
+                      <p className={classNames(sharedStyles, styles, 'byes')}>
+                        {tf('placementByes', { names: names.join(', ') })}
+                      </p>
+                    )}
                   </div>
                 )
               })}

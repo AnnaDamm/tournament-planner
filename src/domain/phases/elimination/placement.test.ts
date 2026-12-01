@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyTournamentSnapshot } from '../../snapshot'
 import type { Match, Phase, TournamentSnapshot } from '../../types'
 import { applyPhaseResolution, buildPhaseContext } from '../phaseState'
-import { buildPlacementRounds, placementMode, splitPlaces } from './placement'
+import { buildPlacementRounds, getWalkovers, placementMode, splitPlaces } from './placement'
 
 const makeSnapshot = (count: number): TournamentSnapshot => {
   const base = createEmptyTournamentSnapshot()
@@ -151,5 +151,42 @@ describe('placement bracket', () => {
     })
     expect(drawn.rounds[1].matches[0].a).toMatch(/^__unknown__:/)
     expect(placementMode.isComplete(context(drawn))).toBe(false)
+  })
+
+  it('narrows a walkover participant to the places of the next match at once', () => {
+    const find = (count: number) => {
+      const bracket = create(makeSnapshot(count))
+      return { bracket, placements: placementMode.getPlacements(context(bracket)) }
+    }
+    // 5 participants: p3 has a walkover and is seated in the match for places 1-3.
+    const five = find(5)
+    expect(five.placements.find((item) => item.participantId === 'p3')).toMatchObject({
+      place: 1,
+      placeTo: 3,
+    })
+    expect(five.placements.find((item) => item.participantId === 'p1')).toMatchObject({
+      place: 1,
+      placeTo: 5,
+    })
+    // 3 participants: the middle seed passes into the match for places 1-2.
+    const three = find(3)
+    expect(three.placements.find((item) => item.participantId === 'p2')).toMatchObject({
+      place: 1,
+      placeTo: 2,
+    })
+    expect(getWalkovers(three.bracket.rounds)).toEqual([
+      expect.objectContaining({ roundNumber: 1, places: [1, 3] }),
+    ])
+  })
+
+  it('lists one walkover per odd group with 12 participants', () => {
+    const bracket = create(makeSnapshot(12))
+    const walkovers = getWalkovers(bracket.rounds)
+    expect(walkovers.map((item) => [item.roundNumber, item.places.join('-')])).toEqual([
+      [3, '1-3'],
+      [3, '4-6'],
+      [3, '7-9'],
+      [3, '10-12'],
+    ])
   })
 })
