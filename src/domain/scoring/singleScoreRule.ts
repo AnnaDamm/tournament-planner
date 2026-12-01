@@ -10,6 +10,10 @@ export const singleScoreRules: ScoringRules = {
   supportsFixedGames: false,
   allowsDraw: (format) => !format.noDraws,
   isGameComplete: isNumericGame,
+  getGameError: (game, format) =>
+    format.noDraws && isNumericGame(game) && Number(game.a) === Number(game.b)
+      ? { key: 'eliminationNoDraw' }
+      : null,
   getResult: (match, format) => {
     const game = getMatchGames(match).find(isNumericGame)
     if (!game) return null
