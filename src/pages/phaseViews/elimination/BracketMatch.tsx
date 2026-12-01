@@ -21,7 +21,9 @@ export function BracketMatch({ round, match, rules, labels }: Props) {
   const decision = getDecision(rules, round, match)
   const side = (key: 'a' | 'b') => {
     const id = key === 'a' ? match.a : match.b
-    const games = result ? (key === 'a' ? result.gamesA : result.gamesB) : ''
+    // Games or goals are only shown for rules that count them; outcome-only shows the winner.
+    const hasCounts = rules.entry === 'games' || rules.entry === 'single'
+    const games = result && hasCounts ? (key === 'a' ? result.gamesA : result.gamesB) : ''
     const isWinner = decision?.winner === id
     return (
       <span className={classNames(sharedStyles, styles, isWinner ? 'side winner' : 'side')}>

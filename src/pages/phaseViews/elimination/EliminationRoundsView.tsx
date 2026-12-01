@@ -61,6 +61,7 @@ export function EliminationRoundsView({ phaseId }: { phaseId: string }) {
           )
         })}
       </div>
+      <p className={classNames(sharedStyles, styles, 'byes')}>{t('eliminationFixedNote')}</p>
     </section>
   )
 }

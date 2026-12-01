@@ -25,6 +25,9 @@ export const eliminationEn = {
   eliminationPlacements: 'Placements of the knockout phase',
   eliminationPlace: 'Place',
   eliminationParticipant: 'Participant',
+  eliminationNoDraw: 'No draws in knockout: enter the result after extra time or penalties.',
+  eliminationFixedNote:
+    'The bracket is fixed: participants added or withdrawn later are not part of it.',
   eliminationChangeBlocked:
     'This change would alter who plays the next match, which already has a result. Clear the result of the follow-up match first.',
 } as const
@@ -55,6 +58,10 @@ export const eliminationDe: { [Key in keyof typeof eliminationEn]: string } = {
   eliminationPlacements: 'Platzierungen der K.-o.-Phase',
   eliminationPlace: 'Platz',
   eliminationParticipant: 'Teilnehmende',
+  eliminationNoDraw:
+    'Kein Unentschieden im K.-o.-System: Trage das Ergebnis nach Verlängerung oder Elfmeterschießen ein.',
+  eliminationFixedNote:
+    'Der Turnierbaum steht fest: Später hinzugefügte oder zurückgezogene Teilnehmende gehören nicht dazu.',
   eliminationChangeBlocked:
     'Diese Änderung würde ändern, wer das nächste Spiel bestreitet, das bereits ein Ergebnis hat. Leere zuerst das Ergebnis des Folgespiels.',
 }

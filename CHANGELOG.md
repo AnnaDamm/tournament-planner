@@ -11,9 +11,9 @@
 - Choose a sport (volleyball, badminton, football, eSports, snooker, darts) that sets the scoring rules and terminology (sets, goals, maps, frames, legs).
 - Allow draws: football scores, a fixed number of games per match, and win/draw points in the table (with draws and table points columns).
 - Record matches without sets as win, draw or loss.
+- Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
-- Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.
 - Link the footer version to the version history documentation.
 - Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.
 
