@@ -984,7 +984,7 @@ const de: DocPage[] = [
               'Präsentationsansicht: Einzelne Satzergebnisse sind so groß wie die Namen, Spielernamen nutzen die freie Tabellenbreite und helle Tabellenköpfe im Dunkelmodus korrigiert.',
               'Aktionsschaltflächen der Tabellen- und Rundenansicht in Druckansichten ausgeblendet.',
               'Tabelle und Spielhistorie zählen nur noch die Spiele bis einschließlich zum entscheidenden, wenn die Gewinnspiele einer Runde nach der Ergebniseingabe gesenkt werden.',
-              'Dänische Schweizer Phasen bieten „Bye neu berechnen“ nicht mehr an: Das dänische Freilos ist durch seine Regel festgelegt, und das Neuberechnen des Freloses in beschleunigten Phasen rankt jetzt wie die Paarung.',
+              'Dänische Schweizer Phasen bieten „Bye neu berechnen“ nicht mehr an: Das dänische Freilos ist durch seine Regel festgelegt, und das Neuberechnen des Freiloses in beschleunigten Phasen nutzt jetzt dieselbe Rangfolge wie die Paarung.',
             ],
           },
         ],
