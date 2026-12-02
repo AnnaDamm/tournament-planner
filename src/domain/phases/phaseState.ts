@@ -1,6 +1,6 @@
 import type { Phase, Round, TournamentSnapshot } from '../types'
 import { hasEnteredScore } from '../scoring/games'
-import { getPhaseMode } from './registry'
+import { getPhaseCapabilities, getPhaseMode } from './registry'
 import { createPhaseEvaluationContext, getPhaseEntrants } from './scope'
 import { transitionResolvers } from './transitions'
 import type { PhaseContext, PhaseMode, RoundPlan } from './types'
@@ -157,7 +157,9 @@ export const rerollByeInSnapshot = (snapshot: PhaseSnapshot, number: number): Ro
   const round = findRound(snapshot, number)
   const p = round && buildPhaseContext(snapshot, round.phaseId)
   const mode = p && getPhaseMode(p.phase.mode)
-  if (!round || !p || !mode?.rerollBye || !mode.capabilities.rerollBye) return snapshot.rounds
+  if (!round || !p || !mode?.rerollBye || !getPhaseCapabilities(p.phase)?.rerollBye) {
+    return snapshot.rounds
+  }
   return replaceRound(snapshot.rounds, mode.rerollBye(p, round))
 }
 

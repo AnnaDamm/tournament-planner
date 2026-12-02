@@ -28,7 +28,7 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Danish',
           text: [
-            'The ranking is paired from the top: 1 plays 2, 3 plays 4 and so on. Rematches are allowed. The bye goes to the lowest ranked participant who has not had one yet.',
+            'The ranking is paired from the top: 1 plays 2, 3 plays 4 and so on. Rematches are allowed. The bye goes to the lowest ranked participant who has not had one yet. Because this rule always gives the same result, "Recalculate bye" is not offered in Danish phases. In standard and accelerated phases the recalculated bye follows the pairing rules of the variant.',
           ],
         },
       ],
@@ -60,7 +60,7 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Dänisch',
           text: [
-            'Das Ranking wird von oben gepaart: 1 spielt gegen 2, 3 gegen 4 und so weiter. Wiederholungen sind erlaubt. Das Freilos geht an die am schlechtesten platzierte Person, die noch keines hatte.',
+            'Das Ranking wird von oben gepaart: 1 spielt gegen 2, 3 gegen 4 und so weiter. Wiederholungen sind erlaubt. Das Freilos geht an die am schlechtesten platzierte Person, die noch keines hatte. Da diese Regel immer dasselbe Ergebnis liefert, gibt es in dänischen Phasen kein „Bye neu berechnen“. In Standard- und beschleunigten Phasen folgt das neu berechnete Freilos den Paarungsregeln der Variante.',
           ],
         },
       ],

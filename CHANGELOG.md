@@ -27,6 +27,7 @@
 - Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.
 - Hide table and round action controls from print views.
 - Count only the games up to and including the deciding game in the table and player history when the games to win of a round are lowered after results were entered.
+- Danish Swiss phases no longer offer "Recalculate bye": the Danish bye is fixed by its rule, and the bye reroll of accelerated phases now ranks like the pairing.
 
 ## v3.0.0
 

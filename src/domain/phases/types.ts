@@ -74,6 +74,8 @@ export type PhaseMode<C> = {
   planRound(p: PhaseContext<C>, round: Round, opts?: { preferredBye?: string }): RoundPlan
   fillUnknown?(p: PhaseContext<C>, round: Round): Round
   rerollBye?(p: PhaseContext<C>, round: Round): Round
+  /** Capabilities that depend on the phase config (for example a deterministic bye rule). */
+  getCapabilities?(config: C): PhaseCapabilities
   resolveRounds?(p: PhaseContext<C>): Round[] // after any result change: fill sources (KO advancement)
   /** Ids of matches whose scores conflict with the resolution (see resolveRounds). */
   getResolveConflicts?(p: PhaseContext<C>): string[]

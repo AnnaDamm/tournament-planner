@@ -20,7 +20,7 @@ import { MatchSettingsDialog } from './MatchSettingsDialog'
 import { RoundSettingsDialog } from './RoundSettingsDialog'
 import { RoundSection } from './RoundSection'
 import { t, tf } from '../../i18n'
-import { getPhaseMode } from '../../domain/phases/registry'
+import { getPhaseCapabilities, getPhaseMode } from '../../domain/phases/registry'
 import { buildPhaseContext } from '../../domain/phases/phaseState'
 import type { RoundRest } from '../../domain/phases/types'
 import { noCapabilities } from '../../domain/phases/types'
@@ -125,10 +125,7 @@ export const RoundsPage = memo(function RoundsPage({
   const scoring = useAppSelector(selectScoring)
   const sportId = scoring.sport
   const capabilitiesByPhase = useMemo(
-    () =>
-      new Map(
-        phases.map((phase) => [phase.id, getPhaseMode(phase.mode)?.capabilities ?? noCapabilities]),
-      ),
+    () => new Map(phases.map((phase) => [phase.id, getPhaseCapabilities(phase) ?? noCapabilities])),
     [phases],
   )
   const snapshot = useAppSelector(selectTournamentSnapshot)
