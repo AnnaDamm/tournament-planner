@@ -236,6 +236,19 @@ describe('countdown rules', () => {
     expect(result.pointsB).toBe(381 + 501 + 200)
   })
 
+  it('sums the points of the legs up to the deciding one when the target is lowered', () => {
+    const result = rules.getResult(
+      match([
+        [0, 120],
+        [60, 0],
+        [0, 301],
+      ]),
+      { ...format, winningGames: 1 },
+    )!
+    expect(result).toMatchObject({ gamesA: 1, gamesB: 0, pointsA: 501, pointsB: 381 })
+    expect(result.games).toHaveLength(1)
+  })
+
   it('credits a bye with the fixed number of games', () => {
     expect(
       getScoringRules('sets').getByeCredit(
