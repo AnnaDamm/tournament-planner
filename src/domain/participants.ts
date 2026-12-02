@@ -6,6 +6,14 @@ import type { Match, ParticipantId, Round } from './types'
 export const getMatchSideIds = (match: Match, side: 'a' | 'b'): ParticipantId[] =>
   (side === 'a' ? match.lineupA : match.lineupB) ?? [side === 'a' ? match.a : match.b]
 
+/** The side of a match a participant plays on (lineup-aware), or null. */
+export const getParticipantSide = (match: Match, id: ParticipantId): 'a' | 'b' | null =>
+  getMatchSideIds(match, 'a').includes(id)
+    ? 'a'
+    : getMatchSideIds(match, 'b').includes(id)
+      ? 'b'
+      : null
+
 export const getMatchParticipantIds = (match: Match): ParticipantId[] => [
   ...getMatchSideIds(match, 'a'),
   ...getMatchSideIds(match, 'b'),
@@ -19,6 +27,16 @@ export const hasValidBye = (round: Round) =>
 
 export const isByeCounted = (round: Round, nextRound?: Round) =>
   Boolean(nextRound?.startedAt && hasValidBye(round))
+
+/** The people sitting out of a round with drawn teams count like a bye, under the same rules. */
+export const getCountedRest = (
+  round: Round,
+  nextRound: Round | undefined,
+  ctx: Pick<EvaluationContext, 'countedByeRound'>,
+): ParticipantId[] =>
+  round.rest?.length && (nextRound?.startedAt || ctx.countedByeRound === round.number)
+    ? round.rest
+    : []
 
 /** isByeCounted, also counting the bye of the last round of a phase whose successor started. */
 export const isRoundByeCounted = (

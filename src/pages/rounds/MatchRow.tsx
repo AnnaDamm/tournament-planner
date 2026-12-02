@@ -11,6 +11,7 @@ import { hasEnteredScore, isUnknownParticipantId } from '../../tournament'
 import { GameWinnerEntry } from './GameWinnerEntry'
 import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
+import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
 
 type Props = {
@@ -197,19 +198,22 @@ export const MatchRow = memo(function MatchRow({
         </span>
       )}
       <span className={classNames(sharedStyles, styles, 'match-tools')}>
-        {!isUnknownParticipantId(match.a) && !isUnknownParticipantId(match.b) && (
-          <button
-            className={classNames(sharedStyles, styles, 'compare-button')}
-            type="button"
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            aria-label={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-            title={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-            onClick={() => onCompare(match.a, match.b)}
-          >
-            <GitCompareArrows size={16} aria-hidden="true" />
-          </button>
-        )}
+        {!isUnknownParticipantId(match.a) &&
+          !isUnknownParticipantId(match.b) &&
+          !match.lineupA &&
+          !match.lineupB && (
+            <button
+              className={classNames(sharedStyles, styles, 'compare-button')}
+              type="button"
+              tabIndex={keyboardMoveActive ? -1 : undefined}
+              inert={keyboardMoveActive}
+              aria-label={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
+              title={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
+              onClick={() => onCompare(match.a, match.b)}
+            >
+              <GitCompareArrows size={16} aria-hidden="true" />
+            </button>
+          )}
         {canEditFormat && (
           <button
             className={classNames(sharedStyles, styles, 'compare-button')}
@@ -286,16 +290,14 @@ export const MatchRow = memo(function MatchRow({
           </button>
         )}
         <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <button
-            type="button"
-            className={classNames(sharedStyles, styles, 'match-player-name')}
-            title={`${t('history')}: ${nameA}`}
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            onClick={() => onPlayerClick(match.a)}
-          >
-            {nameA}
-          </button>
+          <SideNameButtons
+            id={match.a}
+            label={nameA}
+            lineup={match.lineupA}
+            name={name}
+            keyboardMoveActive={keyboardMoveActive}
+            onPlayerClick={onPlayerClick}
+          />
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordA}</small>
         </span>
       </span>
@@ -378,16 +380,14 @@ export const MatchRow = memo(function MatchRow({
           </button>
         )}
         <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <button
-            type="button"
-            className={classNames(sharedStyles, styles, 'match-player-name')}
-            title={`${t('history')}: ${nameB}`}
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            onClick={() => onPlayerClick(match.b)}
-          >
-            {nameB}
-          </button>
+          <SideNameButtons
+            id={match.b}
+            label={nameB}
+            lineup={match.lineupB}
+            name={name}
+            keyboardMoveActive={keyboardMoveActive}
+            onPlayerClick={onPlayerClick}
+          />
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
         </span>
       </span>

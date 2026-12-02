@@ -185,6 +185,11 @@ export const RoundSection = memo(function RoundSection({
               </span>
             </div>
           </div>
+          {round.rest?.length ? (
+            <span className={classNames(sharedStyles, styles, 'bye-pill locked')}>
+              {t('teamsResting')}: {round.rest.map(name).join(' & ')}
+            </span>
+          ) : null}
           {round.bye && (
             <RoundBye
               bye={round.bye}

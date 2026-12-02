@@ -32,6 +32,8 @@ export type RankingColumnEnv = {
   phaseMode: PhaseModeId
   /** Some configured format of the tournament can end in a draw. */
   drawsPossible: boolean
+  /** Some participant is a team with named members. */
+  hasMembers: boolean
 }
 
 /** A sortable statistics column of the ranking table; `id` is the sort key of the row field. */
@@ -64,6 +66,13 @@ const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(va
 
 // Append-only: one entry line per column (a later package adds Buchholz, ...).
 export const rankingColumns: RankingColumn[] = [
+  {
+    id: 'members',
+    header: () => t('teamsMembersHeader'),
+    value: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
+    sortValue: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
+    visible: (env) => env.hasMembers,
+  },
   { id: 'wins', header: () => t('wins'), value: (row) => row.wins },
   {
     id: 'draws',

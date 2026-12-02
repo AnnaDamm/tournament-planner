@@ -16,6 +16,9 @@ import { createElement, useState, type KeyboardEvent } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PlayerNameEditor } from './PlayerNameEditor'
+import { TeamDrawControls } from './TeamDrawControls'
+import { TeamMembersButton } from './TeamMembersButton'
+import { TeamMembersEditor } from './TeamMembersEditor'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
 import type { Participant, Phase, Round } from '../../tournamentTypes'
@@ -78,6 +81,7 @@ export function RankingsPage({
   const dispatch = useAppDispatch()
   const [editing, setEditing] = useState(false)
   const [historyPlayer, setHistoryPlayer] = useState<Participant | null>(null)
+  const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const term = useTerm()
   const mostPlayed = Math.max(0, ...sorted.map((player) => player.played))
   const phase = phases.find((item) => item.id === phaseId)
@@ -94,6 +98,7 @@ export function RankingsPage({
           tieBreakers: ctx.tieBreakers,
           phaseMode: phase.mode,
           drawsPossible,
+          hasMembers: sorted.some((player) => player.members?.length),
         })),
   )
   const phaseNotStarted = Boolean(phase) && phase !== phases[0] && !phase?.startedAt
@@ -113,6 +118,7 @@ export function RankingsPage({
       <PageTitle title={t('table')}>
         {!readOnly && (
           <div className={classNames(sharedStyles, styles, 'page-actions')}>
+            <TeamDrawControls />
             {canSeed && (
               <button
                 className={classNames(sharedStyles, styles, 'button ghost')}
@@ -351,6 +357,7 @@ export function RankingsPage({
                         className={classNames(sharedStyles, styles, 'player-actions')}
                         data-label={t('actions')}
                       >
+                        <TeamMembersButton player={player} onOpen={setMembersTeam} />
                         <button
                           className={classNames(sharedStyles, styles, 'status-btn')}
                           onClick={() => dispatch(toggleParticipantWithdrawal(player.id))}
@@ -380,6 +387,11 @@ export function RankingsPage({
           </table>
         )}
       </div>
+      <TeamMembersEditor
+        key={membersTeam?.id ?? 'none'}
+        team={membersTeam}
+        onClose={() => setMembersTeam(null)}
+      />
       <PlayerHistoryDialog
         player={historyPlayer}
         players={players}
