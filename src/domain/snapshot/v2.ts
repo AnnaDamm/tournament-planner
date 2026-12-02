@@ -178,6 +178,7 @@ const parseRound = (
     ...(raw.notNeeded === true ? { notNeeded: true } : {}),
     matches: raw.matches,
     ...(Array.isArray(raw.standings) ? { standings: raw.standings as Round['standings'] } : {}),
+    ...(isStringArray(raw.rest) ? { rest: raw.rest } : {}),
   }
 }
 

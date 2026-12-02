@@ -12,6 +12,7 @@ import {
   type EvaluationContext,
   getRankingParticipants,
 } from '../../tournament'
+import { getParticipantSide } from '../../domain/participants'
 import type { Match, Participant, Round } from '../../tournamentTypes'
 
 type PlayerPair = readonly [string, string]
@@ -80,8 +81,12 @@ const getStats = (players: Participant[], rounds: Round[], ctx: EvaluationContex
   )
 }
 
-const isMatchBetween = (match: Match, firstId: string, secondId: string) =>
-  (match.a === firstId && match.b === secondId) || (match.a === secondId && match.b === firstId)
+/** Opponents on different sides (also within drawn teams); partners are not head-to-head. */
+const isMatchBetween = (match: Match, firstId: string, secondId: string) => {
+  const first = getParticipantSide(match, firstId)
+  const second = getParticipantSide(match, secondId)
+  return first !== null && second !== null && first !== second
+}
 
 export const getDirectStats = (
   ctx: EvaluationContext,
@@ -96,6 +101,7 @@ export const getDirectStats = (
       .forEach((match) => {
         const result = getRoundMatchResult(ctx, round, match)
         if (!result) return
+        const firstSide = getParticipantSide(match, firstId)
         const first = stats[0]
         const second = stats[1]
         first.played += 1
@@ -103,14 +109,14 @@ export const getDirectStats = (
         if (result.outcome === 'draw') {
           first.draws += 1
           second.draws += 1
-        } else if (result.winner === firstId) {
+        } else if (result.outcome === firstSide) {
           first.wins += 1
           second.losses += 1
-        } else if (result.winner === secondId) {
+        } else if (result.outcome === (firstSide === 'a' ? 'b' : 'a')) {
           first.losses += 1
           second.wins += 1
         }
-        const firstIsA = match.a === firstId
+        const firstIsA = firstSide === 'a'
         const [firstGames, secondGames] = firstIsA
           ? [result.gamesA, result.gamesB]
           : [result.gamesB, result.gamesA]

@@ -16,12 +16,16 @@
 - Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.
 - Link the footer version to the version history documentation.
 - Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.
+- Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).
+- Presenter view: show the current round first (finished rounds below) and return to it on every view switch.
+- Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.
 - Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.
 
 ### Bugfixes
 
 - Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).
 - Hide table and round action controls from print views.
+- Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.
 
 ## v3.0.0
 

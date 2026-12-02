@@ -9,6 +9,7 @@ import type {
   PhaseTransition,
   Round,
   RoundStanding,
+  TeamSettings,
 } from '../types'
 
 export type PhaseCapabilities = {
@@ -36,12 +37,16 @@ export type PhaseContext<C> = {
   entrants: Participant[] // seed order, incl. withdrawn (filtered inside, as before)
   rounds: Round[] // this phase's rounds, ordered
   ctx: EvaluationContext
+  /** Team settings when the participants are teams (a mode may plan per-round teams). */
+  teams?: TeamSettings
 }
 
 export type RoundPlan = {
   bye: ParticipantId | null
   matches: Match[]
   standings?: RoundStanding[]
+  /** Teams drawn every round: the people sitting out when the number of teams is odd. */
+  rest?: ParticipantId[]
 }
 
 export type Placement = {
@@ -49,6 +54,13 @@ export type Placement = {
   place: number
   placeTo?: number
   group?: string
+}
+
+/** Participants of a round that have no match but no bye either (shown as a label). */
+export type RoundRest = {
+  labelKey: MessageKey
+  params: Record<string, string | number>
+  participantIds: ParticipantId[]
 }
 
 export type PhaseMode<C> = {
@@ -67,6 +79,8 @@ export type PhaseMode<C> = {
   getResolveConflicts?(p: PhaseContext<C>): string[]
   isComplete(p: PhaseContext<C>): boolean
   getPlacements(p: PhaseContext<C>): Placement[] // table + transitions
+  /** Who rests in a round without a bye (for example in odd groups); derived, never stored. */
+  getRoundRests?(p: PhaseContext<C>, round: Round): RoundRest[]
 }
 
 export type TransitionResolver = (

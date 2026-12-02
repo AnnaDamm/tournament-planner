@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type {
+  Member,
   Participant,
   Phase,
   Round,
@@ -11,6 +12,7 @@ import { createEmptyTournamentSnapshot } from './domain/snapshot'
 export type SettingsSavedPayload = {
   settings: TournamentSettings
   rounds: Round[]
+  players?: Participant[]
 }
 
 export type NextPhaseStartedPayload = {
@@ -21,6 +23,11 @@ export type NextPhaseStartedPayload = {
 export type ParticipantsReorderedPayload = {
   players: Participant[]
   rounds: Round[]
+}
+
+export type ParticipantMembersPayload = {
+  id: string
+  members: Member[]
 }
 
 export type ParticipantRenamedPayload = {
@@ -42,6 +49,7 @@ const tournamentSlice = createSlice({
     settingsSaved: (state, action: PayloadAction<SettingsSavedPayload>) => {
       Object.assign(state, action.payload.settings)
       state.rounds = action.payload.rounds
+      if (action.payload.players) state.players = action.payload.players
     },
     participantsAdded: (state, action: PayloadAction<Participant[]>) => {
       state.players = [...state.players, ...action.payload]
@@ -60,6 +68,16 @@ const tournamentSlice = createSlice({
     participantsReordered: (state, action: PayloadAction<ParticipantsReorderedPayload>) => {
       state.players = action.payload.players
       state.rounds = action.payload.rounds
+    },
+    teamsDrawn: (state, action: PayloadAction<ParticipantsReorderedPayload>) => {
+      state.players = action.payload.players
+      state.rounds = action.payload.rounds
+    },
+    participantMembersChanged: (state, action: PayloadAction<ParticipantMembersPayload>) => {
+      const player = state.players.find((item) => item.id === action.payload.id)
+      if (!player) return
+      if (action.payload.members.length > 0) player.members = action.payload.members
+      else delete player.members
     },
     roundCreated: (state, action: PayloadAction<Round>) => {
       state.rounds = [...state.rounds, action.payload]
@@ -121,6 +139,8 @@ export const {
   participantRenamed,
   participantWithdrawalToggled,
   participantsReordered,
+  teamsDrawn,
+  participantMembersChanged,
   roundCreated,
   roundStarted,
   roundMatchesUpdated,

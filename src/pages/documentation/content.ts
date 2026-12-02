@@ -156,7 +156,7 @@ const en: DocPage[] = [
       {
         title: 'Participant type',
         text: [
-          'Players or Teams changes interface wording only. Names, rounds, pairings, and results remain unchanged. Team rosters are not modeled.',
+          'Players or Teams changes interface wording only. Names, rounds, pairings, and results remain unchanged. Team members can be entered or drawn (see Teams).',
         ],
       },
       {
@@ -396,6 +396,9 @@ const en: DocPage[] = [
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
               'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
+              'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
+              'Presenter view: show the current round first (finished rounds below) and return to it on every view switch.',
+              'Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.',
               'Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.',
             ],
           },
@@ -404,6 +407,7 @@ const en: DocPage[] = [
             items: [
               'Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).',
               'Hide table and round action controls from print views.',
+              'Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.',
             ],
           },
         ],
@@ -725,7 +729,7 @@ const de: DocPage[] = [
       {
         title: 'Teilnehmendentyp',
         text: [
-          'Spieler oder Teams ändert nur Beschriftungen. Daten und Logik bleiben gleich; Teammitglieder werden nicht verwaltet.',
+          'Spieler oder Teams ändert nur Beschriftungen. Daten und Logik bleiben gleich; Teammitglieder lassen sich eintragen oder auslosen (siehe Teams).',
         ],
       },
       {
@@ -965,6 +969,9 @@ const de: DocPage[] = [
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
               'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
+              'Teams aus mehreren Personen: Mitglieder fester Teams eintragen, Teams einmal auslosen oder jede Runde neue Partner auslosen (Schweizer System, Rangliste pro Person).',
+              'Präsentationsansicht: Die aktuelle Runde steht zuerst (beendete Runden darunter) und wird bei jedem Ansichtswechsel wieder angezeigt.',
+              'Gruppenphase (Jeder gegen jeden) mit mehreren Gruppen, ein oder zwei Begegnungen, einer Tabelle pro Gruppe und Weiterkommen der besten N jeder Gruppe in die nächste Phase ergänzt.',
               'Doppel-K.-o.-Modus ergänzt: Verlierer wechseln in den Verliererbaum, nach zwei Niederlagen scheidet man aus, und ein optionales Rückspiel im Großen Finale wird nur bei Bedarf gespielt.',
             ],
           },
@@ -973,6 +980,7 @@ const de: DocPage[] = [
             items: [
               'Live-Zuschauer im lokalen Netzwerk erhalten Turnier-Updates wieder, wenn die App installiert oder gecacht ist (der Service Worker fängt die Live-API nicht mehr ab).',
               'Aktionsschaltflächen der Tabellen- und Rundenansicht in Druckansichten ausgeblendet.',
+              'Präsentationsansicht: Einzelne Satzergebnisse sind so groß wie die Namen, Spielernamen nutzen die freie Tabellenbreite und helle Tabellenköpfe im Dunkelmodus korrigiert.',
             ],
           },
         ],
