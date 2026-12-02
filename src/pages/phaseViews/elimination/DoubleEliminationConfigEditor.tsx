@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t, tf } from '../../../i18n'
@@ -18,12 +19,19 @@ type Props = {
   config: unknown
   onChange: (config: unknown) => void
   disabled: boolean
+  idPrefix?: string
 }
 
 /** Index 0 = grand final (and reset), 1 = finals of the winners and the losers bracket. */
 const formatRounds: MessageKey[] = ['doubleEliminationGrandFinal', 'doubleEliminationBracketFinals']
 
-export function DoubleEliminationConfigEditor({ config, onChange, disabled }: Props) {
+export function DoubleEliminationConfigEditor({
+  config,
+  onChange,
+  disabled,
+  idPrefix: given,
+}: Props) {
+  const generated = useId()
   const term = useTerm()
   const hasGames = useAppSelector(selectEvaluationContext).rules.entry === 'games'
   const value = parseDoubleEliminationConfig(config) ?? defaultDoubleEliminationConfig()
@@ -37,7 +45,7 @@ export function DoubleEliminationConfigEditor({ config, onChange, disabled }: Pr
     formats[index] = override
     update({ formatByRoundFromEnd: trimFormatOverrides(formats) })
   }
-  const idPrefix = 'double-elimination-config'
+  const idPrefix = given ?? `double-elimination-${generated}`
   return (
     <>
       <div className={classNames(sharedStyles, 'settings-field')}>
