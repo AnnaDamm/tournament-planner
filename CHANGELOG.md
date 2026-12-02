@@ -19,6 +19,7 @@
 - Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).
 - Presenter view: show the current round first (finished rounds below) and return to it on every view switch.
 - Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.
+- Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.
 
 ### Bugfixes
 

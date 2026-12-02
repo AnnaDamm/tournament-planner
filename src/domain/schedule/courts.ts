@@ -14,9 +14,12 @@ export const getCurrentRoundNumber = (
   const currentRound = rounds.find(
     (round) =>
       round.matches.length > 0 &&
+      !round.notNeeded &&
       ((!round.startedAt && !isRoundComplete(rules, round)) || runningMatchIds.has(round.number)),
   )
-  const lastPlannedRound = [...rounds].reverse().find((round) => round.matches.length > 0)
+  const lastPlannedRound = [...rounds]
+    .reverse()
+    .find((round) => round.matches.length > 0 && !round.notNeeded)
   return currentRound?.number ?? lastPlannedRound?.number ?? 0
 }
 
@@ -256,6 +259,16 @@ export const calculateExpectedMatchStarts = (
     : new Date(scheduledStart).getTime()
 
   return rounds.map((round) => {
+    // A round that is not played (grand final reset) takes no time.
+    if (round.notNeeded) {
+      return round.predictedStart || round.matches.some((match) => match.predictedStart)
+        ? {
+            ...round,
+            predictedStart: undefined,
+            matches: round.matches.map((match) => ({ ...match, predictedStart: undefined })),
+          }
+        : round
+    }
     const actualStarts = round.matches
       .map((match) => match.startedAt)
       .filter((value): value is string => Boolean(value))

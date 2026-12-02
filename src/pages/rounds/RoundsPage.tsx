@@ -403,10 +403,15 @@ export const RoundsPage = memo(function RoundsPage({
   // Presenter view: players must see the current round first (running round, else the first
   // unfinished one, else the latest); the rest follows, finished rounds newest first.
   const presenterRange = presenterMode
-    ? getPresenterRange(items, { start: itemStart, end: itemEnd }, (roundIndex) => {
-        const round = rounds[roundIndex]
-        return round.matches.length > 0 && !isRoundComplete(ctx.rules, round)
-      })
+    ? getPresenterRange(
+        items,
+        { start: itemStart, end: itemEnd },
+        (roundIndex) => {
+          const round = rounds[roundIndex]
+          return round.matches.length > 0 && !isRoundComplete(ctx.rules, round)
+        },
+        (roundIndex) => Boolean(rounds[roundIndex].notNeeded),
+      )
     : { start: -1, end: -1 }
   const presenterSplit = splitForPresenter(items, presenterRange.start, presenterRange.end)
 

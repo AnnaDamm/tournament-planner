@@ -99,9 +99,7 @@ describe('v2 parser', () => {
       'unregistered phase mode',
       (value: Record<string, unknown>) => ({
         ...value,
-        phases: [
-          { id: 'p', name: '', mode: 'doubleElimination', config: {}, entry: { kind: 'all' } },
-        ],
+        phases: [{ id: 'p', name: '', mode: 'notAMode', config: {}, entry: { kind: 'all' } }],
       }),
     ],
     ['empty phases', (value: Record<string, unknown>) => ({ ...value, phases: [] })],

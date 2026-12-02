@@ -171,7 +171,7 @@ export const RoundSection = memo(function RoundSection({
                 <span aria-hidden="true">
                   {t('round')} {String(round.number).padStart(2, '0')}
                 </span>
-                {(round.startedAt || round.predictedStart) && (
+                {!round.notNeeded && (round.startedAt || round.predictedStart) && (
                   <time
                     className={classNames(sharedStyles, styles, 'round-started')}
                     dateTime={round.startedAt ?? round.predictedStart}
@@ -220,7 +220,7 @@ export const RoundSection = memo(function RoundSection({
             </span>
           ))}
         </div>
-        {!readOnly && (
+        {!readOnly && !round.notNeeded && (
           <RoundActions
             round={round}
             canCalculatePairings={canCalculatePairings}
@@ -235,7 +235,11 @@ export const RoundSection = memo(function RoundSection({
           />
         )}
       </div>
-      {round.matches.length === 0 ? (
+      {round.notNeeded ? (
+        <div className={classNames(sharedStyles, styles, 'round-pairings-pending')}>
+          <p>{t('doubleEliminationResetNotNeeded')}</p>
+        </div>
+      ) : round.matches.length === 0 ? (
         <div className={classNames(sharedStyles, styles, 'round-pairings-pending')}>
           <p>{t('pairingsPending')}</p>
         </div>

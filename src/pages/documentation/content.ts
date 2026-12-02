@@ -399,6 +399,7 @@ const en: DocPage[] = [
               'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
               'Presenter view: show the current round first (finished rounds below) and return to it on every view switch.',
               'Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.',
+              'Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.',
             ],
           },
           {
@@ -971,6 +972,7 @@ const de: DocPage[] = [
               'Teams aus mehreren Personen: Mitglieder fester Teams eintragen, Teams einmal auslosen oder jede Runde neue Partner auslosen (Schweizer System, Rangliste pro Person).',
               'Präsentationsansicht: Die aktuelle Runde steht zuerst (beendete Runden darunter) und wird bei jedem Ansichtswechsel wieder angezeigt.',
               'Gruppenphase (Jeder gegen jeden) mit mehreren Gruppen, ein oder zwei Begegnungen, einer Tabelle pro Gruppe und Weiterkommen der besten N jeder Gruppe in die nächste Phase ergänzt.',
+              'Doppel-K.-o.-Modus ergänzt: Verlierer wechseln in den Verliererbaum, nach zwei Niederlagen scheidet man aus, und ein optionales Rückspiel im Großen Finale wird nur bei Bedarf gespielt.',
             ],
           },
           {

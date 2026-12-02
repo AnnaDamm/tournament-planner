@@ -52,6 +52,19 @@ describe('presenter order', () => {
     expect(keys(after)).toEqual(['h1', 'r2', 'r1'])
   })
 
+  it('a skipped grand final reset never leads, neither as open nor as latest round', () => {
+    const items = [phase('bracket'), round('gf', 0), round('reset', 1)]
+    const skipped = (index: number) => index === 1
+    // The skipped reset is never complete, so it would otherwise count as the first open round.
+    expect(getPresenterRange(items, none, (index) => index === 1, skipped)).toEqual({
+      start: 1,
+      end: 1,
+    })
+    const range = getPresenterRange(items, none, () => false, skipped)
+    expect(range).toEqual({ start: 1, end: 1 })
+    expect(keys(splitForPresenter(items, range.start, range.end).group)).toEqual(['gf'])
+  })
+
   it('returns the items unchanged when there are no rounds', () => {
     const items = [phase('h1')]
     const range = getPresenterRange(items, none, () => false)

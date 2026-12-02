@@ -36,16 +36,20 @@ const newestFirst = <T extends OrderItem>(items: T[]) => {
 
 /**
  * The range that leads in the presenter view: the running rounds, else the first unfinished
- * round, else (everything finished) the latest round.
+ * round, else (everything finished) the latest round. Skipped rounds (an unneeded grand final
+ * reset) never lead.
  */
 export const getPresenterRange = <T extends OrderItem>(
   items: T[],
   running: { start: number; end: number },
   isOpen: (roundIndex: number) => boolean,
+  isSkipped: (roundIndex: number) => boolean = () => false,
 ) => {
   if (running.start >= 0) return running
-  const open = items.findIndex((item) => item.roundIndex !== undefined && isOpen(item.roundIndex))
+  const isRound = (item: T) => item.roundIndex !== undefined && !isSkipped(item.roundIndex)
+  const open = items.findIndex((item) => isRound(item) && isOpen(item.roundIndex!))
   if (open >= 0) return { start: open, end: open }
-  const last = items.map((item) => item.roundIndex !== undefined).lastIndexOf(true)
+  let last = items.map(isRound).lastIndexOf(true)
+  if (last < 0) last = items.map((item) => item.roundIndex !== undefined).lastIndexOf(true)
   return { start: last, end: last }
 }
