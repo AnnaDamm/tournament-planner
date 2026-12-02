@@ -16,6 +16,8 @@ import {
   getRunningMatchIdsByRound,
   isRoundByeCounted,
 } from '../tournament'
+import { getCountedRest } from '../domain/participants'
+import { getParticipantSide } from '../domain/participants'
 import type { Participant, Round } from '../tournamentTypes'
 
 type Props = {
@@ -28,9 +30,19 @@ type Props = {
   onClose: () => void
 }
 
+/** The opponent side: a drawn lineup ("Anna & Ben") or the participant. */
+const getOpponentName = (
+  match: Round['matches'][number],
+  side: 'a' | 'b',
+  name: (id: string) => string,
+) => {
+  const lineup = side === 'a' ? match.lineupA : match.lineupB
+  return lineup?.length ? lineup.map(name).join(' & ') : name(side === 'a' ? match.a : match.b)
+}
+
 const getPlayerScores = (playerId: string, match: Round['matches'][number]) =>
   getMatchSets(match).map((set) =>
-    match.a === playerId
+    getParticipantSide(match, playerId) === 'a'
       ? { own: set.a || '–', opponent: set.b || '–' }
       : { own: set.b || '–', opponent: set.a || '–' },
   )
@@ -53,7 +65,7 @@ const getResultGames = (
   match: Round['matches'][number],
   result: { gamesA: number; gamesB: number },
 ) =>
-  match.a === playerId
+  getParticipantSide(match, playerId) === 'a'
     ? { own: result.gamesA, opponent: result.gamesB }
     : { own: result.gamesB, opponent: result.gamesA }
 
@@ -111,11 +123,16 @@ export function PlayerHistoryDialog({
     () => getRunningMatchIdsByRound(ctx.rules, rounds, defaultCourtCount),
     [ctx.rules, defaultCourtCount, rounds],
   )
+  const getCreditKind = (round: Round, roundIndex: number, playerId: string) => {
+    const next = getNextRoundInPhase(roundIndex)
+    const roundCtx = scopeFor(round.phaseId).ctx
+    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) return 'bye'
+    return getCountedRest(round, next, roundCtx).includes(playerId) ? 'rest' : null
+  }
   const playedRoundIndexes = player
     ? rounds.flatMap((round, roundIndex) =>
-        (isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
-          round.bye === player.id) ||
-        round.matches.some((match) => match.a === player.id || match.b === player.id)
+        getCreditKind(round, roundIndex, player.id) ||
+        round.matches.some((match) => getParticipantSide(match, player.id))
           ? [roundIndex]
           : [],
       )
@@ -125,15 +142,13 @@ export function PlayerHistoryDialog({
     : -1
   const entries = player
     ? rounds.flatMap((round, roundIndex) => {
-        const match = round.matches.find(
-          (candidate) => candidate.a === player.id || candidate.b === player.id,
-        )
+        const match = round.matches.find((candidate) => getParticipantSide(candidate, player.id))
         const result = match ? getRoundMatchResult(ctx, round, match) : null
-        const won = result?.winner === player.id
-        const opponentId = match ? (match.a === player.id ? match.b : match.a) : null
-        const isBye =
-          isRoundByeCounted(round, getNextRoundInPhase(roundIndex), scopeFor(round.phaseId).ctx) &&
-          round.bye === player.id
+        const side = match ? getParticipantSide(match, player.id) : null
+        const won = Boolean(side) && result?.outcome === side
+        const opponentName = match ? getOpponentName(match, side === 'a' ? 'b' : 'a', name) : null
+        const creditKind = getCreditKind(round, roundIndex, player.id)
+        const isBye = creditKind !== null
         const isWithdrawal = !match && !isBye && roundIndex === withdrawalRoundIndex
         if (!match && !isBye && !isWithdrawal) return []
         const isRunning = match
@@ -147,7 +162,9 @@ export function PlayerHistoryDialog({
               isWithdrawal || (!isBye && !result)
                 ? '—'
                 : (positionsAfterRounds[roundIndex].get(player.id) ?? '—'),
-            opponent: isBye ? t('bye') : opponentId ? name(opponentId) : '—',
+            opponent: isBye
+              ? t(creditKind === 'rest' ? 'teamsResting' : 'bye')
+              : (opponentName ?? '—'),
             sets: isBye
               ? getByeHistory(round, ctx).sets
               : !match

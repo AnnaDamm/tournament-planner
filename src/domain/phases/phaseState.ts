@@ -3,12 +3,13 @@ import { hasEnteredScore } from '../scoring/games'
 import { getPhaseMode } from './registry'
 import { createPhaseEvaluationContext, getPhaseEntrants } from './scope'
 import { transitionResolvers } from './transitions'
-import type { PhaseContext, PhaseMode } from './types'
+import type { PhaseContext, PhaseMode, RoundPlan } from './types'
 
 type PhaseSnapshot = Pick<
   TournamentSnapshot,
   'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
->
+> &
+  Partial<Pick<TournamentSnapshot, 'participantType' | 'teams'>>
 
 export const getPhase = (snapshot: Pick<TournamentSnapshot, 'phases'>, id: string) =>
   snapshot.phases.find((phase) => phase.id === id)
@@ -39,6 +40,19 @@ export const buildPhaseContext = (
     entrants,
     rounds: getPhaseRounds(snapshot, phaseId),
     ctx: createPhaseEvaluationContext(snapshot, phaseId),
+    ...(snapshot.participantType === 'teams' && snapshot.teams ? { teams: snapshot.teams } : {}),
+  }
+}
+
+/** The round with a new plan applied (a replan also clears people who sat out before). */
+export const applyRoundPlan = (round: Round, plan: RoundPlan): Round => {
+  const { rest: _previousRest, ...base } = round
+  return {
+    ...base,
+    bye: plan.bye,
+    matches: plan.matches,
+    standings: plan.standings,
+    ...(plan.rest ? { rest: plan.rest } : {}),
   }
 }
 
@@ -136,12 +150,7 @@ export const rerollRoundInSnapshot = (snapshot: PhaseSnapshot, number: number): 
   if (!round || !p || !mode?.capabilities.reroll) return snapshot.rounds
   if (round.matches.some(hasEnteredScore)) return snapshot.rounds
   const plan = mode.planRound(p, round, { preferredBye: round.bye ?? undefined })
-  return replaceRound(snapshot.rounds, {
-    ...round,
-    bye: plan.bye,
-    matches: plan.matches,
-    standings: plan.standings,
-  })
+  return replaceRound(snapshot.rounds, applyRoundPlan(round, plan))
 }
 
 export const rerollByeInSnapshot = (snapshot: PhaseSnapshot, number: number): Round[] => {

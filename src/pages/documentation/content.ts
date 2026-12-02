@@ -156,7 +156,7 @@ const en: DocPage[] = [
       {
         title: 'Participant type',
         text: [
-          'Players or Teams changes interface wording only. Names, rounds, pairings, and results remain unchanged. Team rosters are not modeled.',
+          'Players or Teams changes interface wording only. Names, rounds, pairings, and results remain unchanged. Team members can be entered or drawn (see Teams).',
         ],
       },
       {
@@ -396,6 +396,7 @@ const en: DocPage[] = [
               "Configure the tie-breakers of the ranking per tournament and per phase, and add Buchholz, Median Buchholz and opponents' performance.",
               'Link the footer version to the version history documentation.',
               'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
+              'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
             ],
           },
           {
@@ -724,7 +725,7 @@ const de: DocPage[] = [
       {
         title: 'Teilnehmendentyp',
         text: [
-          'Spieler oder Teams ändert nur Beschriftungen. Daten und Logik bleiben gleich; Teammitglieder werden nicht verwaltet.',
+          'Spieler oder Teams ändert nur Beschriftungen. Daten und Logik bleiben gleich; Teammitglieder lassen sich eintragen oder auslosen (siehe Teams).',
         ],
       },
       {
@@ -964,6 +965,7 @@ const de: DocPage[] = [
               'Tie-Breaker der Rangliste pro Turnier und pro Phase einstellbar; neu: Buchholz, Median-Buchholz und Gegnerleistung.',
               'Footer-Version mit der Versionshistorie verknüpft.',
               'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
+              'Teams aus mehreren Personen: Mitglieder fester Teams eintragen, Teams einmal auslosen oder jede Runde neue Partner auslosen (Schweizer System, Rangliste pro Person).',
             ],
           },
           {

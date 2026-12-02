@@ -2,8 +2,9 @@ import {
   startFirstPhase as startFirstPhaseInSnapshot,
   startNextPhase as startNextPhaseInSnapshot,
 } from '../domain/phases/phaseState'
+import { getAutoDrawnPlayers } from '../domain/teams/draw'
 import { createEvaluationContext, startReadyRounds } from '../tournament'
-import { firstPhaseStarted, nextPhaseStarted } from '../tournamentSlice'
+import { firstPhaseStarted, nextPhaseStarted, teamsDrawn } from '../tournamentSlice'
 import type { TournamentCommand } from './types'
 
 /** Starts the next phase when the active one is complete: resolves entrants and adds its rounds. */
@@ -23,7 +24,11 @@ export const startNextPhase = (): TournamentCommand => (dispatch, getState) => {
 export const startFirstPhase = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
   if (state.players.filter((player) => !player.withdrawn).length < 2) return
-  const started = startFirstPhaseInSnapshot(state)
-  if (started === state) return
+  // "Draw once" teams are drawn before the bracket is built, so matches never reference people.
+  const drawn = getAutoDrawnPlayers(state)
+  const base = drawn ? { ...state, players: drawn } : state
+  const started = startFirstPhaseInSnapshot(base)
+  if (started === base) return
+  if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: state.rounds }))
   dispatch(firstPhaseStarted(started.rounds))
 }

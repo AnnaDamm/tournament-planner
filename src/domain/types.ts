@@ -75,6 +75,7 @@ export type Round = {
   courtCount?: number
   matches: Match[]
   standings?: RoundStanding[]
+  rest?: ParticipantId[] // teams: people sitting out when the drawn teams are odd in number
 }
 
 export type PhaseModeId =

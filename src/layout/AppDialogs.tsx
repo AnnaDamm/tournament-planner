@@ -7,11 +7,11 @@ import { t } from '../i18n'
 import { addParticipants, deleteAllTournamentData } from '../tournamentCommands'
 import { useAppDispatch, useAppSelector } from '../storeHooks'
 import { useTournamentDialogRefs, useTournamentDraft } from '../context/TournamentContext'
-import { selectParticipantType } from '../tournamentSelectors'
+import { selectParticipantsAreTeams } from '../tournamentSelectors'
 
 export function AppDialogs() {
   const dispatch = useAppDispatch()
-  const participantType = useAppSelector(selectParticipantType)
+  const participantsAreTeams = useAppSelector(selectParticipantsAreTeams)
   const { bulkRef, bulkInputRef, confirmRef } = useTournamentDialogRefs()
   const { draft, setDraft } = useTournamentDraft()
   const onAdd = () => {
@@ -36,9 +36,7 @@ export function AppDialogs() {
       >
         <div className={classNames(sharedStyles, styles, 'dialog-head')}>
           <div>
-            <h2 id="add-participants-title">
-              {participantType === 'teams' ? t('addTeam') : t('add')}
-            </h2>
+            <h2 id="add-participants-title">{participantsAreTeams ? t('addTeam') : t('add')}</h2>
             <p id="add-participants-help">{t('onePerLine')}</p>
           </div>
           <button
@@ -53,7 +51,7 @@ export function AppDialogs() {
         </div>
         <textarea
           ref={bulkInputRef}
-          aria-label={participantType === 'teams' ? t('teamNames') : t('playerNames')}
+          aria-label={participantsAreTeams ? t('teamNames') : t('playerNames')}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {

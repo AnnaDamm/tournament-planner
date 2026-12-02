@@ -1,7 +1,7 @@
 import type { EvaluationContext } from '../evaluation'
 import { getMatchFormat } from '../format'
 import { isUnknownParticipantId } from '../ids'
-import { getMatchSideIds, hasValidBye, isRoundByeCounted } from '../participants'
+import { getCountedRest, getMatchSideIds, hasValidBye, isRoundByeCounted } from '../participants'
 import type { CountedResult } from '../ranking/types'
 import type { Participant, ParticipantId, Round, RoundStanding } from '../types'
 
@@ -22,15 +22,19 @@ const applyRoundToStandings = (
   nextRound: Round | undefined,
   ctx: EvaluationContext,
 ) => {
-  if (isRoundByeCounted(round, nextRound, ctx)) {
-    const byeStanding = standings.get(round.bye!)
+  const credited = [
+    ...(isRoundByeCounted(round, nextRound, ctx) ? [round.bye!] : []),
+    ...getCountedRest(round, nextRound, ctx),
+  ]
+  credited.forEach((id) => {
+    const byeStanding = standings.get(id)
     if (byeStanding) {
       const credit = ctx.rules.getByeCredit(round.format, ctx.defaultFormat)
       byeStanding.wins += 1
       byeStanding.setsWon += credit.gamesWon
       byeStanding.scored += credit.points
     }
-  }
+  })
 
   round.matches.forEach((match) => {
     const sideA = getMatchSideIds(match, 'a')
@@ -101,6 +105,11 @@ export const collectResults = (
     ) {
       results.push({ roundNumber: round.number, kind: 'bye', participantId: round.bye! })
     }
+    getCountedRest(round, rounds[index + 1], ctx).forEach((id) => {
+      if (participantIds.has(id)) {
+        results.push({ roundNumber: round.number, kind: 'bye', participantId: id })
+      }
+    })
     round.matches.forEach((match) => {
       const ids = [...getMatchSideIds(match, 'a'), ...getMatchSideIds(match, 'b')]
       if (ids.some((id) => !participantIds.has(id))) return
