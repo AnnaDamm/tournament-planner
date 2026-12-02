@@ -157,7 +157,9 @@ export const rerollByeInSnapshot = (snapshot: PhaseSnapshot, number: number): Ro
   const round = findRound(snapshot, number)
   const p = round && buildPhaseContext(snapshot, round.phaseId)
   const mode = p && getPhaseMode(p.phase.mode)
-  if (!round || !p || !mode?.rerollBye || !mode.capabilities.rerollBye) return snapshot.rounds
+  if (!round || !p || !mode?.rerollBye) return snapshot.rounds
+  const capabilities = mode.getCapabilities?.(p.phase.config) ?? mode.capabilities
+  if (!capabilities.rerollBye) return snapshot.rounds
   return replaceRound(snapshot.rounds, mode.rerollBye(p, round))
 }
 

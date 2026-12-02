@@ -28,6 +28,33 @@ const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
     }),
   )
 
+/**
+ * The ranking the standard pairing works from: tie-breaker order, then (accelerated) effective
+ * match points including the virtual wins. Shared by the pairing and the bye reroll.
+ */
+const rankForPairing = (
+  activePlayers: Participant[],
+  previousRounds: Round[],
+  isFirstRound: boolean,
+  ctx: EvaluationContext,
+  virtualWins?: Map<string, number>,
+) => {
+  const ranking = getRankingParticipants(activePlayers, previousRounds, ctx)
+  if (!isFirstRound) {
+    ranking.sort(compareRankingParticipants)
+    // Stable: equal effective match points keep the tie-breaker order from above.
+    if (virtualWins) {
+      const effective = (id: string, matchPoints: number) =>
+        matchPoints + (virtualWins.get(id) ?? 0) * ctx.scoring.matchPoints.win
+      ranking.sort(
+        (first, second) =>
+          effective(second.id, second.matchPoints) - effective(first.id, first.matchPoints),
+      )
+    }
+  }
+  return ranking
+}
+
 export const sortMatchesByParticipantOrder = (matches: Match[], participantOrder: string[]) => {
   const orderByParticipant = new Map(participantOrder.map((id, index) => [id, index]))
   const getOrder = (id: string) => orderByParticipant.get(id) ?? Number.MAX_SAFE_INTEGER
@@ -169,19 +196,7 @@ export const createRoundPlan = (
   const virtualOf = (id: string) => virtualWins?.get(id) ?? 0
   const activePlayers = players.filter((player) => !player.withdrawn)
   const standings = calculateStandings(activePlayers, previousRounds, ctx)
-  const ranking = getRankingParticipants(activePlayers, previousRounds, ctx)
-  if (!isFirstRound) {
-    ranking.sort(compareRankingParticipants)
-    // Stable: equal effective match points keep the tie-breaker order from above.
-    if (virtualWins) {
-      const effective = (id: string, matchPoints: number) =>
-        matchPoints + virtualOf(id) * ctx.scoring.matchPoints.win
-      ranking.sort(
-        (first, second) =>
-          effective(second.id, second.matchPoints) - effective(first.id, first.matchPoints),
-      )
-    }
-  }
+  const ranking = rankForPairing(activePlayers, previousRounds, isFirstRound, ctx, virtualWins)
   const participantOrder = ranking.map((player) => player.id)
   const standingsById = new Map(ranking.map((standing) => [standing.id, standing]))
   const createMatches = (pairs: Array<[string, string]>) =>
@@ -469,6 +484,7 @@ export const rerollBye = (
   rounds: Round[],
   number: number,
   ctx: EvaluationContext,
+  hooks: PairingHooks = {},
 ) => {
   const index = rounds.findIndex((round) => round.number === number)
   if (index < 0) return rounds
@@ -477,8 +493,14 @@ export const rerollBye = (
 
   const activePlayers = players.filter((player) => !player.withdrawn)
   if (activePlayers.length % 2 === 0) return rounds
-  const ranking = getRankingParticipants(activePlayers, rounds.slice(0, index), ctx)
-  if (index > 0) ranking.sort(compareRankingParticipants)
+  const virtualWins = hooks.virtualWins?.size ? hooks.virtualWins : undefined
+  const ranking = rankForPairing(
+    activePlayers,
+    rounds.slice(0, index),
+    index === 0,
+    ctx,
+    virtualWins,
+  )
   const finalizedIds = finalizedParticipantIds(activePlayers, rounds.slice(0, index), ctx)
   const candidateIds = ranking
     .filter((player) => finalizedIds.has(player.id))

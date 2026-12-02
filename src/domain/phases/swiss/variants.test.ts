@@ -9,6 +9,9 @@ import { parseSwissConfig } from './config'
 import { getVirtualWins } from './accelerated'
 import { fillDanishUnknown } from './danish'
 import { getSwissPlanner } from './variants'
+import { getPhaseCapabilities } from '../registry'
+import { swissMode } from './index'
+import { rerollBye, createRoundPlan } from './pairing'
 
 const ctx = createEvaluationContext({
   scoring: createDefaultScoring({ winningGames: 1, gamePoints: 21 }),
@@ -202,5 +205,113 @@ describe('accelerated swiss', () => {
       acceleratedRounds: 3,
     })
     expect(parseSwissConfig({ variant: 'bogus' })).toBeNull()
+  })
+})
+
+describe('bye reroll per variant', () => {
+  const five = makePlayers(5)
+  const rounds1 = (bye: string): Round[] => [
+    {
+      ...finishedRound(1, [
+        ['p1', 'p2'],
+        ['p3', 'p4'],
+      ]),
+      bye: 'p5',
+    },
+    {
+      number: 2,
+      phaseId: 'phase-1',
+      format: { winningGames: 1 },
+      bye,
+      matches: [],
+    },
+  ]
+  const phaseContext = (variant: 'standard' | 'accelerated' | 'danish', rounds: Round[]) => ({
+    phase: { ...createDefaultPhase(), config: { variant } },
+    phaseIndex: 0,
+    entrants: five,
+    rounds,
+    ctx,
+  })
+
+  it('Danish: the bye stays what the Danish rule chooses, whatever is rerolled', () => {
+    const planned = withSeed(1, () =>
+      getSwissPlanner({ variant: 'danish' })(
+        five,
+        rounds1('p5').slice(0, 1),
+        { roundNumber: 2, isFirstRound: false },
+        undefined,
+        ctx,
+      ),
+    )
+    const rounds = rounds1(planned.bye!)
+    for (let seed = 1; seed <= 20; seed++) {
+      const rerolled = withSeed(seed, () =>
+        swissMode.rerollBye!(phaseContext('danish', rounds) as never, rounds[1]),
+      )
+      expect(rerolled.bye).toBe(planned.bye)
+    }
+  })
+
+  it('Danish: hides the reroll action, other variants keep it', () => {
+    const phase = (variant: string) => ({
+      ...createDefaultPhase(),
+      mode: 'swiss' as const,
+      config: { variant },
+    })
+    expect(getPhaseCapabilities(phase('danish'))?.rerollBye).toBe(false)
+    expect(getPhaseCapabilities(phase('standard'))?.rerollBye).toBe(true)
+    expect(getPhaseCapabilities(phase('accelerated'))?.rerollBye).toBe(true)
+  })
+
+  it('standard: reroll keeps using the standard selection', () => {
+    const rounds = rounds1('p4')
+    const viaMode = withSeed(4, () =>
+      swissMode.rerollBye!(phaseContext('standard', rounds) as never, rounds[1]),
+    )
+    const direct = withSeed(4, () => rerollBye(five, rounds, 2, ctx).at(-1)!)
+    expect(viaMode.bye).toBe(direct.bye)
+    expect(viaMode.bye).not.toBe('p4')
+  })
+
+  it('accelerated: reroll ranks with the virtual wins like the pairing', () => {
+    const config = { variant: 'accelerated' as const, acceleratedRounds: 2 }
+    const prior: Round = { ...rounds1('p5')[0], bye: 'p5' }
+    for (let seed = 1; seed <= 20; seed++) {
+      const start = withSeed(seed, () =>
+        getSwissPlanner(config)(
+          five,
+          [prior],
+          { roundNumber: 2, isFirstRound: false },
+          undefined,
+          ctx,
+        ),
+      )
+      const rounds = [prior, { ...rounds1('p5')[1], bye: start.bye }]
+      const rerolled = withSeed(seed, () =>
+        swissMode.rerollBye!(
+          {
+            ...phaseContext('accelerated', rounds),
+            phase: { ...createDefaultPhase(), config },
+          } as never,
+          rounds[1],
+        ),
+      )
+      // Everyone but p5 is a candidate; the pairing picks the lowest effective rank without a bye.
+      const expected = withSeed(seed, () =>
+        createRoundPlan(five, [prior], { roundNumber: 2, isFirstRound: false }, undefined, ctx, {
+          virtualWins: new Map([
+            ['p1', 1],
+            ['p2', 1],
+            ['p3', 1],
+          ]),
+        }),
+      ).bye
+      expect(start.bye).toBe(expected)
+      // The pairing rule (lowest effective rank without a bye) is deterministic here, so the
+      // reroll can only return a bye the pairing itself could have chosen: never the repeat of p5.
+      expect(rerolled.bye).not.toBe('p5')
+      expect(rerolled.bye).not.toBeNull()
+    }
   })
 })

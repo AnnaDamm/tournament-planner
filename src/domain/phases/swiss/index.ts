@@ -3,7 +3,8 @@ import { isRoundComplete } from '../../schedule/courts'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { parseSwissConfig, type SwissConfig } from './config'
 import { fillUnknownRound, rerollBye } from './pairing'
-import { fillDanishUnknown } from './danish'
+import { fillDanishUnknown, rerollDanishBye } from './danish'
+import { getVirtualWins } from './accelerated'
 import { getSwissPlanner } from './variants'
 import type { Round } from '../../types'
 import { planTeamRound } from '../../teams/lineups'
@@ -25,6 +26,11 @@ export const swissMode: PhaseMode<SwissConfig> = {
     swapParticipants: true,
     fillUnknown: true,
   },
+  getCapabilities: (config) =>
+    // The Danish bye is deterministic: rerolling it cannot yield another valid bye.
+    config.variant === 'danish'
+      ? { ...swissMode.capabilities, rerollBye: false }
+      : swissMode.capabilities,
   defaultConfig: () => ({ variant: 'standard' }),
   parseConfig: parseSwissConfig,
   initPhase: () => [],
@@ -63,7 +69,12 @@ export const swissMode: PhaseMode<SwissConfig> = {
     ),
   rerollBye: (p, round) => {
     const rounds = [...previousRounds(p, round), round]
-    return rerollBye(p.entrants, rounds, round.number, p.ctx).at(-1)!
+    if (p.phase.config.variant === 'danish') return rerollDanishBye(rounds).at(-1)!
+    const virtualWins =
+      p.phase.config.variant === 'accelerated'
+        ? getVirtualWins(p.entrants, previousRounds(p, round).length, p.phase.config)
+        : undefined
+    return rerollBye(p.entrants, rounds, round.number, p.ctx, { virtualWins }).at(-1)!
   },
   isComplete: (p) =>
     p.rounds.length > 0 && p.rounds.every((round) => isRoundComplete(p.ctx.rules, round)),

@@ -17,6 +17,12 @@ const selectLowestBye = (rankedIds: string[], previousRounds: Round[]) => {
 }
 
 /**
+ * The Danish bye rule is deterministic (lowest ranked without a bye so far), so there is no
+ * other valid candidate to reroll to: the round is returned unchanged.
+ */
+export const rerollDanishBye = (rounds: Round[]) => rounds
+
+/**
  * Danish system: the ranking is paired from the top (1-2, 3-4, ...). Rematches are allowed and
  * the bye goes to the lowest ranked participant who has not had one yet.
  */
