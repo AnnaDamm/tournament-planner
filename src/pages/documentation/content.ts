@@ -398,6 +398,7 @@ const en: DocPage[] = [
               'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
               'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
               'Presenter view: show the current round first (finished rounds below) and return to it on every view switch.',
+              'Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.',
             ],
           },
           {
@@ -969,6 +970,7 @@ const de: DocPage[] = [
               'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
               'Teams aus mehreren Personen: Mitglieder fester Teams eintragen, Teams einmal auslosen oder jede Runde neue Partner auslosen (Schweizer System, Rangliste pro Person).',
               'Präsentationsansicht: Die aktuelle Runde steht zuerst (beendete Runden darunter) und wird bei jedem Ansichtswechsel wieder angezeigt.',
+              'Gruppenphase (Jeder gegen jeden) mit mehreren Gruppen, ein oder zwei Begegnungen, einer Tabelle pro Gruppe und Weiterkommen der besten N jeder Gruppe in die nächste Phase ergänzt.',
             ],
           },
           {

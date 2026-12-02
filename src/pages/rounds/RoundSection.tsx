@@ -9,7 +9,7 @@ import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
 import { t, tf } from '../../i18n'
 import { isUnknownParticipantId } from '../../domain/ids'
-import type { PhaseCapabilities } from '../../domain/phases/types'
+import type { PhaseCapabilities, RoundRest } from '../../domain/phases/types'
 import { getMatchFormat, isRoundComplete, sortMatchesByParticipantOrder } from '../../tournament'
 import { selectEvaluationContext } from '../../tournamentSelectors'
 import { useAppSelector } from '../../storeHooks'
@@ -21,6 +21,8 @@ type Props = {
   nextRoundStarted: boolean
   canCalculatePairings: boolean
   capabilities: PhaseCapabilities
+  /** Participants without a match that are no bye (for example in odd groups). */
+  rests?: RoundRest[]
   matchLabels: ReadonlyMap<string, string>
   participantOrder: string[]
   currentRoundNumber: number | undefined
@@ -54,6 +56,7 @@ export const RoundSection = memo(function RoundSection({
   nextRoundStarted,
   canCalculatePairings,
   capabilities,
+  rests,
   matchLabels,
   participantOrder,
   currentRoundNumber,
@@ -205,6 +208,17 @@ export const RoundSection = memo(function RoundSection({
               onSwap={handleSwapPlayers}
             />
           )}
+          {rests?.map((rest) => (
+            <span
+              key={rest.participantIds.join()}
+              className={classNames(sharedStyles, styles, 'bye-pill')}
+            >
+              {tf(rest.labelKey, {
+                ...rest.params,
+                names: rest.participantIds.map(name).join(', '),
+              })}
+            </span>
+          ))}
         </div>
         {!readOnly && (
           <RoundActions

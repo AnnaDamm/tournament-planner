@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t, tf } from '../../../i18n'
@@ -18,6 +19,7 @@ type Props = {
   config: unknown
   onChange: (config: unknown) => void
   disabled: boolean
+  idPrefix?: string
 }
 
 /** The rounds counted from the end that can have an own format; the rest uses the phase format. */
@@ -27,7 +29,8 @@ const formatRounds: MessageKey[] = [
   'eliminationQuarterfinal',
 ]
 
-export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
+export function EliminationConfigEditor({ config, onChange, disabled, idPrefix: given }: Props) {
+  const generated = useId()
   const term = useTerm()
   // Rules without games (football, no sets) have no number of games to win per round.
   const hasGames = useAppSelector(selectEvaluationContext).rules.entry === 'games'
@@ -42,7 +45,7 @@ export function EliminationConfigEditor({ config, onChange, disabled }: Props) {
     formats[index] = override
     update({ formatByRoundFromEnd: trimFormatOverrides(formats) })
   }
-  const idPrefix = 'elimination-config'
+  const idPrefix = given ?? `elimination-${generated}`
   return (
     <>
       <div className={classNames(sharedStyles, 'settings-field')}>

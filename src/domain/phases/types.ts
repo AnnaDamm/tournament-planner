@@ -56,6 +56,13 @@ export type Placement = {
   group?: string
 }
 
+/** Participants of a round that have no match but no bye either (shown as a label). */
+export type RoundRest = {
+  labelKey: MessageKey
+  params: Record<string, string | number>
+  participantIds: ParticipantId[]
+}
+
 export type PhaseMode<C> = {
   id: PhaseModeId
   labelKey: MessageKey
@@ -72,6 +79,8 @@ export type PhaseMode<C> = {
   getResolveConflicts?(p: PhaseContext<C>): string[]
   isComplete(p: PhaseContext<C>): boolean
   getPlacements(p: PhaseContext<C>): Placement[] // table + transitions
+  /** Who rests in a round without a bye (for example in odd groups); derived, never stored. */
+  getRoundRests?(p: PhaseContext<C>, round: Round): RoundRest[]
 }
 
 export type TransitionResolver = (

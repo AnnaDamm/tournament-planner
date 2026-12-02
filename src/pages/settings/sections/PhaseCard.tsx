@@ -157,6 +157,7 @@ export function PhaseCard({
         <ConfigEditor
           config={phase.config}
           disabled={locked}
+          idPrefix={`${id}-config`}
           onChange={(config) => onChange({ ...phase, config })}
         />
       )}
@@ -199,6 +200,25 @@ export function PhaseCard({
                 value={phase.entry.count}
                 onChange={(count) =>
                   onChange({ ...phase, entry: { ...phase.entry, count } as PhaseTransition })
+                }
+              />
+            </div>
+          )}
+          {phase.entry.kind === 'topNPerGroup' && (
+            <div className={cn('settings-field')}>
+              <label htmlFor={`${id}-entry-remaining`}>
+                <b>{t('groupsBestRemaining')}</b>
+                <small>{t('groupsBestRemainingHelp')}</small>
+              </label>
+              <NumberField
+                id={`${id}-entry-remaining`}
+                min={0}
+                value={phase.entry.bestRemaining ?? 0}
+                onChange={(bestRemaining) =>
+                  onChange({
+                    ...phase,
+                    entry: { ...phase.entry, bestRemaining } as PhaseTransition,
+                  })
                 }
               />
             </div>

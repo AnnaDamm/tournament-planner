@@ -1,0 +1,39 @@
+@layer components {
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  .standings {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .standings caption {
+    padding: 4px 0 8px;
+    text-align: left;
+    font-size: 1.1em;
+    font-weight: 800;
+  }
+
+  .standings th,
+  .standings td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e4e9e5;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.readonly-focus-mode) .standings {
+    font-size: clamp(14px, 1.3cqw, 30px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .standings th,
+    .standings td {
+      border-color: #3d4b42;
+    }
+  }
+}
