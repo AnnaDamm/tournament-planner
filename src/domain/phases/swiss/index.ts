@@ -6,6 +6,7 @@ import { fillUnknownRound, rerollBye } from './pairing'
 import { fillDanishUnknown } from './danish'
 import { getSwissPlanner } from './variants'
 import type { Round } from '../../types'
+import { planTeamRound } from '../../teams/lineups'
 
 type Swiss = PhaseContext<SwissConfig>
 
@@ -41,6 +42,10 @@ export const swissMode: PhaseMode<SwissConfig> = {
   },
   planRound: (p, round, opts) => {
     const previous = previousRounds(p, round)
+    // Teams redrawn every round: individual ranking, random pairing of the drawn teams.
+    if (p.teams?.mode === 'drawEachRound') {
+      return planTeamRound(p.entrants, previous, round.number, p.teams.teamSize, p.ctx)
+    }
     return getPlanner(p)(
       p.entrants,
       previous,

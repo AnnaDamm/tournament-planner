@@ -2,6 +2,7 @@ import { GeneralSection } from './GeneralSection'
 import { PhasesSection } from './PhasesSection'
 import { ScheduleSection } from './ScheduleSection'
 import { ScoringSection } from './ScoringSection'
+import { TeamsSection } from './TeamsSection'
 import { TieBreakersSection } from './TieBreakersSection'
 import type { SettingsSection } from './types'
 
@@ -15,4 +16,5 @@ export const settingsSections: SettingsSection[] = [
   { id: 'scoring', order: 30, Component: ScoringSection },
   { id: 'phases', order: 40, Component: PhasesSection },
   { id: 'tieBreakers', order: 50, Component: TieBreakersSection },
+  { id: 'teams', order: 60, Component: TeamsSection },
 ]
