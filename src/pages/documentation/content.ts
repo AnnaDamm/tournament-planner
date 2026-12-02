@@ -397,6 +397,7 @@ const en: DocPage[] = [
               'Link the footer version to the version history documentation.',
               'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
               'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
+              'Presenter view: show the current round first (finished rounds below) and return to it on every view switch.',
             ],
           },
           {
@@ -404,6 +405,7 @@ const en: DocPage[] = [
             items: [
               'Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).',
               'Hide table and round action controls from print views.',
+              'Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.',
             ],
           },
         ],
@@ -966,6 +968,7 @@ const de: DocPage[] = [
               'Footer-Version mit der Versionshistorie verknüpft.',
               'Platzierungsturnier ergänzt: Jedes Spiel entscheidet über einen Platzbereich (1–8 / 9–16, dann 1–4, 5–8 …), bis jede Person einen genauen Platz hat; bei ungeraden Gruppen mit Freilos.',
               'Teams aus mehreren Personen: Mitglieder fester Teams eintragen, Teams einmal auslosen oder jede Runde neue Partner auslosen (Schweizer System, Rangliste pro Person).',
+              'Präsentationsansicht: Die aktuelle Runde steht zuerst (beendete Runden darunter) und wird bei jedem Ansichtswechsel wieder angezeigt.',
             ],
           },
           {
@@ -973,6 +976,7 @@ const de: DocPage[] = [
             items: [
               'Live-Zuschauer im lokalen Netzwerk erhalten Turnier-Updates wieder, wenn die App installiert oder gecacht ist (der Service Worker fängt die Live-API nicht mehr ab).',
               'Aktionsschaltflächen der Tabellen- und Rundenansicht in Druckansichten ausgeblendet.',
+              'Präsentationsansicht: Einzelne Satzergebnisse sind so groß wie die Namen, Spielernamen nutzen die freie Tabellenbreite und helle Tabellenköpfe im Dunkelmodus korrigiert.',
             ],
           },
         ],
