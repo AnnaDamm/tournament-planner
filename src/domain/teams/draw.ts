@@ -32,7 +32,18 @@ export const joinNames = (names: string[]) => names.join(' & ')
 
 /** The number of matches per round when the teams are redrawn every round. */
 export const getRedrawMatchesPerRound = (activeCount: number, size: number) =>
-  Math.floor(Math.ceil(activeCount / getEffectiveTeamSize(activeCount, size)) / 2)
+  Math.floor(getRedrawTeamCount(activeCount, size) / 2)
+
+/**
+ * Teams drawn every round are never undersized: at most `size` people per team, but small
+ * fields still make two full teams.
+ */
+export const getRedrawTeamSize = (count: number, size: number) =>
+  Math.max(1, Math.min(Math.floor(size), Math.floor(count / 2)))
+
+/** The number of full teams of a redrawn round; the people left over sit out individually. */
+export const getRedrawTeamCount = (count: number, size: number) =>
+  Math.floor(count / getRedrawTeamSize(count, size))
 
 /** Turns drawn teams back into the individual people (also keeps single participants). */
 export const dissolveTeams = (players: Participant[]): Participant[] =>

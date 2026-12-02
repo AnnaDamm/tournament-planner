@@ -12,7 +12,7 @@ import {
   selectPhases,
   selectEvaluationContext,
   selectParticipantOrderByRound,
-  selectParticipantType,
+  selectParticipantsAreTeams,
   selectPlayers,
   selectRounds,
   selectScheduledRounds,
@@ -59,10 +59,10 @@ export function AppRoutes({
     ? chosenPhaseId!
     : activePhaseId
   const courtCount = useAppSelector(selectCourtCount)
-  const participantType = useAppSelector(selectParticipantType)
+  const participantsAreTeams = useAppSelector(selectParticipantsAreTeams)
   const standingsBeforeRounds = useAppSelector(selectStandingsBeforeRounds)
   const sorted = useAppSelector((state) => selectSortedParticipants(state, phaseId, sort, desc))
-  const participantLabel = participantType === 'teams' ? t('teams') : t('players')
+  const participantLabel = participantsAreTeams ? t('teams') : t('players')
 
   const name = useCallback(
     (id: string) =>

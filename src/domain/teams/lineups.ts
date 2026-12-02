@@ -2,7 +2,14 @@ import type { EvaluationContext } from '../evaluation'
 import { calculateStandings } from '../standings/standings'
 import type { Match, Participant, ParticipantId, Round } from '../types'
 import type { PhaseCapabilities, RoundPlan } from '../phases/types'
-import { chunk, getEffectiveTeamSize, shuffle, type Random } from './draw'
+import {
+  chunk,
+  getEffectiveTeamSize,
+  getRedrawTeamCount,
+  getRedrawTeamSize,
+  shuffle,
+  type Random,
+} from './draw'
 
 const TEAM_ID_PREFIX = '__team__:'
 
@@ -104,10 +111,18 @@ const getPreviousLineups = (rounds: Round[]) =>
     round.matches.flatMap((match) => [match.lineupA, match.lineupB].filter((lineup) => lineup)),
   ) as ParticipantId[][]
 
-/** The team that sits out when the number of teams is odd: the one that rested least so far. */
-const chooseResting = (teams: ParticipantId[][], rounds: Round[], random: Random) => {
+const countRests = (rounds: Round[]) => {
   const rested = new Map<ParticipantId, number>()
   rounds.forEach((round) => round.rest?.forEach((id) => rested.set(id, (rested.get(id) ?? 0) + 1)))
+  return rested
+}
+
+/** The team that sits out when the number of teams is odd: the one that rested least so far. */
+const chooseResting = (
+  teams: ParticipantId[][],
+  rested: Map<ParticipantId, number>,
+  random: Random,
+) => {
   const load = (team: ParticipantId[]) =>
     team.reduce((sum, id) => sum + (rested.get(id) ?? 0), 0) / team.length
   const lowest = Math.min(...teams.map(load))
@@ -118,8 +133,11 @@ const chooseResting = (teams: ParticipantId[][], rounds: Round[], random: Random
 /**
  * Plans a round in which the teams are drawn anew ("draw every round"): people are ranked
  * individually, the teams exist for this round only. Sides get the ephemeral ids
- * `__team__:<round>:<n>` plus `lineupA`/`lineupB`; the teams are paired randomly. With an odd
- * number of teams one team sits out (`rest`), preferring people who rested the fewest times.
+ * `__team__:<round>:<n>` plus `lineupA`/`lineupB`; the teams are paired randomly.
+ *
+ * Teams are never undersized: the people who cannot fill a full team sit out individually
+ * (`rest`), preferring those who rested the fewest times; when the number of full teams is
+ * odd, one full team sits out as well (again the one that rested least).
  */
 export const planTeamRound = (
   entrants: Participant[],
@@ -131,18 +149,25 @@ export const planTeamRound = (
 ): RoundPlan => {
   const active = entrants.filter((player) => !player.withdrawn)
   const standings = calculateStandings(active, previousRounds, ctx)
-  const lineups = drawRoundLineups(
+  const rested = countRests(previousRounds)
+  const teamSize = getRedrawTeamSize(active.length, size)
+  const playingCount = getRedrawTeamCount(active.length, size) * teamSize
+  // Fewest rests first; the shuffle decides between equals.
+  const byRests = shuffle(
     active.map((player) => player.id),
-    size,
+    random,
+  ).sort((first, second) => (rested.get(first) ?? 0) - (rested.get(second) ?? 0))
+  const leftover = byRests.slice(0, active.length - playingCount)
+  const leftoverSet = new Set(leftover)
+  const lineups = drawRoundLineups(
+    byRests.filter((id) => !leftoverSet.has(id)),
+    teamSize,
     getPreviousLineups(previousRounds),
     random,
   )
-  const resting =
-    lineups.length % 2 === 1 && lineups.length > 1
-      ? chooseResting(lineups, previousRounds, random)
-      : undefined
+  const restingTeam = lineups.length % 2 === 1 ? chooseResting(lineups, rested, random) : undefined
   const playing = shuffle(
-    lineups.filter((team) => team !== resting),
+    lineups.filter((team) => team !== restingTeam),
     random,
   )
   const matches: Match[] = Array.from({ length: Math.floor(playing.length / 2) }, (_, index) => ({
@@ -154,7 +179,8 @@ export const planTeamRound = (
     scoreA: '',
     scoreB: '',
   }))
-  return { standings, bye: null, matches, ...(resting ? { rest: resting } : {}) }
+  const rest = [...leftover, ...(restingTeam ?? [])]
+  return { standings, bye: null, matches, ...(rest.length ? { rest } : {}) }
 }
 
 /** Rounds with drawn teams cannot swap single people or move a bye. */

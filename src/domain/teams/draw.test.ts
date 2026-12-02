@@ -92,7 +92,8 @@ describe('chunk and match counts', () => {
 
   it('counts the matches of redrawn rounds', () => {
     expect(getRedrawMatchesPerRound(8, 2)).toBe(2)
-    expect(getRedrawMatchesPerRound(9, 2)).toBe(2) // 5 teams, one sits out
+    expect(getRedrawMatchesPerRound(9, 2)).toBe(2) // 4 full teams, one person sits out
+    expect(getRedrawMatchesPerRound(7, 2)).toBe(1) // 3 full teams, one sits out
     expect(getRedrawMatchesPerRound(12, 3)).toBe(2)
     const base = { players: people(8) }
     expect(

@@ -100,19 +100,47 @@ describe('planTeamRound', () => {
     ])
   })
 
-  it('lets one team sit out when the number of teams is odd, and rotates who', () => {
+  it('never forms an undersized team: leftover people sit out individually', () => {
     const plan = planTeamRound(players(9), [], 1, 2, ctx, mulberry32(2))
     expect(plan.matches).toHaveLength(2)
-    expect(plan.rest).toBeDefined()
-    const previous: Round = {
-      number: 1,
-      phaseId: 'phase-1',
-      format: { winningGames: 1 },
-      matches: plan.matches,
-      rest: plan.rest,
+    expect(plan.rest).toHaveLength(1)
+    plan.matches.forEach((match) => {
+      expect(match.lineupA).toHaveLength(2)
+      expect(match.lineupB).toHaveLength(2)
+    })
+    const used = plan.matches.flatMap((match) => [...match.lineupA!, ...match.lineupB!])
+    expect([...used, ...plan.rest!].sort()).toEqual(ids(9))
+  })
+
+  it('also lets one full team sit out when the number of full teams is odd', () => {
+    // 7 people, size 2: three full teams (one sits out) and one leftover person.
+    const plan = planTeamRound(players(7), [], 1, 2, ctx, mulberry32(4))
+    expect(plan.matches).toHaveLength(1)
+    expect(plan.rest).toHaveLength(3)
+    const used = plan.matches.flatMap((match) => [...match.lineupA!, ...match.lineupB!])
+    expect(used).toHaveLength(4)
+    expect([...used, ...plan.rest!].sort()).toEqual(ids(7))
+  })
+
+  it('rotates who sits out by the fewest rests', () => {
+    let rounds: Round[] = []
+    const rests = new Map<string, number>()
+    for (let number = 1; number <= 9; number += 1) {
+      const plan = planTeamRound(players(9), rounds, number, 2, ctx, mulberry32(number))
+      plan.rest!.forEach((id) => rests.set(id, (rests.get(id) ?? 0) + 1))
+      rounds = [
+        ...rounds,
+        {
+          number,
+          phaseId: 'phase-1',
+          format: { winningGames: 1 },
+          matches: plan.matches,
+          rest: plan.rest,
+        },
+      ]
     }
-    const next = planTeamRound(players(9), [previous], 2, 2, ctx, mulberry32(3))
-    expect(next.rest!.some((id) => plan.rest!.includes(id))).toBe(false)
+    // Nine rounds with one person sitting out each: everybody exactly once.
+    expect([...rests.values()]).toEqual(Array(9).fill(1))
   })
 
   it('does not plan withdrawn people', () => {

@@ -33,6 +33,9 @@ export const selectCourtCount = (state: RootState) => state.tournament.courtCoun
 export const selectScoring = (state: RootState) => state.tournament.scoring
 export const selectTieBreakers = (state: RootState) => state.tournament.tieBreakers
 export const selectTeams = (state: RootState) => state.tournament.teams
+/** Participants are teams; with new teams every round they are people ranked individually. */
+export const selectParticipantsAreTeams = (state: RootState) =>
+  state.tournament.participantType === 'teams' && state.tournament.teams.mode !== 'drawEachRound'
 export const selectPhases = (state: RootState) => state.tournament.phases
 export const selectDefaultWinningGames = (state: RootState) =>
   state.tournament.scoring.format.winningGames

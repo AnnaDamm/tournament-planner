@@ -16,7 +16,7 @@ export const teamsEn = {
     'New teams every round are only available when all phases are Swiss.',
   teamsSize: 'People per team',
   teamsSizeHelp:
-    'If the people do not divide evenly, the leftover people form one smaller team. With an odd number of teams one team sits out each round.',
+    'If the people do not divide evenly: with "Draw teams once" the leftover people form one smaller team; with new teams every round they sit out individually (as does one full team when the number of full teams is odd).',
   teamsSizeFixedHelp: 'How many member fields the members editor offers per team.',
   teamsMembersHeader: 'Members',
   teamsDraw: 'Draw teams',
@@ -55,7 +55,7 @@ export const teamsDe: { [Key in keyof typeof teamsEn]: string } = {
     'Neue Teams in jeder Runde sind nur verfügbar, wenn alle Phasen Schweizer System sind.',
   teamsSize: 'Personen pro Team',
   teamsSizeHelp:
-    'Wenn die Personen nicht aufgehen, bilden die übrigen Personen ein kleineres Team. Bei einer ungeraden Teamzahl setzt in jeder Runde ein Team aus.',
+    'Wenn die Personen nicht aufgehen: Bei „Teams einmal auslosen“ bilden die übrigen Personen ein kleineres Team; bei neuen Teams in jeder Runde setzen sie einzeln aus (ebenso ein volles Team, wenn die Zahl der vollen Teams ungerade ist).',
   teamsSizeFixedHelp: 'Wie viele Mitgliedsfelder der Mitglieder-Editor pro Team anbietet.',
   teamsMembersHeader: 'Mitglieder',
   teamsDraw: 'Teams auslosen',

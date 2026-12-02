@@ -36,7 +36,7 @@ export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Leftover people',
           text: [
-            'If the number of people does not divide by the team size, the leftover people form one smaller team. If the number of teams is odd in a redrawn round, one team sits out; those who sat out least are chosen first. People sitting out get the same credit as a bye (a win plus the bye credit of the scoring rules, counted once the next round has started) and appear as "Sitting out" in their history.',
+            'If the number of people does not divide by the team size, then with "Draw teams once" the leftover people form one smaller team. When new teams are drawn every round no team is ever undersized: the people who cannot fill a full team sit out individually, and if the number of full teams is odd one full team sits out as well. Those who sat out the fewest times are chosen first, so everybody sits out about equally often. People sitting out get the same credit as a bye (a win plus the bye credit of the scoring rules, counted once the next round has started) and appear as "Sitting out" in their history.',
           ],
         },
       ],
@@ -76,7 +76,7 @@ export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Übrige Personen',
           text: [
-            'Geht die Personenzahl nicht durch die Teamgröße auf, bilden die übrigen Personen ein kleineres Team. Ist die Teamzahl in einer neu gelosten Runde ungerade, setzt ein Team aus; wer bisher am seltensten ausgesetzt hat, kommt zuerst. Wer aussetzt, erhält dieselbe Gutschrift wie bei einem Freilos (ein Sieg plus Freilos-Gutschrift der Wertungsregeln, gezählt sobald die nächste Runde gestartet ist) und steht in seinem Verlauf als „Pausiert“.',
+            'Geht die Personenzahl nicht durch die Teamgröße auf, bilden die übrigen Personen bei „Teams einmal auslosen“ ein kleineres Team. Wenn in jeder Runde neue Teams gelost werden, gibt es nie ein zu kleines Team: Wer kein volles Team füllen kann, setzt einzeln aus, und ist die Zahl der vollen Teams ungerade, setzt zusätzlich ein volles Team aus. Wer bisher am seltensten ausgesetzt hat, kommt zuerst, sodass alle etwa gleich oft aussetzen. Wer aussetzt, erhält dieselbe Gutschrift wie bei einem Freilos (ein Sieg plus Freilos-Gutschrift der Wertungsregeln, gezählt sobald die nächste Runde gestartet ist) und steht in seinem Verlauf als „Pausiert“.',
           ],
         },
       ],
