@@ -2692,14 +2692,6 @@ exports[`match results > getMatchResult with winningGames 1 1`] = `
         "a": "21",
         "b": "10",
       },
-      {
-        "a": "21",
-        "b": "10",
-      },
-      {
-        "a": "5",
-        "b": "21",
-      },
     ],
     "winner": "a",
   },
@@ -2720,14 +2712,6 @@ exports[`match results > getMatchResult with winningGames 1 1`] = `
         "a": "21",
         "b": "10",
       },
-      {
-        "a": "15",
-        "b": "21",
-      },
-      {
-        "a": "11",
-        "b": "21",
-      },
     ],
     "winner": "a",
   },
@@ -2737,10 +2721,6 @@ exports[`match results > getMatchResult with winningGames 1 1`] = `
         "a": "21",
         "b": "10",
       },
-      {
-        "a": "21",
-        "b": "12",
-      },
     ],
     "winner": "a",
   },
@@ -2749,10 +2729,6 @@ exports[`match results > getMatchResult with winningGames 1 1`] = `
       {
         "a": "21",
         "b": "10",
-      },
-      {
-        "a": "10",
-        "b": "21",
       },
     ],
     "winner": "a",
@@ -2773,10 +2749,6 @@ exports[`match results > getMatchResult with winningGames 2 1`] = `
       {
         "a": "21",
         "b": "10",
-      },
-      {
-        "a": "5",
-        "b": "21",
       },
     ],
     "winner": "a",

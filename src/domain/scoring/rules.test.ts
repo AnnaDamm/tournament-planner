@@ -45,6 +45,24 @@ describe('sets rules', () => {
     expect(rules.allowsDraw(format)).toBe(false)
   })
 
+  it('counts only the games up to the deciding one when the target is lowered later', () => {
+    const played = match([
+      [21, 10],
+      [10, 21],
+      [21, 19],
+    ])
+    expect(rules.getResult(played, { winningGames: 2 })).toMatchObject({ gamesA: 2, gamesB: 1 })
+    const lowered = rules.getResult(played, { winningGames: 1 })!
+    expect(lowered).toMatchObject({
+      outcome: 'a',
+      gamesA: 1,
+      gamesB: 0,
+      pointsA: 21,
+      pointsB: 10,
+    })
+    expect(lowered.games).toHaveLength(1)
+  })
+
   it('shows one more game once the target number of games is played', () => {
     const format: MatchFormat = { winningGames: 2 }
     expect(
