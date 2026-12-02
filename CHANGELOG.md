@@ -26,6 +26,7 @@
 - Live viewers on the local network receive tournament updates again when the app is installed or cached (the service worker no longer intercepts the live API).
 - Presenter view: show individual game scores as large as the names, let player names use the free table width and fix light table headers in dark mode.
 - Hide table and round action controls from print views.
+- Count only the games up to and including the deciding game in the table and player history when the games to win of a round are lowered after results were entered.
 
 ## v3.0.0
 

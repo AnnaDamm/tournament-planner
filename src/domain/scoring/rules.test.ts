@@ -45,6 +45,24 @@ describe('sets rules', () => {
     expect(rules.allowsDraw(format)).toBe(false)
   })
 
+  it('counts only the games up to the deciding one when the target is lowered later', () => {
+    const played = match([
+      [21, 10],
+      [10, 21],
+      [21, 19],
+    ])
+    expect(rules.getResult(played, { winningGames: 2 })).toMatchObject({ gamesA: 2, gamesB: 1 })
+    const lowered = rules.getResult(played, { winningGames: 1 })!
+    expect(lowered).toMatchObject({
+      outcome: 'a',
+      gamesA: 1,
+      gamesB: 0,
+      pointsA: 21,
+      pointsB: 10,
+    })
+    expect(lowered.games).toHaveLength(1)
+  })
+
   it('shows one more game once the target number of games is played', () => {
     const format: MatchFormat = { winningGames: 2 }
     expect(
@@ -216,6 +234,19 @@ describe('countdown rules', () => {
     expect(result).toMatchObject({ outcome: 'a', gamesA: 2, gamesB: 1 })
     expect(result.pointsA).toBe(501 + 441 + 501)
     expect(result.pointsB).toBe(381 + 501 + 200)
+  })
+
+  it('sums the points of the legs up to the deciding one when the target is lowered', () => {
+    const result = rules.getResult(
+      match([
+        [0, 120],
+        [60, 0],
+        [0, 301],
+      ]),
+      { ...format, winningGames: 1 },
+    )!
+    expect(result).toMatchObject({ gamesA: 1, gamesB: 0, pointsA: 501, pointsB: 381 })
+    expect(result.games).toHaveLength(1)
   })
 
   it('credits a bye with the fixed number of games', () => {

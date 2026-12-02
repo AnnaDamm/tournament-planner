@@ -40,15 +40,20 @@ const getOpponentName = (
   return lineup?.length ? lineup.map(name).join(' & ') : name(side === 'a' ? match.a : match.b)
 }
 
-const getPlayerScores = (playerId: string, match: Round['matches'][number]) =>
-  getMatchSets(match).map((set) =>
+/** The games of the result (up to the deciding one); the raw entries while there is no result. */
+const getPlayerScores = (
+  playerId: string,
+  match: Round['matches'][number],
+  result: { games: Array<{ a: string; b: string }> } | null,
+) =>
+  (result?.games ?? getMatchSets(match)).map((set) =>
     getParticipantSide(match, playerId) === 'a'
       ? { own: set.a || '–', opponent: set.b || '–' }
       : { own: set.b || '–', opponent: set.a || '–' },
   )
 
 const getSetScore = (playerId: string, match: Round['matches'][number]) =>
-  getPlayerScores(playerId, match).reduce(
+  getPlayerScores(playerId, match, null).reduce(
     (score, set) => {
       const own = Number(set.own)
       const opponent = Number(set.opponent)
@@ -176,7 +181,7 @@ export function PlayerHistoryDialog({
               ? getByeHistory(round, ctx).score
               : !match
                 ? []
-                : getPlayerScores(player.id, match),
+                : getPlayerScores(player.id, match, result),
             outcome: isWithdrawal
               ? t('withdrawn')
               : isRunning

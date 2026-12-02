@@ -79,15 +79,16 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     const winningGames = Math.max(1, format.winningGames || 1)
     let winsA = 0
     let winsB = 0
-    let outcome: 'a' | 'b' | null = null
-    games.forEach((game) => {
-      if (outcome) return
-      if (kind.winnerOf(game) === 'a') winsA += 1
+    // Only the games up to and including the deciding one count; later ones are ignored.
+    for (let index = 0; index < games.length; index += 1) {
+      if (kind.winnerOf(games[index]) === 'a') winsA += 1
       else winsB += 1
-      if (winsA >= winningGames) outcome = 'a'
-      if (winsB >= winningGames) outcome = 'b'
-    })
-    return outcome ? buildResult(kind, match, format, games, outcome) : null
+      if (winsA >= winningGames || winsB >= winningGames) {
+        const outcome = winsA >= winningGames ? 'a' : 'b'
+        return buildResult(kind, match, format, games.slice(0, index + 1), outcome)
+      }
+    }
+    return null
   }
 
   const getMaxGameCount = (format: MatchFormat) =>
