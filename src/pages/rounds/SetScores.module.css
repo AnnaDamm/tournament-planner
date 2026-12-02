@@ -28,19 +28,12 @@
 
   :global(.readonly-focus-mode) .set-scores {
     --set-column-min-width: 0px;
-    container-type: inline-size;
-    width: clamp(220px, 24cqw, 360px);
+    width: 100%;
     gap: clamp(8px, 0.8cqw, 16px);
   }
 
   :global(.readonly-focus-mode) .set-scores :global(.score) {
-    gap: clamp(0.5px, calc(0.75cqw / var(--set-count)), 3px);
-  }
-
-  @container content (max-width: 900px) {
-    :global(.readonly-focus-mode) .set-scores {
-      width: 100%;
-    }
+    gap: 0.12em;
   }
 
   @container content (max-width: 680px) {

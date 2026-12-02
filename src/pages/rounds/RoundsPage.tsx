@@ -2,6 +2,7 @@ import styles from './RoundsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { ArrowRight, Plus, Trophy } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import {
   memo,
   useCallback,
@@ -30,9 +31,11 @@ import { getSideLabel } from './sideLabel'
 import type { Match, MatchFormat, Participant, Round } from '../../tournamentTypes'
 import {
   getRunningMatchIdsByRound,
+  isRoundComplete,
   isUnknownParticipantId,
   type EvaluationContext,
 } from '../../tournament'
+import { getPresenterRange, splitForPresenter } from './presenterOrder'
 import { useIdleRunningMatchScroll } from '../../hooks/useIdleRunningMatchScroll'
 import {
   createRound,
@@ -105,6 +108,8 @@ export const RoundsPage = memo(function RoundsPage({
   readOnly = false,
 }: Props) {
   const dispatch = useAppDispatch()
+  const [searchParams] = useSearchParams()
+  const presenterMode = readOnly && searchParams.get('focus') === '1'
   const store = useAppStore()
   const [notice, setNotice] = useState('')
   const [matchResetKeys, setMatchResetKeys] = useState<Record<string, number>>({})
@@ -195,7 +200,7 @@ export const RoundsPage = memo(function RoundsPage({
   const firstRunningRoundIndex = [...runningRoundIndices][0]
   const lastRunningRoundIndex = [...runningRoundIndices].at(-1)
   const groupRunningRounds = readOnly && firstRunningRoundIndex !== undefined
-  useIdleRunningMatchScroll(readOnly, firstRunningMatchId)
+  useIdleRunningMatchScroll(readOnly, firstRunningMatchId, presenterMode && rounds.length > 0)
 
   const handleKeyboardSwap = useCallback(
     (roundIndex: number, participantId: string) => {
@@ -395,6 +400,15 @@ export const RoundsPage = memo(function RoundsPage({
     players.filter((player) => !player.withdrawn).length >= 2
   const itemStart = items.findIndex((item) => item.roundIndex === firstRunningRoundIndex)
   const itemEnd = items.map((item) => item.roundIndex).lastIndexOf(lastRunningRoundIndex)
+  // Presenter view: players must see the current round first (running round, else the first
+  // unfinished one, else the latest); the rest follows, finished rounds newest first.
+  const presenterRange = presenterMode
+    ? getPresenterRange(items, { start: itemStart, end: itemEnd }, (roundIndex) => {
+        const round = rounds[roundIndex]
+        return round.matches.length > 0 && !isRoundComplete(ctx.rules, round)
+      })
+    : { start: -1, end: -1 }
+  const presenterSplit = splitForPresenter(items, presenterRange.start, presenterRange.end)
 
   return (
     <>
@@ -418,7 +432,18 @@ export const RoundsPage = memo(function RoundsPage({
         </div>
       ) : (
         <div className={classNames(sharedStyles, styles, 'round-list')} onBlur={handleMatchBlur}>
-          {groupRunningRounds && itemStart >= 0 ? (
+          {presenterMode && presenterRange.start >= 0 ? (
+            <>
+              {itemStart >= 0 ? (
+                <div className={classNames(sharedStyles, styles, 'current-round-group')}>
+                  {presenterSplit.group.map((item) => item.node)}
+                </div>
+              ) : (
+                presenterSplit.group.map((item) => item.node)
+              )}
+              {presenterSplit.after.map((item) => item.node)}
+            </>
+          ) : groupRunningRounds && itemStart >= 0 ? (
             <>
               {items.slice(0, itemStart).map((item) => item.node)}
               <div className={classNames(sharedStyles, styles, 'current-round-group')}>
