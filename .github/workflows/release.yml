@@ -3,7 +3,9 @@ name: Deploy static content to Pages
 on:
   push:
     tags: ['v*.*.*']
-  pull_request_target:
+  # Removes the preview of a closed pull request. GitHub restricts pull_request_target on public
+  # repositories, and removing a preview needs no code from the pull request.
+  pull_request:
     types: [closed]
   workflow_dispatch:
     inputs:
@@ -33,7 +35,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'pull_request_target' && inputs.preview_action != 'remove'
+    if: github.event_name != 'pull_request' && inputs.preview_action != 'remove'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -106,7 +108,10 @@ jobs:
           retention-days: 1
 
   deploy:
-    if: always() && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    # Pull requests from forks get a read-only token and cannot change the Pages branch.
+    if: >-
+      always() && (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     needs: build
     environment:
       name: github-pages
@@ -145,14 +150,14 @@ jobs:
           ref: main
 
       - name: Download build artifact
-        if: github.event_name != 'pull_request_target' && inputs.preview_action != 'remove'
+        if: github.event_name != 'pull_request' && inputs.preview_action != 'remove'
         uses: actions/download-artifact@v5
         with:
           name: pages-build
           path: site-input
 
       - name: Validate build artifact
-        if: github.event_name != 'pull_request_target' && inputs.preview_action != 'remove'
+        if: github.event_name != 'pull_request' && inputs.preview_action != 'remove'
         run: |
           test -f site-input/index.html
           test -f site-input/404.html
@@ -164,7 +169,7 @@ jobs:
       - name: Prepare Pages state
         env:
           GH_TOKEN: ${{ github.token }}
-          PREVIEW_ACTION: ${{ github.event_name == 'pull_request_target' && 'remove' || inputs.preview_action }}
+          PREVIEW_ACTION: ${{ github.event_name == 'pull_request' && 'remove' || inputs.preview_action }}
           PREVIEW_PATH: ${{ (inputs.preview_pr || github.event.pull_request.number) && format('previews/pr-{0}', inputs.preview_pr || github.event.pull_request.number) || '' }}
         run: |
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
