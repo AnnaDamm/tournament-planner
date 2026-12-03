@@ -2,7 +2,7 @@ const baseUrl = new URL("/tournament-planner/", self.location.origin);
 const previewRoot = `${baseUrl.pathname}previews/`;
 const isPreviewWorker = /\/previews\/pr-\d+\/$/.test(baseUrl.pathname);
 const cachePrefix = `tourny-${encodeURIComponent(baseUrl.pathname)}-`;
-const cacheName = `${cachePrefix}v3.0.0-8422c24585451fae`;
+const cacheName = `${cachePrefix}v4.0.0-b0f925b840b4eeea`;
 const offlineUrls = [
 	baseUrl.pathname,
 	`${baseUrl.pathname}index.html`,
@@ -27,10 +27,16 @@ self.addEventListener("fetch", (event) => {
 		event.respondWith(networkFirst(request));
 		return;
 	}
-	if (requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith(baseUrl.pathname)) {
+	if (requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith(baseUrl.pathname) && !isLiveRequest(request, requestUrl)) {
 		event.respondWith(cacheFirst(request));
 	}
 });
+// The live-sharing API (including the endless Server-Sent Events stream) must never be
+// handled by the worker: caching would never settle for SSE and would serve stale data.
+// server.ts serves /api at the origin root, other deployments below the base path.
+function isLiveRequest(request, url) {
+	return url.pathname.startsWith("/api/") || url.pathname.startsWith(`${baseUrl.pathname}api/`) || (request.headers.get("accept") ?? "").includes("text/event-stream");
+}
 async function networkFirst(request) {
 	const cache = await caches.open(cacheName);
 	try {
@@ -46,6 +52,8 @@ async function cacheFirst(request) {
 	const cached = await cache.match(request);
 	if (cached) return cached;
 	const response = await fetch(request);
-	if (response.ok) await cache.put(request, response.clone());
+	if (response.ok && response.type === "basic" && !(response.headers.get("cache-control") ?? "").includes("no-store")) {
+		await cache.put(request, response.clone());
+	}
 	return response;
 }
