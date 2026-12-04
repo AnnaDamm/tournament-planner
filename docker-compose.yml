@@ -40,7 +40,7 @@ services:
     ports:
       - '127.0.0.1:${TOURNY_PORT:-8080}:8081'
       # Viewers bind to the LAN address set by ./scripts/start. Without it the 0.0.0.0 fallback
-      # collides with the loopback-only organiser port below; run ./scripts/start instead.
+      # collides with the loopback-only organiser port above; run ./scripts/start instead.
       - '${TOURNY_LAN_ADDRESS:-0.0.0.0}:${TOURNY_PORT:-8080}:8080'
     environment:
       TOURNY_VIEWER_PORT: 8080
