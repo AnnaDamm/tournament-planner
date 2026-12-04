@@ -128,15 +128,16 @@ const getPlacements = (p: PlacementPhase): Placement[] => {
   )
   p.rounds.forEach((round) =>
     round.matches.forEach((match) => {
-      if (!match.places) {
+      const places = match.places
+      if (!places) {
         return
-        // Everybody who is already seated in a match (also after a walkover) plays for its places.
       }
-      ;[match.a, match.b].forEach((id) => {
+      // Everybody who is already seated in a match (also after a walkover) plays for its places.
+      for (const id of [match.a, match.b]) {
         if (ranges.has(id)) {
-          ranges.set(id, match.places!)
+          ranges.set(id, places)
         }
-      })
+      }
       const decision = getDecision(p.ctx.rules, round, match)
       if (!decision) {
         return
