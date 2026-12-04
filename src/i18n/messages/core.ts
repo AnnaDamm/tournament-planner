@@ -158,7 +158,7 @@ export const coreEn = {
   seedMoveTo: 'Move {name} to the position of {target}',
   seedMoveInstructions:
     '{name} selected. Choose another seed button to move there, or press Escape to cancel.',
-  seedMoved: '{name} moved to position {position}.',
+  seedMoved: '{name} moved to seed {position}.',
   seedMoveCancelled: 'Move cancelled.',
   moveInstructions:
     'Participant selected. Choose another move button to swap positions, or press Escape to cancel.',
@@ -328,7 +328,7 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   seedMoveTo: '{name} auf den Platz von {target} verschieben',
   seedMoveInstructions:
     '{name} ausgewählt. Wähle eine andere Setzplatz-Schaltfläche, um dorthin zu verschieben, oder drücke Escape zum Abbrechen.',
-  seedMoved: '{name} auf Platz {position} verschoben.',
+  seedMoved: '{name} auf Setzplatz {position} verschoben.',
   seedMoveCancelled: 'Verschieben abgebrochen.',
   moveInstructions:
     'Teilnehmender ausgewählt. Wähle eine andere Verschieben-Schaltfläche, um die Positionen zu tauschen, oder drücke Escape zum Abbrechen.',
