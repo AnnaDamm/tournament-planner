@@ -1,7 +1,7 @@
 import { getMatchFormat } from './format'
 import type { ScoringRules } from './scoring/types'
 import { resolveScoringRules } from './sports/registry'
-import type { TieBreakerId } from './ranking/types'
+import type { TieBreakerId } from './idTypes'
 import type { Match, MatchFormat, Round, TournamentSettings } from './types'
 
 export type EvaluationContext = {

@@ -1,7 +1,5 @@
 import type { MessageKey } from '../i18n'
-import type { ScoringRuleId } from './scoring/types'
-import type { SportId } from './sports/types'
-import type { TieBreakerId } from './ranking/types'
+import type { ScoringRuleId, SportId, TieBreakerId } from './idTypes'
 
 export type ParticipantId = string
 export type Member = { id: string; name: string }

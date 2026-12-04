@@ -1,4 +1,4 @@
-import type { DocPage } from '../content'
+import type { DocPage } from '../types'
 
 // Documentation pages of the library feature; getDocs inserts them before the limitations page.
 export const libraryDocs: { en: DocPage[]; de: DocPage[] } = {

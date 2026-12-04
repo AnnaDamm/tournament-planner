@@ -1,9 +1,8 @@
 import type { MessageKey } from '../../i18n'
-import type { ScoringRuleId } from '../scoring/types'
+import type { ScoringRuleId, SportId } from '../idTypes'
 import type { MatchFormat, ScoringSettings } from '../types'
 
-export type SportId =
-  'other' | 'badminton' | 'volleyball' | 'football' | 'esports' | 'snooker' | 'darts'
+export type { SportId }
 
 export type TermKey =
   | 'gamesHeader'

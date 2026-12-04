@@ -1,24 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import type { RefObject } from 'react'
 import { useTournamentController } from '../hooks/useTournamentController'
-import type { LocalMasterConfig } from '../liveSharing'
+import type { TournamentDialogRefs, TournamentDraft, TournamentSession } from './types'
 
-export type TournamentSession = {
-  localMaster: LocalMasterConfig | null
-  readOnly: boolean
-  isLive: boolean
-}
-
-export type TournamentDialogRefs = {
-  bulkRef: RefObject<HTMLDialogElement | null>
-  bulkInputRef: RefObject<HTMLTextAreaElement | null>
-  confirmRef: RefObject<HTMLDialogElement | null>
-}
-
-export type TournamentDraft = {
-  draft: string
-  setDraft: (value: string) => void
-}
+export type { TournamentDialogRefs, TournamentDraft, TournamentSession } from './types'
 
 type TournamentContexts = {
   session: TournamentSession
