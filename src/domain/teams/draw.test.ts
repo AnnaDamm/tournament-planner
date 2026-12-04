@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { people } from '../../test/fixtures'
 import { mulberry32 } from '../../test/seededRandom'
 import type { Participant } from '../types'
 import {
@@ -12,11 +13,6 @@ import {
 } from './draw'
 import { canRedrawEachRound, normalizeTeamSettings, parseTeamSettings } from './settings'
 
-const people = (count: number): Participant[] =>
-  Array.from({ length: count }, (_, index) => ({
-    id: `p${index + 1}`,
-    name: `Person ${index + 1}`,
-  }))
 const sizes = (teams: Participant[]) =>
   teams.map((team) => team.members?.length ?? 1).sort((first, second) => second - first)
 
@@ -107,7 +103,7 @@ describe('chunk and match counts', () => {
   })
 })
 
-describe('auto draw and settings', () => {
+describe('team settings', () => {
   it('parses settings and only allows redrawing for all-Swiss phases', () => {
     expect(parseTeamSettings(undefined)).toEqual({ mode: 'fixed', teamSize: 2 })
     expect(parseTeamSettings({ mode: 'drawEachRound', teamSize: 99 })).toEqual({

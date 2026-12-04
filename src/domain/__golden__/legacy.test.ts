@@ -20,7 +20,7 @@ import {
   type RankingParticipant,
   type Round,
 } from '../../test/legacyApi'
-import { makePlayers, match, player, round } from '../../test/fixtures'
+import { legacyRound as round, makePlayers, match, player } from '../../test/fixtures'
 import {
   projectCourts,
   projectPredictedStarts,
