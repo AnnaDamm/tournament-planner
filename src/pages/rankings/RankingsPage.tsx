@@ -318,36 +318,38 @@ export function RankingsPage({
                       className={classNames(sharedStyles, styles, 'name-cell')}
                       data-label={participantLabel}
                     >
-                      {canSeed && (
-                        <SeedHandle
-                          playerId={player.id}
-                          playerName={player.name}
-                          pickedId={seedMove.pickedId}
-                          pickedName={pickedName}
-                          onActivate={seedMove.activate}
-                        />
-                      )}
-                      {editing ? (
-                        <PlayerNameEditor player={player} />
-                      ) : (
-                        <button
-                          className={classNames(
-                            styles,
-                            player.withdrawn
-                              ? 'player-name-button table-player-name withdrawn-name'
-                              : 'player-name-button table-player-name',
-                          )}
-                          title={`${t('history')}: ${player.name}`}
-                          onClick={() => setHistoryPlayer(player)}
-                        >
-                          {player.name}
-                        </button>
-                      )}
-                      {player.withdrawn && (
-                        <small className={classNames(sharedStyles, styles, 'withdrawn-label')}>
-                          {t('withdrawn')}
-                        </small>
-                      )}
+                      <span className={classNames(sharedStyles, styles, 'name-content')}>
+                        {canSeed && (
+                          <SeedHandle
+                            playerId={player.id}
+                            playerName={player.name}
+                            pickedId={seedMove.pickedId}
+                            pickedName={pickedName}
+                            onActivate={seedMove.activate}
+                          />
+                        )}
+                        {editing ? (
+                          <PlayerNameEditor player={player} />
+                        ) : (
+                          <button
+                            className={classNames(
+                              styles,
+                              player.withdrawn
+                                ? 'player-name-button table-player-name withdrawn-name'
+                                : 'player-name-button table-player-name',
+                            )}
+                            title={`${t('history')}: ${player.name}`}
+                            onClick={() => setHistoryPlayer(player)}
+                          >
+                            {player.name}
+                          </button>
+                        )}
+                        {player.withdrawn && (
+                          <small className={classNames(sharedStyles, styles, 'withdrawn-label')}>
+                            {t('withdrawn')}
+                          </small>
+                        )}
+                      </span>
                     </td>
                     {columns.map((column) => {
                       const Cell = column.strong ? 'strong' : 'span'

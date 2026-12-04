@@ -56,6 +56,14 @@
     opacity: 0.4;
   }
 
+  /* Handle, name and status share one flex item, so the card layout cannot stack them on top of each other. */
+  .name-content {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   /* Own class (not drag-handle-button) so the rounds grid-area does not move it in the card layout. */
   .seed-handle {
     display: inline-grid;
