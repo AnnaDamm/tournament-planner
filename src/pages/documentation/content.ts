@@ -948,7 +948,7 @@ const de: DocPage[] = [
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
       {
-        title: 'Unreleased',
+        title: 'Unveröffentlicht',
         subsections: [
           {
             title: 'Fehlerbehebungen',

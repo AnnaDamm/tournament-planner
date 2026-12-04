@@ -24,6 +24,11 @@ const mimeTypes: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 }
 
+const safeHostPattern = /^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/
+
+const isSafeHost = (host: string | undefined): host is string =>
+  host !== undefined && safeHostPattern.test(host)
+
 const getHostname = (request: IncomingMessage) => {
   const host = request.headers.host ?? ''
   return host.startsWith('[') ? host.slice(1, host.indexOf(']')) : host.split(':')[0]
@@ -106,7 +111,8 @@ export const createServerApp = (options: ServerAppOptions): Server => {
   let latestSnapshotJson: string | null = null
 
   const getViewerUrl = (request: IncomingMessage) =>
-    options.viewerUrl || `http://${request.headers.host ?? `127.0.0.1:${port}`}/`
+    options.viewerUrl ||
+    `http://${isSafeHost(request.headers.host) ? request.headers.host : `127.0.0.1:${port}`}/`
 
   const broadcast = (snapshot: Snapshot) => {
     for (const response of clients) sendSnapshot(response, snapshot)
@@ -116,7 +122,8 @@ export const createServerApp = (options: ServerAppOptions): Server => {
     const config = isMasterRequest(request)
       ? { mode: 'local', role: 'master', viewerUrl: getViewerUrl(request), relayToken: masterToken }
       : { mode: 'local', role: 'viewer' }
-    const script = `<script>window.__TOURNY_LIVE_CONFIG__=${JSON.stringify(config)}</script>`
+    const json = JSON.stringify(config).replaceAll('<', '\\u003c')
+    const script = `<script>window.__TOURNY_LIVE_CONFIG__=${json}</script>`
     return indexTemplate.replace(
       /<script id="tourny-runtime-config">[\s\S]*?<\/script>/,
       () => script,
@@ -176,11 +183,12 @@ export const createServerApp = (options: ServerAppOptions): Server => {
 
     if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) return
 
+    const html = renderIndex(request)
     response.writeHead(200, {
       'cache-control': 'no-store',
       'content-type': 'text/html; charset=utf-8',
     })
-    response.end(renderIndex(request))
+    response.end(html)
   }
 
   const server = createServer((request, response) => {
