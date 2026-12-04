@@ -9,7 +9,7 @@ export const seedHandleId = (id: string) => `seed-handle-${id}`
 
 /** Escape belongs to an open dialog or to whatever already handled it. */
 const shouldIgnoreEscape = (event: KeyboardEvent) =>
-  event.defaultPrevented || document.querySelector('dialog[open]') !== null
+  event.defaultPrevented || document.querySelector('dialog[open], :popover-open') !== null
 
 /** Keyboard and touch alternative to dragging seeds: pick a participant, then pick the target position. */
 export const useSeedMove = (players: Participant[], enabled: boolean) => {
