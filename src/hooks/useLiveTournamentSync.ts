@@ -13,16 +13,14 @@ type Props = {
 const snapshotRefreshInterval = 5_000
 const firstRetryDelay = 2_000
 const maxRetryDelay = 30_000
-const runtimeConfigPattern = /window\.__TOURNY_LIVE_CONFIG__=(\{.*?\})<\/script>/s
-
-// After a restart of the host the token changes; the page it serves carries the new one.
+// After a restart of the host the token changes. The page may come from the service worker
+// cache, so the host is asked directly (the service worker never caches /api/).
 const fetchRelayToken = async () => {
-  const response = await fetch('/', { cache: 'no-store' })
-  const match = runtimeConfigPattern.exec(await response.text())
-  if (!match) {
+  const response = await fetch('/api/master-config', { cache: 'no-store' })
+  if (!response.ok) {
     return undefined
   }
-  const config: unknown = JSON.parse(match[1])
+  const config: unknown = await response.json()
   const token = (config as { relayToken?: unknown }).relayToken
   return typeof token === 'string' ? token : undefined
 }

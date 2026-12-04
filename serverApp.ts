@@ -322,6 +322,18 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
       return
     }
 
+    // Lets the organiser's page fetch the current token after a restart of the host. The page
+    // itself may come from the service worker cache and carry an outdated token.
+    if (request.method === 'GET' && pathname === '/api/master-config') {
+      if (role !== 'master') {
+        writeJson(response, 404, { error: 'Not found' })
+        return
+      }
+      response.setHeader('cache-control', 'no-store')
+      writeJson(response, 200, { relayToken: masterToken })
+      return
+    }
+
     if (request.method === 'POST' && pathname === '/api/snapshot') {
       if (role !== 'master') {
         writeJson(response, 403, { error: 'Snapshots are only accepted from the organiser' })

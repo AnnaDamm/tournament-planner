@@ -172,8 +172,23 @@ describe('server app', () => {
     expect(response.body).not.toContain('evil.example')
   })
 
+  it('hands the current token to the master listener only', async () => {
+    const master = await send({ path: '/api/master-config', headers: { host: 'localhost' } })
+    expect(master.status).toBe(200)
+    expect(JSON.parse(master.body)).toEqual({ relayToken: 'secret' })
+    const viewer = await send(
+      { path: '/api/master-config', headers: { host: 'localhost' } },
+      viewerPort,
+    )
+    expect(viewer.status).toBe(404)
+    expect(viewer.body).not.toContain('secret')
+    const headers = (await sendRaw({ path: '/api/master-config', headers: { host: 'localhost' } }))
+      .headers
+    expect(headers['cache-control']).toBe('no-store')
+  })
+
   it('refuses a foreign Host on every master route (DNS rebinding)', async () => {
-    for (const path of ['/', '/api/events', '/index.html', '/api/snapshot']) {
+    for (const path of ['/', '/api/events', '/index.html', '/api/snapshot', '/api/master-config']) {
       for (const method of ['GET', 'POST']) {
         const response = await send({ method, path, headers: { host: 'evil.example:8080' } })
         expect(response.status).toBe(421)
