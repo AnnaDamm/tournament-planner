@@ -1,22 +1,14 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import {
-  Check,
-  ChevronDown,
-  Flag,
-  GripVertical,
-  Pencil,
-  Plus,
-  Shuffle,
-  Undo2,
-  X,
-} from 'lucide-react'
+import { Check, ChevronDown, Flag, Pencil, Plus, Shuffle, Undo2, X } from 'lucide-react'
 import { createElement, useState, type KeyboardEvent } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PlayerNameEditor } from './PlayerNameEditor'
 import { TeamDrawControls } from './TeamDrawControls'
+import { SeedHandle } from './SeedHandle'
+import { useSeedMove } from './useSeedMove'
 import { TeamMembersButton } from './TeamMembersButton'
 import { TeamMembersEditor } from './TeamMembersEditor'
 import { canDeleteParticipant } from '../../domain/participants'
@@ -92,6 +84,8 @@ export function RankingsPage({
   const [historyPlayer, setHistoryPlayer] = useState<Participant | null>(null)
   const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const term = useTerm()
+  const seedMove = useSeedMove(players, canSeed && !readOnly)
+  const pickedName = players.find((item) => item.id === seedMove.pickedId)?.name ?? ''
   const mostPlayed = Math.max(0, ...sorted.map((player) => player.played))
   const phase = phases.find((item) => item.id === phaseId)
   const manualRounds = phase ? getPhaseCapabilities(phase)?.manualRounds : false
@@ -292,8 +286,11 @@ export function RankingsPage({
                       styles,
                       player.withdrawn ? 'withdrawn-row' : '',
                     )}
-                    draggable={canSeed}
-                    onDragStart={(event) => event.dataTransfer.setData('text/plain', player.id)}
+                    draggable={canSeed && seedMove.pickedId === null}
+                    onDragStart={(event) => {
+                      seedMove.cancel()
+                      event.dataTransfer.setData('text/plain', player.id)
+                    }}
                     onDragOver={(event) => canSeed && event.preventDefault()}
                     onDrop={(event) => {
                       event.preventDefault()
@@ -321,34 +318,38 @@ export function RankingsPage({
                       className={classNames(sharedStyles, styles, 'name-cell')}
                       data-label={participantLabel}
                     >
-                      {canSeed && (
-                        <GripVertical
-                          className={classNames(sharedStyles, styles, 'seed-grip')}
-                          size={16}
-                          aria-hidden="true"
-                        />
-                      )}
-                      {editing ? (
-                        <PlayerNameEditor player={player} />
-                      ) : (
-                        <button
-                          className={classNames(
-                            styles,
-                            player.withdrawn
-                              ? 'player-name-button table-player-name withdrawn-name'
-                              : 'player-name-button table-player-name',
-                          )}
-                          title={`${t('history')}: ${player.name}`}
-                          onClick={() => setHistoryPlayer(player)}
-                        >
-                          {player.name}
-                        </button>
-                      )}
-                      {player.withdrawn && (
-                        <small className={classNames(sharedStyles, styles, 'withdrawn-label')}>
-                          {t('withdrawn')}
-                        </small>
-                      )}
+                      <span className={classNames(sharedStyles, styles, 'name-content')}>
+                        {canSeed && (
+                          <SeedHandle
+                            playerId={player.id}
+                            playerName={player.name}
+                            pickedId={seedMove.pickedId}
+                            pickedName={pickedName}
+                            onActivate={seedMove.activate}
+                          />
+                        )}
+                        {editing ? (
+                          <PlayerNameEditor player={player} />
+                        ) : (
+                          <button
+                            className={classNames(
+                              styles,
+                              player.withdrawn
+                                ? 'player-name-button table-player-name withdrawn-name'
+                                : 'player-name-button table-player-name',
+                            )}
+                            title={`${t('history')}: ${player.name}`}
+                            onClick={() => setHistoryPlayer(player)}
+                          >
+                            {player.name}
+                          </button>
+                        )}
+                        {player.withdrawn && (
+                          <small className={classNames(sharedStyles, styles, 'withdrawn-label')}>
+                            {t('withdrawn')}
+                          </small>
+                        )}
+                      </span>
                     </td>
                     {columns.map((column) => {
                       const Cell = column.strong ? 'strong' : 'span'
@@ -403,6 +404,9 @@ export function RankingsPage({
           </table>
         )}
       </div>
+      <p className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
+        {seedMove.announcement}
+      </p>
       <TeamMembersEditor
         key={membersTeam?.id ?? 'none'}
         team={membersTeam}

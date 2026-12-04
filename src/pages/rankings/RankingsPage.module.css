@@ -38,7 +38,7 @@
 
   .delete-btn {
     margin-left: auto;
-    color: #b2bbb6;
+    color: #68746e;
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -54,6 +54,60 @@
 
   .delete-btn[aria-disabled='true'] svg {
     opacity: 0.4;
+  }
+
+  /* Handle, name and status share one flex item, so the card layout cannot stack them on top of each other. */
+  .name-content {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Own class (not drag-handle-button) so the rounds grid-area does not move it in the card layout. */
+  .seed-handle {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin-right: 8px;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #68746e;
+    vertical-align: middle;
+    cursor: grab;
+    touch-action: manipulation;
+  }
+
+  .seed-handle[aria-pressed='true'] {
+    background: #c9f268;
+    color: #233117;
+  }
+
+  /* Large touch target only where a finger is the pointer; keeps desktop rows compact. */
+  @media (pointer: coarse) {
+    .seed-handle {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media print {
+    .seed-handle {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .seed-handle {
+      color: #a1afa5;
+    }
+
+    .seed-handle[aria-pressed='true'] {
+      color: #233117;
+    }
   }
 
   .rank {
@@ -111,7 +165,7 @@
   .delete-btn {
     border: 0;
     background: transparent;
-    color: #8b9690;
+    color: #68746e;
     padding: 5px;
     cursor: pointer;
   }
@@ -133,6 +187,11 @@
   }
 
   @media (prefers-color-scheme: dark) {
+    .status-btn,
+    .delete-btn {
+      color: #a1afa5;
+    }
+
     .player-info small,
     :global(.section-head) span,
     :global(.empty) {

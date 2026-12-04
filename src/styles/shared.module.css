@@ -866,13 +866,6 @@
     font: inherit;
   }
 
-  :global(.seed-grip) {
-    margin-right: 8px;
-    vertical-align: middle;
-    color: #9aa49f;
-    cursor: grab;
-  }
-
   :global(.round-settings-fields) {
     display: grid;
     gap: 16px;
@@ -2004,11 +1997,6 @@
         :global(.app-shell):has(:global(.ranking-table))
       )
       :global(.compare-button),
-    :is(
-        :global(.app-shell):has(:global(.round-list)),
-        :global(.app-shell):has(:global(.ranking-table))
-      )
-      :global(.seed-grip),
     :is(
         :global(.app-shell):has(:global(.round-list)),
         :global(.app-shell):has(:global(.ranking-table))
