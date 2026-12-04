@@ -13,5 +13,17 @@
     "eslint/max-params": ["warn", 4],
     "eslint/max-nested-callbacks": ["warn", 3],
     "eslint/max-lines": ["warn", 300]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
+      "rules": {
+        "eslint/max-lines": "off",
+        "eslint/max-nested-callbacks": "off",
+        "eslint/max-statements": "off",
+        "eslint/max-lines-per-function": "off",
+        "typescript/no-non-null-assertion": "off"
+      }
+    }
+  ]
 }
