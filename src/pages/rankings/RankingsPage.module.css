@@ -48,9 +48,8 @@
     color: #c55a5a;
   }
 
-  .delete-btn[aria-disabled='true'],
-  .delete-btn[aria-disabled='true']:hover {
-    color: #c4ccc7;
+  .delete-btn[aria-disabled='true'] {
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
