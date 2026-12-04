@@ -177,6 +177,51 @@ export function PlayerHistoryDialog({
         const isRunning = match
           ? (runningMatchIdsByRound.get(round.number)?.has(match.id) ?? false)
           : false
+        const getSets = () => {
+          if (isBye) {
+            return getByeHistory(round, ctx).sets
+          }
+          if (!match) {
+            return null
+          }
+          return result ? getResultGames(player.id, match, result) : getSetScore(player.id, match)
+        }
+        const getScore = () => {
+          if (isBye) {
+            return getByeHistory(round, ctx).score
+          }
+          return match ? getPlayerScores(player.id, match, result) : []
+        }
+        const getOutcomeLabel = () => {
+          if (isWithdrawal) {
+            return t('withdrawn')
+          }
+          if (isRunning) {
+            return t('running')
+          }
+          if (isBye) {
+            return t('win')
+          }
+          if (!result) {
+            return t('pending')
+          }
+          if (result.outcome === 'draw') {
+            return t('draw')
+          }
+          return won ? t('win') : t('loss')
+        }
+        const getOutcomeClass = () => {
+          if (isWithdrawal) {
+            return 'negative'
+          }
+          if (isRunning) {
+            return 'running'
+          }
+          if (result?.outcome === 'draw' || !(isBye || result)) {
+            return ''
+          }
+          return won || isBye ? 'positive' : 'negative'
+        }
         return [
           {
             key: `${round.number}-${match?.id ?? (isBye ? 'bye' : 'pending')}`,
@@ -188,42 +233,10 @@ export function PlayerHistoryDialog({
             opponent: isBye
               ? t(creditKind === 'rest' ? 'teamsResting' : 'bye')
               : (opponentName ?? '—'),
-            sets: isBye
-              ? getByeHistory(round, ctx).sets
-              : !match
-                ? null
-                : result
-                  ? getResultGames(player.id, match, result)
-                  : getSetScore(player.id, match),
-            score: isBye
-              ? getByeHistory(round, ctx).score
-              : !match
-                ? []
-                : getPlayerScores(player.id, match, result),
-            outcome: isWithdrawal
-              ? t('withdrawn')
-              : isRunning
-                ? t('running')
-                : isBye
-                  ? t('win')
-                  : result
-                    ? result.outcome === 'draw'
-                      ? t('draw')
-                      : won
-                        ? t('win')
-                        : t('loss')
-                    : t('pending'),
-            outcomeClass: isWithdrawal
-              ? 'negative'
-              : isRunning
-                ? 'running'
-                : result?.outcome === 'draw'
-                  ? ''
-                  : isBye || result
-                    ? won || isBye
-                      ? 'positive'
-                      : 'negative'
-                    : '',
+            sets: getSets(),
+            score: getScore(),
+            outcome: getOutcomeLabel(),
+            outcomeClass: getOutcomeClass(),
             rowClass: isRunning ? 'running' : '',
           },
         ]

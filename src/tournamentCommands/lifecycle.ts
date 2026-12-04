@@ -81,11 +81,12 @@ export const startScheduledRound =
     const plan = mode.planRound(p, base)
     // A round that has matches keeps them with its bye and people sitting out; only the
     // standings come from the new plan.
-    const firstRound: Round = existing
-      ? existing.matches.length
+    let firstRound: Round = applyRoundPlan(base, plan)
+    if (existing) {
+      firstRound = existing.matches.length
         ? { ...existing, standings: plan.standings }
         : applyRoundPlan(existing, plan)
-      : applyRoundPlan(base, plan)
+    }
     const rounds = existing ? [firstRound, ...bracket.rounds.slice(1)] : [firstRound]
     const { rules } = p.ctx
     const startedAt = new Date(startAt).toISOString()

@@ -43,13 +43,19 @@ export const swapRoundPlayers = (
     if (targetMatch && hasEnteredScore(targetMatch)) {
       return round
     }
+    const swap = <Id extends string | null>(id: Id): Id | string => {
+      if (id === draggedId) {
+        return targetId
+      }
+      return id === targetId ? draggedId : id
+    }
     return {
       ...round,
-      bye: round.bye === draggedId ? targetId : round.bye === targetId ? draggedId : round.bye,
+      bye: swap(round.bye),
       matches: round.matches.map((match) => ({
         ...match,
-        a: match.a === draggedId ? targetId : match.a === targetId ? draggedId : match.a,
-        b: match.b === draggedId ? targetId : match.b === targetId ? draggedId : match.b,
+        a: swap(match.a),
+        b: swap(match.b),
       })),
     }
   })

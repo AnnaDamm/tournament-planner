@@ -90,12 +90,11 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
       return
     }
     const cursor = findingCursorRef.current
-    const nextIndex =
-      cursor.key === normalizedSearch
-        ? (cursor.index + direction + matchingParticipants.length) % matchingParticipants.length
-        : direction > 0
-          ? 0
-          : matchingParticipants.length - 1
+    let nextIndex = direction > 0 ? 0 : matchingParticipants.length - 1
+    if (cursor.key === normalizedSearch) {
+      nextIndex =
+        (cursor.index + direction + matchingParticipants.length) % matchingParticipants.length
+    }
     findingCursorRef.current = { key: normalizedSearch, index: nextIndex }
     if (!isTablePage) {
       navigate(pathWithSearch('/table'))

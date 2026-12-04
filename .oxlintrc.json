@@ -5,6 +5,7 @@
     "import/no-cycle": ["error", { "ignoreTypes": false }],
     "react/no-multi-comp": "error",
     "eslint/max-lines-per-function": ["error", 200],
-    "eslint/curly": "error"
+    "eslint/curly": "error",
+    "eslint/no-nested-ternary": "error"
   }
 }

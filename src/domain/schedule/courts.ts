@@ -305,11 +305,10 @@ export const calculateExpectedMatchStarts = (
       .map((value) => new Date(value).getTime())
       .filter(Number.isFinite)
     const roundStartedAt = round.startedAt ? new Date(round.startedAt).getTime() : NaN
-    const roundStart = actualStarts.length
-      ? Math.min(...actualStarts)
-      : Number.isFinite(roundStartedAt)
-        ? roundStartedAt
-        : nextRoundStart
+    let roundStart = Number.isFinite(roundStartedAt) ? roundStartedAt : nextRoundStart
+    if (actualStarts.length) {
+      roundStart = Math.min(...actualStarts)
+    }
 
     if (!Number.isFinite(roundStart)) {
       return round

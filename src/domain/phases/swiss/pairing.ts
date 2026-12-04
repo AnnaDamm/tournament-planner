@@ -333,7 +333,7 @@ const chooseCandidate = (
   const nextLower = lowerWins.filter(
     (player) => (standingsById.get(player.id)?.wins ?? 0) === nextLowerWins,
   )
-  const possible = sameRecord.length > 0 ? sameRecord : nextLower.length > 0 ? nextLower : available
+  const possible = [sameRecord, nextLower].find((group) => group.length > 0) ?? available
   const withoutRematch = opponentId
     ? possible.filter((player) => !hasPlayed(opponentId, player.id, previousRounds))
     : possible
@@ -482,7 +482,8 @@ export const rerollBye = (
   const candidateIds = ranking
     .filter((player) => finalizedIds.has(player.id))
     .map((player) => player.id)
-  if (!candidateIds.includes(round.bye) || candidateIds.length < 2) {
+  const previousBye = round.bye
+  if (!previousBye || !candidateIds.includes(previousBye) || candidateIds.length < 2) {
     return rounds
   }
 
@@ -494,6 +495,13 @@ export const rerollBye = (
     return rounds
   }
 
+  const swapSide = (id: string) => {
+    if (id === previousBye) {
+      return nextBye
+    }
+    return id === nextBye ? previousBye : id
+  }
+
   return rounds.map((item, roundIndex) =>
     roundIndex === index
       ? {
@@ -501,8 +509,8 @@ export const rerollBye = (
           bye: nextBye,
           matches: item.matches.map((match) => ({
             ...match,
-            a: match.a === round.bye ? nextBye : match.a === nextBye ? round.bye! : match.a,
-            b: match.b === round.bye ? nextBye : match.b === nextBye ? round.bye! : match.b,
+            a: swapSide(match.a),
+            b: swapSide(match.b),
           })),
         }
       : item,

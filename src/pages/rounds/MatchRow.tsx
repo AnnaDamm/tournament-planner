@@ -13,6 +13,7 @@ import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
 import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
+import { getDropTabIndex } from './dropTabIndex'
 import { createTrailingDebouncer } from '../../debounce'
 import { flushPendingPersist } from '../../storage'
 
@@ -184,6 +185,47 @@ export const MatchRow = memo(function MatchRow({
     }
     commitDebouncer.schedule(commit)
   }
+  let entry = (
+    <SetScores
+      draftSets={draftSets}
+      visibleSetCount={visibleSetCount}
+      setCount={setCount}
+      readOnly={entryLocked}
+      playerA={nameA}
+      playerB={nameB}
+      gameErrors={gameErrors}
+      updateSet={updateSet}
+      scheduleCommit={scheduleCommit}
+      keyboardMoveActive={keyboardMoveActive}
+    />
+  )
+  if (rules.entry === 'outcome') {
+    entry = (
+      <OutcomeEntry
+        outcome={match.outcome}
+        allowsDraw={rules.allowsDraw(format)}
+        readOnly={entryLocked}
+        playerA={nameA}
+        playerB={nameB}
+        onChange={setOutcome}
+        keyboardMoveActive={keyboardMoveActive}
+      />
+    )
+  } else if (rules.id === 'gamesOnly' && !entryLocked) {
+    entry = (
+      <GameWinnerEntry
+        draftGames={draftSets}
+        visibleGameCount={visibleSetCount}
+        gameCount={setCount}
+        playerA={nameA}
+        playerB={nameB}
+        setGame={setGame}
+        scheduleCommit={scheduleCommit}
+        keyboardMoveActive={keyboardMoveActive}
+      />
+    )
+  }
+
   return (
     <fieldset
       id={`match-${match.id}`}
@@ -282,7 +324,7 @@ export const MatchRow = memo(function MatchRow({
             type="button"
             draggable={canReorder && !keyboardMoveActive}
             disabled={keyboardMoveActive && !canKeyboardDropA}
-            tabIndex={keyboardMoveActive ? (canKeyboardDropA ? 0 : -1) : undefined}
+            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropA)}
             data-keyboard-drop-target={canKeyboardDropA ? roundIndex : undefined}
             aria-label={`${t('moveParticipant')}: ${nameA}`}
             title={`${t('moveParticipant')}: ${nameA}`}
@@ -374,7 +416,7 @@ export const MatchRow = memo(function MatchRow({
             type="button"
             draggable={canReorder && !keyboardMoveActive}
             disabled={keyboardMoveActive && !canKeyboardDropB}
-            tabIndex={keyboardMoveActive ? (canKeyboardDropB ? 0 : -1) : undefined}
+            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropB)}
             data-keyboard-drop-target={canKeyboardDropB ? roundIndex : undefined}
             aria-label={`${t('moveParticipant')}: ${nameB}`}
             title={`${t('moveParticipant')}: ${nameB}`}
@@ -427,41 +469,7 @@ export const MatchRow = memo(function MatchRow({
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
         </span>
       </span>
-      {rules.entry === 'outcome' ? (
-        <OutcomeEntry
-          outcome={match.outcome}
-          allowsDraw={rules.allowsDraw(format)}
-          readOnly={entryLocked}
-          playerA={nameA}
-          playerB={nameB}
-          onChange={setOutcome}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      ) : rules.id === 'gamesOnly' && !entryLocked ? (
-        <GameWinnerEntry
-          draftGames={draftSets}
-          visibleGameCount={visibleSetCount}
-          gameCount={setCount}
-          playerA={nameA}
-          playerB={nameB}
-          setGame={setGame}
-          scheduleCommit={scheduleCommit}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      ) : (
-        <SetScores
-          draftSets={draftSets}
-          visibleSetCount={visibleSetCount}
-          setCount={setCount}
-          readOnly={entryLocked}
-          playerA={nameA}
-          playerB={nameB}
-          gameErrors={gameErrors}
-          updateSet={updateSet}
-          scheduleCommit={scheduleCommit}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      )}
+      {entry}
     </fieldset>
   )
 })

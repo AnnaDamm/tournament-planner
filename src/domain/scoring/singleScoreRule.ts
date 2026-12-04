@@ -1,6 +1,13 @@
-import { getMatchGames } from './games'
+import { getMatchGames, getWinnerAndLoser } from './games'
 import { isNumericGame } from './gameRules'
 import type { ScoringRules } from './types'
+
+const getOutcome = (a: number, b: number) => {
+  if (a > b) {
+    return 'a'
+  }
+  return b > a ? 'b' : 'draw'
+}
 
 /** Football: one score line per match; a draw is possible unless the format forbids it. */
 export const singleScoreRules: ScoringRules = {
@@ -24,11 +31,10 @@ export const singleScoreRules: ScoringRules = {
     if (a === b && format.noDraws) {
       return null
     }
-    const outcome = a > b ? 'a' : b > a ? 'b' : 'draw'
+    const outcome = getOutcome(a, b)
     return {
       outcome,
-      winner: outcome === 'draw' ? null : outcome === 'a' ? match.a : match.b,
-      loser: outcome === 'draw' ? null : outcome === 'a' ? match.b : match.a,
+      ...getWinnerAndLoser(match, outcome),
       games: [game],
       // The goals are the "games" of this rule, so the table shows one goals column.
       gamesA: a,

@@ -34,6 +34,10 @@ export function RoundActions({
 }: Props) {
   const needsPairing = round.matches.length === 0
   const isUnstarted = round.matches.every((match) => !hasEnteredScore(match))
+  // An unpaired round offers "calculate pairings"; a paired, unstarted one a re-roll.
+  const calculatesPairings = needsPairing && canCalculatePairings
+  const rerollKey = calculatesPairings ? 'calculatePairings' : 'reroll'
+  const showReroll = capabilities.reroll && (calculatesPairings || isUnstarted)
   return (
     <div className={classNames(sharedStyles, styles, 'round-actions')} inert={keyboardMoveActive}>
       <button
@@ -70,13 +74,13 @@ export function RoundActions({
             <ListPlus size={16} aria-hidden="true" />
           </button>
         )}
-      {!capabilities.reroll ? null : needsPairing && canCalculatePairings ? (
+      {showReroll && (
         <div className={classNames(sharedStyles, styles, 'header-tooltip')}>
           <button
             className={classNames(sharedStyles, styles, 'button ghost')}
             type="button"
-            aria-label={t('calculatePairings')}
-            title={t('calculatePairings')}
+            aria-label={t(rerollKey)}
+            title={t(rerollKey)}
             onClick={onReroll}
           >
             <span
@@ -91,35 +95,9 @@ export function RoundActions({
             </span>
           </button>
           <div className={classNames(sharedStyles, styles, 'tooltip-popover')} aria-hidden="true">
-            {t('calculatePairings')}
+            {t(rerollKey)}
           </div>
         </div>
-      ) : (
-        isUnstarted && (
-          <div className={classNames(sharedStyles, styles, 'header-tooltip')}>
-            <button
-              className={classNames(sharedStyles, styles, 'button ghost')}
-              type="button"
-              aria-label={t('reroll')}
-              title={t('reroll')}
-              onClick={onReroll}
-            >
-              <span
-                className={classNames(sharedStyles, styles, 'pairing-calculate-icon')}
-                aria-hidden="true"
-              >
-                <Calculator size={16} />
-                <ArrowDown
-                  className={classNames(sharedStyles, styles, 'pairing-calculate-arrow')}
-                  size={9}
-                />
-              </span>
-            </button>
-            <div className={classNames(sharedStyles, styles, 'tooltip-popover')} aria-hidden="true">
-              {t('reroll')}
-            </div>
-          </div>
-        )
       )}
       {capabilities.rerollBye && round.bye && isUnstarted && (
         <div className={classNames(sharedStyles, styles, 'header-tooltip')}>

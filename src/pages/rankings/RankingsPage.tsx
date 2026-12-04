@@ -58,6 +58,13 @@ type Props = {
   readOnly?: boolean
 }
 
+const getAriaSort = (active: boolean, desc: boolean) => {
+  if (!active) {
+    return 'none'
+  }
+  return desc ? 'descending' : 'ascending'
+}
+
 const hasDuplicateParticipantNames = (participants: Participant[]) =>
   new Set(participants.map((participant) => participant.name.trim().toLocaleLowerCase())).size !==
   participants.length
@@ -217,10 +224,7 @@ export function RankingsPage({
             </caption>
             <thead>
               <tr>
-                <th
-                  scope="col"
-                  aria-sort={sort === 'position' ? (desc ? 'descending' : 'ascending') : 'none'}
-                >
+                <th scope="col" aria-sort={getAriaSort(sort === 'position', desc)}>
                   <button
                     className={classNames(
                       sharedStyles,
@@ -246,11 +250,7 @@ export function RankingsPage({
                   { id: 'name', label: participantLabel },
                   ...columns.map((column) => ({ id: column.id, label: column.header(term) })),
                 ].map(({ id: key, label }) => (
-                  <th
-                    key={key}
-                    scope="col"
-                    aria-sort={sort === key ? (desc ? 'descending' : 'ascending') : 'none'}
-                  >
+                  <th key={key} scope="col" aria-sort={getAriaSort(sort === key, desc)}>
                     <button
                       className={classNames(
                         sharedStyles,

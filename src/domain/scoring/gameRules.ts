@@ -1,6 +1,6 @@
 import type { I18nText } from '../types'
 import type { GameScore, Match, MatchFormat } from '../types'
-import { getMatchGames } from './games'
+import { getMatchGames, getWinnerAndLoser } from './games'
 import type { MatchResult, ScoringRuleId, ScoringRules } from './types'
 
 /** What differs between the rules that play a number of games (sets, maps, legs, ...). */
@@ -40,6 +40,13 @@ const allowsDraw = (format: MatchFormat) => {
   return !format.noDraws && fixed !== undefined && fixed % 2 === 0
 }
 
+const getOutcome = (winsA: number, winsB: number): MatchResult['outcome'] => {
+  if (winsA > winsB) {
+    return 'a'
+  }
+  return winsB > winsA ? 'b' : 'draw'
+}
+
 const buildResult = (
   kind: GameKind,
   match: Match,
@@ -49,11 +56,9 @@ const buildResult = (
 ): MatchResult => {
   const gamesA = games.filter((game) => kind.winnerOf(game) === 'a').length
   const points = games.map((game) => kind.points(game, format))
-  const winnerIsA = outcome === 'a'
   return {
     outcome,
-    winner: outcome === 'draw' ? null : winnerIsA ? match.a : match.b,
-    loser: outcome === 'draw' ? null : winnerIsA ? match.b : match.a,
+    ...getWinnerAndLoser(match, outcome),
     games,
     gamesA,
     gamesB: games.length - gamesA,
@@ -74,7 +79,7 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
       const counted = games.slice(0, fixed)
       const winsA = counted.filter((game) => kind.winnerOf(game) === 'a').length
       const winsB = counted.length - winsA
-      const outcome = winsA > winsB ? 'a' : winsB > winsA ? 'b' : 'draw'
+      const outcome = getOutcome(winsA, winsB)
       if (outcome === 'draw' && !allowsDraw(format)) {
         return null
       }
@@ -127,10 +132,10 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
       }
     })
 
-    return Math.max(
-      targetWins,
-      winnerAt >= 0 ? winnerAt + 1 : completedGames >= targetWins ? completedGames + 1 : targetWins,
-    )
+    if (winnerAt >= 0) {
+      return Math.max(targetWins, winnerAt + 1)
+    }
+    return Math.max(targetWins, completedGames >= targetWins ? completedGames + 1 : targetWins)
   }
 
   return {

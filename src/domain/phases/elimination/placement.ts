@@ -218,12 +218,12 @@ export const getWalkovers = (rounds: Round[]): Walkover[] => {
         if (!source || !match.places) {
           return
         }
-        const origin =
-          source.kind === 'seed'
-            ? -1
-            : source.kind === 'winner' || source.kind === 'loser'
-              ? (roundOf.get(source.matchId) ?? index - 1)
-              : index - 1
+        let origin = index - 1
+        if (source.kind === 'seed') {
+          origin = -1
+        } else if (source.kind === 'winner' || source.kind === 'loser') {
+          origin = roundOf.get(source.matchId) ?? index - 1
+        }
         for (let skipped = origin + 1; skipped < index; skipped += 1) {
           const group = rounds[skipped].matches.find(
             (item) =>
