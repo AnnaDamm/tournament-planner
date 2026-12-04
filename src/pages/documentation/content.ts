@@ -375,6 +375,7 @@ const en: DocPage[] = [
               'The local network host no longer stops when it receives a malformed request.',
               'Swiss pairings count results against participants who withdrew later, matching the table.',
               'Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.',
+              'The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.',
             ],
           },
         ],

@@ -154,6 +154,12 @@ export const coreEn = {
   versus: 'versus',
   setScore: 'Set',
   moveParticipant: 'Move participant',
+  seedMove: 'Move seed position: {name}',
+  seedMoveTo: 'Move {name} to the position of {target}',
+  seedMoveInstructions:
+    '{name} selected. Choose another seed button to move there, or press Escape to cancel.',
+  seedMoved: '{name} moved to position {position}.',
+  seedMoveCancelled: 'Move cancelled.',
   moveInstructions:
     'Participant selected. Choose another move button to swap positions, or press Escape to cancel.',
   draw: 'Draw',
@@ -318,6 +324,12 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   versus: 'gegen',
   setScore: 'Satz',
   moveParticipant: 'Teilnehmenden verschieben',
+  seedMove: 'Setzplatz verschieben: {name}',
+  seedMoveTo: '{name} auf den Platz von {target} verschieben',
+  seedMoveInstructions:
+    '{name} ausgewählt. Wähle eine andere Setzplatz-Schaltfläche, um dorthin zu verschieben, oder drücke Escape zum Abbrechen.',
+  seedMoved: '{name} auf Platz {position} verschoben.',
+  seedMoveCancelled: 'Verschieben abgebrochen.',
   moveInstructions:
     'Teilnehmender ausgewählt. Wähle eine andere Verschieben-Schaltfläche, um die Positionen zu tauschen, oder drücke Escape zum Abbrechen.',
   draw: 'Unentschieden',

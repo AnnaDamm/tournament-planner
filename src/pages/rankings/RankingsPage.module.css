@@ -38,7 +38,7 @@
 
   .delete-btn {
     margin-left: auto;
-    color: #b2bbb6;
+    color: #68746e;
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -111,7 +111,7 @@
   .delete-btn {
     border: 0;
     background: transparent;
-    color: #8b9690;
+    color: #68746e;
     padding: 5px;
     cursor: pointer;
   }
@@ -133,6 +133,11 @@
   }
 
   @media (prefers-color-scheme: dark) {
+    .status-btn,
+    .delete-btn {
+      color: #a1afa5;
+    }
+
     .player-info small,
     :global(.section-head) span,
     :global(.empty) {

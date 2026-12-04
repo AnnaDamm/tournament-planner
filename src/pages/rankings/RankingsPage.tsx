@@ -1,22 +1,14 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import {
-  Check,
-  ChevronDown,
-  Flag,
-  GripVertical,
-  Pencil,
-  Plus,
-  Shuffle,
-  Undo2,
-  X,
-} from 'lucide-react'
+import { Check, ChevronDown, Flag, Pencil, Plus, Shuffle, Undo2, X } from 'lucide-react'
 import { createElement, useState, type KeyboardEvent } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PlayerNameEditor } from './PlayerNameEditor'
 import { TeamDrawControls } from './TeamDrawControls'
+import { SeedHandle } from './SeedHandle'
+import { useSeedMove } from './useSeedMove'
 import { TeamMembersButton } from './TeamMembersButton'
 import { TeamMembersEditor } from './TeamMembersEditor'
 import { canDeleteParticipant } from '../../domain/participants'
@@ -92,6 +84,8 @@ export function RankingsPage({
   const [historyPlayer, setHistoryPlayer] = useState<Participant | null>(null)
   const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const term = useTerm()
+  const seedMove = useSeedMove(players, canSeed && !readOnly)
+  const pickedName = players.find((item) => item.id === seedMove.pickedId)?.name ?? ''
   const mostPlayed = Math.max(0, ...sorted.map((player) => player.played))
   const phase = phases.find((item) => item.id === phaseId)
   const manualRounds = phase ? getPhaseCapabilities(phase)?.manualRounds : false
@@ -322,10 +316,12 @@ export function RankingsPage({
                       data-label={participantLabel}
                     >
                       {canSeed && (
-                        <GripVertical
-                          className={classNames(sharedStyles, styles, 'seed-grip')}
-                          size={16}
-                          aria-hidden="true"
+                        <SeedHandle
+                          playerId={player.id}
+                          playerName={player.name}
+                          pickedId={seedMove.pickedId}
+                          pickedName={pickedName}
+                          onActivate={seedMove.activate}
                         />
                       )}
                       {editing ? (
@@ -403,6 +399,9 @@ export function RankingsPage({
           </table>
         )}
       </div>
+      <p className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
+        {seedMove.announcement}
+      </p>
       <TeamMembersEditor
         key={membersTeam?.id ?? 'none'}
         team={membersTeam}
