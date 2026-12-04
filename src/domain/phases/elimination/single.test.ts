@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toggleParticipantWithdrawal } from '../../../tournamentActions'
 import { createEvaluationContext } from '../../evaluation'
 import { getMatchFormat } from '../../format'
 import { getScoringRules } from '../../scoring/registry'
@@ -357,7 +358,7 @@ describe('starting the first phase', () => {
 describe('withdrawal in a single elimination bracket', () => {
   const withdraw = (snapshot: TournamentSnapshot, id: string): TournamentSnapshot => ({
     ...snapshot,
-    players: snapshot.players.map((item) => (item.id === id ? { ...item, withdrawn: true } : item)),
+    players: toggleParticipantWithdrawal(snapshot.players, id),
   })
   const matchOf = (snapshot: TournamentSnapshot, a: string, b: string) =>
     snapshot.rounds.flatMap((round) => round.matches).find((item) => item.a === a && item.b === b)!

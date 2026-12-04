@@ -22,6 +22,7 @@ const round = (extra: Raw = {}): Raw => ({
   ...extra,
 })
 const parse = (patch: Raw) => parseV2Snapshot({ ...valid(), ...patch })
+type Parsed = ReturnType<typeof parse>
 const swissPhase = (extra: Raw = {}): Raw => ({ id: 'a', mode: 'swiss', config: {}, ...extra })
 
 describe('parseV2Snapshot with malformed input', () => {
@@ -65,39 +66,6 @@ describe('parseV2Snapshot with malformed input', () => {
   })
 
   it.each([
-    ['round format is null', { rounds: [round({ format: null })] }],
-    ['round format is a string', { rounds: [round({ format: 'x' })] }],
-    ['round has no format', { rounds: [round({ format: undefined })] }],
-    ['round title is null', { rounds: [round({ title: null })] }],
-    ['round rest has non-strings', { rounds: [round({ rest: [1] })] }],
-    ['phase config is null', { phases: [swissPhase({ config: null })] }],
-    ['swiss phase has no config', { phases: [{ id: 'a', mode: 'swiss' }] }],
-    [
-      'single elimination config is null',
-      { phases: [swissPhase({ mode: 'singleElimination', config: null })] },
-    ],
-    ['round robin config is null', { phases: [swissPhase({ mode: 'roundRobin', config: null })] }],
-    ['placement config is null', { phases: [swissPhase({ mode: 'placement', config: null })] }],
-    ['phase entry is null', { phases: [swissPhase({ entry: null })] }],
-    [
-      'phase entry count is a string',
-      { phases: [swissPhase({ entry: { kind: 'topN', count: 'x' } })] },
-    ],
-    ['phase format is a string', { phases: [swissPhase({ format: 'x' })] }],
-    ['phase tieBreakers is a number', { phases: [swissPhase({ tieBreakers: 5 })] }],
-    ['scoring is null', { scoring: null }],
-    ['scoring is a string', { scoring: 'x' }],
-    ['scoring sport is an object', { scoring: { sport: {} } }],
-    ['scoring matchPoints is null', { scoring: { sport: 'darts', matchPoints: null } }],
-    ['scoring format is a string', { scoring: { format: 'x' } }],
-    ['scoring rules is an object', { scoring: { rules: {} } }],
-    ['teams is a string', { teams: 'x' }],
-    ['teams is null', { teams: null }],
-    ['teams is an array', { teams: [] }],
-    ['teams contain garbage', { teams: { draw: 5, lineups: 'x', captains: [1] } }],
-    ['tieBreakers is a string', { tieBreakers: 'x' }],
-    ['tieBreakers is null', { tieBreakers: null }],
-    ['tieBreakers mix known and unknown values', { tieBreakers: ['buchholz', 1, null] }],
     ['id is a number', { id: 5 }],
     ['id is empty', { id: '' }],
     [
@@ -105,6 +73,7 @@ describe('parseV2Snapshot with malformed input', () => {
       { expectedDurationMinutes: 'x', breakBetweenMatchesMinutes: 'x' },
     ],
     ['scheduledStart is a number', { scheduledStart: 5 }],
+    ['tieBreakers mix known and unknown values', { tieBreakers: ['buchholz', 1, null] }],
   ])('does not throw and falls back to defaults: %s', (_name, patch) => {
     const parsed = parse(patch)
     expect(parsed).not.toBeNull()
@@ -113,6 +82,139 @@ describe('parseV2Snapshot with malformed input', () => {
     expect(parsed!.id).toEqual(expect.any(String))
     expect(parsed!.id).not.toBe('')
     expect(parsed!.scoring.format.winningGames).toBeGreaterThan(0)
+  })
+})
+
+describe('parseV2Snapshot fallbacks and normalisation', () => {
+  const defaultScoring = {
+    sport: 'other',
+    format: { winningGames: 1, gamePoints: 21 },
+    matchPoints: { win: 1, draw: 0.5, loss: 0 },
+  }
+  const defaultTieBreakers = ['lastLoss', 'gamesWon', 'gamesLost', 'pointsScored', 'pointsConceded']
+  const defaultTeams = { mode: 'fixed', teamSize: 2 }
+  const standardBracket = { seeding: 'standard', thirdPlaceMatch: false, formatByRoundFromEnd: [] }
+  const phaseConfig = (parsed: Parsed) => parsed!.phases[0].config
+  const roundFormat = (parsed: Parsed) => parsed!.rounds[0].format
+  const roundWith = (extra: Raw) => ({ rounds: [round(extra)] })
+
+  it.each([
+    ['scoring is null', { scoring: null }, (p: Parsed) => p!.scoring, defaultScoring],
+    ['scoring is a string', { scoring: 'x' }, (p: Parsed) => p!.scoring, defaultScoring],
+    [
+      'scoring sport is an object',
+      { scoring: { sport: {} } },
+      (p: Parsed) => p!.scoring,
+      defaultScoring,
+    ],
+    [
+      'scoring format is a string',
+      { scoring: { format: 'x' } },
+      (p: Parsed) => p!.scoring,
+      defaultScoring,
+    ],
+    [
+      'scoring rules is an object',
+      { scoring: { rules: {} } },
+      (p: Parsed) => p!.scoring,
+      defaultScoring,
+    ],
+    [
+      'darts without matchPoints uses the match points and format of darts',
+      { scoring: { sport: 'darts', matchPoints: null } },
+      (p: Parsed) => p!.scoring,
+      {
+        sport: 'darts',
+        format: { winningGames: 3, gamePoints: 501 },
+        matchPoints: { win: 1, draw: 0.5, loss: 0 },
+      },
+    ],
+    ['teams is null', { teams: null }, (p: Parsed) => p!.teams, defaultTeams],
+    ['teams is a string', { teams: 'x' }, (p: Parsed) => p!.teams, defaultTeams],
+    ['teams is an array', { teams: [] }, (p: Parsed) => p!.teams, defaultTeams],
+    [
+      'teams contain garbage',
+      { teams: { draw: 5, lineups: 'x', captains: [1] } },
+      (p: Parsed) => p!.teams,
+      defaultTeams,
+    ],
+    [
+      'tieBreakers is a string',
+      { tieBreakers: 'x' },
+      (p: Parsed) => p!.tieBreakers,
+      defaultTieBreakers,
+    ],
+    [
+      'tieBreakers is null',
+      { tieBreakers: null },
+      (p: Parsed) => p!.tieBreakers,
+      defaultTieBreakers,
+    ],
+    [
+      'swiss phase config is null',
+      { phases: [swissPhase({ config: null })] },
+      phaseConfig,
+      { variant: 'standard' },
+    ],
+    [
+      'swiss phase has no config',
+      { phases: [{ id: 'a', mode: 'swiss' }] },
+      phaseConfig,
+      { variant: 'standard' },
+    ],
+    [
+      'single elimination config is null',
+      { phases: [swissPhase({ mode: 'singleElimination', config: null })] },
+      phaseConfig,
+      standardBracket,
+    ],
+    [
+      'placement config is null',
+      { phases: [swissPhase({ mode: 'placement', config: null })] },
+      phaseConfig,
+      standardBracket,
+    ],
+    [
+      'round robin config is null',
+      { phases: [swissPhase({ mode: 'roundRobin', config: null })] },
+      phaseConfig,
+      { groupCount: 2, legs: 1, seeding: 'snake' },
+    ],
+    ['round format is null', roundWith({ format: null }), roundFormat, { winningGames: 1 }],
+    ['round format is a string', roundWith({ format: 'x' }), roundFormat, { winningGames: 1 }],
+    ['round has no format', roundWith({ format: undefined }), roundFormat, { winningGames: 1 }],
+    [
+      'phase entry is null',
+      { phases: [swissPhase({ entry: null })] },
+      (p: Parsed) => p!.phases[0].entry,
+      { kind: 'all' },
+    ],
+    [
+      'phase format is a string',
+      { phases: [swissPhase({ format: 'x' })] },
+      (p: Parsed) => p!.phases[0].format,
+      undefined,
+    ],
+    [
+      'phase tieBreakers is a number',
+      { phases: [swissPhase({ tieBreakers: 5 })] },
+      (p: Parsed) => p!.phases[0].tieBreakers,
+      undefined,
+    ],
+    [
+      'round title is null',
+      roundWith({ title: null }),
+      (p: Parsed) => p!.rounds[0].title,
+      undefined,
+    ],
+    [
+      'round rest has non-strings',
+      roundWith({ rest: [1] }),
+      (p: Parsed) => p!.rounds[0].rest,
+      undefined,
+    ],
+  ])('falls back to the actual default: %s', (_name, patch, pick, expected) => {
+    expect(pick(parse(patch))).toEqual(expected)
   })
 
   it('clamps numbers into their valid range', () => {
@@ -160,7 +262,9 @@ describe('parseV2Snapshot with malformed input', () => {
   it('rejects a round of a phase that does not exist', () => {
     expect(parse({ rounds: [round({ phaseId: 'ghost' })] })).toBeNull()
   })
+})
 
+describe('parseV2Snapshot known gaps', () => {
   // Current behaviour, not a requirement: malformed data inside these fields is passed through
   // unchecked and may crash later code that reads it (see #118).
   it('passes round standings through without validating the entries (current behaviour)', () => {

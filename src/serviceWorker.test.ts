@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { transformWithOxc } from 'vite'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { prepareServiceWorker } from './serviceWorkerBuild'
 
 // The worker is a plain script without exports, so the tests run the real source in a sandbox
 // with the same preparation as vite.config.ts (placeholders replaced, types stripped).
@@ -47,7 +47,9 @@ const request = (
   headers: { get: (name) => (name.toLowerCase() === 'accept' ? accept : null) },
 })
 
-const keyOf = (input: string | FakeRequest) => (typeof input === 'string' ? input : input.url)
+// Like a real Cache, every key is resolved to an absolute URL; there is no path fallback.
+const keyOf = (input: string | FakeRequest) =>
+  new URL(typeof input === 'string' ? input : input.url, origin).href
 
 const createCaches = () => {
   const stores = new Map<string, Map<string, FakeResponse>>()
@@ -56,12 +58,9 @@ const createCaches = () => {
     stores.set(name, store)
     return {
       addAll: async (urls: string[]) => {
-        urls.forEach((url) => store.set(url, response(`precached ${url}`)))
+        urls.forEach((url) => store.set(keyOf(url), response(`precached ${url}`)))
       },
-      match: async (input: string | FakeRequest) => {
-        const key = keyOf(input)
-        return store.get(key) ?? store.get(new URL(key, origin).pathname)
-      },
+      match: async (input: string | FakeRequest) => store.get(keyOf(input)),
       put: async (input: string | FakeRequest, value: FakeResponse) => {
         store.set(keyOf(input), value)
       },
@@ -75,14 +74,14 @@ const createCaches = () => {
   }
 }
 
-let transformed = ''
+const bases = ['/app/', '/app/previews/pr-12/']
+const scripts = new Map<string, string>()
 
 beforeAll(async () => {
   const source = readFileSync(new URL('./service-worker.ts', import.meta.url), 'utf8')
-    .replace(/^.*<reference lib="webworker".*$/m, '')
-    .replace(/^export {}\n/m, '')
-  const result = await transformWithOxc(source, 'service-worker.ts', {})
-  transformed = result.code
+  for (const baseUrl of bases) {
+    scripts.set(baseUrl, await prepareServiceWorker(source, { appVersion: 'v1', baseUrl }))
+  }
 })
 
 const createWorker = (base = '/app/') => {
@@ -117,7 +116,7 @@ const createWorker = (base = '/app/') => {
       this.cache = init.cache
     }
   }
-  const code = transformed.replaceAll('__APP_VERSION__', 'v1').replaceAll('__BASE_URL__', base)
+  const code = scripts.get(base)!
   runInNewContext(code, {
     self: scope,
     caches,
@@ -173,10 +172,10 @@ describe('service worker lifecycle', () => {
     await worker.dispatch('install')
     const store = worker.caches.stores.get(worker.cacheName)!
     expect([...store.keys()]).toEqual([
-      '/app/',
-      '/app/index.html',
-      '/app/manifest.webmanifest',
-      '/app/icon.svg',
+      `${origin}/app/`,
+      `${origin}/app/index.html`,
+      `${origin}/app/manifest.webmanifest`,
+      `${origin}/app/icon.svg`,
     ])
     expect(worker.calls.skipWaiting).toBe(1)
   })
@@ -260,7 +259,9 @@ describe('service worker caching', () => {
     const result = await fetchEvent(worker, request('/app/', { mode: 'navigate' }))
     expect(result?.body).toBe('network')
     expect((worker.fetched[0] as unknown as { cache: string }).cache).toBe('no-store')
-    expect(worker.caches.stores.get(worker.cacheName)!.get('/app/index.html')?.body).toBe('network')
+    expect(worker.caches.stores.get(worker.cacheName)!.get(`${origin}/app/index.html`)?.body).toBe(
+      'network',
+    )
   })
 
   it('does not cache a failed navigation response but returns it', async () => {
@@ -268,7 +269,7 @@ describe('service worker caching', () => {
     worker.setFetch(async () => response('missing', { ok: false }))
     const result = await fetchEvent(worker, request('/app/', { mode: 'navigate' }))
     expect(result?.body).toBe('missing')
-    expect(worker.caches.stores.get(worker.cacheName)!.has('/app/index.html')).toBe(false)
+    expect(worker.caches.stores.get(worker.cacheName)!.has(`${origin}/app/index.html`)).toBe(false)
   })
 
   it('serves the cached page of the request, then the shell, then an error when offline', async () => {
@@ -280,7 +281,7 @@ describe('service worker caching', () => {
     expect(none?.type).toBe('error')
 
     const store = worker.caches.stores.get(worker.cacheName)!
-    store.set('/app/index.html', response('shell'))
+    store.set(`${origin}/app/index.html`, response('shell'))
     const shell = await fetchEvent(worker, request('/app/a', { mode: 'navigate' }))
     expect(shell?.body).toBe('shell')
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toggleParticipantWithdrawal } from '../../../tournamentActions'
 import { createEmptyTournamentSnapshot } from '../../snapshot'
 import type { Match, Phase, TournamentSnapshot } from '../../types'
 import { applyPhaseResolution, buildPhaseContext } from '../phaseState'
@@ -484,7 +485,7 @@ describe('double elimination placements', () => {
 describe('withdrawal in a double elimination bracket', () => {
   const withdraw = (snapshot: TournamentSnapshot, id: string): TournamentSnapshot => ({
     ...snapshot,
-    players: snapshot.players.map((item) => (item.id === id ? { ...item, withdrawn: true } : item)),
+    players: toggleParticipantWithdrawal(snapshot.players, id),
   })
 
   it('leaves out a participant who withdrew before the start', () => {
