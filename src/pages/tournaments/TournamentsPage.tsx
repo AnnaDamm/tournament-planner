@@ -58,10 +58,10 @@ export function TournamentsPage() {
   // The library lives in localStorage: re-read it after changes (also renames in the settings).
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const library = useMemo(() => listTournaments(), [version, activeName])
-  // A waiting (debounced) write of the active tournament is stored now; the library
-  // notification of that write refreshes the list.
-  useEffect(() => flushPendingPersist(), [])
   useEffect(() => subscribeToLibrary(() => setVersion((value) => value + 1)), [])
+  // A waiting (debounced) write of the active tournament is stored now. This runs after the
+  // subscription above, so the library notification of that write refreshes the list.
+  useEffect(() => flushPendingPersist(), [])
 
   const nameOf = (id: string) => library.items.find((item) => item.id === id)?.name ?? ''
   const fail = (message: string) => {
