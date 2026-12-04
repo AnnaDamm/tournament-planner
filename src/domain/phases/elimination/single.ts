@@ -1,42 +1,15 @@
-import { clampFormat, withoutDraws } from '../../format'
-import { getSport } from '../../sports/registry'
 import type { Participant, ParticipantId, Round } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
 import { buildSingleEliminationRounds, getLoserPlaces } from './bracket'
 import { defaultEliminationConfig, parseEliminationConfig, type EliminationConfig } from './config'
 import { seedEntrants } from './seeding'
+import { getBracketFormatFor, getBracketSeededIds } from './shared'
 
 type Elimination = PhaseContext<EliminationConfig>
 
-/** The format of a round counted from the end: the phase format with the configured override. */
-const getFormatFor = (p: Elimination) => {
-  // Missing fields (for example the start score of darts) come from the sport's defaults.
-  const base = clampFormat(
-    p.phase.format ?? p.ctx.scoring.format,
-    getSport(p.ctx.scoring.sport).defaults.format,
-  )
-  // Knockout matches need a winner: no draws, no fixed number of games.
-  return (roundFromEnd: number) =>
-    withoutDraws(
-      clampFormat({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }, base),
-    )
-}
-
 const isThirdPlaceRound = (round: Round) =>
   round.matches.some((match) => match.bracket === 'thirdPlace')
-
-/** The seeds of the participants of a started bracket, in seed order. */
-const getSeededIds = (rounds: Round[]): ParticipantId[] => {
-  const seeds = new Map<number, ParticipantId>()
-  rounds.forEach((round) =>
-    round.matches.forEach((match) => {
-      if (match.sourceA?.kind === 'seed') seeds.set(match.sourceA.seed, match.a)
-      if (match.sourceB?.kind === 'seed') seeds.set(match.sourceB.seed, match.b)
-    }),
-  )
-  return [...seeds.entries()].sort(([first], [second]) => first - second).map(([, id]) => id)
-}
 
 const sortPlacements = (placements: Placement[], seeded: ParticipantId[]) =>
   placements.sort(
@@ -46,7 +19,7 @@ const sortPlacements = (placements: Placement[], seeded: ParticipantId[]) =>
   )
 
 const getPlacements = (p: Elimination): Placement[] => {
-  const seeded = getSeededIds(p.rounds)
+  const seeded = getBracketSeededIds(p.rounds)
   const count = seeded.length
   const places = new Map<ParticipantId, { place: number; placeTo?: number }>()
   const bracketRounds = p.rounds.filter((round) => !isThirdPlaceRound(round))
@@ -101,7 +74,7 @@ export const singleEliminationMode: PhaseMode<EliminationConfig> = {
       phaseId: p.phase.id,
       firstRoundNumber,
       thirdPlaceMatch: p.phase.config.thirdPlaceMatch,
-      formatFor: getFormatFor(p),
+      formatFor: getBracketFormatFor(p),
     })
   },
   // The bracket is built completely when the phase starts: planning a round keeps its matches.
