@@ -1,4 +1,4 @@
-import type { DocPage } from '../content'
+import type { DocPage } from '../types'
 
 // Documentation pages of the teams feature; getDocs inserts them before the limitations page.
 export const teamsDocs: { en: DocPage[]; de: DocPage[] } = {

@@ -1,17 +1,10 @@
+import type { TieBreakerId } from '../idTypes'
 import type { MessageKey } from '../../i18n'
 import type { EvaluationContext } from '../evaluation'
 import type { MatchResult } from '../scoring/types'
 import type { Match, Participant, ParticipantId, Round, RoundStanding } from '../types'
 
-export type TieBreakerId =
-  | 'lastLoss'
-  | 'gamesWon'
-  | 'gamesLost'
-  | 'pointsScored'
-  | 'pointsConceded'
-  | 'buchholz'
-  | 'medianBuchholz'
-  | 'opponentPerformance'
+export type { TieBreakerId }
 
 export type CountedResult =
   | { roundNumber: number; kind: 'match'; match: Match; result: MatchResult }

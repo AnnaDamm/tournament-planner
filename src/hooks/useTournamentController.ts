@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type {
-  TournamentDialogRefs,
-  TournamentDraft,
-  TournamentSession,
-} from '../context/TournamentContext'
+import type { TournamentDialogRefs, TournamentDraft, TournamentSession } from '../context/types'
 import { getLocalSession, isReadOnlyTab } from '../liveSharing'
 import { useAppDispatch, useAppSelector } from '../storeHooks'
 import {

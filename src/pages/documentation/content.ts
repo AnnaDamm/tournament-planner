@@ -9,24 +9,9 @@ import { placementDocs } from './featureDocs/placement'
 import { teamsDocs } from './featureDocs/teams'
 import { libraryDocs } from './featureDocs/library'
 
-export type DocContent = {
-  text?: string[]
-  items?: string[]
-  note?: string
-  links?: Array<{ label: string; to: string }>
-}
+import type { DocPage } from './types'
 
-type DocSection = DocContent & {
-  title: string
-  subsections?: Array<DocContent & { title: string }>
-}
-
-export type DocPage = {
-  slug: string
-  title: string
-  summary: string
-  sections: DocSection[]
-}
+export type { DocContent, DocPage } from './types'
 
 const en: DocPage[] = [
   {

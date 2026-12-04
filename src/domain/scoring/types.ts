@@ -1,6 +1,7 @@
+import type { ScoringRuleId } from '../idTypes'
 import type { I18nText, GameScore, Match, MatchFormat, MatchOutcome, ParticipantId } from '../types'
 
-export type ScoringRuleId = 'sets' | 'gamesOnly' | 'singleScore' | 'outcomeOnly' | 'countdown'
+export type { ScoringRuleId }
 
 export type MatchResult = {
   outcome: MatchOutcome
