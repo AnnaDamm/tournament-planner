@@ -1,5 +1,6 @@
 import type { RootState } from '../store'
 import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
+import { canDeleteParticipant } from '../domain/participants'
 import { hasEnteredScore } from '../tournament'
 import {
   participantDeleted,
@@ -27,7 +28,9 @@ export const addParticipants =
 
 export const deleteParticipant =
   (id: string): TournamentCommand =>
-  (dispatch) => {
+  (dispatch, getState) => {
+    // Once a round refers to the participant, deleting would corrupt it: they can only withdraw.
+    if (!canDeleteParticipant(getState().tournament.rounds, id)) return
     dispatch(participantDeleted(id))
   }
 

@@ -44,8 +44,16 @@
     cursor: pointer;
   }
 
-  .delete-btn:hover {
+  .delete-btn:not([aria-disabled='true']):hover {
     color: #c55a5a;
+  }
+
+  .delete-btn[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  .delete-btn[aria-disabled='true'] svg {
+    opacity: 0.4;
   }
 
   .rank {

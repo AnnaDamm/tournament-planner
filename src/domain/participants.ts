@@ -22,6 +22,17 @@ export const getMatchParticipantIds = (match: Match): ParticipantId[] => [
 export const hasMatchParticipant = (round: Round, participantId: ParticipantId) =>
   round.matches.some((match) => getMatchParticipantIds(match).includes(participantId))
 
+/** Whether a participant is part of any generated round (match, drawn lineup, bye or rest), planned or played. */
+export const isParticipantInRounds = (rounds: Round[], id: ParticipantId) =>
+  rounds.some(
+    (round) =>
+      round.bye === id || Boolean(round.rest?.includes(id)) || hasMatchParticipant(round, id),
+  )
+
+/** A participant can only be deleted while no round refers to them; afterwards they can withdraw. */
+export const canDeleteParticipant = (rounds: Round[], id: ParticipantId) =>
+  !isParticipantInRounds(rounds, id)
+
 export const hasValidBye = (round: Round) =>
   Boolean(round.bye && !isUnknownParticipantId(round.bye) && !hasMatchParticipant(round, round.bye))
 
