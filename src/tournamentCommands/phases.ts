@@ -2,7 +2,7 @@ import {
   startFirstPhase as startFirstPhaseInSnapshot,
   startNextPhase as startNextPhaseInSnapshot,
 } from '../domain/phases/phaseState'
-import { getAutoDrawnPlayers } from '../domain/teams/draw'
+import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import { createEvaluationContext, startReadyRounds } from '../tournament'
 import { firstPhaseStarted, nextPhaseStarted, teamsDrawn } from '../tournamentSlice'
 import type { TournamentCommand } from './types'

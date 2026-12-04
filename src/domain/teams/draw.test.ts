@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createEmptyTournamentSnapshot } from '../snapshot'
 import { mulberry32 } from '../../test/seededRandom'
 import type { Participant } from '../types'
 import {
   chunk,
   dissolveTeams,
   drawTeams,
-  getAutoDrawnPlayers,
   getEffectiveTeamSize,
   getMatchesPerRound,
   getRedrawMatchesPerRound,
@@ -110,22 +108,6 @@ describe('chunk and match counts', () => {
 })
 
 describe('auto draw and settings', () => {
-  const state = (mode: 'fixed' | 'drawOnce' | 'drawEachRound') => ({
-    participantType: 'teams' as const,
-    teams: { mode, teamSize: 2 },
-    players: people(4),
-    rounds: [],
-    phases: createEmptyTournamentSnapshot().phases,
-  })
-
-  it('draws on the first plan only for draw-once tournaments that are not drawn yet', () => {
-    expect(getAutoDrawnPlayers(state('drawOnce'))).toHaveLength(2)
-    expect(getAutoDrawnPlayers(state('fixed'))).toBeNull()
-    expect(getAutoDrawnPlayers(state('drawEachRound'))).toBeNull()
-    const drawn = { ...state('drawOnce'), players: drawTeams(people(4), 2) }
-    expect(getAutoDrawnPlayers(drawn)).toBeNull()
-  })
-
   it('parses settings and only allows redrawing for all-Swiss phases', () => {
     expect(parseTeamSettings(undefined)).toEqual({ mode: 'fixed', teamSize: 2 })
     expect(parseTeamSettings({ mode: 'drawEachRound', teamSize: 99 })).toEqual({

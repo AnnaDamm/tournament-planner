@@ -1,10 +1,6 @@
 import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
-import {
-  canChangeDrawnTeams,
-  dissolveTeams,
-  drawTeams as drawTeamsOf,
-  hasDrawnTeams,
-} from '../domain/teams/draw'
+import { dissolveTeams, drawTeams as drawTeamsOf, hasDrawnTeams } from '../domain/teams/draw'
+import { canChangeDrawnTeams } from '../domain/teams/drawPermissions'
 import { participantMembersChanged, teamsDrawn } from '../tournamentSlice'
 import type { Member, Participant } from '../tournamentTypes'
 import type { RootState } from '../store'
