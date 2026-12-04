@@ -967,6 +967,7 @@ const de: DocPage[] = [
               'Der Host im lokalen Netzwerk beendet sich nicht mehr, wenn er eine fehlerhafte Anfrage erhält.',
               'Die Swiss-Paarung berücksichtigt Ergebnisse gegen später zurückgezogene Teilnehmende, passend zur Tabelle.',
               'Teilnehmende, die schon in einer Runde eingeplant sind, können nicht mehr gelöscht werden (das änderte unbemerkt Ergebnisse und Rangfolge ihrer Gegner); Zurückziehen bleibt möglich.',
+              'Die Setzliste lässt sich per Tastatur und auf Touch-Geräten umsortieren, und das Lösch-Symbol in der Tabelle hat ausreichend Kontrast.',
             ],
           },
         ],
