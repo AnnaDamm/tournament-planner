@@ -3,7 +3,6 @@ import type { RootState } from './store'
 import {
   calculateExpectedMatchStarts,
   calculateStandingsBeforeRounds,
-  compareRankingParticipants,
   createEvaluationContext,
   getCurrentRoundNumber,
   getRankingParticipants,
@@ -15,6 +14,10 @@ import { getActivePhase, getStartablePhase } from './domain/phases/phaseState'
 import { getMatchParticipantIds } from './domain/participants'
 import { getMatchesPerRound } from './domain/teams/draw'
 import { getPhaseScope } from './domain/phases/scope'
+import {
+  createParticipantOrderCache,
+  getParticipantOrdersByRound,
+} from './domain/ranking/participantOrder'
 import { rankingColumns } from './pages/rankings/columns'
 import { sortStats, type SortValue } from './tournamentStats'
 import type { TournamentSettings } from './tournamentTypes'
@@ -161,19 +164,13 @@ export const selectRankingStats = createSelector([selectPhaseScope], (scope) =>
   })),
 )
 
+const participantOrderCache = createParticipantOrderCache()
+
 export const selectParticipantOrderByRound = createSelector(
   [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
   (players, rounds, scoring, tieBreakers, phases) =>
     mapRoundsByPhase({ players, rounds, scoring, tieBreakers, phases }, (scope) =>
-      scope.rounds.map((_, roundIndex) => {
-        const ranking = getRankingParticipants(
-          scope.entrants,
-          scope.rounds.slice(0, roundIndex),
-          scope.ctx,
-        )
-        if (roundIndex > 0) ranking.sort(compareRankingParticipants)
-        return ranking.map((player) => player.id)
-      }),
+      getParticipantOrdersByRound(scope, participantOrderCache, scope.phase?.id ?? ''),
     ),
 )
 
@@ -294,7 +291,13 @@ export const selectCurrentRoundNumber = createSelector(
 
 export const selectRoundCount = createSelector([selectRounds], (rounds) => rounds.length)
 
+/** Participant names by id; rebuilt only when the players change. */
+export const selectParticipantNameById = createSelector(
+  [selectPlayers],
+  (players) => new Map(players.map((player) => [player.id, player.name])),
+)
+
 export const selectParticipantName = (state: RootState, id: string) => {
   if (isUnknownParticipantId(id)) return undefined
-  return state.tournament.players.find((player) => player.id === id)?.name
+  return selectParticipantNameById(state).get(id)
 }

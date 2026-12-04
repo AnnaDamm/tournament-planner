@@ -13,6 +13,11 @@ import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
 import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
+import { createTrailingDebouncer } from '../../debounce'
+import { flushPendingPersist } from '../../storage'
+
+/** Pause after the last key or blur before a draft score is stored. */
+const commitDelayMs = 200
 
 type Props = {
   match: Match
@@ -90,13 +95,35 @@ export const MatchRow = memo(function MatchRow({
     [match.sets, match.scoreA, match.scoreB],
   )
   const [draftSets, setDraftSets] = useState<SetScore[]>(initialSets)
-  const commitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Commits a draft shortly after typing stops; leaving the page runs a waiting commit at once.
+  const [commitDebouncer] = useState(() =>
+    createTrailingDebouncer((commit: () => void) => commit(), commitDelayMs),
+  )
   const draftSetsRef = useRef<SetScore[]>(initialSets)
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect
     setDraftSets(initialSets)
     draftSetsRef.current = initialSets
   }, [initialSets])
+  useEffect(() => {
+    // The commit has to reach the store before the persistence writes it.
+    const commitAndPersist = () => {
+      commitDebouncer.flush()
+      flushPendingPersist()
+    }
+    const commitWhenHidden = () => {
+      if (document.visibilityState === 'hidden') {
+        commitAndPersist()
+      }
+    }
+    window.addEventListener('pagehide', commitAndPersist)
+    document.addEventListener('visibilitychange', commitWhenHidden)
+    return () => {
+      window.removeEventListener('pagehide', commitAndPersist)
+      document.removeEventListener('visibilitychange', commitWhenHidden)
+      commitAndPersist()
+    }
+  }, [commitDebouncer])
   const matchResult = rules.getResult(match, format)
   const entryLocked = readOnly || scoresLocked
   const canReorder = canSwap && !readOnly && !hasEnteredScore(match)
@@ -145,12 +172,12 @@ export const MatchRow = memo(function MatchRow({
     onUpdate(outcome ? { ...rest, outcome } : rest)
   }
   const scheduleCommit = () => {
-    if (commitTimer.current) clearTimeout(commitTimer.current)
-    commitTimer.current = setTimeout(() => {
+    const commit = () => {
       const nextSets = trimGames(draftSetsRef.current, match, format, rules)
       const firstSet = nextSets[0] ?? { a: '', b: '' }
       onUpdate({ ...match, sets: nextSets, scoreA: firstSet.a, scoreB: firstSet.b })
-    }, 200)
+    }
+    commitDebouncer.schedule(commit)
   }
   return (
     <fieldset

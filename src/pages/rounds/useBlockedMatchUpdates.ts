@@ -27,7 +27,8 @@ export const useBlockedMatchUpdates = () => {
       if (blockedMatchIds.current.delete(match.id) && blockedMatchIds.current.size === 0) {
         setNotice('')
       }
-      dispatch(updateRoundMatch(roundIndex, match))
+      // The update was just checked against this very state: do not compute the conflicts again.
+      dispatch(updateRoundMatch(roundIndex, match, true))
     },
     [dispatch, store],
   )

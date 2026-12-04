@@ -7,6 +7,7 @@ import {
 } from './domain/snapshot'
 import type { V1Participant, V1Round } from './domain/snapshot/v1'
 import { createId } from './domain/ids'
+import { createTrailingDebouncer } from './debounce'
 import type { TournamentSnapshot } from './domain/types'
 
 export { createEmptyTournamentSnapshot }
@@ -310,6 +311,7 @@ const migrateFromV1 = (): PersistedTournamentState => {
 }
 
 export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
+  flushPendingPersist()
   if (isViewer) {
     return {
       storageVersion: 2,
@@ -337,6 +339,46 @@ export const persistTournamentState = (
 ) => {
   return writeEnvelope({ storageVersion: 2, snapshot, revision }, broadcast, 'update')
 }
+
+/** Typing scores changes the state on every keystroke; the full write waits for a pause. */
+export const persistDelayMs = 400
+/** A long typing burst is still written at least this often, so other tabs cannot supersede it. */
+export const persistMaxWaitMs = 1000
+
+const pendingPersist = createTrailingDebouncer(
+  (snapshot: TournamentSnapshot, revision: StateRevision) => {
+    persistTournamentState(snapshot, revision)
+    // The library list (open tournaments page) shows the stored name, so it re-reads it.
+    notifyLibraryChanged()
+  },
+  persistDelayMs,
+  persistMaxWaitMs,
+)
+
+/** Stores the snapshot after a short pause; a newer call replaces the waiting one. */
+export const persistTournamentStateSoon = (snapshot: TournamentSnapshot, revision: StateRevision) =>
+  pendingPersist.schedule(snapshot, revision)
+
+/** Writes a waiting snapshot now. Everything that reads storage (and page exit) calls this first. */
+export const flushPendingPersist = () => pendingPersist.flush()
+
+/** Flushes a waiting write when the page is hidden or closed; returns the cleanup function. */
+export const flushPendingPersistOnPageExit = () => {
+  const flushWhenHidden = () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingPersist()
+    }
+  }
+  window.addEventListener('pagehide', flushPendingPersist)
+  document.addEventListener('visibilitychange', flushWhenHidden)
+  return () => {
+    window.removeEventListener('pagehide', flushPendingPersist)
+    document.removeEventListener('visibilitychange', flushWhenHidden)
+  }
+}
+
+/** Drops a waiting snapshot, e.g. when a newer revision arrived from another tab. */
+export const cancelPendingPersist = () => pendingPersist.cancel()
 
 // --- Tournament library: a local list of independent tournaments (one of them active). ---
 
@@ -379,6 +421,7 @@ export const listTournaments = (): TournamentIndex => {
 
 /** Creates an empty tournament and makes it the active one; returns its id. */
 export const createTournament = (name: string) => {
+  flushPendingPersist()
   const tournamentName = name.trim() || createEmptyTournamentSnapshot().tournamentName
   const { state, indexWritten } = createFreshState(
     { ...createEmptyTournamentSnapshot(), tournamentName },
@@ -400,6 +443,7 @@ export const createTournament = (name: string) => {
 
 /** Stores a snapshot as a new, inactive tournament (import); returns its id. */
 export const addTournament = (snapshot: TournamentSnapshot) => {
+  flushPendingPersist()
   const state: PersistedTournamentState = {
     storageVersion: 2,
     snapshot: withStartedRounds({ ...snapshot, id: createId() }),
@@ -418,6 +462,7 @@ export const addTournament = (snapshot: TournamentSnapshot) => {
 
 /** Makes a stored tournament the active one in every tab. */
 export const switchTournament = (id: string) => {
+  flushPendingPersist()
   const index = readIndex()
   if (!index || !index.items.some((item) => item.id === id) || !readStoredState(id)) return false
   if (index.activeId !== id && !writeIndex({ ...index, activeId: id })) return false
@@ -427,6 +472,7 @@ export const switchTournament = (id: string) => {
 
 /** Renames a stored tournament. The active tournament is renamed through the store instead. */
 export const renameTournament = (id: string, name: string) => {
+  flushPendingPersist()
   const tournamentName = name.trim()
   const stored = readStoredState(id)
   if (!tournamentName || !stored) return false
@@ -455,6 +501,7 @@ export const renameTournament = (id: string, name: string) => {
 
 /** Deletes a tournament; deleting the active one activates another or a new empty tournament. */
 export const deleteTournament = (id: string) => {
+  flushPendingPersist()
   const index = readIndex()
   if (!index || !index.items.some((item) => item.id === id)) return false
   const items = index.items.filter((item) => item.id !== id)
@@ -467,7 +514,10 @@ export const deleteTournament = (id: string) => {
   return true
 }
 
-export const getStoredSnapshot = (id: string) => readStoredState(id)?.snapshot ?? null
+export const getStoredSnapshot = (id: string) => {
+  flushPendingPersist()
+  return readStoredState(id)?.snapshot ?? null
+}
 
 /** Notifies with the active id after every library change, in this and in other tabs. */
 export const subscribeToLibrary = (listener: (activeId: string) => void) => {

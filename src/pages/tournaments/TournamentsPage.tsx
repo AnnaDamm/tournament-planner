@@ -9,6 +9,7 @@ import {
   addTournament,
   createTournament,
   deleteTournament,
+  flushPendingPersist,
   getStoredSnapshot,
   listTournaments,
   renameTournament,
@@ -58,6 +59,9 @@ export function TournamentsPage() {
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const library = useMemo(() => listTournaments(), [version, activeName])
   useEffect(() => subscribeToLibrary(() => setVersion((value) => value + 1)), [])
+  // A waiting (debounced) write of the active tournament is stored now. This runs after the
+  // subscription above, so the library notification of that write refreshes the list.
+  useEffect(() => flushPendingPersist(), [])
 
   const nameOf = (id: string) => library.items.find((item) => item.id === id)?.name ?? ''
   const fail = (message: string) => {

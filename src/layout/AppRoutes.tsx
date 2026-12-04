@@ -11,6 +11,7 @@ import {
   selectActivePhaseId,
   selectPhases,
   selectEvaluationContext,
+  selectParticipantNameById,
   selectParticipantOrderByRound,
   selectParticipantsAreTeams,
   selectPlayers,
@@ -48,6 +49,7 @@ export function AppRoutes({
   const [sort, setSort] = useState('position')
   const [desc, setDesc] = useState(true)
   const players = useAppSelector(selectPlayers)
+  const participantNames = useAppSelector(selectParticipantNameById)
   const rounds = useAppSelector(selectRounds)
   const scheduledRounds = useAppSelector(selectScheduledRounds)
   const participantOrderByRound = useAppSelector(selectParticipantOrderByRound)
@@ -66,10 +68,8 @@ export function AppRoutes({
 
   const name = useCallback(
     (id: string) =>
-      isUnknownParticipantId(id)
-        ? t('notYetKnown')
-        : players.find((player) => player.id === id)?.name || t('unknown'),
-    [players],
+      isUnknownParticipantId(id) ? t('notYetKnown') : participantNames.get(id) || t('unknown'),
+    [participantNames],
   )
   const record = useCallback(
     (roundIndex: number, id: string) => {
