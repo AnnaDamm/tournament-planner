@@ -36,15 +36,15 @@ that tab and cannot be removed afterwards.
 ## Local master mode
 
 Local master mode runs the production app and a small, in-memory LAN relay together.
-Open the master at `http://localhost:8080/`; it owns the tournament data and publishes a
+Open the master at `http://localhost:8080/` (the printed organiser URL); it owns the tournament data and publishes a
 complete snapshot whenever it changes. Every device that opens the LAN URL receives a
 read-only live view through Server-Sent Events (SSE). There is no cloud service, database,
 or Internet requirement.
 
 The organiser is recognised by the network listener that receives the request, never by request
-headers such as `Host`. The server opens two listeners: the viewer listener (port 8080) serves
-the read-only view and always refuses snapshot uploads; the master listener (port 8081 when run
-directly, loopback only) serves the master page. A private, random master credential is supplied
+headers such as `Host`. The server opens two listeners: the viewer listener serves the
+read-only view and always refuses snapshot uploads; the master listener (loopback only) serves the
+master page. When run directly, the master listens on port 8080 and the viewers on port 8081. A private, random master credential is supplied
 only on the master listener and protects snapshot updates, so other devices on the network cannot
 pretend to be the organiser.
 
@@ -55,11 +55,11 @@ pnpm install
 pnpm host
 ```
 
-Open `http://localhost:8081/` on this computer as the master. The master listener binds to
+Open `http://localhost:8080/` on this computer as the master. The master listener binds to
 `127.0.0.1` and the viewer listener to `0.0.0.0`; change the ports and addresses with
-`TOURNY_MASTER_PORT`, `TOURNY_VIEWER_PORT`, `TOURNY_MASTER_HOST` and `TOURNY_VIEWER_HOST`. Set
+`TOURNY_MASTER_PORT` (default `TOURNY_PORT`, then 8080), `TOURNY_VIEWER_PORT` (default 8081), `TOURNY_MASTER_HOST` and `TOURNY_VIEWER_HOST`. Set
 `TOURNY_VIEWER_URL` if the detected LAN address is wrong. Connect all devices to the same Wi-Fi or
-hotspot, then open the viewer URL (LAN address, port 8080) on the viewer device. Keep the master page open for the duration of the tournament.
+hotspot, then open the viewer URL (LAN address, port 8081) on the viewer device. Keep the master page open for the duration of the tournament.
 
 ### Run the local host with Docker
 
@@ -74,6 +74,8 @@ multiple worktrees can run at the same time without sharing containers, networks
 
 On Windows, double-click `scripts\\start.bat` in File Explorer. It starts the same Docker
 Compose setup and keeps its window open if startup fails.
+
+With Docker Engine on Linux, version 28 or newer is required for the loopback-only organiser port to be unreachable from the network (older versions enable `route_localnet`, see moby/moby#45610); rootless Podman and Docker Desktop are not affected. The viewer port is bound to the LAN address detected at start, so rerun the start script after a network change or reboot that gives the laptop a new IP address.
 
 Open the printed organiser URL `http://localhost:<port>/` on the tournament laptop as the master.
 For other devices, use the printed viewer URL (the laptop's LAN address and the same port). Docker

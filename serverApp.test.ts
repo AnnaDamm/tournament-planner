@@ -103,14 +103,19 @@ describe('server app', () => {
   })
 
   it('delivers a snapshot from the master to an SSE client on the viewer listener', async () => {
+    let markConnected: () => void = () => {}
+    const connected = new Promise<void>((resolveConnected) => (markConnected = resolveConnected))
     const received = new Promise<string>((resolveEvent, reject) => {
+      let buffer = ''
       const req = request(
         { host: '127.0.0.1', port: viewerPort, path: '/api/events' },
         (response) => {
           response.setEncoding('utf8')
           response.on('data', (chunk: string) => {
-            if (chunk.includes('data:')) {
-              resolveEvent(chunk)
+            buffer += chunk
+            if (buffer.includes(': connected')) markConnected()
+            if (buffer.includes('data:')) {
+              resolveEvent(buffer)
               req.destroy()
             }
           })
@@ -119,8 +124,7 @@ describe('server app', () => {
       req.on('error', reject)
       req.end()
     })
-    // Give the SSE client a moment to register before publishing.
-    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
+    await connected
     const post = await send({
       method: 'POST',
       path: '/api/snapshot',

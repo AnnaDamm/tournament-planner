@@ -62,19 +62,24 @@ if (-not $env:VITE_APP_VERSION) {
   }
 }
 
-# The viewer listener is published on the LAN address only; loopback is the organiser's.
-$lanAddress = $env:TOURNY_LAN_ADDRESS
-if (-not $lanAddress) {
-  $viewerHost = ([Uri]$viewerUrl).Host
-  if ($viewerHost -notmatch '^\d{1,3}(\.\d{1,3}){3}$') {
-    throw "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address."
-  }
-  $lanAddress = $viewerHost
-}
-
 if ($PrintUrl) {
   Write-Output $viewerUrl
   exit 0
+}
+
+# The viewer listener is published on the LAN address only; loopback is the organiser's.
+$ipv4Pattern = '^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$'
+$lanAddress = $env:TOURNY_LAN_ADDRESS
+if ($lanAddress) {
+  if ($lanAddress -notmatch $ipv4Pattern) {
+    throw 'TOURNY_LAN_ADDRESS must be an IPv4 address such as 192.168.178.42.'
+  }
+} else {
+  $viewerHost = ([Uri]$viewerUrl).Host
+  if ($viewerHost -notmatch $ipv4Pattern) {
+    throw "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address."
+  }
+  $lanAddress = $viewerHost
 }
 
 $env:TOURNY_PORT = $port

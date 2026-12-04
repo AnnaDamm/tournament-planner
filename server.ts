@@ -14,8 +14,9 @@ process.on('uncaughtException', (error) => {
 // The organiser (master) and the viewers use separate listeners. Who is the organiser is
 // decided by the listener, so the master listener must only be reachable from the organiser's
 // own computer (loopback by default).
-const viewerPort = Number(process.env.TOURNY_VIEWER_PORT ?? process.env.TOURNY_PORT ?? 8080)
-const masterPort = Number(process.env.TOURNY_MASTER_PORT ?? 8081)
+// The organiser keeps the classic port 8080 (same browser origin and stored tournaments).
+const masterPort = Number(process.env.TOURNY_MASTER_PORT ?? process.env.TOURNY_PORT ?? 8080)
+const viewerPort = Number(process.env.TOURNY_VIEWER_PORT ?? 8081)
 const viewerHost = process.env.TOURNY_VIEWER_HOST ?? '0.0.0.0'
 const masterHost = process.env.TOURNY_MASTER_HOST ?? '127.0.0.1'
 const distDirectory = resolve(process.env.TOURNY_DIST_DIRECTORY ?? 'dist')

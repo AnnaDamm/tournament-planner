@@ -34,11 +34,6 @@ const mimeTypes: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 }
 
-const safeHostPattern = /^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/
-
-const isSafeHost = (host: string | undefined): host is string =>
-  host !== undefined && safeHostPattern.test(host)
-
 const writeJson = (response: ServerResponse, status: number, value: unknown) => {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
   response.end(JSON.stringify(value))
@@ -112,21 +107,20 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
   let latestSnapshot: Snapshot | null = null
   let latestSnapshotJson: string | null = null
 
-  const getViewerUrl = (request: IncomingMessage) =>
-    options.viewerUrl ||
-    `http://${isSafeHost(request.headers.host) ? request.headers.host : `127.0.0.1:${viewerPort}`}/`
+  // Never derived from the Host header: on the master listener it would point at the master port.
+  const viewerUrl = options.viewerUrl || `http://127.0.0.1:${viewerPort}/`
 
   const broadcast = (snapshot: Snapshot) => {
     for (const response of clients) sendSnapshot(response, snapshot)
   }
 
-  const renderIndex = (request: IncomingMessage, role: Role) => {
+  const renderIndex = (role: Role) => {
     const config =
       role === 'master'
         ? {
             mode: 'local',
             role: 'master',
-            viewerUrl: getViewerUrl(request),
+            viewerUrl,
             relayToken: masterToken,
           }
         : { mode: 'local', role: 'viewer' }
@@ -196,7 +190,7 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
 
     if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) return
 
-    const html = renderIndex(request, role)
+    const html = renderIndex(role)
     response.writeHead(200, {
       'cache-control': 'no-store',
       'content-type': 'text/html; charset=utf-8',

@@ -153,24 +153,37 @@ if [ -z "${VITE_APP_VERSION:-}" ]; then
   export VITE_APP_VERSION
 fi
 
-# The viewer listener is published on the LAN address only; loopback is the organiser's.
-lan_address="${TOURNY_LAN_ADDRESS:-}"
-if [ -z "$lan_address" ]; then
-  viewer_host="${viewer_url#*://}"
-  viewer_host="${viewer_host%%/*}"
-  viewer_host="${viewer_host%%:*}"
-  case "$viewer_host" in
-    *[!0-9.]* | '')
-      echo "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address." >&2
-      exit 1
-      ;;
-  esac
-  lan_address="$viewer_host"
-fi
-
 if [ "${1:-}" = "--print-url" ]; then
   printf '%s\n' "$viewer_url"
   exit 0
+fi
+
+# The viewer listener is published on the LAN address only; loopback is the organiser's.
+is_ipv4() {
+  case "$1" in
+    *[!0-9.]* | '' | .* | *. | *..*) return 1 ;;
+  esac
+  [ "$(printf '%s' "$1" | awk -F. '{print NF}')" = 4 ] || return 1
+  for octet in ${1//./ }; do
+    [ "$octet" -le 255 ] || return 1
+  done
+}
+
+lan_address="${TOURNY_LAN_ADDRESS:-}"
+if [ -n "$lan_address" ]; then
+  if ! is_ipv4 "$lan_address"; then
+    echo "TOURNY_LAN_ADDRESS must be an IPv4 address such as 192.168.178.42." >&2
+    exit 1
+  fi
+else
+  viewer_host="${viewer_url#*://}"
+  viewer_host="${viewer_host%%/*}"
+  viewer_host="${viewer_host%%:*}"
+  if ! is_ipv4 "$viewer_host"; then
+    echo "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address." >&2
+    exit 1
+  fi
+  lan_address="$viewer_host"
 fi
 
 export TOURNY_PORT="$port"
