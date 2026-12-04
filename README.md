@@ -41,8 +41,12 @@ complete snapshot whenever it changes. Every device that opens the LAN URL recei
 read-only live view through Server-Sent Events (SSE). There is no cloud service, database,
 or Internet requirement.
 
-A private, random master credential is supplied only to the master page and protects snapshot
-updates.
+The organiser is recognised by the network listener that receives the request, never by request
+headers such as `Host`. The server opens two listeners: the viewer listener (port 8080) serves
+the read-only view and always refuses snapshot uploads; the master listener (port 8081 when run
+directly, loopback only) serves the master page. A private, random master credential is supplied
+only on the master listener and protects snapshot updates, so other devices on the network cannot
+pretend to be the organiser.
 
 ### Run directly with Node.js
 
@@ -51,8 +55,11 @@ pnpm install
 pnpm host
 ```
 
-Connect all devices to the same Wi-Fi or hotspot, then open the local host URL on the viewer
-device. Keep the master page open for the duration of the tournament.
+Open `http://localhost:8081/` on this computer as the master. The master listener binds to
+`127.0.0.1` and the viewer listener to `0.0.0.0`; change the ports and addresses with
+`TOURNY_MASTER_PORT`, `TOURNY_VIEWER_PORT`, `TOURNY_MASTER_HOST` and `TOURNY_VIEWER_HOST`. Set
+`TOURNY_VIEWER_URL` if the detected LAN address is wrong. Connect all devices to the same Wi-Fi or
+hotspot, then open the viewer URL (LAN address, port 8080) on the viewer device. Keep the master page open for the duration of the tournament.
 
 ### Run the local host with Docker
 
@@ -68,8 +75,10 @@ multiple worktrees can run at the same time without sharing containers, networks
 On Windows, double-click `scripts\\start.bat` in File Explorer. It starts the same Docker
 Compose setup and keeps its window open if startup fails.
 
-Open the printed `http://localhost:<port>/` address on the tournament laptop as the master.
-For other devices, use the laptop's LAN address and selected port. Allow incoming connections
+Open the printed organiser URL `http://localhost:<port>/` on the tournament laptop as the master.
+For other devices, use the printed viewer URL (the laptop's LAN address and the same port). Docker
+publishes the same port twice: on `127.0.0.1` it reaches the master, on the LAN address it
+reaches the viewers, who can never receive the master credential or upload snapshots. Allow incoming connections
 to the selected port in the laptop firewall when prompted.
 
 If the laptop has several active network adapters (for example a VPN), override the selected
@@ -78,6 +87,10 @@ address explicitly:
 ```bash
 TOURNY_VIEWER_URL=http://192.168.178.42:8080/ ./scripts/start
 ```
+
+If `TOURNY_VIEWER_URL` uses a host name instead of an IPv4 address, also set
+`TOURNY_LAN_ADDRESS` to the laptop's LAN IPv4 address, because the viewer port is published on that
+address only.
 
 To pick a specific port or Compose project name instead of the automatic values, set
 `TOURNY_PORT` or `TOURNY_COMPOSE_PROJECT` before starting the script. When

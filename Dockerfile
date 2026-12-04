@@ -33,6 +33,6 @@ COPY --from=build /app/dist-server/serverApp.js ./serverApp.js
 COPY --from=build /app/dist-server/localNetwork.js ./localNetwork.js
 COPY --from=build /app/package.json ./package.json
 
-EXPOSE 8080
+EXPOSE 8080 8081
 
 CMD ["node", "server.js"]

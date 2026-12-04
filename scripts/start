@@ -153,6 +153,21 @@ if [ -z "${VITE_APP_VERSION:-}" ]; then
   export VITE_APP_VERSION
 fi
 
+# The viewer listener is published on the LAN address only; loopback is the organiser's.
+lan_address="${TOURNY_LAN_ADDRESS:-}"
+if [ -z "$lan_address" ]; then
+  viewer_host="${viewer_url#*://}"
+  viewer_host="${viewer_host%%/*}"
+  viewer_host="${viewer_host%%:*}"
+  case "$viewer_host" in
+    *[!0-9.]* | '')
+      echo "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address." >&2
+      exit 1
+      ;;
+  esac
+  lan_address="$viewer_host"
+fi
+
 if [ "${1:-}" = "--print-url" ]; then
   printf '%s\n' "$viewer_url"
   exit 0
@@ -160,7 +175,9 @@ fi
 
 export TOURNY_PORT="$port"
 export TOURNY_VIEWER_URL="$viewer_url"
+export TOURNY_LAN_ADDRESS="$lan_address"
 
 echo "Compose project: $compose_project"
+echo "Organiser URL (this computer only): http://localhost:$port/"
 echo "Viewer URL: $viewer_url"
 exec docker compose --project-name "$compose_project" --profile production up --build host "$@"

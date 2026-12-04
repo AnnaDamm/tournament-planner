@@ -5,12 +5,24 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createServerApp } from './serverApp'
+import { createServerApp, type ServerApp } from './serverApp'
 
 const indexTemplate =
   '<html><head><script id="tourny-runtime-config"></script></head><body>app</body></html>'
-let server: Server
-let port = 0
+let app: ServerApp
+let masterPort = 0
+let viewerPort = 0
+
+const listen = async (server: Server) => {
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen))
+  return (server.address() as AddressInfo).port
+}
+const closeApp = (target: ServerApp) =>
+  Promise.all(
+    [target.masterServer, target.viewerServer].map(
+      (server) => new Promise((resolveClose) => server.close(resolveClose)),
+    ),
+  )
 
 type SendOptions = {
   method?: string
@@ -19,7 +31,7 @@ type SendOptions = {
   body?: string
 }
 
-const send = (options: SendOptions = {}, targetPort = port) =>
+const send = (options: SendOptions = {}, targetPort = masterPort) =>
   new Promise<{ status: number; body: string }>((resolveResponse, reject) => {
     const req = request(
       {
@@ -43,13 +55,13 @@ const send = (options: SendOptions = {}, targetPort = port) =>
 beforeAll(async () => {
   const distDirectory = await mkdtemp(join(tmpdir(), 'tourny-server-'))
   await writeFile(join(distDirectory, 'index.html'), indexTemplate)
-  server = createServerApp({ distDirectory, indexTemplate, masterToken: 'secret', port: 0 })
-  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen))
-  port = (server.address() as AddressInfo).port
+  app = createServerApp({ distDirectory, indexTemplate, masterToken: 'secret', viewerPort: 0 })
+  masterPort = await listen(app.masterServer)
+  viewerPort = await listen(app.viewerServer)
 })
 
 afterAll(async () => {
-  await new Promise((resolveClose) => server.close(resolveClose))
+  await closeApp(app)
 })
 
 describe('server app', () => {
@@ -62,16 +74,61 @@ describe('server app', () => {
     expect(after.status).toBe(200)
   })
 
-  it('serves the app on GET /', async () => {
+  it('serves the master config on the master listener', async () => {
     const response = await send({ headers: { host: 'localhost:8080' } })
     expect(response.status).toBe(200)
     expect(response.body).toContain('"role":"master"')
+    expect(response.body).toContain('"relayToken":"secret"')
   })
 
-  it('serves a viewer config for other hosts', async () => {
-    const response = await send({ headers: { host: '192.168.1.5:8080' } })
-    expect(response.body).toContain('"role":"viewer"')
-    expect(response.body).not.toContain('secret')
+  it('serves a viewer config on the viewer listener even with a localhost Host header', async () => {
+    for (const host of ['localhost', 'localhost:8080', '127.0.0.1', '[::1]', '192.168.1.5:8080']) {
+      const response = await send({ headers: { host } }, viewerPort)
+      expect(response.body).toContain('"role":"viewer"')
+      expect(response.body).not.toContain('secret')
+    }
+  })
+
+  it('refuses snapshots on the viewer listener even with the master token', async () => {
+    const response = await send(
+      {
+        method: 'POST',
+        path: '/api/snapshot',
+        headers: { host: 'localhost', 'x-tourny-master': 'secret' },
+        body: '{"a":1}',
+      },
+      viewerPort,
+    )
+    expect(response.status).toBe(403)
+  })
+
+  it('delivers a snapshot from the master to an SSE client on the viewer listener', async () => {
+    const received = new Promise<string>((resolveEvent, reject) => {
+      const req = request(
+        { host: '127.0.0.1', port: viewerPort, path: '/api/events' },
+        (response) => {
+          response.setEncoding('utf8')
+          response.on('data', (chunk: string) => {
+            if (chunk.includes('data:')) {
+              resolveEvent(chunk)
+              req.destroy()
+            }
+          })
+        },
+      )
+      req.on('error', reject)
+      req.end()
+    })
+    // Give the SSE client a moment to register before publishing.
+    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
+    const post = await send({
+      method: 'POST',
+      path: '/api/snapshot',
+      headers: { 'x-tourny-master': 'secret' },
+      body: '{"hello":"viewers"}',
+    })
+    expect(post.status).toBe(204)
+    expect(await received).toContain('{"hello":"viewers"}')
   })
 
   it('rejects an unauthorised snapshot upload with 401', async () => {
@@ -87,41 +144,39 @@ describe('server app', () => {
 
   it('escapes the injected config so it cannot close the script tag', async () => {
     const dist = await mkdtemp(join(tmpdir(), 'tourny-server-'))
-    const xssServer = createServerApp({
+    const xssApp = createServerApp({
       distDirectory: dist,
       indexTemplate,
       masterToken: 'secret',
-      port: 0,
+      viewerPort: 0,
       viewerUrl: '</script><script>alert(1)</script>',
     })
-    await new Promise<void>((resolveListen) => xssServer.listen(0, '127.0.0.1', resolveListen))
+    const xssPort = await listen(xssApp.masterServer)
     try {
-      const xssPort = (xssServer.address() as AddressInfo).port
       const response = await send({ headers: { host: 'localhost' } }, xssPort)
       expect(response.body).not.toContain('</script><script>')
       expect(response.body).toContain('\\u003c/script>')
     } finally {
-      await new Promise((resolveClose) => xssServer.close(resolveClose))
+      await closeApp(xssApp)
     }
   })
 
   it('answers 500 and keeps serving when the handler throws', async () => {
     const dist = await mkdtemp(join(tmpdir(), 'tourny-server-'))
-    const brokenServer = createServerApp({
+    const brokenApp = createServerApp({
       distDirectory: dist,
       indexTemplate: undefined as unknown as string,
       masterToken: 'secret',
-      port: 0,
+      viewerPort: 0,
     })
-    await new Promise<void>((resolveListen) => brokenServer.listen(0, '127.0.0.1', resolveListen))
+    const brokenPort = await listen(brokenApp.masterServer)
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
-      const brokenPort = (brokenServer.address() as AddressInfo).port
       expect((await send({}, brokenPort)).status).toBe(500)
       expect((await send({}, brokenPort)).status).toBe(500)
     } finally {
       errorSpy.mockRestore()
-      await new Promise((resolveClose) => brokenServer.close(resolveClose))
+      await closeApp(brokenApp)
     }
   })
 

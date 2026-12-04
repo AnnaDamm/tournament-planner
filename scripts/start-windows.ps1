@@ -62,6 +62,16 @@ if (-not $env:VITE_APP_VERSION) {
   }
 }
 
+# The viewer listener is published on the LAN address only; loopback is the organiser's.
+$lanAddress = $env:TOURNY_LAN_ADDRESS
+if (-not $lanAddress) {
+  $viewerHost = ([Uri]$viewerUrl).Host
+  if ($viewerHost -notmatch '^\d{1,3}(\.\d{1,3}){3}$') {
+    throw "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address."
+  }
+  $lanAddress = $viewerHost
+}
+
 if ($PrintUrl) {
   Write-Output $viewerUrl
   exit 0
@@ -69,9 +79,11 @@ if ($PrintUrl) {
 
 $env:TOURNY_PORT = $port
 $env:TOURNY_VIEWER_URL = $viewerUrl
+$env:TOURNY_LAN_ADDRESS = $lanAddress
 $env:TOURNY_COMPOSE_PROJECT = $composeProject
 Set-Location $projectDirectory
 Write-Output "Compose project: $composeProject"
+Write-Output "Organiser URL (this computer only): http://localhost:$port/"
 Write-Output "Viewer URL: $viewerUrl"
-docker compose --project-name $composeProject up --build
+docker compose --project-name $composeProject --profile production up --build host
 exit $LASTEXITCODE
