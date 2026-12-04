@@ -11,6 +11,20 @@ type Props = {
 }
 
 const snapshotRefreshInterval = 5_000
+const firstRetryDelay = 2_000
+const maxRetryDelay = 30_000
+// After a restart of the host the token changes. The page may come from the service worker
+// cache, so the host is asked directly (the service worker never caches /api/).
+const fetchRelayToken = async () => {
+  const response = await fetch('/api/master-config', { cache: 'no-store' })
+  if (!response.ok) {
+    return undefined
+  }
+  const config: unknown = await response.json()
+  const token = (config as { relayToken?: unknown }).relayToken
+  return typeof token === 'string' ? token : undefined
+}
+
 /** Typing scores changes the snapshot on every keystroke; it is published after a short pause. */
 export const publishDelayMs = 400
 /** A long typing burst is still published at least this often. */
@@ -42,6 +56,18 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
 
     const controller = new AbortController()
     let closed = false
+    let relayToken = masterSession.relayToken
+    const refreshRelayToken = () => {
+      fetchRelayToken()
+        .then((token) => {
+          if (token) {
+            relayToken = token
+          }
+        })
+        .catch(() => {
+          // The next refused publication tries again.
+        })
+    }
     const publishSnapshot = (leavingPage = false) => {
       const currentPublicationId = ++publicationId.current
       const publishedSnapshot = snapshotRef.current
@@ -53,12 +79,16 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          ...(masterSession.relayToken ? { 'x-tourny-master': masterSession.relayToken } : {}),
+          ...(relayToken ? { 'x-tourny-master': relayToken } : {}),
         },
         body,
         ...(keepalive ? { keepalive: true } : { signal: controller.signal }),
       })
         .then((response) => {
+          if (response.status === 401) {
+            // The periodic publication retries with the refreshed token.
+            refreshRelayToken()
+          }
           if (!response.ok) {
             throw new Error('Snapshot publication failed')
           }
@@ -121,19 +151,44 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
       return
     }
 
-    const events = new EventSource('/api/events')
-    events.onmessage = (event) => {
-      try {
-        const incoming = parseTournamentSnapshot(JSON.parse(event.data))
-        if (incoming) {
-          onSnapshotRef.current(incoming)
+    let events: EventSource | null = null
+    let retryTimer: number | undefined
+    let retryDelay = firstRetryDelay
+    let closed = false
+
+    const connect = () => {
+      const source = new EventSource('/api/events')
+      events = source
+      source.onopen = () => {
+        retryDelay = firstRetryDelay
+      }
+      source.onmessage = (event) => {
+        try {
+          const incoming = parseTournamentSnapshot(JSON.parse(event.data))
+          if (incoming) {
+            onSnapshotRef.current(incoming)
+          }
+        } catch {
+          // Invalid broadcasts are ignored; the next complete snapshot will replace them.
         }
-      } catch {
-        // Invalid broadcasts are ignored; the next complete snapshot will replace them.
+      }
+      // The browser reconnects by itself after a dropped stream, but gives up after a non-200
+      // answer such as 503 (host full). Then try again later with a growing delay.
+      source.onerror = () => {
+        if (closed || source.readyState !== EventSource.CLOSED) {
+          return
+        }
+        retryTimer = window.setTimeout(connect, retryDelay)
+        retryDelay = Math.min(retryDelay * 2, maxRetryDelay)
       }
     }
+    connect()
 
-    return () => events.close()
+    return () => {
+      closed = true
+      window.clearTimeout(retryTimer)
+      events?.close()
+    }
   }, [session?.role])
 
   return isLive

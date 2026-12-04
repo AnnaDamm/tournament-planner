@@ -86,6 +86,12 @@ $env:TOURNY_PORT = $port
 $env:TOURNY_VIEWER_URL = $viewerUrl
 $env:TOURNY_LAN_ADDRESS = $lanAddress
 $env:TOURNY_COMPOSE_PROJECT = $composeProject
+# One token per start, so that restarts of the container keep the organiser's open page authorised.
+if (-not $env:TOURNY_MASTER_TOKEN) {
+  $tokenBytes = [byte[]]::new(32)
+  [Security.Cryptography.RandomNumberGenerator]::Fill($tokenBytes)
+  $env:TOURNY_MASTER_TOKEN = [BitConverter]::ToString($tokenBytes).Replace('-', '').ToLowerInvariant()
+}
 Set-Location $projectDirectory
 Write-Output "Compose project: $composeProject"
 Write-Output "Organiser URL (this computer only): http://localhost:$port/"
