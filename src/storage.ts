@@ -65,13 +65,21 @@ const readJson = <T>(key: string, fallback: T): T => {
 const readLegacy = <T>(key: (typeof legacyStorageKeys)[number], fallback: T): T => {
   const prefixedKey = `${storagePrefix}${key}`
   const prefixedValue = localStorage.getItem(prefixedKey)
-  if (prefixedValue !== null) return readJson(prefixedKey, fallback)
+  if (prefixedValue !== null) {
+    return readJson(prefixedKey, fallback)
+  }
 
-  if (import.meta.env.BASE_URL.includes('/previews/')) return fallback
+  if (import.meta.env.BASE_URL.includes('/previews/')) {
+    return fallback
+  }
   const legacyValue = localStorage.getItem(key)
-  if (legacyValue === null) return fallback
+  if (legacyValue === null) {
+    return fallback
+  }
 
-  if (localStorage.getItem(prefixedKey) === null) localStorage.setItem(prefixedKey, legacyValue)
+  if (localStorage.getItem(prefixedKey) === null) {
+    localStorage.setItem(prefixedKey, legacyValue)
+  }
   localStorage.removeItem(key)
   return readJson(prefixedKey, fallback)
 }
@@ -141,7 +149,9 @@ const withStartedRounds = (snapshot: TournamentSnapshot): TournamentSnapshot => 
 
 /** Accepts v2 envelopes and (for the backup key) v1 envelopes; the snapshot is migrated. */
 const parseEnvelope = (value: unknown, version: 1 | 2): PersistedTournamentState | null => {
-  if (!value || typeof value !== 'object') return null
+  if (!value || typeof value !== 'object') {
+    return null
+  }
   const envelope = value as Partial<PersistedTournamentState> & { storageVersion?: number }
   const snapshot = parseTournamentSnapshot(envelope.snapshot)
   const revision = envelope.revision
@@ -151,15 +161,20 @@ const parseEnvelope = (value: unknown, version: 1 | 2): PersistedTournamentState
     !revision ||
     !Number.isFinite(revision.updatedAt) ||
     typeof revision.source !== 'string'
-  )
+  ) {
     return null
+  }
   return { storageVersion: 2, snapshot: withStartedRounds(snapshot), revision }
 }
 
 const readIndex = (): TournamentIndex | null => {
   const value = readJson<Partial<TournamentIndex> | null>(indexStorageKey, null)
-  if (!value || value.storageVersion !== 2 || typeof value.activeId !== 'string') return null
-  if (!Array.isArray(value.items)) return null
+  if (!value || value.storageVersion !== 2 || typeof value.activeId !== 'string') {
+    return null
+  }
+  if (!Array.isArray(value.items)) {
+    return null
+  }
   // Drop malformed entries instead of failing later when the index is updated.
   const items = value.items.filter(
     (item): item is TournamentIndex['items'][number] =>
@@ -201,7 +216,9 @@ const upsertIndexItem = (
 const removeLegacyKeys = () => {
   for (const key of legacyStorageKeys) {
     localStorage.removeItem(`${storagePrefix}${key}`)
-    if (!import.meta.env.BASE_URL.includes('/previews/')) localStorage.removeItem(key)
+    if (!import.meta.env.BASE_URL.includes('/previews/')) {
+      localStorage.removeItem(key)
+    }
   }
 }
 
@@ -224,8 +241,12 @@ const writeEnvelope = (
     return false
   }
   // Only a fully stored tournament counts, and only that is announced to other tabs.
-  if (!writeIndex(upsertIndexItem(index, value.snapshot))) return false
-  if (broadcast) channel?.postMessage({ tournamentId: id, ...value })
+  if (!writeIndex(upsertIndexItem(index, value.snapshot))) {
+    return false
+  }
+  if (broadcast) {
+    channel?.postMessage({ tournamentId: id, ...value })
+  }
   return true
 }
 
@@ -271,7 +292,9 @@ const rebuildIndex = (): PersistedTournamentState | null => {
     const state = readStoredState(id)
     return state && state.snapshot.id === id ? [state] : []
   })
-  if (states.length === 0) return null
+  if (states.length === 0) {
+    return null
+  }
   const newest = states.reduce((best, state) =>
     state.revision.updatedAt > best.revision.updatedAt ? state : best,
   )
@@ -303,10 +326,14 @@ const migrateFromV1 = (): PersistedTournamentState => {
   const id =
     v1State || legacy ? stableId(rawV1 ?? JSON.stringify(createLegacySnapshot())) : snapshot.id
   const existing = readIndex() ? readStoredState(id) : (readStoredState(id) ?? rebuildIndex())
-  if (existing) return existing
+  if (existing) {
+    return existing
+  }
 
   const { state, indexWritten } = createFreshState({ ...snapshot, id }, 'migration')
-  if (indexWritten && !v1State) removeLegacyKeys()
+  if (indexWritten && !v1State) {
+    removeLegacyKeys()
+  }
   return state
 }
 
@@ -321,11 +348,17 @@ export const loadTournamentState = (isViewer = false): PersistedTournamentState 
   }
 
   const index = readIndex()
-  if (!index) return rebuildIndex() ?? migrateFromV1()
+  if (!index) {
+    return rebuildIndex() ?? migrateFromV1()
+  }
   const persisted = readStoredState(index.activeId)
-  if (persisted) return persisted
+  if (persisted) {
+    return persisted
+  }
   const rebuilt = rebuildIndex()
-  if (rebuilt) return rebuilt
+  if (rebuilt) {
+    return rebuilt
+  }
   if (localStorage.getItem(snapshotStorageKey(index.activeId)) !== null) {
     console.error('The stored tournament could not be read; starting a new tournament.')
   }
@@ -386,7 +419,11 @@ const libraryListeners = new Set<(activeId: string) => void>()
 
 const notifyLibraryChanged = () => {
   const activeId = readIndex()?.activeId
-  if (activeId) for (const listener of [...libraryListeners]) listener(activeId)
+  if (activeId) {
+    for (const listener of [...libraryListeners]) {
+      listener(activeId)
+    }
+  }
 }
 
 /** Reads name and revision of a stored tournament without parsing or migrating it. */
@@ -405,15 +442,21 @@ const readStoredHeader = (id: string) => {
 /** Lists the library. Entries whose name differs from the stored snapshot are repaired (self-healing). */
 export const listTournaments = (): TournamentIndex => {
   const index = readIndex()
-  if (!index) return { storageVersion: 2, activeId: '', items: [] }
+  if (!index) {
+    return { storageVersion: 2, activeId: '', items: [] }
+  }
   let repaired = false
   const items = index.items.map((item) => {
     const header = readStoredHeader(item.id)
-    if (!header || header.name === item.name) return item
+    if (!header || header.name === item.name) {
+      return item
+    }
     repaired = true
     return { ...item, name: header.name, updatedAt: Math.max(item.updatedAt, header.updatedAt) }
   })
-  if (!repaired) return index
+  if (!repaired) {
+    return index
+  }
   const healed = { ...index, items }
   writeIndex(healed)
   return healed
@@ -464,8 +507,12 @@ export const addTournament = (snapshot: TournamentSnapshot) => {
 export const switchTournament = (id: string) => {
   flushPendingPersist()
   const index = readIndex()
-  if (!index || !index.items.some((item) => item.id === id) || !readStoredState(id)) return false
-  if (index.activeId !== id && !writeIndex({ ...index, activeId: id })) return false
+  if (!index || !index.items.some((item) => item.id === id) || !readStoredState(id)) {
+    return false
+  }
+  if (index.activeId !== id && !writeIndex({ ...index, activeId: id })) {
+    return false
+  }
   notifyLibraryChanged()
   return true
 }
@@ -475,7 +522,9 @@ export const renameTournament = (id: string, name: string) => {
   flushPendingPersist()
   const tournamentName = name.trim()
   const stored = readStoredState(id)
-  if (!tournamentName || !stored) return false
+  if (!tournamentName || !stored) {
+    return false
+  }
   const renamed = writeEnvelope(
     {
       ...stored,
@@ -503,13 +552,19 @@ export const renameTournament = (id: string, name: string) => {
 export const deleteTournament = (id: string) => {
   flushPendingPersist()
   const index = readIndex()
-  if (!index || !index.items.some((item) => item.id === id)) return false
+  if (!index || !index.items.some((item) => item.id === id)) {
+    return false
+  }
   const items = index.items.filter((item) => item.id !== id)
   const next = [...items].sort((a, b) => b.updatedAt - a.updatedAt)[0]
   const activeId = index.activeId === id ? (next?.id ?? '') : index.activeId
-  if (!writeIndex({ storageVersion: 2, activeId, items })) return false
+  if (!writeIndex({ storageVersion: 2, activeId, items })) {
+    return false
+  }
   localStorage.removeItem(snapshotStorageKey(id))
-  if (!activeId) createFreshState(createEmptyTournamentSnapshot(), 'library')
+  if (!activeId) {
+    createFreshState(createEmptyTournamentSnapshot(), 'library')
+  }
   notifyLibraryChanged()
   return true
 }
@@ -524,14 +579,22 @@ export const subscribeToLibrary = (listener: (activeId: string) => void) => {
   libraryListeners.add(listener)
   const handleStorage = (event: StorageEvent) => {
     // Another tab changed the index: only this subscriber needs to hear about it.
-    if (event.key !== indexStorageKey) return
+    if (event.key !== indexStorageKey) {
+      return
+    }
     const activeId = readIndex()?.activeId
-    if (activeId) listener(activeId)
+    if (activeId) {
+      listener(activeId)
+    }
   }
-  if (typeof window !== 'undefined') window.addEventListener('storage', handleStorage)
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', handleStorage)
+  }
   return () => {
     libraryListeners.delete(listener)
-    if (typeof window !== 'undefined') window.removeEventListener('storage', handleStorage)
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', handleStorage)
+    }
   }
 }
 
@@ -551,25 +614,39 @@ export const subscribeToTournamentState = (
 ) => {
   const handleMessage = (event: MessageEvent<unknown>) => {
     const data = event.data as { tournamentId?: string } | null
-    if (data?.tournamentId !== tournamentId) return
+    if (data?.tournamentId !== tournamentId) {
+      return
+    }
     const state = parseEnvelope(event.data, 2)
-    if (state && state.revision.source !== tabId) listener(state)
+    if (state && state.revision.source !== tabId) {
+      listener(state)
+    }
   }
   const handleStorage = (event: StorageEvent) => {
-    if (event.key !== snapshotStorageKey(tournamentId) || !event.newValue) return
+    if (event.key !== snapshotStorageKey(tournamentId) || !event.newValue) {
+      return
+    }
     try {
       const state = parseEnvelope(JSON.parse(event.newValue), 2)
-      if (state) listener(state)
+      if (state) {
+        listener(state)
+      }
     } catch {
       // Invalid external storage values are ignored.
     }
   }
 
-  if (channel) channel.addEventListener('message', handleMessage)
-  else window.addEventListener('storage', handleStorage)
+  if (channel) {
+    channel.addEventListener('message', handleMessage)
+  } else {
+    window.addEventListener('storage', handleStorage)
+  }
 
   return () => {
-    if (channel) channel.removeEventListener('message', handleMessage)
-    else window.removeEventListener('storage', handleStorage)
+    if (channel) {
+      channel.removeEventListener('message', handleMessage)
+    } else {
+      window.removeEventListener('storage', handleStorage)
+    }
   }
 }

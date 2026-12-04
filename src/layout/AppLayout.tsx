@@ -70,8 +70,11 @@ export function AppLayout({
   })
   const toggleViewParam = (param: 'focus' | 'rotate', enabled: boolean) => {
     const nextSearchParams = new URLSearchParams(location.search)
-    if (enabled) nextSearchParams.set(param, '1')
-    else nextSearchParams.delete(param)
+    if (enabled) {
+      nextSearchParams.set(param, '1')
+    } else {
+      nextSearchParams.delete(param)
+    }
     const nextSearch = nextSearchParams.toString()
     navigate(
       {

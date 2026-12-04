@@ -15,8 +15,12 @@ export const getDefaultScheduledStart = () => {
 
 /** Accepts v1 (migrated) and v2 snapshots; null for everything else. */
 export const parseTournamentSnapshot = (value: unknown): TournamentSnapshot | null => {
-  if (!isRecord(value)) return null
-  if (value.version === 2) return parseV2Snapshot(value)
+  if (!isRecord(value)) {
+    return null
+  }
+  if (value.version === 2) {
+    return parseV2Snapshot(value)
+  }
   const v1 = parseV1Snapshot(value)
   return v1 ? migrateV1ToV2(v1) : null
 }

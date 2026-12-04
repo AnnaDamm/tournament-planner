@@ -51,12 +51,15 @@ export const compareRankingParticipants = (
   first: RankingParticipant,
   second: RankingParticipant,
 ) => {
-  if (first.matchPoints !== second.matchPoints)
+  if (first.matchPoints !== second.matchPoints) {
     return first.matchPoints > second.matchPoints ? -1 : 1
+  }
   for (let index = 0; index < first.tieBreakValues.length; index += 1) {
     const a = first.tieBreakValues[index]
     const b = second.tieBreakValues[index]
-    if (a !== b) return a > b ? -1 : 1
+    if (a !== b) {
+      return a > b ? -1 : 1
+    }
   }
   return first.name.localeCompare(second.name)
 }

@@ -10,7 +10,9 @@ export const getGroups = (rounds: Round[]): GroupInfo[] => {
   const groups = new Map<string, Set<ParticipantId>>()
   rounds.forEach((round) =>
     round.matches.forEach((match) => {
-      if (!match.group) return
+      if (!match.group) {
+        return
+      }
       const members = groups.get(match.group) ?? new Set<ParticipantId>()
       members.add(match.a)
       members.add(match.b)
@@ -59,7 +61,9 @@ export const getRestingParticipants = (
     const playing = new Set(
       round.matches.filter((match) => match.group === group).flatMap((m) => [m.a, m.b]),
     )
-    if (playing.size === 0) return []
+    if (playing.size === 0) {
+      return []
+    }
     const resting = participantIds.filter((id) => !playing.has(id) && !withdrawn.has(id))
     return resting.length > 0 ? [{ group, participantIds: resting }] : []
   })

@@ -16,7 +16,9 @@ import { BracketMatch } from './BracketMatch'
 /** Inside a bracket group the group name is the heading, so rounds only carry their own name. */
 const getShortTitle = (round: Round) => {
   const title = round.title
-  if (!title) return String(round.number)
+  if (!title) {
+    return String(round.number)
+  }
   if (
     title.key === 'doubleEliminationWinnersRound' ||
     title.key === 'doubleEliminationLosersRound'
@@ -49,7 +51,9 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
       matchLabel: (id) => matchLabels.get(id) ?? id,
     }
   }, [snapshot.players, rounds])
-  if (rounds.length === 0) return null
+  if (rounds.length === 0) {
+    return null
+  }
   const resetNeeded = isGrandFinalResetNeeded(ctx.rules, rounds)
   const hasReset = rounds.some((round) =>
     round.matches.some((match) => match.bracket === 'grandFinalReset'),

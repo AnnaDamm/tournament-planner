@@ -32,7 +32,9 @@ export const buildPhaseContext = (
   const phaseIndex = snapshot.phases.findIndex((phase) => phase.id === phaseId)
   const phase = snapshot.phases[phaseIndex]
   const mode = phase && getPhaseMode(phase.mode)
-  if (!phase || !mode) return null
+  if (!phase || !mode) {
+    return null
+  }
   const entrants = getPhaseEntrants(snapshot, phaseId)
   return {
     phase: { ...phase, config: mode.parseConfig(phase.config) ?? mode.defaultConfig() },
@@ -69,9 +71,13 @@ export const applyPhaseResolution = <T extends PhaseSnapshot>(snapshot: T): T =>
   let rounds = snapshot.rounds
   snapshot.phases.forEach((phase) => {
     const mode = getPhaseMode(phase.mode)
-    if (!mode?.resolveRounds) return
+    if (!mode?.resolveRounds) {
+      return
+    }
     const p = buildPhaseContext({ ...snapshot, rounds }, phase.id)
-    if (!p) return
+    if (!p) {
+      return
+    }
     const resolved = mode.resolveRounds(p)
     const byNumber = new Map(resolved.map((round) => [round.number, round]))
     rounds = rounds.map((round) => byNumber.get(round.number) ?? round)
@@ -93,7 +99,9 @@ export const getResolutionConflicts = (snapshot: PhaseSnapshot): Set<string> =>
 const getNextPhaseToStart = (snapshot: PhaseSnapshot) => {
   const active = getActivePhase(snapshot)
   const next = snapshot.phases[snapshot.phases.findIndex((phase) => phase.id === active.id) + 1]
-  if (!next || next.startedAt || !isPhaseComplete(snapshot, active.id)) return undefined
+  if (!next || next.startedAt || !isPhaseComplete(snapshot, active.id)) {
+    return undefined
+  }
   const resolver = transitionResolvers[next.entry.kind]
   const mode = getPhaseMode(next.mode)
   return resolver && mode ? { active, next, resolver, mode } : undefined
@@ -106,7 +114,9 @@ export const getStartablePhase = (snapshot: PhaseSnapshot): Phase | undefined =>
 /** Starts the phase after the active one when the active one is complete. */
 export const startNextPhase = <T extends PhaseSnapshot>(snapshot: T): T => {
   const target = getNextPhaseToStart(snapshot)
-  if (!target) return snapshot
+  if (!target) {
+    return snapshot
+  }
   const { active, next, resolver, mode } = target
   // Advancing ends the active phase: its last bye counts for the transition.
   const prevBase = buildPhaseContext(snapshot, active.id)!
@@ -147,8 +157,12 @@ export const rerollRoundInSnapshot = (snapshot: PhaseSnapshot, number: number): 
   const round = findRound(snapshot, number)
   const p = round && buildPhaseContext(snapshot, round.phaseId)
   const mode = p && getPhaseMode(p.phase.mode)
-  if (!round || !p || !mode?.capabilities.reroll) return snapshot.rounds
-  if (round.matches.some(hasEnteredScore)) return snapshot.rounds
+  if (!round || !p || !mode?.capabilities.reroll) {
+    return snapshot.rounds
+  }
+  if (round.matches.some(hasEnteredScore)) {
+    return snapshot.rounds
+  }
   const plan = mode.planRound(p, round, { preferredBye: round.bye ?? undefined })
   return replaceRound(snapshot.rounds, applyRoundPlan(round, plan))
 }
@@ -167,6 +181,8 @@ export const fillUnknownInSnapshot = (snapshot: PhaseSnapshot, number: number): 
   const round = findRound(snapshot, number)
   const p = round && buildPhaseContext(snapshot, round.phaseId)
   const mode = p && getPhaseMode(p.phase.mode)
-  if (!round || !p || !mode?.fillUnknown || !mode.capabilities.fillUnknown) return snapshot.rounds
+  if (!round || !p || !mode?.fillUnknown || !mode.capabilities.fillUnknown) {
+    return snapshot.rounds
+  }
   return replaceRound(snapshot.rounds, mode.fillUnknown(p, round))
 }

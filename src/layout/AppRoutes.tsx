@@ -74,7 +74,9 @@ export function AppRoutes({
   const record = useCallback(
     (roundIndex: number, id: string) => {
       const player = standingsBeforeRounds[roundIndex]?.find((item) => item.id === id)
-      if (!player) return '—'
+      if (!player) {
+        return '—'
+      }
 
       const round = rounds[roundIndex]
       const match = round?.matches.find((item) => getParticipantSide(item, id))
@@ -90,8 +92,9 @@ export function AppRoutes({
   )
   const toggleSort = useCallback(
     (key: string) => {
-      if (sort === key) setDesc((value) => !value)
-      else {
+      if (sort === key) {
+        setDesc((value) => !value)
+      } else {
         setSort(key)
         setDesc(key !== 'name')
       }
@@ -106,7 +109,9 @@ export function AppRoutes({
     async (file: File) => {
       try {
         const imported = parseTournamentSnapshot(JSON.parse(await file.text()))
-        if (!imported) return false
+        if (!imported) {
+          return false
+        }
         dispatch(importTournamentSnapshot(imported))
         return true
       } catch {

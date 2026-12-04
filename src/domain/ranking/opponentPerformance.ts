@@ -9,7 +9,9 @@ const getWinShare = (input: RankingInput, id: string) => {
   const standing = input.standings.get(id)
   const winPoints = input.ctx.scoring.matchPoints.win
   const played = standing ? standing.wins + (standing.draws ?? 0) + standing.losses : 0
-  if (!standing || played === 0 || winPoints <= 0) return OPPONENT_WIN_FLOOR
+  if (!standing || played === 0 || winPoints <= 0) {
+    return OPPONENT_WIN_FLOOR
+  }
   return Math.max(OPPONENT_WIN_FLOOR, Math.min(1, standing.matchPoints / (played * winPoints)))
 }
 

@@ -16,7 +16,9 @@ export function EliminationStandings({ phaseId }: { phaseId: string }) {
     return p && mode ? mode.getPlacements(p) : []
   }, [snapshot, phaseId])
   const names = new Map(snapshot.players.map((player) => [player.id, player.name]))
-  if (placements.length === 0) return <p>{t('phasesNoRounds')}</p>
+  if (placements.length === 0) {
+    return <p>{t('phasesNoRounds')}</p>
+  }
   return (
     <table className={classNames(sharedStyles, styles, 'standings')}>
       <caption className={classNames(sharedStyles, 'sr-only')}>

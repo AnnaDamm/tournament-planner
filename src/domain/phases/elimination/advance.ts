@@ -11,7 +11,9 @@ export type Decision = { winner: ParticipantId; loser: ParticipantId }
  * winner, so a drawn match neither advances anybody nor counts as finished for the bracket.
  */
 export const getDecision = (rules: ScoringRules, round: Round, match: Match): Decision | null => {
-  if (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b)) return null
+  if (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b)) {
+    return null
+  }
   const result = rules.getResult(match, getMatchFormat(round, match))
   return result?.winner && result.loser ? { winner: result.winner, loser: result.loser } : null
 }
@@ -34,13 +36,17 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
         ['b', match.sourceB],
       ] as const
       sides.forEach(([side, source], sideIndex) => {
-        if (!source || (source.kind !== 'winner' && source.kind !== 'loser')) return
+        if (!source || (source.kind !== 'winner' && source.kind !== 'loser')) {
+          return
+        }
         const origin = origins.get(source.matchId)
         const decision = origin && getDecision(rules, origin.round, origin.match)
         const wanted = decision
           ? decision[source.kind]
           : unknownParticipantId(round.number, matchIndex * 2 + sideIndex)
-        if (match[side] === wanted) return
+        if (match[side] === wanted) {
+          return
+        }
         if (hasEnteredScore(match)) {
           conflicts.add(`${match.id}:${side}`)
           return
@@ -48,7 +54,9 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
         // The court and the start belong to the old pairing.
         match = { ...match, [side]: wanted, court: undefined, startedAt: undefined }
       })
-      if (match !== original) changed = true
+      if (match !== original) {
+        changed = true
+      }
       // A result on a side that is not known yet cannot be attributed to anybody.
       if (
         (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b)) &&

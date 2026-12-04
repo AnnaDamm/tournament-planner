@@ -70,7 +70,9 @@ export const buildSingleEliminationRounds = ({
   thirdPlaceMatch,
   formatFor,
 }: BracketOptions): Round[] => {
-  if (ids.length < 2) return []
+  if (ids.length < 2) {
+    return []
+  }
   const size = nextPowerOfTwo(ids.length)
   const roundCount = Math.log2(size)
   const rounds: Round[] = []

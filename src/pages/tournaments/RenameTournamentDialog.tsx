@@ -26,8 +26,12 @@ export function RenameTournamentDialog({ name, onSubmit, onClose }: Props) {
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
+    if (!dialog) {
+      return
+    }
+    if (!dialog.open) {
+      dialog.showModal()
+    }
     inputRef.current?.focus()
     inputRef.current?.select()
     const handleClose = () => onCloseRef.current()
@@ -37,7 +41,9 @@ export function RenameTournamentDialog({ name, onSubmit, onClose }: Props) {
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault()
-    if (!value.trim()) return
+    if (!value.trim()) {
+      return
+    }
     onSubmit(value)
     dialogRef.current?.close()
   }

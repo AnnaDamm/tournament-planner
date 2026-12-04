@@ -7,12 +7,12 @@ export const getMatchSideIds = (match: Match, side: 'a' | 'b'): ParticipantId[] 
   (side === 'a' ? match.lineupA : match.lineupB) ?? [side === 'a' ? match.a : match.b]
 
 /** The side of a match a participant plays on (lineup-aware), or null. */
-export const getParticipantSide = (match: Match, id: ParticipantId): 'a' | 'b' | null =>
-  getMatchSideIds(match, 'a').includes(id)
-    ? 'a'
-    : getMatchSideIds(match, 'b').includes(id)
-      ? 'b'
-      : null
+export const getParticipantSide = (match: Match, id: ParticipantId): 'a' | 'b' | null => {
+  if (getMatchSideIds(match, 'a').includes(id)) {
+    return 'a'
+  }
+  return getMatchSideIds(match, 'b').includes(id) ? 'b' : null
+}
 
 export const getMatchParticipantIds = (match: Match): ParticipantId[] => [
   ...getMatchSideIds(match, 'a'),

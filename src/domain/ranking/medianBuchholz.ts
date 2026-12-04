@@ -3,7 +3,9 @@ import type { RankingInput, TieBreaker } from './types'
 
 /** The opponent scores without the highest and the lowest one (needs at least three). */
 export const trimExtremes = (scores: number[]) => {
-  if (scores.length < 3) return scores
+  if (scores.length < 3) {
+    return scores
+  }
   return [...scores].sort((first, second) => first - second).slice(1, -1)
 }
 

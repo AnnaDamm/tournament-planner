@@ -34,7 +34,9 @@ export function PhasesSection({ draft, setDraft }: SettingsSectionProps) {
   const locked = (phase: Phase) => isPhaseLocked(phase, rounds)
 
   useEffect(() => {
-    if (!focusRequest) return
+    if (!focusRequest) {
+      return
+    }
     const { id, direction } = focusRequest
     if (direction === 0) {
       // After a removal: the neighbouring remove button, otherwise "Add phase".
@@ -57,7 +59,9 @@ export function PhasesSection({ draft, setDraft }: SettingsSectionProps) {
   const move = (phase: Phase, direction: -1 | 1) => {
     const from = phases.findIndex((item) => item.id === phase.id)
     const to = from + direction
-    if (to < 0 || to >= phases.length) return
+    if (to < 0 || to >= phases.length) {
+      return
+    }
     setPhases((current) => {
       const next = [...current]
       next.splice(to, 0, ...next.splice(from, 1))

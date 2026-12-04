@@ -13,9 +13,13 @@ type Props = {
 export function Dialog({ dialogRef, children, labelledBy, describedBy }: Props) {
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
+    if (!dialog) {
+      return
+    }
     const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) dialog.close()
+      if (event.target === dialog) {
+        dialog.close()
+      }
     }
     dialog.addEventListener('click', handleBackdropClick)
     return () => dialog.removeEventListener('click', handleBackdropClick)

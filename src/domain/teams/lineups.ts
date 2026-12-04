@@ -52,7 +52,9 @@ export const drawRoundLineups = (
   previousLineups: ParticipantId[][] = [],
   random: Random = Math.random,
 ): ParticipantId[][] => {
-  if (playerIds.length === 0) return []
+  if (playerIds.length === 0) {
+    return []
+  }
   const counts = countPartners(previousLineups)
   const teamSize = getEffectiveTeamSize(playerIds.length, size)
   const teamCost = (team: ParticipantId[]) =>

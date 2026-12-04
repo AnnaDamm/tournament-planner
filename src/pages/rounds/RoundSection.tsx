@@ -128,6 +128,48 @@ export const RoundSection = memo(function RoundSection({
     [onKeyboardSwap, roundIndex],
   )
 
+  const pendingMessageKey = round.notNeeded ? 'doubleEliminationResetNotNeeded' : 'pairingsPending'
+  const pairings =
+    round.notNeeded || round.matches.length === 0 ? (
+      <div className={classNames(sharedStyles, styles, 'round-pairings-pending')}>
+        <p>{t(pendingMessageKey)}</p>
+      </div>
+    ) : (
+      <div className={classNames(sharedStyles, styles, 'matches')}>
+        <RoundMatchesHeader setCount={setCount} />
+        {orderedMatches.map((match, matchIndex) => (
+          <MatchRow
+            key={`${match.id}-${matchResetKeys?.[match.id] ?? 0}`}
+            match={match}
+            matchIndex={matchIndex}
+            roundIndex={roundIndex}
+            name={name}
+            recordA={getRecord(match.a)}
+            recordB={getRecord(match.b)}
+            onPlayerClick={onPlayerClick}
+            onCompare={handleCompare}
+            onUpdate={handleUpdate}
+            rules={rules}
+            format={getMatchFormat(round, match)}
+            setCount={setCount}
+            isRunning={runningMatchIds.has(match.id)}
+            onSwap={handleSwapPlayers}
+            onMatchSettings={handleMatchSettings}
+            matchLabels={matchLabels}
+            canSwap={capabilities.swapParticipants}
+            selectedParticipantId={selectedParticipantId}
+            onKeyboardSwap={handleKeyboardSwap}
+            keyboardMoveActive={keyboardMoveActive}
+            readOnly={readOnly}
+            scoresLocked={
+              Boolean(capabilities.resolvesRounds) &&
+              (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
+            }
+          />
+        ))}
+      </div>
+    )
+
   return (
     <section
       className={classNames(
@@ -225,49 +267,7 @@ export const RoundSection = memo(function RoundSection({
           />
         )}
       </div>
-      {round.notNeeded ? (
-        <div className={classNames(sharedStyles, styles, 'round-pairings-pending')}>
-          <p>{t('doubleEliminationResetNotNeeded')}</p>
-        </div>
-      ) : round.matches.length === 0 ? (
-        <div className={classNames(sharedStyles, styles, 'round-pairings-pending')}>
-          <p>{t('pairingsPending')}</p>
-        </div>
-      ) : (
-        <div className={classNames(sharedStyles, styles, 'matches')}>
-          <RoundMatchesHeader setCount={setCount} />
-          {orderedMatches.map((match, matchIndex) => (
-            <MatchRow
-              key={`${match.id}-${matchResetKeys?.[match.id] ?? 0}`}
-              match={match}
-              matchIndex={matchIndex}
-              roundIndex={roundIndex}
-              name={name}
-              recordA={getRecord(match.a)}
-              recordB={getRecord(match.b)}
-              onPlayerClick={onPlayerClick}
-              onCompare={handleCompare}
-              onUpdate={handleUpdate}
-              rules={rules}
-              format={getMatchFormat(round, match)}
-              setCount={setCount}
-              isRunning={runningMatchIds.has(match.id)}
-              onSwap={handleSwapPlayers}
-              onMatchSettings={handleMatchSettings}
-              matchLabels={matchLabels}
-              canSwap={capabilities.swapParticipants}
-              selectedParticipantId={selectedParticipantId}
-              onKeyboardSwap={handleKeyboardSwap}
-              keyboardMoveActive={keyboardMoveActive}
-              readOnly={readOnly}
-              scoresLocked={
-                Boolean(capabilities.resolvesRounds) &&
-                (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
-              }
-            />
-          ))}
-        </div>
-      )}
+      {pairings}
     </section>
   )
 })

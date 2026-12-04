@@ -23,7 +23,9 @@ export const isReadOnlyTab = () =>
   new URLSearchParams(window.location.search).get('readonly') === '1'
 
 const isViewerUrl = (value: unknown): value is string => {
-  if (typeof value !== 'string') return false
+  if (typeof value !== 'string') {
+    return false
+  }
 
   try {
     const url = new URL(value)
@@ -40,9 +42,15 @@ export const getLocalSession = (): LocalSession | null => {
   const viewerUrl = config?.viewerUrl ?? import.meta.env.VITE_VIEWER_URL
   const relayToken = typeof config?.relayToken === 'string' ? config.relayToken : undefined
 
-  if (!isLocalMode) return null
-  if (role === 'viewer') return { role }
-  if (role === 'master' && isViewerUrl(viewerUrl)) return { role, viewerUrl, relayToken }
+  if (!isLocalMode) {
+    return null
+  }
+  if (role === 'viewer') {
+    return { role }
+  }
+  if (role === 'master' && isViewerUrl(viewerUrl)) {
+    return { role, viewerUrl, relayToken }
+  }
   return null
 }
 

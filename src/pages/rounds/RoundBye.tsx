@@ -3,6 +3,7 @@ import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { GripVertical } from 'lucide-react'
 import { t } from '../../i18n'
+import { getDropTabIndex } from './dropTabIndex'
 
 type Props = {
   bye: string
@@ -54,14 +55,16 @@ export function RoundBye({
           type="button"
           draggable={canReorder && !keyboardMoveActive}
           disabled={keyboardMoveActive && !canKeyboardDrop}
-          tabIndex={keyboardMoveActive ? (canKeyboardDrop ? 0 : -1) : undefined}
+          tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDrop)}
           data-keyboard-drop-target={canKeyboardDrop ? roundIndex : undefined}
           aria-label={`${t('moveParticipant')}: ${name(bye)}`}
           title={`${t('moveParticipant')}: ${name(bye)}`}
           aria-pressed={isSelected}
           onClick={() => onKeyboardSwap(bye)}
           onDragStart={(event) => {
-            if (keyboardMoveActive) return
+            if (keyboardMoveActive) {
+              return
+            }
             event.stopPropagation()
             event.dataTransfer.effectAllowed = 'move'
             const dragPreview =

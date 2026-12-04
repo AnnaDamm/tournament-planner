@@ -6,5 +6,7 @@ export const renameActiveTournament =
   (name: string): TournamentCommand =>
   (dispatch, getState) => {
     const tournamentName = name.trim()
-    if (tournamentName) dispatch(snapshotHydrated({ ...getState().tournament, tournamentName }))
+    if (tournamentName) {
+      dispatch(snapshotHydrated({ ...getState().tournament, tournamentName }))
+    }
   }

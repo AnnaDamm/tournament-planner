@@ -26,6 +26,8 @@ export const RoundActionsContext = createContext<RoundActions | null>(null)
 
 export const useRoundActions = () => {
   const actions = useContext(RoundActionsContext)
-  if (!actions) throw new Error('useRoundActions needs a RoundActionsContext provider')
+  if (!actions) {
+    throw new Error('useRoundActions needs a RoundActionsContext provider')
+  }
   return actions
 }

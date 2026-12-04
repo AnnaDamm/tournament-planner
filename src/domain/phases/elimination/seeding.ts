@@ -2,7 +2,9 @@ import type { Participant } from '../../types'
 
 export const nextPowerOfTwo = (count: number) => {
   let size = 1
-  while (size < count) size *= 2
+  while (size < count) {
+    size *= 2
+  }
   return size
 }
 

@@ -16,7 +16,9 @@ const scrollToTarget = (elementId: string, attemptsLeft = 10) => {
   window.setTimeout(() => {
     const targetElement = document.getElementById(elementId)
     if (!targetElement) {
-      if (attemptsLeft > 1) scrollToTarget(elementId, attemptsLeft - 1)
+      if (attemptsLeft > 1) {
+        scrollToTarget(elementId, attemptsLeft - 1)
+      }
       return
     }
     targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -26,7 +28,9 @@ const scrollToTarget = (elementId: string, attemptsLeft = 10) => {
 }
 
 const positionPopover = (trigger: HTMLElement | null, popover: HTMLElement | null) => {
-  if (!trigger || !popover) return
+  if (!trigger || !popover) {
+    return
+  }
   const viewportGap = 16
   const triggerRect = trigger.getBoundingClientRect()
   const popoverWidth = popover.offsetWidth
@@ -42,6 +46,14 @@ const positionPopover = (trigger: HTMLElement | null, popover: HTMLElement | nul
       : Math.max(viewportGap, triggerRect.top - popoverHeight - 10)
   popover.style.left = `${left}px`
   popover.style.top = `${top}px`
+}
+
+/** The next finding to jump to; without a current one, start at the first or the last. */
+const getNextFindingIndex = (currentIndex: number | null, direction: 1 | -1, count: number) => {
+  if (currentIndex === null) {
+    return direction > 0 ? 0 : count - 1
+  }
+  return (currentIndex + direction + count) % count
 }
 
 // The search popover with its trigger: finds players and jumps to their table row or next match.
@@ -82,23 +94,29 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
     : []
   const findingCount = matchingParticipants.length
   const navigateFinding = (direction: 1 | -1) => {
-    if (matchingParticipants.length === 0) return
+    if (matchingParticipants.length === 0) {
+      return
+    }
     const cursor = findingCursorRef.current
-    const nextIndex =
-      cursor.key === normalizedSearch
-        ? (cursor.index + direction + matchingParticipants.length) % matchingParticipants.length
-        : direction > 0
-          ? 0
-          : matchingParticipants.length - 1
+    const nextIndex = getNextFindingIndex(
+      cursor.key === normalizedSearch ? cursor.index : null,
+      direction,
+      matchingParticipants.length,
+    )
     findingCursorRef.current = { key: normalizedSearch, index: nextIndex }
-    if (!isTablePage) navigate(pathWithSearch('/table'))
+    if (!isTablePage) {
+      navigate(pathWithSearch('/table'))
+    }
     scrollToTarget(`player-${matchingParticipants[nextIndex].participantId}`)
   }
   const updateSearch = (value: string) => {
     setSearchTerm(value)
     const hashParams = new URLSearchParams(location.hash.slice(1))
-    if (value.trim()) hashParams.set('search', value)
-    else hashParams.delete('search')
+    if (value.trim()) {
+      hashParams.set('search', value)
+    } else {
+      hashParams.delete('search')
+    }
     const hash = hashParams.toString()
     navigate(
       { pathname: location.pathname, search: location.search, hash: hash ? `#${hash}` : '' },
@@ -112,7 +130,9 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
   }, [location.hash])
 
   useEffect(() => {
-    if (!searchOpen) return
+    if (!searchOpen) {
+      return
+    }
     const handleResize = () => positionPopover(searchTriggerRef.current, searchPopoverRef.current)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
@@ -125,7 +145,9 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
       if (isOpen) {
         positionPopover(searchTriggerRef.current, searchPopoverRef.current)
         searchInputRef.current?.focus()
-      } else searchTriggerRef.current?.focus()
+      } else {
+        searchTriggerRef.current?.focus()
+      }
     })
   }
   return (
@@ -162,7 +184,9 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
             aria-label={t('playerSearch')}
             onChange={(event) => updateSearch(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') navigateFinding(1)
+              if (event.key === 'Enter') {
+                navigateFinding(1)
+              }
             }}
           />
           {searchTerm && (
@@ -212,7 +236,9 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
           disabled={matchingMatchIds.length === 0}
           title={matchingMatchIds.length ? t('nextMatch') : t('noNextMatch')}
           onClick={() => {
-            if (matchingMatchIds.length === 0) return
+            if (matchingMatchIds.length === 0) {
+              return
+            }
             const cursor = matchCursorRef.current
             const nextIndex =
               cursor.key === normalizedSearch ? (cursor.index + 1) % matchingMatchIds.length : 0

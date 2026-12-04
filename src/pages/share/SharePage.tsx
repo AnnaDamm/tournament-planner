@@ -28,6 +28,12 @@ export function SharePage({ viewerUrl }: Props) {
   }, [viewerUrl])
 
   const currentQrCode = qrCode.viewerUrl === viewerUrl ? qrCode : null
+  let qrContent = null
+  if (currentQrCode?.failed) {
+    qrContent = <p role="alert">{t('qrError')}</p>
+  } else if (currentQrCode?.dataUrl) {
+    qrContent = <img src={currentQrCode.dataUrl} alt={t('viewerQrCode')} width="280" height="280" />
+  }
 
   return (
     <>
@@ -47,13 +53,7 @@ export function SharePage({ viewerUrl }: Props) {
             <code>{viewerUrl}</code>
           </div>
         </div>
-        <div className={classNames(sharedStyles, styles, 'share-qr')}>
-          {currentQrCode?.failed ? (
-            <p role="alert">{t('qrError')}</p>
-          ) : currentQrCode?.dataUrl ? (
-            <img src={currentQrCode.dataUrl} alt={t('viewerQrCode')} width="280" height="280" />
-          ) : null}
-        </div>
+        <div className={classNames(sharedStyles, styles, 'share-qr')}>{qrContent}</div>
       </section>
     </>
   )

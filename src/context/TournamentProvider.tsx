@@ -12,9 +12,13 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Viewers show the published tournament; everyone else follows the globally active one.
-    if (isViewer) return
+    if (isViewer) {
+      return
+    }
     return subscribeToLibrary((activeId) => {
-      if (activeId === activeIdRef.current) return
+      if (activeId === activeIdRef.current) {
+        return
+      }
       const next = loadTournamentState()
       activeIdRef.current = next.snapshot.id
       setLoaded(next)

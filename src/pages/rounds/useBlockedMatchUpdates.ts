@@ -35,11 +35,17 @@ export const useBlockedMatchUpdates = () => {
   // Leaving a match drops its refused draft: the inputs show the stored result again.
   const handleMatchBlur = useCallback((event: FocusEvent<HTMLDivElement>) => {
     const fieldset = (event.target as HTMLElement).closest('fieldset[id^="match-"]')
-    if (!fieldset || fieldset.contains(event.relatedTarget as Node | null)) return
+    if (!fieldset || fieldset.contains(event.relatedTarget as Node | null)) {
+      return
+    }
     const id = fieldset.id.slice('match-'.length)
-    if (!blockedMatchIds.current.delete(id)) return
+    if (!blockedMatchIds.current.delete(id)) {
+      return
+    }
     setMatchResetKeys((keys) => ({ ...keys, [id]: (keys[id] ?? 0) + 1 }))
-    if (blockedMatchIds.current.size === 0) setNotice('')
+    if (blockedMatchIds.current.size === 0) {
+      setNotice('')
+    }
   }, [])
   return { notice, matchResetKeys, handleUpdate, handleMatchBlur }
 }

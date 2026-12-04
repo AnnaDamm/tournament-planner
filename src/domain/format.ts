@@ -16,10 +16,16 @@ export const clampFormat = (
     winningGames: clampInteger(format?.winningGames, 1, 99, fallback.winningGames),
   }
   const gamePoints = format?.gamePoints ?? fallback.gamePoints
-  if (gamePoints !== undefined) result.gamePoints = clampInteger(gamePoints, 1, 1_000_000, 21)
+  if (gamePoints !== undefined) {
+    result.gamePoints = clampInteger(gamePoints, 1, 1_000_000, 21)
+  }
   const fixedGames = format?.fixedGames ?? fallback.fixedGames
-  if (fixedGames !== undefined) result.fixedGames = clampInteger(fixedGames, 1, 99, 1)
-  if (format?.noDraws ?? fallback.noDraws) result.noDraws = true
+  if (fixedGames !== undefined) {
+    result.fixedGames = clampInteger(fixedGames, 1, 99, 1)
+  }
+  if (format?.noDraws ?? fallback.noDraws) {
+    result.noDraws = true
+  }
   return result
 }
 

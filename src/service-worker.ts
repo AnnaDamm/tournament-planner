@@ -41,20 +41,25 @@ self.addEventListener('activate', (event: ExtendableEvent) => {
 })
 
 self.addEventListener('message', (event: ExtendableMessageEvent) => {
-  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+  }
 })
 
 self.addEventListener('fetch', (event: FetchEvent) => {
   const request = event.request
-  if (request.method !== 'GET') return
+  if (request.method !== 'GET') {
+    return
+  }
 
   const requestUrl = new URL(request.url)
   if (
     !isPreviewWorker &&
     requestUrl.origin === self.location.origin &&
     requestUrl.pathname.startsWith(previewRoot)
-  )
+  ) {
     return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request))
@@ -85,7 +90,9 @@ async function networkFirst(request: Request) {
   const cache = await caches.open(cacheName)
   try {
     const response = await fetch(new Request(request, { cache: 'no-store' }))
-    if (response.ok) await cache.put(`${baseUrl.pathname}index.html`, response.clone())
+    if (response.ok) {
+      await cache.put(`${baseUrl.pathname}index.html`, response.clone())
+    }
     return response
   } catch {
     return (
@@ -99,7 +106,9 @@ async function networkFirst(request: Request) {
 async function cacheFirst(request: Request) {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
-  if (cached) return cached
+  if (cached) {
+    return cached
+  }
 
   const response = await fetch(request)
   if (

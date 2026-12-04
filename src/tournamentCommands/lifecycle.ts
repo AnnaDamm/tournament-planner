@@ -22,6 +22,7 @@ import {
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
+import type { RoundPlan } from '../domain/phases/types'
 import type { TournamentCommand } from './types'
 
 export const deleteAllTournamentData = (): TournamentCommand => (dispatch) => {
@@ -45,25 +46,42 @@ export const importTournamentSnapshot =
     )
   }
 
+/** A round that has matches keeps them with its bye and people sitting out; only the
+ * standings come from the new plan. */
+const planFirstRound = (existing: Round | undefined, base: Round, plan: RoundPlan): Round => {
+  if (!existing) {
+    return applyRoundPlan(base, plan)
+  }
+  if (existing.matches.length) {
+    return { ...existing, standings: plan.standings }
+  }
+  return applyRoundPlan(existing, plan)
+}
+
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
   (dispatch, getState) => {
     // "Draw once" teams are drawn before the first round or a bracket is built.
     const drawn = getAutoDrawnPlayers(getState().tournament)
-    if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    if (drawn) {
+      dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    }
     const state = getState().tournament
     if (
       state.players.filter((player) => !player.withdrawn).length < 2 ||
       state.rounds.some((round) => round.startedAt)
-    )
+    ) {
       return
+    }
 
     // A bracket is created completely when the tournament starts.
     const bracket = startFirstPhase(state)
     const phase = getActivePhase(bracket)
     const mode = getPhaseMode(phase.mode)
     const p = buildPhaseContext(bracket, phase.id)
-    if (!mode || !p) return
+    if (!mode || !p) {
+      return
+    }
     const existing = bracket.rounds[0]
     const base: Round = existing ?? {
       number: 1,
@@ -74,13 +92,7 @@ export const startScheduledRound =
       matches: [],
     }
     const plan = mode.planRound(p, base)
-    // A round that has matches keeps them with its bye and people sitting out; only the
-    // standings come from the new plan.
-    const firstRound: Round = existing
-      ? existing.matches.length
-        ? { ...existing, standings: plan.standings }
-        : applyRoundPlan(existing, plan)
-      : applyRoundPlan(base, plan)
+    const firstRound = planFirstRound(existing, base, plan)
     const rounds = existing ? [firstRound, ...bracket.rounds.slice(1)] : [firstRound]
     const { rules } = p.ctx
     const startedAt = new Date(startAt).toISOString()
@@ -104,12 +116,16 @@ export const updatePredictedStarts =
     let changed = false
     const rounds = state.rounds.map((round, index) => {
       const scheduledRound = scheduledRounds[index]
-      if (!scheduledRound) return round
+      if (!scheduledRound) {
+        return round
+      }
       const matchesChanged = round.matches.some(
         (match, matchIndex) =>
           match.predictedStart !== scheduledRound.matches[matchIndex]?.predictedStart,
       )
-      if (!matchesChanged && round.predictedStart === scheduledRound.predictedStart) return round
+      if (!matchesChanged && round.predictedStart === scheduledRound.predictedStart) {
+        return round
+      }
       changed = true
       return {
         ...round,
@@ -120,7 +136,9 @@ export const updatePredictedStarts =
         })),
       }
     })
-    if (changed) dispatch(predictedStartsUpdated(rounds))
+    if (changed) {
+      dispatch(predictedStartsUpdated(rounds))
+    }
   }
 
 export const getScheduledRounds = (snapshot: TournamentSnapshot, scheduledStart: string): Round[] =>

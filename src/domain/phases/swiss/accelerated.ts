@@ -17,7 +17,9 @@ export const getVirtualWins = (
 ): Map<string, number> | undefined => {
   const rounds = config.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS
   const active = players.filter((player) => !player.withdrawn)
-  if (playedRounds >= rounds) return undefined
+  if (playedRounds >= rounds) {
+    return undefined
+  }
   const topSize = Math.ceil(active.length / 2)
   return new Map(active.slice(0, topSize).map((player) => [player.id, 1]))
 }

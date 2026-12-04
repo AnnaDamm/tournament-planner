@@ -21,15 +21,21 @@ export const sortStats = (
 ) => {
   const value = getSortValue(sort, sortValues)
   return [...stats].sort((a, b) => {
-    if (sort === 'position') return compareRankingParticipants(a, b)
+    if (sort === 'position') {
+      return compareRankingParticipants(a, b)
+    }
     const first = sort === 'name' ? a.name : value(a)
     const second = sort === 'name' ? b.name : value(b)
     const primaryValue =
       typeof first === 'string' || typeof second === 'string'
         ? String(first).localeCompare(String(second))
         : first - second
-    if (primaryValue !== 0) return (desc ? -1 : 1) * primaryValue
-    if (sort === 'wins') return compareRankingParticipants(a, b)
+    if (primaryValue !== 0) {
+      return (desc ? -1 : 1) * primaryValue
+    }
+    if (sort === 'wins') {
+      return compareRankingParticipants(a, b)
+    }
     return a.name.localeCompare(b.name)
   })
 }

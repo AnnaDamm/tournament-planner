@@ -57,9 +57,15 @@ const getSetScore = (playerId: string, match: Round['matches'][number]) =>
     (score, set) => {
       const own = Number(set.own)
       const opponent = Number(set.opponent)
-      if (!Number.isFinite(own) || !Number.isFinite(opponent) || own === opponent) return score
-      if (own > opponent) score.own += 1
-      if (opponent > own) score.opponent += 1
+      if (!Number.isFinite(own) || !Number.isFinite(opponent) || own === opponent) {
+        return score
+      }
+      if (own > opponent) {
+        score.own += 1
+      }
+      if (opponent > own) {
+        score.opponent += 1
+      }
       return score
     },
     { own: 0, opponent: 0 },
@@ -91,11 +97,19 @@ export function PlayerHistoryDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (player && !dialog.open) dialog.showModal()
-    if (!player && dialog.open) dialog.close()
+    if (!dialog) {
+      return
+    }
+    if (player && !dialog.open) {
+      dialog.showModal()
+    }
+    if (!player && dialog.open) {
+      dialog.close()
+    }
     const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) onClose()
+      if (event.target === dialog) {
+        onClose()
+      }
     }
     dialog.addEventListener('click', handleBackdropClick)
     return () => dialog.removeEventListener('click', handleBackdropClick)
@@ -131,7 +145,9 @@ export function PlayerHistoryDialog({
   const getCreditKind = (round: Round, roundIndex: number, playerId: string) => {
     const next = getNextRoundInPhase(roundIndex)
     const roundCtx = scopeFor(round.phaseId).ctx
-    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) return 'bye'
+    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) {
+      return 'bye'
+    }
     return getCountedRest(round, next, roundCtx).includes(playerId) ? 'rest' : null
   }
   const playedRoundIndexes = player
@@ -155,10 +171,60 @@ export function PlayerHistoryDialog({
         const creditKind = getCreditKind(round, roundIndex, player.id)
         const isBye = creditKind !== null
         const isWithdrawal = !match && !isBye && roundIndex === withdrawalRoundIndex
-        if (!match && !isBye && !isWithdrawal) return []
+        if (!match && !isBye && !isWithdrawal) {
+          return []
+        }
         const isRunning = match
           ? (runningMatchIdsByRound.get(round.number)?.has(match.id) ?? false)
           : false
+        const getSets = () => {
+          if (isBye) {
+            return getByeHistory(round, ctx).sets
+          }
+          if (!match) {
+            return null
+          }
+          return result ? getResultGames(player.id, match, result) : getSetScore(player.id, match)
+        }
+        const getScore = () => {
+          if (isBye) {
+            return getByeHistory(round, ctx).score
+          }
+          return match ? getPlayerScores(player.id, match, result) : []
+        }
+        const getOutcomeLabel = () => {
+          if (isWithdrawal) {
+            return t('withdrawn')
+          }
+          if (isRunning) {
+            return t('running')
+          }
+          if (isBye) {
+            return t('win')
+          }
+          if (!result) {
+            return t('pending')
+          }
+          if (result.outcome === 'draw') {
+            return t('draw')
+          }
+          return won ? t('win') : t('loss')
+        }
+        const getOutcomeClass = () => {
+          if (isWithdrawal) {
+            return 'negative'
+          }
+          if (isRunning) {
+            return 'running'
+          }
+          if (result?.outcome === 'draw') {
+            return ''
+          }
+          if (!isBye && !result) {
+            return ''
+          }
+          return won || isBye ? 'positive' : 'negative'
+        }
         return [
           {
             key: `${round.number}-${match?.id ?? (isBye ? 'bye' : 'pending')}`,
@@ -170,42 +236,10 @@ export function PlayerHistoryDialog({
             opponent: isBye
               ? t(creditKind === 'rest' ? 'teamsResting' : 'bye')
               : (opponentName ?? '—'),
-            sets: isBye
-              ? getByeHistory(round, ctx).sets
-              : !match
-                ? null
-                : result
-                  ? getResultGames(player.id, match, result)
-                  : getSetScore(player.id, match),
-            score: isBye
-              ? getByeHistory(round, ctx).score
-              : !match
-                ? []
-                : getPlayerScores(player.id, match, result),
-            outcome: isWithdrawal
-              ? t('withdrawn')
-              : isRunning
-                ? t('running')
-                : isBye
-                  ? t('win')
-                  : result
-                    ? result.outcome === 'draw'
-                      ? t('draw')
-                      : won
-                        ? t('win')
-                        : t('loss')
-                    : t('pending'),
-            outcomeClass: isWithdrawal
-              ? 'negative'
-              : isRunning
-                ? 'running'
-                : result?.outcome === 'draw'
-                  ? ''
-                  : isBye || result
-                    ? won || isBye
-                      ? 'positive'
-                      : 'negative'
-                    : '',
+            sets: getSets(),
+            score: getScore(),
+            outcome: getOutcomeLabel(),
+            outcomeClass: getOutcomeClass(),
             rowClass: isRunning ? 'running' : '',
           },
         ]

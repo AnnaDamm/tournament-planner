@@ -19,8 +19,12 @@ export const phaseModes: Partial<Record<PhaseModeId, PhaseMode<any>>> = {
 /** The capabilities of a phase: the mode's, adjusted for the phase config. */
 export const getPhaseCapabilities = (phase: Phase): PhaseCapabilities | undefined => {
   const mode = phaseModes[phase.mode]
-  if (!mode) return undefined
-  if (!mode.getCapabilities) return mode.capabilities
+  if (!mode) {
+    return undefined
+  }
+  if (!mode.getCapabilities) {
+    return mode.capabilities
+  }
   return mode.getCapabilities(mode.parseConfig(phase.config) ?? mode.defaultConfig())
 }
 

@@ -70,7 +70,9 @@ export const drawTeams = (
   const taken = new Set(people.map((person) => person.id))
   const teams = chunk(shuffle(active, random), teamSize).map((group): Participant => {
     let id = createId()
-    while (taken.has(id)) id = createId()
+    while (taken.has(id)) {
+      id = createId()
+    }
     taken.add(id)
     return {
       id,

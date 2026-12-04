@@ -58,6 +58,13 @@ type Props = {
   readOnly?: boolean
 }
 
+const getAriaSort = (active: boolean, desc: boolean) => {
+  if (!active) {
+    return 'none'
+  }
+  return desc ? 'descending' : 'ascending'
+}
+
 const hasDuplicateParticipantNames = (participants: Participant[]) =>
   new Set(participants.map((participant) => participant.name.trim().toLocaleLowerCase())).size !==
   participants.length
@@ -110,7 +117,9 @@ export function RankingsPage({
     const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: phases.length - 1 }[
       event.key
     ]
-    if (target === undefined) return
+    if (target === undefined) {
+      return
+    }
     event.preventDefault()
     const next = phases[(target + phases.length) % phases.length]
     onPhaseChange(next.id)
@@ -215,10 +224,7 @@ export function RankingsPage({
             </caption>
             <thead>
               <tr>
-                <th
-                  scope="col"
-                  aria-sort={sort === 'position' ? (desc ? 'descending' : 'ascending') : 'none'}
-                >
+                <th scope="col" aria-sort={getAriaSort(sort === 'position', desc)}>
                   <button
                     className={classNames(
                       sharedStyles,
@@ -244,11 +250,7 @@ export function RankingsPage({
                   { id: 'name', label: participantLabel },
                   ...columns.map((column) => ({ id: column.id, label: column.header(term) })),
                 ].map(({ id: key, label }) => (
-                  <th
-                    key={key}
-                    scope="col"
-                    aria-sort={sort === key ? (desc ? 'descending' : 'ascending') : 'none'}
-                  >
+                  <th key={key} scope="col" aria-sort={getAriaSort(sort === key, desc)}>
                     <button
                       className={classNames(
                         sharedStyles,
@@ -296,8 +298,9 @@ export function RankingsPage({
                     onDrop={(event) => {
                       event.preventDefault()
                       const draggedId = event.dataTransfer.getData('text/plain')
-                      if (draggedId && draggedId !== player.id)
+                      if (draggedId && draggedId !== player.id) {
                         dispatch(reorderParticipants(draggedId, player.id))
+                      }
                     }}
                   >
                     <td

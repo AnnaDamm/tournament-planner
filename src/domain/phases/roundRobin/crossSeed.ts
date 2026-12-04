@@ -10,7 +10,9 @@ const countConflicts = (seeds: Seeded[]) => {
   for (let slot = 0; slot < size; slot += 2) {
     const first = seeds[order[slot] - 1]
     const second = seeds[order[slot + 1] - 1]
-    if (first && second && first.group === second.group) conflicts += 1
+    if (first && second && first.group === second.group) {
+      conflicts += 1
+    }
   }
   return conflicts
 }
@@ -27,7 +29,9 @@ export const avoidSameGroupPairings = (seeds: Seeded[]): Seeded[] => {
     improved = false
     for (let first = 0; first < result.length && best > 0; first += 1) {
       for (let second = first + 1; second < result.length; second += 1) {
-        if (result[first].tier !== result[second].tier) continue
+        if (result[first].tier !== result[second].tier) {
+          continue
+        }
         ;[result[first], result[second]] = [result[second], result[first]]
         const conflicts = countConflicts(result)
         if (conflicts < best) {

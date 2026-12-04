@@ -93,16 +93,32 @@ const isRound = (value: unknown): value is V1Round =>
   (value.courtCount === undefined || isFiniteNumber(value.courtCount))
 
 export const parseV1Snapshot = (value: unknown): V1TournamentSnapshot | null => {
-  if (!isRecord(value)) return null
-  if (value.version !== undefined && value.version !== 1) return null
-  if (!Array.isArray(value.players) || !value.players.every(isParticipant)) return null
-  if (!Array.isArray(value.rounds) || !value.rounds.every(isRound)) return null
-  if (value.participantType !== 'players' && value.participantType !== 'teams') return null
-  if (!isFiniteNumber(value.courtCount) || !isFiniteNumber(value.defaultWinningGames)) return null
-  if (value.defaultSetPoints !== undefined && !isFiniteNumber(value.defaultSetPoints)) return null
+  if (!isRecord(value)) {
+    return null
+  }
+  if (value.version !== undefined && value.version !== 1) {
+    return null
+  }
+  if (!Array.isArray(value.players) || !value.players.every(isParticipant)) {
+    return null
+  }
+  if (!Array.isArray(value.rounds) || !value.rounds.every(isRound)) {
+    return null
+  }
+  if (value.participantType !== 'players' && value.participantType !== 'teams') {
+    return null
+  }
+  if (!isFiniteNumber(value.courtCount) || !isFiniteNumber(value.defaultWinningGames)) {
+    return null
+  }
+  if (value.defaultSetPoints !== undefined && !isFiniteNumber(value.defaultSetPoints)) {
+    return null
+  }
 
   const tournamentName = typeof value.tournamentName === 'string' ? value.tournamentName.trim() : ''
-  if (!tournamentName) return null
+  if (!tournamentName) {
+    return null
+  }
 
   return {
     version: 1,

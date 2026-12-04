@@ -48,7 +48,9 @@ export function TournamentsPage() {
   useEffect(() => {
     const message = pendingNotice
     pendingNotice = null
-    if (!message) return
+    if (!message) {
+      return
+    }
     headingRef.current?.focus()
     // Set after mounting, so the live region announces the text as an addition.
     const frame = requestAnimationFrame(() => setNotice(message))
@@ -70,49 +72,74 @@ export function TournamentsPage() {
   }
   const announce = (message: string, remounts = false) => {
     setError('')
-    if (remounts) pendingNotice = message
-    else setNotice(message)
+    if (remounts) {
+      pendingNotice = message
+    } else {
+      setNotice(message)
+    }
   }
   const focusLater = (id: string) =>
     requestAnimationFrame(() => document.getElementById(id)?.focus())
 
   const create = () => {
     const id = createTournament(newName)
-    if (!id) return fail(t('libraryCreateError'))
+    if (!id) {
+      return fail(t('libraryCreateError'))
+    }
     // The new tournament becomes the active one, which remounts the app.
     const name = listTournaments().items.find((item) => item.id === id)?.name ?? ''
     announce(tf('libraryCreated', { name }), true)
   }
   const open = (id: string) => {
-    if (switchTournament(id)) announce(tf('libraryOpened', { name: nameOf(id) }), true)
+    if (switchTournament(id)) {
+      announce(tf('libraryOpened', { name: nameOf(id) }), true)
+    }
   }
   const rename = (name: string) => {
-    if (!renaming) return
+    if (!renaming) {
+      return
+    }
     const to = name.trim()
-    if (!to) return
+    if (!to) {
+      return
+    }
     // Both cases go through the storage, which only succeeds when the index is updated as well.
-    if (!renameTournament(renaming.id, to)) return fail(t('libraryCreateError'))
-    if (renaming.id === library.activeId) dispatch(renameActiveTournament(to))
+    if (!renameTournament(renaming.id, to)) {
+      return fail(t('libraryCreateError'))
+    }
+    if (renaming.id === library.activeId) {
+      dispatch(renameActiveTournament(to))
+    }
     announce(tf('libraryRenamed', { from: renaming.name, to }))
     setVersion((value) => value + 1)
   }
   const remove = () => {
-    if (!deleting) return
+    if (!deleting) {
+      return
+    }
     const wasActive = deleting.id === library.activeId
-    if (!deleteTournament(deleting.id)) return fail(t('libraryCreateError'))
+    if (!deleteTournament(deleting.id)) {
+      return fail(t('libraryCreateError'))
+    }
     announce(tf('libraryDeleted', { name: deleting.name }), wasActive)
     setVersion((value) => value + 1)
   }
   const exportOne = (id: string) => {
     // The active tournament is exported from the store, which is always the freshest copy.
     const snapshot = id === library.activeId ? store.getState().tournament : getStoredSnapshot(id)
-    if (snapshot) downloadTournament(snapshot)
+    if (snapshot) {
+      downloadTournament(snapshot)
+    }
   }
   const importFile = async (file: File | undefined) => {
-    if (!file) return
+    if (!file) {
+      return
+    }
     try {
       const snapshot = parseTournamentSnapshot(JSON.parse(await file.text()))
-      if (!snapshot || !addTournament(snapshot)) throw new Error('import')
+      if (!snapshot || !addTournament(snapshot)) {
+        throw new Error('import')
+      }
       announce(tf('libraryCreated', { name: snapshot.tournamentName }))
       setVersion((value) => value + 1)
     } catch {
@@ -124,9 +151,11 @@ export function TournamentsPage() {
     setRenaming(null)
   }
   const closeDelete = (id: string) => {
-    if (listTournaments().items.some((item) => item.id === id))
+    if (listTournaments().items.some((item) => item.id === id)) {
       focusLater('tournament-delete-' + id)
-    else requestAnimationFrame(() => headingRef.current?.focus())
+    } else {
+      requestAnimationFrame(() => headingRef.current?.focus())
+    }
     setDeleting(null)
   }
 

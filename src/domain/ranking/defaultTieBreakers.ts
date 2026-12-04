@@ -6,7 +6,9 @@ import type { CountedResult, TieBreaker } from './types'
 export const getLastLossRounds = (participantIds: ParticipantId[], results: CountedResult[]) => {
   const lastLossRounds = new Map(participantIds.map((id) => [id, 0]))
   results.forEach((entry) => {
-    if (entry.kind !== 'match' || entry.result.outcome === 'draw') return
+    if (entry.kind !== 'match' || entry.result.outcome === 'draw') {
+      return
+    }
     const losers = getMatchSideIds(entry.match, entry.result.outcome === 'a' ? 'b' : 'a')
     losers.forEach((id) => lastLossRounds.set(id, entry.roundNumber))
   })

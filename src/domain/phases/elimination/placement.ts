@@ -49,7 +49,9 @@ export const buildPlacementRounds = ({
   firstRoundNumber,
   formatFor,
 }: BuildOptions): Round[] => {
-  if (ids.length < 2) return []
+  if (ids.length < 2) {
+    return []
+  }
   const roundCount = getPlacementRoundCount(ids.length)
   let groups: Group[] = [
     { from: 1, entries: ids.map((_, index): MatchSource => ({ kind: 'seed', seed: index + 1 })) },
@@ -92,10 +94,16 @@ export const buildPlacementRounds = ({
         losers.push({ kind: 'loser', matchId: match.id })
       }
       // The middle entry has no opponent: a walkover into the upper half.
-      if (size % 2 === 1) winners.push(group.entries[(size - 1) / 2])
+      if (size % 2 === 1) {
+        winners.push(group.entries[(size - 1) / 2])
+      }
       const { winner, loser } = splitPlaces(places)
-      if (winners.length > 1) next.push({ from: winner[0], entries: winners })
-      if (losers.length > 1) next.push({ from: loser[0], entries: losers })
+      if (winners.length > 1) {
+        next.push({ from: winner[0], entries: winners })
+      }
+      if (losers.length > 1) {
+        next.push({ from: loser[0], entries: losers })
+      }
     })
     rounds.push({
       number,
@@ -120,13 +128,20 @@ const getPlacements = (p: PlacementPhase): Placement[] => {
   )
   p.rounds.forEach((round) =>
     round.matches.forEach((match) => {
-      if (!match.places) return
+      const places = match.places
+      if (!places) {
+        return
+      }
       // Everybody who is already seated in a match (also after a walkover) plays for its places.
-      ;[match.a, match.b].forEach((id) => {
-        if (ranges.has(id)) ranges.set(id, match.places!)
-      })
+      for (const id of [match.a, match.b]) {
+        if (ranges.has(id)) {
+          ranges.set(id, places)
+        }
+      }
       const decision = getDecision(p.ctx.rules, round, match)
-      if (!decision) return
+      if (!decision) {
+        return
+      }
       const halves = splitPlaces(match.places)
       ranges.set(decision.winner, halves.winner)
       ranges.set(decision.loser, halves.loser)
@@ -201,13 +216,15 @@ export const getWalkovers = (rounds: Round[]): Walkover[] => {
     round.matches.forEach((match) =>
       (['a', 'b'] as const).forEach((side) => {
         const source = side === 'a' ? match.sourceA : match.sourceB
-        if (!source || !match.places) return
-        const origin =
-          source.kind === 'seed'
-            ? -1
-            : source.kind === 'winner' || source.kind === 'loser'
-              ? (roundOf.get(source.matchId) ?? index - 1)
-              : index - 1
+        if (!source || !match.places) {
+          return
+        }
+        let origin = index - 1
+        if (source.kind === 'seed') {
+          origin = -1
+        } else if (source.kind === 'winner' || source.kind === 'loser') {
+          origin = roundOf.get(source.matchId) ?? index - 1
+        }
         for (let skipped = origin + 1; skipped < index; skipped += 1) {
           const group = rounds[skipped].matches.find(
             (item) =>

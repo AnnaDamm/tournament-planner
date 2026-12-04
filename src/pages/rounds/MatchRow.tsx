@@ -13,6 +13,7 @@ import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
 import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
+import { getDropTabIndex } from './dropTabIndex'
 import { createTrailingDebouncer } from '../../debounce'
 import { flushPendingPersist } from '../../storage'
 
@@ -48,12 +49,15 @@ type Props = {
 /** Drops the games after the deciding one; without a result, only the empty trailing games. */
 const trimGames = (games: SetScore[], match: Match, format: MatchFormat, rules: ScoringRules) => {
   for (let count = 1; count <= games.length; count += 1) {
-    if (rules.getResult({ ...match, sets: games.slice(0, count) }, format))
+    if (rules.getResult({ ...match, sets: games.slice(0, count) }, format)) {
       return games.slice(0, count)
+    }
   }
   let lastEnteredIndex = -1
   games.forEach((game, index) => {
-    if (game.a !== '' || game.b !== '') lastEnteredIndex = index
+    if (game.a !== '' || game.b !== '') {
+      lastEnteredIndex = index
+    }
   })
   return lastEnteredIndex >= 0 ? games.slice(0, lastEnteredIndex + 1) : []
 }
@@ -136,7 +140,9 @@ export const MatchRow = memo(function MatchRow({
   const canKeyboardDropB =
     keyboardMoveActive && selectedParticipantId !== null && selectedParticipantId !== match.b
   const draftResult = useMemo(() => {
-    if (rules.entry === 'outcome') return null
+    if (rules.entry === 'outcome') {
+      return null
+    }
     const games = trimGames(draftSets, match, format, rules)
     return games.length > 0 ? rules.getResult({ ...match, sets: games }, format) : null
   }, [draftSets, format, match, rules])
@@ -179,6 +185,50 @@ export const MatchRow = memo(function MatchRow({
     }
     commitDebouncer.schedule(commit)
   }
+  const renderEntry = () => {
+    if (rules.entry === 'outcome') {
+      return (
+        <OutcomeEntry
+          outcome={match.outcome}
+          allowsDraw={rules.allowsDraw(format)}
+          readOnly={entryLocked}
+          playerA={nameA}
+          playerB={nameB}
+          onChange={setOutcome}
+          keyboardMoveActive={keyboardMoveActive}
+        />
+      )
+    }
+    if (rules.id === 'gamesOnly' && !entryLocked) {
+      return (
+        <GameWinnerEntry
+          draftGames={draftSets}
+          visibleGameCount={visibleSetCount}
+          gameCount={setCount}
+          playerA={nameA}
+          playerB={nameB}
+          setGame={setGame}
+          scheduleCommit={scheduleCommit}
+          keyboardMoveActive={keyboardMoveActive}
+        />
+      )
+    }
+    return (
+      <SetScores
+        draftSets={draftSets}
+        visibleSetCount={visibleSetCount}
+        setCount={setCount}
+        readOnly={entryLocked}
+        playerA={nameA}
+        playerB={nameB}
+        gameErrors={gameErrors}
+        updateSet={updateSet}
+        scheduleCommit={scheduleCommit}
+        keyboardMoveActive={keyboardMoveActive}
+      />
+    )
+  }
+
   return (
     <fieldset
       id={`match-${match.id}`}
@@ -277,14 +327,16 @@ export const MatchRow = memo(function MatchRow({
             type="button"
             draggable={canReorder && !keyboardMoveActive}
             disabled={keyboardMoveActive && !canKeyboardDropA}
-            tabIndex={keyboardMoveActive ? (canKeyboardDropA ? 0 : -1) : undefined}
+            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropA)}
             data-keyboard-drop-target={canKeyboardDropA ? roundIndex : undefined}
             aria-label={`${t('moveParticipant')}: ${nameA}`}
             title={`${t('moveParticipant')}: ${nameA}`}
             aria-pressed={selectedParticipantId === match.a}
             onClick={() => onKeyboardSwap(match.a)}
             onDragStart={(event) => {
-              if (!canReorder || keyboardMoveActive) return
+              if (!canReorder || keyboardMoveActive) {
+                return
+              }
               event.stopPropagation()
               event.dataTransfer.effectAllowed = 'move'
               const dragPreview =
@@ -367,14 +419,16 @@ export const MatchRow = memo(function MatchRow({
             type="button"
             draggable={canReorder && !keyboardMoveActive}
             disabled={keyboardMoveActive && !canKeyboardDropB}
-            tabIndex={keyboardMoveActive ? (canKeyboardDropB ? 0 : -1) : undefined}
+            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropB)}
             data-keyboard-drop-target={canKeyboardDropB ? roundIndex : undefined}
             aria-label={`${t('moveParticipant')}: ${nameB}`}
             title={`${t('moveParticipant')}: ${nameB}`}
             aria-pressed={selectedParticipantId === match.b}
             onClick={() => onKeyboardSwap(match.b)}
             onDragStart={(event) => {
-              if (!canReorder || keyboardMoveActive) return
+              if (!canReorder || keyboardMoveActive) {
+                return
+              }
               event.stopPropagation()
               event.dataTransfer.effectAllowed = 'move'
               const dragPreview =
@@ -418,41 +472,7 @@ export const MatchRow = memo(function MatchRow({
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
         </span>
       </span>
-      {rules.entry === 'outcome' ? (
-        <OutcomeEntry
-          outcome={match.outcome}
-          allowsDraw={rules.allowsDraw(format)}
-          readOnly={entryLocked}
-          playerA={nameA}
-          playerB={nameB}
-          onChange={setOutcome}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      ) : rules.id === 'gamesOnly' && !entryLocked ? (
-        <GameWinnerEntry
-          draftGames={draftSets}
-          visibleGameCount={visibleSetCount}
-          gameCount={setCount}
-          playerA={nameA}
-          playerB={nameB}
-          setGame={setGame}
-          scheduleCommit={scheduleCommit}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      ) : (
-        <SetScores
-          draftSets={draftSets}
-          visibleSetCount={visibleSetCount}
-          setCount={setCount}
-          readOnly={entryLocked}
-          playerA={nameA}
-          playerB={nameB}
-          gameErrors={gameErrors}
-          updateSet={updateSet}
-          scheduleCommit={scheduleCommit}
-          keyboardMoveActive={keyboardMoveActive}
-        />
-      )}
+      {renderEntry()}
     </fieldset>
   )
 })

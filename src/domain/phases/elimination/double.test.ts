@@ -68,7 +68,9 @@ const playAll = (start: TournamentSnapshot, pick: Pick = bySeed) => {
           !match.a.startsWith('__unknown__') &&
           !match.b.startsWith('__unknown__'),
       )
-    if (!next) return { snapshot, losses, played }
+    if (!next) {
+      return { snapshot, losses, played }
+    }
     played.add(next.id)
     const side = pick(next.a, next.b, next)
     const loser = side === 'a' ? next.b : next.a
@@ -122,7 +124,9 @@ describe('double elimination brackets', () => {
             !match.b.startsWith('__unknown__') &&
             !match.sets,
         )
-        if (!next) break
+        if (!next) {
+          break
+        }
         snapshot = play(snapshot, next, bySeed(next.a, next.b, next))
       }
       const final = matches(snapshot).find((match) => match.bracket === 'final')!
@@ -164,7 +168,9 @@ describe('double elimination brackets', () => {
     const order = new Map(all.map((match, index) => [match.id, index]))
     all.forEach((match, index) =>
       [match.sourceA, match.sourceB].forEach((source) => {
-        if (source && 'matchId' in source) expect(order.get(source.matchId)!).toBeLessThan(index)
+        if (source && 'matchId' in source) {
+          expect(order.get(source.matchId)!).toBeLessThan(index)
+        }
       }),
     )
   })
@@ -221,7 +227,9 @@ describe('grand final reset state', () => {
             !match.b.startsWith('__unknown__') &&
             !match.sets,
         )
-      if (!next) break
+      if (!next) {
+        break
+      }
       snapshot = play(snapshot, next, 'a')
     }
     const final = snapshot.rounds

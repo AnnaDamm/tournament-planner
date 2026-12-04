@@ -50,22 +50,30 @@ const tournamentSlice = createSlice({
     settingsSaved: (state, action: PayloadAction<SettingsSavedPayload>) => {
       Object.assign(state, action.payload.settings)
       state.rounds = action.payload.rounds
-      if (action.payload.players) state.players = action.payload.players
+      if (action.payload.players) {
+        state.players = action.payload.players
+      }
     },
     participantsAdded: (state, action: PayloadAction<Participant[]>) => {
       state.players = [...state.players, ...action.payload]
     },
     participantDeleted: (state, action: PayloadAction<string>) => {
-      if (!canDeleteParticipant(state.rounds, action.payload)) return
+      if (!canDeleteParticipant(state.rounds, action.payload)) {
+        return
+      }
       state.players = state.players.filter((player) => player.id !== action.payload)
     },
     participantRenamed: (state, action: PayloadAction<ParticipantRenamedPayload>) => {
       const player = state.players.find((item) => item.id === action.payload.id)
-      if (player) player.name = action.payload.name
+      if (player) {
+        player.name = action.payload.name
+      }
     },
     participantWithdrawalToggled: (state, action: PayloadAction<string>) => {
       const player = state.players.find((item) => item.id === action.payload)
-      if (player) player.withdrawn = !player.withdrawn
+      if (player) {
+        player.withdrawn = !player.withdrawn
+      }
     },
     participantsReordered: (state, action: PayloadAction<ParticipantsReorderedPayload>) => {
       state.players = action.payload.players
@@ -77,9 +85,14 @@ const tournamentSlice = createSlice({
     },
     participantMembersChanged: (state, action: PayloadAction<ParticipantMembersPayload>) => {
       const player = state.players.find((item) => item.id === action.payload.id)
-      if (!player) return
-      if (action.payload.members.length > 0) player.members = action.payload.members
-      else delete player.members
+      if (!player) {
+        return
+      }
+      if (action.payload.members.length > 0) {
+        player.members = action.payload.members
+      } else {
+        delete player.members
+      }
     },
     roundCreated: (state, action: PayloadAction<Round>) => {
       state.rounds = [...state.rounds, action.payload]

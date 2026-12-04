@@ -57,6 +57,7 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - A PR may be merged only after the review agent approves the latest state, the Codex review (or its substitute reviewer) has finished on the latest commit with its sensible findings addressed, CI is green and, for UI changes, the change has been tested in the browser.
 - Watch for merge conflicts between parallel PRs (especially `CHANGELOG.md`, the documentation page, i18n files and registries); merge in dependency order and rebase the remaining branches.
 - Browser tests with an automated browser (for example the Chrome DevTools MCP) must use an isolated browser context per test run and must not touch the owner's existing tabs.
+- Automated browser tests must never open visible windows or steal focus from the owner: run the separate debug browser profile headless (for example `--headless=new --remote-debugging-port=…`) and connect to it; window managers ignore background/minimised hints for new windows.
 - Podman is an acceptable substitute for Docker in all commands above (for example through a `docker` → `podman` shim).
 
 ## Release consistency
@@ -76,3 +77,16 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Icon-only buttons must have a meaningful `aria-label` and a matching `title` tooltip.
 - Mark decorative icons with `aria-hidden="true"` and associate form controls with visible labels.
 - Preserve keyboard access, focus states, semantic HTML, and live-region announcements when changing UI behaviour.
+
+## Readability
+
+- Always use braces for `if`, `else`, `for` and `while` bodies (`eslint/curly`).
+- No nested ternaries (`eslint/no-nested-ternary`). Use early returns, a small named helper, a `switch` or a lookup object. In JSX, compute a variable before the `return`.
+- Name intermediate results instead of writing long chained one-liners.
+- One responsibility per function; keep functions short.
+- Avoid non-null assertions (`!`); guard or narrow the type instead.
+- Prefer early returns over deep nesting.
+- Use descriptive names, not abbreviations.
+- Comments explain why, not what.
+- Functions longer than 200 lines fail lint (`eslint/max-lines-per-function`, an error); split them.
+- The warning-level lint rules (non-null assertion, complexity, max-depth, max-params, max-nested-callbacks, max-lines) must not gain new warnings in changed code.

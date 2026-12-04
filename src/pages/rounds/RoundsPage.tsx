@@ -86,7 +86,9 @@ export const RoundsPage = memo(function RoundsPage({
     phases.forEach((phase) => {
       const mode = getPhaseMode(phase.mode)
       const p = mode?.getRoundRests && buildPhaseContext(snapshot, phase.id)
-      if (!mode?.getRoundRests || !p) return
+      if (!mode?.getRoundRests || !p) {
+        return
+      }
       p.rounds.forEach((round) => result.set(round.number, mode.getRoundRests!(p, round)))
     })
     return result

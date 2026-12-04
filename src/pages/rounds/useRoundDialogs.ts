@@ -20,7 +20,9 @@ export const useRoundDialogs = (players: Participant[], rounds: Round[]) => {
     matchRound?.matches.find((match) => match.id === settingsMatch?.match) ?? null
 
   const handlePlayerClick = useCallback((id: string) => {
-    if (!isUnknownParticipantId(id)) setHistoryPlayerId(id)
+    if (!isUnknownParticipantId(id)) {
+      setHistoryPlayerId(id)
+    }
   }, [])
   const handleCompare = useCallback((firstId: string, secondId: string, roundIndex: number) => {
     setComparisonSelection({ playerIds: [firstId, secondId], roundIndex })

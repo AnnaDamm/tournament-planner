@@ -1,9 +1,17 @@
 {
   "$schema": "https://oxc.rs/schema/oxlint.json",
-  "plugins": ["eslint", "react", "jsx-a11y", "import"],
+  "plugins": ["eslint", "react", "jsx-a11y", "import", "typescript"],
   "rules": {
     "import/no-cycle": ["error", { "ignoreTypes": false }],
     "react/no-multi-comp": "error",
-    "eslint/max-lines-per-function": ["error", 200]
+    "eslint/max-lines-per-function": ["error", 200],
+    "eslint/curly": "error",
+    "eslint/no-nested-ternary": "error",
+    "typescript/no-non-null-assertion": "warn",
+    "eslint/complexity": ["warn", 15],
+    "eslint/max-depth": ["warn", 3],
+    "eslint/max-params": ["warn", 4],
+    "eslint/max-nested-callbacks": ["warn", 3],
+    "eslint/max-lines": ["warn", 300]
   }
 }

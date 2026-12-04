@@ -29,8 +29,12 @@ export const scoreMatch = (
       a: String(winnerIsA ? winnerPoints : loserPoints),
       b: String(winnerIsA ? loserPoints : winnerPoints),
     })
-  for (let i = 0; i < loserSets; i += 1) add(21, 19, !aWins)
-  for (let i = 0; i < winningGames; i += 1) add(21, 8 + ((index + i) % 9), aWins)
+  for (let i = 0; i < loserSets; i += 1) {
+    add(21, 19, !aWins)
+  }
+  for (let i = 0; i < winningGames; i += 1) {
+    add(21, 8 + ((index + i) % 9), aWins)
+  }
   return { ...item, sets }
 }
 

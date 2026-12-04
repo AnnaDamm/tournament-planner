@@ -26,14 +26,19 @@ export const countdownRules = createGameRules({
   }),
   byePointsPerGame: (defaults) => getStartScore(defaults),
   getGameError: (game, format) => {
-    if (game.a.trim() === '' || game.b.trim() === '') return null
+    if (game.a.trim() === '' || game.b.trim() === '') {
+      return null
+    }
     if (
       !isNumericGame(game) ||
       !Number.isInteger(Number(game.a)) ||
       !Number.isInteger(Number(game.b))
-    )
+    ) {
       return { key: 'sportsCountdownWholeNumbers' }
-    if ((Number(game.a) === 0) === (Number(game.b) === 0)) return { key: 'sportsCountdownOneZero' }
+    }
+    if ((Number(game.a) === 0) === (Number(game.b) === 0)) {
+      return { key: 'sportsCountdownOneZero' }
+    }
     const start = getStartScore(format)
     return Math.max(Number(game.a), Number(game.b)) > start
       ? { key: 'sportsCountdownAboveStart', params: { start } }

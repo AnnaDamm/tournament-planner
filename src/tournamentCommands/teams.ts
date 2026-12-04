@@ -23,14 +23,18 @@ const replaceTeams = (state: State, players: Participant[]) => {
 /** Draws (or redraws) the teams of the "draw once" mode out of the entered people. */
 export const drawTeams = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
-  if (state.participantType !== 'teams' || !canChangeDrawnTeams(state)) return
+  if (state.participantType !== 'teams' || !canChangeDrawnTeams(state)) {
+    return
+  }
   dispatch(teamsDrawn(replaceTeams(state, drawTeamsOf(state.players, state.teams.teamSize))))
 }
 
 /** Dissolves the drawn teams back into the entered people. */
 export const undoTeamDraw = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
-  if (!hasDrawnTeams(state.players) || !canChangeDrawnTeams(state)) return
+  if (!hasDrawnTeams(state.players) || !canChangeDrawnTeams(state)) {
+    return
+  }
   dispatch(teamsDrawn(replaceTeams(state, dissolveTeams(state.players))))
 }
 

@@ -40,11 +40,17 @@ export function useTournamentController(): TournamentControllerState {
   }, [snapshot.tournamentName])
 
   useEffect(() => {
-    if (readOnly || !scheduledStart) return
+    if (readOnly || !scheduledStart) {
+      return
+    }
     const startAt = new Date(scheduledStart).getTime()
-    if (!Number.isFinite(startAt)) return
+    if (!Number.isFinite(startAt)) {
+      return
+    }
     const checkScheduledRound = () => {
-      if (Date.now() < startAt) return
+      if (Date.now() < startAt) {
+        return
+      }
       dispatch(startScheduledRound(startAt))
     }
     checkScheduledRound()

@@ -41,17 +41,23 @@ export function MatchSettingsDialog({
     onClose()
   }
   const save = (next: MatchFormat | undefined) => {
-    if (round && match) onSave(round.number, match.id, next)
+    if (round && match) {
+      onSave(round.number, match.id, next)
+    }
     close()
   }
 
   useEffect(() => {
-    if (open && !dialogRef.current?.open) dialogRef.current?.showModal()
+    if (open && !dialogRef.current?.open) {
+      dialogRef.current?.showModal()
+    }
   }, [open])
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
+    if (!dialog) {
+      return
+    }
     const handleBackdropClick = (event: MouseEvent) => {
       if (event.target === dialog) {
         dialog.close()
@@ -62,7 +68,9 @@ export function MatchSettingsDialog({
     return () => dialog.removeEventListener('click', handleBackdropClick)
   }, [onClose])
 
-  if (!round || !match) return null
+  if (!round || !match) {
+    return null
+  }
 
   return (
     <dialog

@@ -20,7 +20,9 @@ type Row = { id: string; name: string }
 
 const createRows = (team: Participant | null, size: number): Row[] => {
   const rows = (team?.members ?? []).map(({ id, name }) => ({ id, name }))
-  while (rows.length < size) rows.push({ id: createId(), name: '' })
+  while (rows.length < size) {
+    rows.push({ id: createId(), name: '' })
+  }
   return rows
 }
 
@@ -36,7 +38,9 @@ export function TeamMembersEditor({ team, onClose }: Props) {
   const addRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (focusIndexAfterRemoval === null) return
+    if (focusIndexAfterRemoval === null) {
+      return
+    }
     const inputs = listRef.current?.querySelectorAll('input') ?? []
     const target = inputs[Math.min(focusIndexAfterRemoval, inputs.length - 1)] ?? addRef.current
     target?.focus()
@@ -46,12 +50,16 @@ export function TeamMembersEditor({ team, onClose }: Props) {
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (team && dialog && !dialog.open) dialog.showModal()
+    if (team && dialog && !dialog.open) {
+      dialog.showModal()
+    }
   }, [team])
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
+    if (!dialog) {
+      return
+    }
     const handleBackdropClick = (event: MouseEvent) => {
       if (event.target === dialog) {
         dialog.close()
@@ -62,7 +70,9 @@ export function TeamMembersEditor({ team, onClose }: Props) {
     return () => dialog.removeEventListener('click', handleBackdropClick)
   }, [onClose])
 
-  if (!team) return null
+  if (!team) {
+    return null
+  }
   const close = () => {
     dialogRef.current?.close()
     onClose()

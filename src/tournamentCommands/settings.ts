@@ -18,7 +18,9 @@ export const saveTournamentSettings =
     // Started phases stay as they are; the others keep their entrants and start time.
     let phases = mergePhasesOnSave(state.phases, settings.phases, state.rounds)
     // Teams redrawn every round need Swiss phases only; a started tournament keeps them.
-    if (started && redrawing && !canRedrawEachRound(phases)) phases = state.phases
+    if (started && redrawing && !canRedrawEachRound(phases)) {
+      phases = state.phases
+    }
     const saved = {
       ...settings,
       phases,

@@ -11,7 +11,9 @@ import type { TournamentCommand } from './types'
 export const startNextPhase = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
   const next = startNextPhaseInSnapshot(state)
-  if (next === state) return
+  if (next === state) {
+    return
+  }
   dispatch(
     nextPhaseStarted({
       phases: next.phases,
@@ -23,12 +25,18 @@ export const startNextPhase = (): TournamentCommand => (dispatch, getState) => {
 /** Creates the rounds of the first phase when the mode plans them all at once (brackets). */
 export const startFirstPhase = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
-  if (state.players.filter((player) => !player.withdrawn).length < 2) return
+  if (state.players.filter((player) => !player.withdrawn).length < 2) {
+    return
+  }
   // "Draw once" teams are drawn before the bracket is built, so matches never reference people.
   const drawn = getAutoDrawnPlayers(state)
   const base = drawn ? { ...state, players: drawn } : state
   const started = startFirstPhaseInSnapshot(base)
-  if (started === base) return
-  if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: state.rounds }))
+  if (started === base) {
+    return
+  }
+  if (drawn) {
+    dispatch(teamsDrawn({ players: drawn, rounds: state.rounds }))
+  }
   dispatch(firstPhaseStarted(started.rounds))
 }
