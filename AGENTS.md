@@ -57,6 +57,7 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - A PR may be merged only after the review agent approves the latest state, the Codex review (or its substitute reviewer) has finished on the latest commit with its sensible findings addressed, CI is green and, for UI changes, the change has been tested in the browser.
 - Watch for merge conflicts between parallel PRs (especially `CHANGELOG.md`, the documentation page, i18n files and registries); merge in dependency order and rebase the remaining branches.
 - Browser tests with an automated browser (for example the Chrome DevTools MCP) must use an isolated browser context per test run and must not touch the owner's existing tabs.
+- Browser test windows must open in the background so they never steal focus from the owner: start the debug browser minimised (for example `--start-minimized`), and open every test page through CDP `Target.createTarget` with `background: true`, `newWindow: true` and `windowState: 'minimized'` instead of `browserContext.newPage()`, which brings a new window to the front.
 - Podman is an acceptable substitute for Docker in all commands above (for example through a `docker` → `podman` shim).
 
 ## Release consistency
