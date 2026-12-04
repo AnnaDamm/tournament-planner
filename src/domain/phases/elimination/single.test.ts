@@ -353,3 +353,56 @@ describe('starting the first phase', () => {
     expect(rounds()).toHaveLength(2)
   })
 })
+
+describe('withdrawal in a single elimination bracket', () => {
+  const withdraw = (snapshot: TournamentSnapshot, id: string): TournamentSnapshot => ({
+    ...snapshot,
+    players: snapshot.players.map((item) => (item.id === id ? { ...item, withdrawn: true } : item)),
+  })
+  const matchOf = (snapshot: TournamentSnapshot, a: string, b: string) =>
+    snapshot.rounds.flatMap((round) => round.matches).find((item) => item.a === a && item.b === b)!
+
+  it('leaves out a participant who withdrew before the start, so the best seed gets a bye', () => {
+    const bracket = createBracket(withdraw(makeSnapshot(8), 'p8'))
+    expect(bracket.rounds.flatMap((round) => round.matches)).toHaveLength(6)
+    const firstRoundIds = bracket.rounds[0].matches.flatMap((item) => [item.a, item.b])
+    expect(firstRoundIds).not.toContain('p8')
+    expect(firstRoundIds).not.toContain('p1')
+    expect(bracket.rounds[1].matches[0].a).toBe('p1')
+  })
+
+  it('keeps the bracket unchanged when somebody withdraws after the start', () => {
+    const bracket = createBracket(makeSnapshot(8))
+    const withdrawn = applyPhaseResolution(withdraw(bracket, 'p8'))
+    expect(withdrawn.rounds).toEqual(bracket.rounds)
+    expect(matchOf(withdrawn, 'p1', 'p8')).toBeDefined()
+    expect(singleEliminationMode.isComplete(context(withdrawn))).toBe(false)
+  })
+
+  it('does not advance the opponent until a walkover result is entered', () => {
+    const bracket = withdraw(createBracket(makeSnapshot(8)), 'p8')
+    const semifinalSide = (snapshot: TournamentSnapshot) => snapshot.rounds[1].matches[0].a
+    expect(semifinalSide(bracket)).toMatch(/^__unknown__:/)
+    const walkover = play(bracket, matchOf(bracket, 'p1', 'p8'), 'a')
+    expect(semifinalSide(walkover)).toBe('p1')
+  })
+
+  it('ranks the withdrawn participant with the other losers of that round', () => {
+    const bracket = withdraw(createBracket(makeSnapshot(8)), 'p8')
+    const done = playAll(bracket)
+    expect(singleEliminationMode.isComplete(context(done))).toBe(true)
+    const placements = placementsOf(done)
+    expect(placements).toHaveLength(8)
+    expect(placements.find((item) => item.participantId === 'p8')).toMatchObject({
+      place: 5,
+      placeTo: 8,
+    })
+    expect(placements[0]).toMatchObject({ participantId: 'p1', place: 1 })
+  })
+
+  it('lets the withdrawn participant advance if a result for them is entered (no automatic loss)', () => {
+    const bracket = withdraw(createBracket(makeSnapshot(8)), 'p1')
+    const played = play(bracket, matchOf(bracket, 'p1', 'p8'), 'a')
+    expect(played.rounds[1].matches[0].a).toBe('p1')
+  })
+})
