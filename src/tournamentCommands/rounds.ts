@@ -9,7 +9,7 @@ import {
 } from '../domain/phases/phaseState'
 import { getPhaseMode } from '../domain/phases/registry'
 import { clampFormat } from '../domain/format'
-import { getAutoDrawnPlayers } from '../domain/teams/draw'
+import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import {
   assignCourtsToMatches,
   createEvaluationContext,

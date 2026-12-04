@@ -4,7 +4,8 @@ import {
   getActivePhase,
   startFirstPhase,
 } from '../domain/phases/phaseState'
-import { getAutoDrawnPlayers, getMatchesPerRound } from '../domain/teams/draw'
+import { getMatchesPerRound } from '../domain/teams/draw'
+import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import { getPhaseMode } from '../domain/phases/registry'
 import {
   assignCourtsToMatches,
