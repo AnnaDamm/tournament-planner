@@ -5,7 +5,7 @@ import { ChevronRight } from 'lucide-react'
 import { Navigate, NavLink, useParams } from 'react-router-dom'
 import { getDocs } from './content'
 import { locale } from '../../i18n'
-import type { DocContent } from './content'
+import type { DocContent } from './types'
 
 const renderDocContent = (content: DocContent) => (
   <>

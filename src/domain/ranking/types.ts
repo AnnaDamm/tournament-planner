@@ -1,5 +1,5 @@
-import type { TieBreakerId } from '../idTypes'
 import type { MessageKey } from '../../i18n'
+import type { TieBreakerId } from '../idTypes'
 import type { EvaluationContext } from '../evaluation'
 import type { MatchResult } from '../scoring/types'
 import type { Match, Participant, ParticipantId, Round, RoundStanding } from '../types'
