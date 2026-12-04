@@ -44,7 +44,7 @@
     cursor: pointer;
   }
 
-  .delete-btn:hover {
+  .delete-btn:not([aria-disabled='true']):hover {
     color: #c55a5a;
   }
 
