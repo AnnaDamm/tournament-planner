@@ -21,26 +21,26 @@
     "postinstall": "if command -v git >/dev/null 2>&1; then git config core.hooksPath .githooks; fi"
   },
   "dependencies": {
-    "@reduxjs/toolkit": "latest",
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "react-redux": "latest",
-    "react-router-dom": "latest",
-    "lucide-react": "latest",
-    "qrcode": "^1.5.4"
+    "@reduxjs/toolkit": "^2.16.0",
+    "lucide-react": "^1.85.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@rolldown/plugin-babel": "latest",
-    "babel-plugin-react-compiler": "latest",
-    "oxlint": "latest",
-    "typescript": "latest",
-    "vitest": "latest",
-    "prettier": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@types/node": "latest",
-    "@types/qrcode": "^1.5.6"
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
