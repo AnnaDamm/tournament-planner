@@ -368,7 +368,10 @@ const en: DocPage[] = [
         subsections: [
           {
             title: 'Bugfixes',
-            items: ['The local network host no longer stops when it receives a malformed request.'],
+            items: [
+              'Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.',
+              'The local network host no longer stops when it receives a malformed request.',
+            ],
           },
         ],
       },
@@ -953,6 +956,7 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
+              'Nur der Computer, auf dem der Host im lokalen Netzwerk läuft, kann das Turnier steuern; andere Geräte im Netzwerk können sich nicht mehr als Turnierleitung ausgeben.',
               'Der Host im lokalen Netzwerk beendet sich nicht mehr, wenn er eine fehlerhafte Anfrage erhält.',
             ],
           },

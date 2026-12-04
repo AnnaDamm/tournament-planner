@@ -67,11 +67,28 @@ if ($PrintUrl) {
   exit 0
 }
 
+# The viewer listener is published on the LAN address only; loopback is the organiser's.
+$ipv4Pattern = '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$'
+$lanAddress = $env:TOURNY_LAN_ADDRESS
+if ($lanAddress) {
+  if ($lanAddress -notmatch $ipv4Pattern) {
+    throw 'TOURNY_LAN_ADDRESS must be an IPv4 address such as 192.168.178.42.'
+  }
+} else {
+  $viewerHost = ([Uri]$viewerUrl).Host
+  if ($viewerHost -notmatch $ipv4Pattern) {
+    throw "TOURNY_VIEWER_URL uses a host name. Also set TOURNY_LAN_ADDRESS to the laptop's LAN IPv4 address."
+  }
+  $lanAddress = $viewerHost
+}
+
 $env:TOURNY_PORT = $port
 $env:TOURNY_VIEWER_URL = $viewerUrl
+$env:TOURNY_LAN_ADDRESS = $lanAddress
 $env:TOURNY_COMPOSE_PROJECT = $composeProject
 Set-Location $projectDirectory
 Write-Output "Compose project: $composeProject"
+Write-Output "Organiser URL (this computer only): http://localhost:$port/"
 Write-Output "Viewer URL: $viewerUrl"
-docker compose --project-name $composeProject up --build
+docker compose --project-name $composeProject --profile production up --build host
 exit $LASTEXITCODE

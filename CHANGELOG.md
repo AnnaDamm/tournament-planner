@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.
 - The local network host no longer stops when it receives a malformed request.
 
 ## v4.0.0

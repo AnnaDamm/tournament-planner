@@ -9,9 +9,19 @@ export type ServerAppOptions = {
   distDirectory: string
   indexTemplate: string
   masterToken: string
-  port: number
+  /** Port of the viewer listener; only used to build a fallback viewer URL. */
+  viewerPort: number
   viewerUrl?: string
 }
+
+export type ServerApp = {
+  /** Serves the organiser: master config and snapshot uploads. Bind it to loopback only. */
+  masterServer: Server
+  /** Serves viewers: read-only config; snapshot uploads are always refused. */
+  viewerServer: Server
+}
+
+type Role = 'master' | 'viewer'
 
 const maxSnapshotSize = 1_000_000
 
@@ -23,19 +33,6 @@ const mimeTypes: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',
 }
-
-const safeHostPattern = /^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/
-
-const isSafeHost = (host: string | undefined): host is string =>
-  host !== undefined && safeHostPattern.test(host)
-
-const getHostname = (request: IncomingMessage) => {
-  const host = request.headers.host ?? ''
-  return host.startsWith('[') ? host.slice(1, host.indexOf(']')) : host.split(':')[0]
-}
-
-const isMasterRequest = (request: IncomingMessage) =>
-  ['localhost', '127.0.0.1', '::1'].includes(getHostname(request))
 
 const writeJson = (response: ServerResponse, status: number, value: unknown) => {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
@@ -65,6 +62,13 @@ const readBody = (request: IncomingMessage) =>
 
 const isSnapshot = (value: unknown): value is Snapshot =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+
+// Defence against DNS rebinding: the master listener hands out the relay token, so it only
+// answers requests addressed to the loopback names. This validates the Host header; it never
+// decides the role.
+const masterHostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
+const isAllowedMasterHost = (host: string | undefined) =>
+  host !== undefined && masterHostPattern.test(host)
 
 // Only the path is needed, so a fixed base keeps a malformed Host header from affecting parsing.
 // Returns null for a malformed request target or Host header.
@@ -103,25 +107,30 @@ const serveStaticFile = async (
   }
 }
 
-export const createServerApp = (options: ServerAppOptions): Server => {
-  const { indexTemplate, masterToken, port } = options
+export const createServerApp = (options: ServerAppOptions): ServerApp => {
+  const { indexTemplate, masterToken, viewerPort } = options
   const distDirectory = resolve(options.distDirectory)
   const clients = new Set<ServerResponse>()
   let latestSnapshot: Snapshot | null = null
   let latestSnapshotJson: string | null = null
 
-  const getViewerUrl = (request: IncomingMessage) =>
-    options.viewerUrl ||
-    `http://${isSafeHost(request.headers.host) ? request.headers.host : `127.0.0.1:${port}`}/`
+  // Never derived from the Host header: on the master listener it would point at the master port.
+  const viewerUrl = options.viewerUrl || `http://127.0.0.1:${viewerPort}/`
 
   const broadcast = (snapshot: Snapshot) => {
     for (const response of clients) sendSnapshot(response, snapshot)
   }
 
-  const renderIndex = (request: IncomingMessage) => {
-    const config = isMasterRequest(request)
-      ? { mode: 'local', role: 'master', viewerUrl: getViewerUrl(request), relayToken: masterToken }
-      : { mode: 'local', role: 'viewer' }
+  const renderIndex = (role: Role) => {
+    const config =
+      role === 'master'
+        ? {
+            mode: 'local',
+            role: 'master',
+            viewerUrl,
+            relayToken: masterToken,
+          }
+        : { mode: 'local', role: 'viewer' }
     const json = JSON.stringify(config).replaceAll('<', '\\u003c')
     const script = `<script>window.__TOURNY_LIVE_CONFIG__=${json}</script>`
     return indexTemplate.replace(
@@ -130,10 +139,16 @@ export const createServerApp = (options: ServerAppOptions): Server => {
     )
   }
 
-  const handleRequest = async (request: IncomingMessage, response: ServerResponse) => {
+  // The role is decided by the listener that accepted the connection, never by request headers.
+  const handleRequest = async (request: IncomingMessage, response: ServerResponse, role: Role) => {
     const pathname = parsePathname(request)
     if (pathname === null) {
       writeJson(response, 400, { error: 'Bad request' })
+      return
+    }
+
+    if (role === 'master' && !isAllowedMasterHost(request.headers.host)) {
+      writeJson(response, 421, { error: 'Misdirected request' })
       return
     }
 
@@ -151,6 +166,10 @@ export const createServerApp = (options: ServerAppOptions): Server => {
     }
 
     if (request.method === 'POST' && pathname === '/api/snapshot') {
+      if (role !== 'master') {
+        writeJson(response, 403, { error: 'Snapshots are only accepted from the organiser' })
+        return
+      }
       if (request.headers['x-tourny-master'] !== masterToken) {
         writeJson(response, 401, { error: 'Master authorisation required' })
         return
@@ -183,7 +202,7 @@ export const createServerApp = (options: ServerAppOptions): Server => {
 
     if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) return
 
-    const html = renderIndex(request)
+    const html = renderIndex(role)
     response.writeHead(200, {
       'cache-control': 'no-store',
       'content-type': 'text/html; charset=utf-8',
@@ -191,26 +210,30 @@ export const createServerApp = (options: ServerAppOptions): Server => {
     response.end(html)
   }
 
-  const server = createServer((request, response) => {
-    handleRequest(request, response).catch((error: unknown) => {
-      console.error('Request failed:', error)
-      if (!response.headersSent) {
-        try {
-          writeJson(response, 500, { error: 'Internal server error' })
-        } catch (writeError) {
-          console.error('Could not send error response:', writeError)
+  const createListener = (role: Role) => {
+    const server = createServer((request, response) => {
+      handleRequest(request, response, role).catch((error: unknown) => {
+        console.error('Request failed:', error)
+        if (!response.headersSent) {
+          try {
+            writeJson(response, 500, { error: 'Internal server error' })
+          } catch (writeError) {
+            console.error('Could not send error response:', writeError)
+            response.destroy()
+          }
+        } else {
           response.destroy()
         }
-      } else {
-        response.destroy()
-      }
+      })
     })
-  })
 
-  server.on('clientError', (_error, socket) => {
-    if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
-    else socket.destroy()
-  })
+    server.on('clientError', (_error, socket) => {
+      if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
+      else socket.destroy()
+    })
 
-  return server
+    return server
+  }
+
+  return { masterServer: createListener('master'), viewerServer: createListener('viewer') }
 }
