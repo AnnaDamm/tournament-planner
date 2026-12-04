@@ -73,6 +73,7 @@ export const coreEn = {
   editName: 'Edit name',
   unknown: 'Unknown',
   delete: 'Delete',
+  deleteBlockedHint: 'Cannot be deleted because it is already part of a round. Withdraw instead.',
   clickToRename: 'Click to rename',
   deleteRound: 'Delete round',
   duplicateWarning: 'Warning: two or more participants have the same name.',
@@ -234,6 +235,8 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   editName: 'Name bearbeiten',
   unknown: 'Unbekannt',
   delete: 'Löschen',
+  deleteBlockedHint:
+    'Kann nicht gelöscht werden, weil schon in einer Runde eingeplant. Stattdessen zurückziehen.',
   clickToRename: 'Klicken zum Umbenennen',
   deleteRound: 'Runde löschen',
   duplicateWarning: 'Warnung: Zwei oder mehr Teilnehmende haben den gleichen Namen.',

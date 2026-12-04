@@ -7,6 +7,7 @@ import type {
   TournamentSettings,
   TournamentSnapshot,
 } from './tournamentTypes'
+import { canDeleteParticipant } from './domain/participants'
 import { createEmptyTournamentSnapshot } from './domain/snapshot'
 
 export type SettingsSavedPayload = {
@@ -55,6 +56,7 @@ const tournamentSlice = createSlice({
       state.players = [...state.players, ...action.payload]
     },
     participantDeleted: (state, action: PayloadAction<string>) => {
+      if (!canDeleteParticipant(state.rounds, action.payload)) return
       state.players = state.players.filter((player) => player.id !== action.payload)
     },
     participantRenamed: (state, action: PayloadAction<ParticipantRenamedPayload>) => {

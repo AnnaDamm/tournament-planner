@@ -19,6 +19,7 @@ import { PlayerNameEditor } from './PlayerNameEditor'
 import { TeamDrawControls } from './TeamDrawControls'
 import { TeamMembersButton } from './TeamMembersButton'
 import { TeamMembersEditor } from './TeamMembersEditor'
+import { canDeleteParticipant } from '../../domain/participants'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
 import type { Participant, Phase, Round } from '../../tournamentTypes'
@@ -370,14 +371,26 @@ export function RankingsPage({
                             <Flag size={16} aria-hidden="true" />
                           )}
                         </button>
-                        <button
-                          className={classNames(sharedStyles, styles, 'delete-btn')}
-                          onClick={() => dispatch(deleteParticipant(player.id))}
-                          title={t('delete')}
-                          aria-label={`${t('delete')}: ${player.name}`}
-                        >
-                          <X size={16} aria-hidden="true" />
-                        </button>
+                        {canDeleteParticipant(rounds, player.id) ? (
+                          <button
+                            className={classNames(sharedStyles, styles, 'delete-btn')}
+                            onClick={() => dispatch(deleteParticipant(player.id))}
+                            title={t('delete')}
+                            aria-label={`${t('delete')}: ${player.name}`}
+                          >
+                            <X size={16} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <button
+                            className={classNames(sharedStyles, styles, 'delete-btn')}
+                            type="button"
+                            aria-disabled="true"
+                            title={t('deleteBlockedHint')}
+                            aria-label={`${t('delete')}: ${player.name}. ${t('deleteBlockedHint')}`}
+                          >
+                            <X size={16} aria-hidden="true" />
+                          </button>
+                        )}
                       </td>
                     )}
                   </tr>
