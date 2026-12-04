@@ -56,7 +56,7 @@ const send = (options: SendOptions = {}, targetPort = masterPort) =>
 type RawResponse = { status: number; headers: IncomingHttpHeaders }
 
 // Resolves on the response head, so it also works for endless event streams.
-const sendRaw = (options: SendOptions & { abort?: boolean } = {}, targetPort = masterPort) =>
+const sendRaw = (options: SendOptions = {}, targetPort = masterPort) =>
   new Promise<RawResponse>((resolveResponse, reject) => {
     const req = request(
       {
@@ -254,7 +254,7 @@ describe('security headers and snapshot content type', () => {
   it('sends security headers on every kind of response', async () => {
     const page = await sendRaw({ headers: { host: 'localhost' } })
     const missing = await sendRaw({ method: 'DELETE' })
-    const events = await sendRaw({ path: '/api/events', abort: true })
+    const events = await sendRaw({ path: '/api/events' })
     for (const response of [page, missing, events]) {
       expect(response.headers['x-content-type-options']).toBe('nosniff')
       expect(response.headers['referrer-policy']).toBe('no-referrer')
@@ -379,6 +379,12 @@ describe('live connections', () => {
         )
       }
       expect(liveApp.clientCount()).toBe(1)
+      expect(healthy.destroyed).toBe(false)
+      // Reading again drains the backlog and then reveals that the server closed the stalled one.
+      const stalledClosed = new Promise<void>((resolveClose) => stalled.on('close', resolveClose))
+      stalled.resume()
+      await stalledClosed
+      expect(healthy.destroyed).toBe(false)
     } finally {
       stalled.destroy()
       healthy.destroy()

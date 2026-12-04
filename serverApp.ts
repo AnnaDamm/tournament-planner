@@ -13,7 +13,7 @@ export type ServerAppOptions = {
   /** Port of the viewer listener; only used to build a fallback viewer URL. */
   viewerPort: number
   viewerUrl?: string
-  /** Maximum number of simultaneous live (SSE) connections per listener. Default 200. */
+  /** Maximum number of simultaneous live (SSE) connections, shared by both listeners. Default 200. */
   maxSseClients?: number
   /** Interval of the SSE keep-alive comment in milliseconds. Default 25000. */
   heartbeatIntervalMs?: number
@@ -169,6 +169,8 @@ const serveStaticFile = async (
   }
 }
 
+const formatEvent = (snapshotJson: string) => `data: ${snapshotJson}\n\n`
+
 type ClientHubOptions = {
   maxClients: number
   heartbeatIntervalMs: number
@@ -224,12 +226,14 @@ const createClientHub = ({ maxClients, heartbeatIntervalMs, maxBufferBytes }: Cl
       startHeartbeat()
       response.on('close', () => remove(response))
     },
-    send: (response: ServerResponse, snapshot: Snapshot) => {
-      write(response, `data: ${JSON.stringify(snapshot)}\n\n`)
+    send: (response: ServerResponse, snapshotJson: string) => {
+      write(response, formatEvent(snapshotJson))
     },
-    broadcast: (snapshot: Snapshot) => {
+    // The event is formatted once and shared by all clients.
+    broadcast: (snapshotJson: string) => {
+      const event = formatEvent(snapshotJson)
       for (const response of [...clients]) {
-        write(response, `data: ${JSON.stringify(snapshot)}\n\n`)
+        write(response, event)
       }
     },
     closeAll: () => {
@@ -250,7 +254,6 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     maxBufferBytes: options.maxClientBufferBytes ?? defaultMaxClientBufferBytes,
   })
   const listeners: Server[] = []
-  let latestSnapshot: Snapshot | null = null
   let latestSnapshotJson: string | null = null
 
   // Never derived from the Host header: on the master listener it would point at the master port.
@@ -313,8 +316,8 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
       })
       response.write(': connected\n\n')
       hub.add(response)
-      if (latestSnapshot) {
-        hub.send(response, latestSnapshot)
+      if (latestSnapshotJson !== null) {
+        hub.send(response, latestSnapshotJson)
       }
       return
     }
@@ -343,10 +346,9 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
 
         const snapshotJson = JSON.stringify(snapshot)
         const changed = snapshotJson !== latestSnapshotJson
-        latestSnapshot = snapshot
         latestSnapshotJson = snapshotJson
         if (changed) {
-          hub.broadcast(snapshot)
+          hub.broadcast(snapshotJson)
         }
         response.writeHead(204)
         response.end()
