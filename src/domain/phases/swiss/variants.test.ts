@@ -271,3 +271,65 @@ describe('bye reroll per variant', () => {
     expect(rerolledBye({ variant: 'accelerated', acceleratedRounds: 1 }, 'p1')).toBe('p2')
   })
 })
+
+describe('withdrawal after played rounds', () => {
+  // p2 beats p1, p3 beats p4, p5 beats p6, p7 beats p8; p1 and p3 withdraw afterwards, so only
+  // p2's win (against p1) exists solely against a withdrawn participant, p4's loss likewise.
+  const players = makePlayers(8).map((item) =>
+    item.id === 'p1' || item.id === 'p3' ? { ...item, withdrawn: true } : item,
+  )
+  const rounds = [
+    finishedRound(1, [
+      ['p2', 'p1'],
+      ['p3', 'p4'],
+      ['p5', 'p6'],
+      ['p7', 'p8'],
+    ]),
+  ]
+  const next = { roundNumber: 2, isFirstRound: false }
+  const expected = ['p2-p5', 'p4-p7', 'p6-p8']
+
+  it('standard: ranks by results including those against withdrawn participants', () => {
+    const plan = getSwissPlanner({ variant: 'standard' })
+    for (let seed = 1; seed <= 5; seed++) {
+      const result = withSeed(seed, () => plan(players, rounds, next, undefined, ctx))
+      expect(ids(result)).toEqual(expected)
+      expect(result.standings.map((item) => item.id)).not.toContain('p1')
+      expect(result.standings.find((item) => item.id === 'p2')?.wins).toBe(1)
+    }
+  })
+
+  it('accelerated: the real wins count after the virtual ones', () => {
+    const plan = getSwissPlanner({ variant: 'accelerated', acceleratedRounds: 1 })
+    const result = withSeed(1, () => plan(players, rounds, next, undefined, ctx))
+    expect(ids(result)).toEqual(expected)
+  })
+
+  it('Danish: ranks by results including those against withdrawn participants', () => {
+    const plan = getSwissPlanner({ variant: 'danish' })
+    const result = withSeed(1, () => plan(players, rounds, next, undefined, ctx))
+    expect(ids(result)).toEqual(expected)
+  })
+
+  it('Danish fill: uses the same ranking', () => {
+    const draft: Round = {
+      number: 2,
+      phaseId: 'phase-1',
+      format: { winningGames: 1 },
+      bye: null,
+      matches: [
+        { id: 'a', a: '__unknown__:2:0', b: '__unknown__:2:1', scoreA: '', scoreB: '' },
+        { id: 'b', a: '__unknown__:2:2', b: '__unknown__:2:3', scoreA: '', scoreB: '' },
+        { id: 'c', a: '__unknown__:2:4', b: '__unknown__:2:5', scoreA: '', scoreB: '' },
+      ],
+    }
+    expect(ids(fillDanishUnknown(draft, players, rounds, ctx))).toEqual(expected)
+  })
+
+  it('still avoids rematches against withdrawn participants (standard)', () => {
+    const plan = getSwissPlanner({ variant: 'standard' })
+    const result = withSeed(1, () => plan(players, rounds, next, undefined, ctx))
+    const played = new Set(rounds[0].matches.map((m) => [m.a, m.b].sort().join('-')))
+    ids(result).forEach((pair) => expect(played.has(pair)).toBe(false))
+  })
+})
