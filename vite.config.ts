@@ -1,10 +1,11 @@
-import { defineConfig, transformWithOxc, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
+import { prepareServiceWorker } from './src/serviceWorkerBuild'
 
 const packageJson = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as {
   version: string
@@ -48,12 +49,11 @@ function serviceWorker(): Plugin {
       const indexContent = readFileSync(resolve(outputDir, 'index.html'))
       const buildId = createHash('sha256').update(indexContent).digest('hex').slice(0, 16)
       const source = readFileSync(resolve('src/service-worker.ts'), 'utf8')
-        .replace(/^.*<reference lib="webworker".*$/m, '')
-        .replace(/^export {}\n/m, '')
-        .replaceAll('__APP_VERSION__', `${getAppVersion()}-${buildId}`)
-        .replaceAll('__BASE_URL__', base)
-      const result = await transformWithOxc(source, 'service-worker.ts', {})
-      writeFileSync(resolve(outputDir, 'sw.js'), result.code)
+      const code = await prepareServiceWorker(source, {
+        appVersion: `${getAppVersion()}-${buildId}`,
+        baseUrl: base,
+      })
+      writeFileSync(resolve(outputDir, 'sw.js'), code)
     },
   }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { toggleParticipantWithdrawal } from '../../../tournamentActions'
 import { createEmptyTournamentSnapshot } from '../../snapshot'
 import type { Match, Phase, TournamentSnapshot } from '../../types'
 import { applyPhaseResolution, buildPhaseContext } from '../phaseState'
@@ -6,7 +7,7 @@ import { createEvaluationContext } from '../../evaluation'
 import { createTournamentStore } from '../../../store'
 import { isRoundUpdateBlocked } from '../../../tournamentCommands'
 import { getCurrentRoundNumber } from '../../schedule/courts'
-import { doubleEliminationMode } from './double'
+import { doubleEliminationMode, isGrandFinalResetNeeded } from './double'
 
 const makeSnapshot = (count: number, config: Record<string, unknown> = {}): TournamentSnapshot => {
   const base = createEmptyTournamentSnapshot()
@@ -271,5 +272,243 @@ describe('double elimination formats', () => {
     const darts = { ...snapshot, scoring: { ...snapshot.scoring, sport: 'darts' as const } }
     const bracket = createBracket(darts)
     expect(bracket.rounds.every((round) => round.format.gamePoints === 501)).toBe(true)
+  })
+})
+
+describe('isGrandFinalResetNeeded', () => {
+  const matchesOf = (snapshot: TournamentSnapshot) =>
+    snapshot.rounds.flatMap((round) => round.matches)
+  const grandFinalOf = (snapshot: TournamentSnapshot) =>
+    matchesOf(snapshot).find((match) => match.bracket === 'final')!
+  const resetOf = (snapshot: TournamentSnapshot) =>
+    matchesOf(snapshot).find((match) => match.bracket === 'grandFinalReset')!
+  const needed = (snapshot: TournamentSnapshot) =>
+    isGrandFinalResetNeeded(createEvaluationContext(snapshot).rules, snapshot.rounds)
+
+  /** Plays everything before the grand final; the better seed wins. */
+  const beforeGrandFinal = (count = 4) => {
+    let snapshot = createBracket(makeSnapshot(count))
+    for (;;) {
+      const next = matchesOf(snapshot).find(
+        (match) =>
+          match.bracket !== 'final' &&
+          match.bracket !== 'grandFinalReset' &&
+          !match.a.startsWith('__unknown__') &&
+          !match.b.startsWith('__unknown__') &&
+          !match.sets,
+      )
+      if (!next) {
+        return snapshot
+      }
+      snapshot = play(snapshot, next, bySeed(next.a, next.b, next))
+    }
+  }
+
+  it('is false while the grand final has no result', () => {
+    expect(needed(createBracket(makeSnapshot(4)))).toBe(false)
+    expect(needed(beforeGrandFinal())).toBe(false)
+  })
+
+  it('is false when the winners bracket champion wins the grand final', () => {
+    const open = beforeGrandFinal()
+    expect(needed(play(open, grandFinalOf(open), 'a'))).toBe(false)
+  })
+
+  it('is true when the losers bracket champion wins the grand final', () => {
+    const open = beforeGrandFinal()
+    expect(needed(play(open, grandFinalOf(open), 'b'))).toBe(true)
+  })
+
+  it('is false for a draw, which decides nothing', () => {
+    const open = beforeGrandFinal()
+    const drawn = applyPhaseResolution({
+      ...open,
+      rounds: open.rounds.map((round) => ({
+        ...round,
+        matches: round.matches.map((match) =>
+          match.id === grandFinalOf(open).id ? { ...match, sets: [{ a: '10', b: '10' }] } : match,
+        ),
+      })),
+    })
+    expect(needed(drawn)).toBe(false)
+  })
+
+  it('is false again once the result of the grand final is taken back', () => {
+    const open = beforeGrandFinal()
+    const lost = play(open, grandFinalOf(open), 'b')
+    expect(needed(lost)).toBe(true)
+    const cleared = applyPhaseResolution({
+      ...lost,
+      rounds: lost.rounds.map((round) => ({
+        ...round,
+        matches: round.matches.map((match) =>
+          match.id === grandFinalOf(open).id ? { ...match, sets: [] } : match,
+        ),
+      })),
+    })
+    expect(needed(cleared)).toBe(false)
+  })
+
+  it('stays true after the reset match was played', () => {
+    const open = beforeGrandFinal()
+    const lost = play(open, grandFinalOf(open), 'b')
+    expect(needed(play(lost, resetOf(lost), 'a'))).toBe(true)
+  })
+
+  it('is false without a grand final in the rounds', () => {
+    const snapshot = createBracket(makeSnapshot(4))
+    expect(isGrandFinalResetNeeded(createEvaluationContext(snapshot).rules, [])).toBe(false)
+  })
+
+  it('is false when the reset is switched off, whoever wins the grand final', () => {
+    let snapshot = createBracket(makeSnapshot(4, { grandFinalReset: false }))
+    snapshot = playAll(snapshot).snapshot
+    expect(needed(snapshot)).toBe(false)
+  })
+})
+
+const placementsOf = (snapshot: TournamentSnapshot) =>
+  doubleEliminationMode.getPlacements(context(snapshot))
+
+describe('double elimination placements', () => {
+  const span = (item: { place: number; placeTo?: number }) => [item.place, item.placeTo]
+
+  it('lets the participants share the places of one losers bracket round (8 participants)', () => {
+    const { snapshot } = playAll(createBracket(makeSnapshot(8)))
+    const placements = placementsOf(snapshot)
+    expect(placements.map(span)).toEqual([
+      [1, undefined],
+      [2, undefined],
+      [3, undefined],
+      [4, undefined],
+      [5, 6],
+      [5, 6],
+      [7, 8],
+      [7, 8],
+    ])
+    expect(placements.slice(0, 4).map((item) => item.participantId)).toEqual([
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+    ])
+  })
+
+  it('lets everybody share the places until the first match is decided', () => {
+    const placements = placementsOf(createBracket(makeSnapshot(4)))
+    expect(placements).toHaveLength(4)
+    expect(placements.every((item) => item.place === 1 && item.placeTo === 4)).toBe(true)
+  })
+
+  it('narrows the places as participants are eliminated in the losers bracket', () => {
+    const bracket = createBracket(makeSnapshot(4))
+    let snapshot = bracket
+    // Play until the first elimination (a participant with two losses) exists.
+    const losses = new Map<string, number>()
+    while (![...losses.values()].some((value) => value === 2)) {
+      const next = snapshot.rounds
+        .flatMap((round) => round.matches)
+        .find(
+          (match) =>
+            !match.sets && !match.a.startsWith('__unknown__') && !match.b.startsWith('__unknown__'),
+        )!
+      const winner = bySeed(next.a, next.b, next)
+      const loser = winner === 'a' ? next.b : next.a
+      losses.set(loser, (losses.get(loser) ?? 0) + 1)
+      snapshot = play(snapshot, next, winner)
+    }
+    const eliminated = [...losses.entries()].find(([, value]) => value === 2)![0]
+    const placements = placementsOf(snapshot)
+    expect(placements.find((item) => item.participantId === eliminated)).toMatchObject({
+      place: 4,
+    })
+    const alive = placements.filter((item) => item.participantId !== eliminated)
+    expect(alive.every((item) => item.place === 1 && item.placeTo === 3)).toBe(true)
+  })
+
+  it('lets the grand final decide places 1 and 2 when no reset is needed', () => {
+    let snapshot = createBracket(makeSnapshot(4))
+    snapshot = playAll(snapshot).snapshot
+    const placements = placementsOf(snapshot)
+    expect(placements.slice(0, 2).map((item) => [item.participantId, item.place])).toEqual([
+      ['p1', 1],
+      ['p2', 2],
+    ])
+  })
+
+  it('shares places 1 and 2 after a lost grand final until the reset is played', () => {
+    const open = createBracket(makeSnapshot(4))
+    const { snapshot: all } = playAll(open, (a, b, match) =>
+      match.bracket === 'final' ? 'b' : bySeed(a, b, match),
+    )
+    // The reset has no result yet in a copy where only the grand final was played.
+    const withoutReset = {
+      ...all,
+      rounds: all.rounds.map((round) => ({
+        ...round,
+        matches: round.matches.map((match) =>
+          match.bracket === 'grandFinalReset' ? { ...match, sets: [] } : match,
+        ),
+      })),
+    }
+    const resolved = applyPhaseResolution(withoutReset)
+    const final = resolved.rounds
+      .flatMap((round) => round.matches)
+      .find((m) => m.bracket === 'final')!
+    const first = placementsOf(resolved).slice(0, 2)
+    expect(first.map((item) => item.participantId).sort()).toEqual([final.a, final.b].sort())
+    expect(first.every((item) => item.place === 1 && item.placeTo === 2)).toBe(true)
+  })
+
+  it('gives the title to the losers bracket champion who also wins the reset', () => {
+    // With the best seed winning everything else, p2 comes through the losers bracket.
+    const { snapshot } = playAll(createBracket(makeSnapshot(4)), (a, b, match) => {
+      if (match.bracket === 'final') {
+        return a === 'p2' ? 'a' : 'b'
+      }
+      if (match.bracket === 'grandFinalReset') {
+        return a === 'p2' ? 'a' : 'b'
+      }
+      return bySeed(a, b, match)
+    })
+    const reset = snapshot.rounds
+      .flatMap((round) => round.matches)
+      .find((match) => match.bracket === 'grandFinalReset')!
+    expect(reset.sets).toBeDefined()
+    expect(doubleEliminationMode.isComplete(context(snapshot))).toBe(true)
+    const placements = placementsOf(snapshot)
+    expect(placements[0]).toMatchObject({ participantId: 'p2', place: 1 })
+    expect(placements[1]).toMatchObject({ participantId: 'p1', place: 2 })
+  })
+})
+
+describe('withdrawal in a double elimination bracket', () => {
+  const withdraw = (snapshot: TournamentSnapshot, id: string): TournamentSnapshot => ({
+    ...snapshot,
+    players: toggleParticipantWithdrawal(snapshot.players, id),
+  })
+
+  it('leaves out a participant who withdrew before the start', () => {
+    const bracket = createBracket(withdraw(makeSnapshot(8), 'p8'))
+    const ids = bracket.rounds.flatMap((round) => round.matches).flatMap((m) => [m.a, m.b])
+    expect(ids).not.toContain('p8')
+    const { snapshot } = playAll(bracket)
+    expect(doubleEliminationMode.isComplete(context(snapshot))).toBe(true)
+    expect(doubleEliminationMode.getPlacements(context(snapshot))).toHaveLength(7)
+  })
+
+  it('keeps the bracket unchanged when somebody withdraws mid-bracket', () => {
+    const bracket = createBracket(makeSnapshot(8))
+    expect(applyPhaseResolution(withdraw(bracket, 'p4')).rounds).toEqual(bracket.rounds)
+  })
+
+  it('finishes the bracket with walkover results for the withdrawn participant', () => {
+    const bracket = createBracket(makeSnapshot(8))
+    const { snapshot } = playAll(withdraw(bracket, 'p3'))
+    expect(doubleEliminationMode.isComplete(context(snapshot))).toBe(true)
+    const placements = doubleEliminationMode.getPlacements(context(snapshot))
+    expect(placements).toHaveLength(8)
+    expect(placements[0]).toMatchObject({ participantId: 'p1', place: 1 })
+    expect(placements.find((item) => item.participantId === 'p3')?.place).toBe(3)
   })
 })

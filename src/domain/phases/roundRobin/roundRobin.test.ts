@@ -6,6 +6,7 @@ import { roundRobinMode } from './index'
 import { parseTournamentSnapshot } from '../../snapshot'
 import { getGroupStandings, getRestingParticipants } from './groups'
 import { distributeToGroups, getCircleSchedule } from './schedule'
+import { toggleParticipantWithdrawal } from '../../../tournamentActions'
 
 const makeSnapshot = (
   count: number,
@@ -219,5 +220,69 @@ describe('topNPerGroup into a knockout phase', () => {
     )
     const next = startNextPhase(snapshot)
     expect(next.phases[1].entrants).toEqual(['p1', 'p2', 'p4', 'p3'])
+  })
+})
+
+describe('withdrawal in the middle of a group phase', () => {
+  // Six players in two groups: A has p1, p4, p5 and B has p2, p3, p6 (snake seeding).
+  const withdraw = (snapshot: TournamentSnapshot, id: string): TournamentSnapshot => ({
+    ...snapshot,
+    players: toggleParticipantWithdrawal(snapshot.players, id),
+  })
+  const standingsOf = (snapshot: TournamentSnapshot) => {
+    const p = buildPhaseContext(snapshot, snapshot.phases[0].id)!
+    return getGroupStandings(p.entrants, p.rounds, p.ctx)
+  }
+
+  it('keeps the matches and the standings row of the withdrawn participant', () => {
+    const snapshot = withdraw(started(makeSnapshot(6)), 'p1')
+    const matchCount = snapshot.rounds.flatMap((round) => round.matches).length
+    expect(matchCount).toBe(6)
+    const group = standingsOf(playAll(snapshot)).find((item) => item.group === 'A')!
+    expect(group.rows.map((row) => row.id)).toEqual(['p1', 'p4', 'p5'])
+    expect(group.rows[0]).toMatchObject({ wins: 2, losses: 0 })
+  })
+
+  it('does not list a withdrawn participant as resting', () => {
+    const snapshot = withdraw(started(makeSnapshot(6)), 'p1')
+    const first = snapshot.rounds[0]
+    // Round one: p4-p5 and p3-p6 play; p1 and p2 rest.
+    expect(getRestingParticipants(snapshot.rounds, first, snapshot.players)).toEqual([
+      { group: 'B', participantIds: ['p2'] },
+    ])
+    expect(getRestingParticipants(snapshot.rounds, first)).toEqual([
+      { group: 'A', participantIds: ['p1'] },
+      { group: 'B', participantIds: ['p2'] },
+    ])
+  })
+
+  it('skips the withdrawn participant when the best of each group advance', () => {
+    const snapshot = withdraw(
+      playAll(started(makeSnapshot(6, {}, { mode: 'singleElimination', config: undefined }))),
+      'p1',
+    )
+    const next = startNextPhase(snapshot)
+    // p1 won group A but withdrew: p4 and p5 take the places instead.
+    expect(next.phases[1].entrants).toHaveLength(4)
+    expect(next.phases[1].entrants).not.toContain('p1')
+    expect(next.phases[1].entrants).toEqual(expect.arrayContaining(['p4', 'p5', 'p2', 'p3']))
+  })
+
+  it('skips the withdrawn participant when everybody advances', () => {
+    const snapshot = withdraw(
+      playAll(
+        started(
+          makeSnapshot(
+            6,
+            {},
+            { mode: 'singleElimination', config: undefined, entry: { kind: 'all' } },
+          ),
+        ),
+      ),
+      'p6',
+    )
+    const next = startNextPhase(snapshot)
+    expect(next.phases[1].entrants).toHaveLength(5)
+    expect(next.phases[1].entrants).not.toContain('p6')
   })
 })
