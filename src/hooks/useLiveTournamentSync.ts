@@ -13,6 +13,20 @@ type Props = {
 const snapshotRefreshInterval = 5_000
 const firstRetryDelay = 2_000
 const maxRetryDelay = 30_000
+const runtimeConfigPattern = /window\.__TOURNY_LIVE_CONFIG__=(\{.*?\})<\/script>/s
+
+// After a restart of the host the token changes; the page it serves carries the new one.
+const fetchRelayToken = async () => {
+  const response = await fetch('/', { cache: 'no-store' })
+  const match = runtimeConfigPattern.exec(await response.text())
+  if (!match) {
+    return undefined
+  }
+  const config: unknown = JSON.parse(match[1])
+  const token = (config as { relayToken?: unknown }).relayToken
+  return typeof token === 'string' ? token : undefined
+}
+
 /** Typing scores changes the snapshot on every keystroke; it is published after a short pause. */
 export const publishDelayMs = 400
 /** A long typing burst is still published at least this often. */
@@ -44,6 +58,18 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
 
     const controller = new AbortController()
     let closed = false
+    let relayToken = masterSession.relayToken
+    const refreshRelayToken = () => {
+      fetchRelayToken()
+        .then((token) => {
+          if (token) {
+            relayToken = token
+          }
+        })
+        .catch(() => {
+          // The next refused publication tries again.
+        })
+    }
     const publishSnapshot = (leavingPage = false) => {
       const currentPublicationId = ++publicationId.current
       const publishedSnapshot = snapshotRef.current
@@ -55,12 +81,16 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          ...(masterSession.relayToken ? { 'x-tourny-master': masterSession.relayToken } : {}),
+          ...(relayToken ? { 'x-tourny-master': relayToken } : {}),
         },
         body,
         ...(keepalive ? { keepalive: true } : { signal: controller.signal }),
       })
         .then((response) => {
+          if (response.status === 401) {
+            // The periodic publication retries with the refreshed token.
+            refreshRelayToken()
+          }
           if (!response.ok) {
             throw new Error('Snapshot publication failed')
           }

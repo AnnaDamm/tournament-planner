@@ -99,6 +99,12 @@ To pick a specific port or Compose project name instead of the automatic values,
 `TOURNY_VIEWER_URL` is set, its port is automatically used as the host port. This is useful for
 a repeatable local URL in development.
 
+The start scripts generate a random organiser token (`TOURNY_MASTER_TOKEN`) once per start and pass
+it to the container, so the organiser's open page stays authorised when the container restarts. Set
+`TOURNY_MASTER_TOKEN` yourself to choose it; without it (for example with `node server.js`) the
+server picks a new random token on every start, and the organiser's page fetches it again after a
+refused publication.
+
 OrbStack also supplies automatic host-only service domains in the form
 `host.<compose-project>.orb.local`; the generated Compose project name makes these distinct per
 worktree as well.

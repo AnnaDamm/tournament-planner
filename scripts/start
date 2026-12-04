@@ -191,6 +191,12 @@ export TOURNY_PORT="$port"
 export TOURNY_VIEWER_URL="$viewer_url"
 export TOURNY_LAN_ADDRESS="$lan_address"
 
+# One token per start, so that restarts of the container keep the organiser's open page authorised.
+if [ -z "${TOURNY_MASTER_TOKEN:-}" ]; then
+  TOURNY_MASTER_TOKEN="$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+fi
+export TOURNY_MASTER_TOKEN
+
 echo "Compose project: $compose_project"
 echo "Organiser URL (this computer only): http://localhost:$port/"
 echo "Viewer URL: $viewer_url"
