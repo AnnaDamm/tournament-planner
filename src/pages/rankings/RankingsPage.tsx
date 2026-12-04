@@ -20,6 +20,7 @@ import { TeamDrawControls } from './TeamDrawControls'
 import { TeamMembersButton } from './TeamMembersButton'
 import { TeamMembersEditor } from './TeamMembersEditor'
 import { canDeleteParticipant } from '../../domain/participants'
+import { getPhaseCapabilities } from '../../domain/phases/registry'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
 import type { Participant, Phase, Round } from '../../tournamentTypes'
@@ -86,6 +87,8 @@ export function RankingsPage({
   const term = useTerm()
   const mostPlayed = Math.max(0, ...sorted.map((player) => player.played))
   const phase = phases.find((item) => item.id === phaseId)
+  const manualRounds = phase ? getPhaseCapabilities(phase)?.manualRounds : false
+  const blockedHint = t(manualRounds ? 'deleteBlockedManualHint' : 'deleteBlockedHint')
   const standingsView = phase && phaseViews[phase.mode]?.StandingsView
   const drawsPossible =
     canHaveDraws(ctx.rules, { scoring: ctx.scoring, phases }, rounds) ||
@@ -379,11 +382,11 @@ export function RankingsPage({
                           onClick={
                             canDelete ? () => dispatch(deleteParticipant(player.id)) : undefined
                           }
-                          title={canDelete ? t('delete') : t('deleteBlockedHint')}
+                          title={canDelete ? t('delete') : blockedHint}
                           aria-label={
                             canDelete
                               ? `${t('delete')}: ${player.name}`
-                              : `${t('delete')}: ${player.name}. ${t('deleteBlockedHint')}`
+                              : `${t('delete')}: ${player.name}. ${blockedHint}`
                           }
                         >
                           <X size={16} aria-hidden="true" />

@@ -49,8 +49,11 @@
   }
 
   .delete-btn[aria-disabled='true'] {
-    opacity: 0.4;
     cursor: not-allowed;
+  }
+
+  .delete-btn[aria-disabled='true'] svg {
+    opacity: 0.4;
   }
 
   .rank {

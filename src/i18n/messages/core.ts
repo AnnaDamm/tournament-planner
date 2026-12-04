@@ -73,7 +73,8 @@ export const coreEn = {
   editName: 'Edit name',
   unknown: 'Unknown',
   delete: 'Delete',
-  deleteBlockedHint:
+  deleteBlockedHint: 'Cannot be deleted: already part of a round. Withdraw instead.',
+  deleteBlockedManualHint:
     'Cannot be deleted: already part of a round. Withdraw instead, or delete the planned round without results.',
   clickToRename: 'Click to rename',
   deleteRound: 'Delete round',
@@ -236,7 +237,8 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   editName: 'Name bearbeiten',
   unknown: 'Unbekannt',
   delete: 'Löschen',
-  deleteBlockedHint:
+  deleteBlockedHint: 'Kann nicht gelöscht werden: schon in einer Runde. Stattdessen zurückziehen.',
+  deleteBlockedManualHint:
     'Kann nicht gelöscht werden: schon in einer Runde. Stattdessen zurückziehen oder die geplante Runde ohne Ergebnisse löschen.',
   clickToRename: 'Klicken zum Umbenennen',
   deleteRound: 'Runde löschen',
