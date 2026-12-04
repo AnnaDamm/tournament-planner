@@ -7,6 +7,8 @@ import { MatchRow } from './MatchRow'
 import { RoundBye } from './RoundBye'
 import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
+import { useRoundActions } from './RoundActionsContext'
+import type { KeyboardMove } from './useKeyboardMove'
 import { t, tf } from '../../i18n'
 import { isUnknownParticipantId } from '../../domain/ids'
 import type { PhaseCapabilities, RoundRest } from '../../domain/phases/types'
@@ -27,21 +29,7 @@ type Props = {
   participantOrder: string[]
   currentRoundNumber: number | undefined
   runningMatchIds: Set<string>
-  name: (id: string) => string
-  record: (roundIndex: number, id: string) => string
-  onPlayerClick: (id: string) => void
-  onCompare: (firstId: string, secondId: string, roundIndex: number) => void
-  onUpdate: (roundIndex: number, match: Match) => void
-  onSettings: (roundNumber: number) => void
-  onStart: (roundNumber: number) => void
-  onFillUnknown: (roundNumber: number) => void
-  onReroll: (roundNumber: number) => void
-  onRerollBye: (roundNumber: number) => void
-  onDelete: (roundNumber: number) => void
-  onSwapPlayers: (roundIndex: number, draggedId: string, targetId: string) => void
-  onMatchSettings: (roundNumber: number, matchId: string) => void
-  keyboardMove: { roundIndex: number; participantId: string } | null
-  onKeyboardSwap: (roundIndex: number, participantId: string) => void
+  keyboardMove: KeyboardMove | null
   readOnly: boolean
   /** Bumped to rebuild the score inputs of a match from the stored result. */
   matchResetKeys?: Record<string, number>
@@ -61,25 +49,27 @@ export const RoundSection = memo(function RoundSection({
   participantOrder,
   currentRoundNumber,
   runningMatchIds,
-  name,
-  record,
-  onPlayerClick,
-  onCompare,
-  onUpdate,
-  onSettings,
-  onStart,
-  onFillUnknown,
-  onReroll,
-  onRerollBye,
-  onDelete,
-  onSwapPlayers,
-  onMatchSettings,
   keyboardMove,
-  onKeyboardSwap,
   readOnly,
   matchResetKeys,
   headingLevel,
 }: Props) {
+  const {
+    name,
+    record,
+    onPlayerClick,
+    onCompare,
+    onUpdate,
+    onSettings,
+    onStart,
+    onFillUnknown,
+    onReroll,
+    onRerollBye,
+    onDelete,
+    onSwapPlayers,
+    onMatchSettings,
+    onKeyboardSwap,
+  } = useRoundActions()
   const Heading = `h${headingLevel}` as 'h2' | 'h3'
   const { rules } = useAppSelector(selectEvaluationContext)
   const canReorderBye =
