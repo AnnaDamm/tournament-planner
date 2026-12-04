@@ -27,9 +27,13 @@ export function useTournamentPersistence({ store, initialRevision, writable }: P
     let previousSnapshot = store.getState().tournament
     const unsubscribeStore = store.subscribe(() => {
       const nextSnapshot = store.getState().tournament
-      if (nextSnapshot === previousSnapshot) return
+      if (nextSnapshot === previousSnapshot) {
+        return
+      }
       previousSnapshot = nextSnapshot
-      if (!writable || applyingRemoteRef.current) return
+      if (!writable || applyingRemoteRef.current) {
+        return
+      }
 
       const revision = createNextRevision(revisionRef.current)
       revisionRef.current = revision
@@ -37,14 +41,18 @@ export function useTournamentPersistence({ store, initialRevision, writable }: P
       persistTournamentStateSoon(nextSnapshot, revision)
     })
     const unsubscribeExternal = subscribeToTournamentState(previousSnapshot.id, (incoming) => {
-      if (!isNewerRevision(incoming.revision, revisionRef.current)) return
+      if (!isNewerRevision(incoming.revision, revisionRef.current)) {
+        return
+      }
       revisionRef.current = incoming.revision
       // The newer revision of the other tab replaces our waiting write.
       cancelPendingPersist()
       applyingRemoteRef.current = true
       store.dispatch(snapshotHydrated(incoming.snapshot))
       applyingRemoteRef.current = false
-      if (writable) persistTournamentState(incoming.snapshot, incoming.revision, false)
+      if (writable) {
+        persistTournamentState(incoming.snapshot, incoming.revision, false)
+      }
     })
     // Never lose a waiting write when the page is hidden or closed.
     const removePageExitFlush = flushPendingPersistOnPageExit()

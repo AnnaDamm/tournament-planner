@@ -359,7 +359,9 @@ export const flushPendingPersist = () => pendingPersist.flush()
 /** Flushes a waiting write when the page is hidden or closed; returns the cleanup function. */
 export const flushPendingPersistOnPageExit = () => {
   const flushWhenHidden = () => {
-    if (document.visibilityState === 'hidden') flushPendingPersist()
+    if (document.visibilityState === 'hidden') {
+      flushPendingPersist()
+    }
   }
   window.addEventListener('pagehide', flushPendingPersist)
   document.addEventListener('visibilitychange', flushWhenHidden)

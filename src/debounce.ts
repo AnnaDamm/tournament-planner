@@ -6,22 +6,28 @@ export const createTrailingDebouncer = <Args extends unknown[]>(
   let timer: ReturnType<typeof setTimeout> | undefined
   let pending: Args | null = null
 
-  const flush = () => {
-    if (timer !== undefined) clearTimeout(timer)
+  const clearTimer = () => {
+    if (timer !== undefined) {
+      clearTimeout(timer)
+    }
     timer = undefined
-    if (!pending) return
+  }
+  const flush = () => {
+    clearTimer()
+    if (!pending) {
+      return
+    }
     const args = pending
     pending = null
     run(...args)
   }
   const schedule = (...args: Args) => {
     pending = args
-    if (timer !== undefined) clearTimeout(timer)
+    clearTimer()
     timer = setTimeout(flush, delayMs)
   }
   const cancel = () => {
-    if (timer !== undefined) clearTimeout(timer)
-    timer = undefined
+    clearTimer()
     pending = null
   }
   return { schedule, flush, cancel, hasPending: () => pending !== null }

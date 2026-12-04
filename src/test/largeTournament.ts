@@ -3,14 +3,13 @@ import { createRound, updateRoundMatches } from '../tournamentCommands'
 import { createEmptyTournamentSnapshot } from '../domain/snapshot'
 import type { Match, Round, TournamentSnapshot } from '../domain/types'
 
-const scored = (match: Match, round: number, index: number): Match => ({
-  ...match,
-  sets: [
-    (round + index) % 3 === 0 ? { a: '17', b: '21' } : { a: '21', b: String(8 + (index % 9)) },
-    (round + index) % 2 === 0 ? { a: '21', b: '15' } : { a: '19', b: '21' },
-    { a: '21', b: '18' },
-  ],
-})
+const scored = (match: Match, round: number, index: number): Match => {
+  const firstSetLost = (round + index) % 3 === 0
+  const secondSetWon = (round + index) % 2 === 0
+  const firstSet = firstSetLost ? { a: '17', b: '21' } : { a: '21', b: String(8 + (index % 9)) }
+  const secondSet = secondSetWon ? { a: '21', b: '15' } : { a: '19', b: '21' }
+  return { ...match, sets: [firstSet, secondSet, { a: '21', b: '18' }] }
+}
 
 /** A Swiss tournament with many participants and rounds that are all scored. */
 export const createLargeTournament = (playerCount = 128, roundCount = 10): TournamentSnapshot => {

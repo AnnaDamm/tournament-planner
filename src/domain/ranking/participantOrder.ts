@@ -34,29 +34,33 @@ export const getParticipantOrdersByRound = (
 ): string[][] => {
   const { entrants, rounds, ctx } = scope
   const previous = cache.get(key)
-  const reusable =
-    previous &&
+  const rulesUnchanged =
+    previous !== undefined &&
     sameItems(previous.entrants, entrants) &&
     previous.scoring === ctx.scoring &&
     previous.tieBreakers === ctx.tieBreakers &&
     previous.countedByeRound === ctx.countedByeRound
-      ? previous
-      : undefined
+  const reusable = rulesUnchanged ? previous : undefined
 
   const orders: string[][] = []
   let reuse = Boolean(reusable)
   rounds.forEach((_, roundIndex) => {
     // Order i depends on rounds 0..i-1, so it stays valid while those are unchanged.
-    if (reuse && roundIndex > 0 && reusable!.rounds[roundIndex - 1] !== rounds[roundIndex - 1]) {
+    const previousRoundChanged =
+      roundIndex > 0 && reusable?.rounds[roundIndex - 1] !== rounds[roundIndex - 1]
+    if (previousRoundChanged) {
       reuse = false
     }
-    if (reuse && roundIndex < reusable!.orders.length) {
-      orders.push(reusable!.orders[roundIndex])
+    const cachedOrder = reuse ? reusable?.orders[roundIndex] : undefined
+    if (cachedOrder) {
+      orders.push(cachedOrder)
       return
     }
     reuse = false
     const ranking = getRankingParticipants(entrants, rounds.slice(0, roundIndex), ctx)
-    if (roundIndex > 0) ranking.sort(compareRankingParticipants)
+    if (roundIndex > 0) {
+      ranking.sort(compareRankingParticipants)
+    }
     orders.push(ranking.map((player) => player.id))
   })
 

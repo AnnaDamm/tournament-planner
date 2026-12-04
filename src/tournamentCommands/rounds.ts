@@ -191,7 +191,9 @@ export const updateRoundMatches =
   (index: number, matches: Match[], checked = false): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    if (!checked && isRoundUpdateBlocked(state, index, matches)) return
+    if (!checked && isRoundUpdateBlocked(state, index, matches)) {
+      return
+    }
     const previousMatches = state.rounds[index]?.matches ?? []
     const ctx = createEvaluationContext(state)
     const round = state.rounds[index]

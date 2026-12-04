@@ -28,7 +28,9 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
   }, [onSnapshot, snapshot])
 
   useEffect(() => {
-    if (!masterSession) return
+    if (!masterSession) {
+      return
+    }
 
     const controller = new AbortController()
     let closed = false
@@ -46,18 +48,28 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         ...(keepalive ? { keepalive: true } : { signal: controller.signal }),
       })
         .then((response) => {
-          if (!response.ok) throw new Error('Snapshot publication failed')
-          if (!closed && currentPublicationId === publicationId.current) setIsLive(true)
+          if (!response.ok) {
+            throw new Error('Snapshot publication failed')
+          }
+          if (!closed && currentPublicationId === publicationId.current) {
+            setIsLive(true)
+          }
         })
         .catch(() => {
-          if (!closed && currentPublicationId === publicationId.current) setIsLive(false)
+          if (!closed && currentPublicationId === publicationId.current) {
+            setIsLive(false)
+          }
         })
     }
     const publishPending = () => {
-      if (publishedRef.current !== snapshotRef.current) publishSnapshot(true)
+      if (publishedRef.current !== snapshotRef.current) {
+        publishSnapshot(true)
+      }
     }
     const publishWhenHidden = () => {
-      if (document.visibilityState === 'hidden') publishPending()
+      if (document.visibilityState === 'hidden') {
+        publishPending()
+      }
     }
 
     publishSnapshot()
@@ -79,19 +91,25 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
   }, [masterSession])
 
   useEffect(() => {
-    if (!masterSession || publishedRef.current === snapshot) return
+    if (!masterSession || publishedRef.current === snapshot) {
+      return
+    }
     const timer = window.setTimeout(() => publishNowRef.current?.(), publishDelayMs)
     return () => window.clearTimeout(timer)
   }, [masterSession, snapshot])
 
   useEffect(() => {
-    if (session?.role !== 'viewer') return
+    if (session?.role !== 'viewer') {
+      return
+    }
 
     const events = new EventSource('/api/events')
     events.onmessage = (event) => {
       try {
         const incoming = parseTournamentSnapshot(JSON.parse(event.data))
-        if (incoming) onSnapshotRef.current(incoming)
+        if (incoming) {
+          onSnapshotRef.current(incoming)
+        }
       } catch {
         // Invalid broadcasts are ignored; the next complete snapshot will replace them.
       }
