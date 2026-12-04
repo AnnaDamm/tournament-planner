@@ -364,6 +364,15 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
+        title: 'Unreleased',
+        subsections: [
+          {
+            title: 'Bugfixes',
+            items: ['The local network host no longer stops when it receives a malformed request.'],
+          },
+        ],
+      },
+      {
         title: 'v4.0.0',
         subsections: [
           {
@@ -938,6 +947,17 @@ const de: DocPage[] = [
     title: 'Versionshistorie',
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
+      {
+        title: 'Unveröffentlicht',
+        subsections: [
+          {
+            title: 'Fehlerbehebungen',
+            items: [
+              'Der Host im lokalen Netzwerk beendet sich nicht mehr, wenn er eine fehlerhafte Anfrage erhält.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v4.0.0',
         subsections: [

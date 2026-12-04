@@ -1,0 +1,216 @@
+import { createReadStream } from 'node:fs'
+import { stat } from 'node:fs/promises'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { extname, join, normalize, resolve } from 'node:path'
+
+type Snapshot = Record<string, unknown>
+
+export type ServerAppOptions = {
+  distDirectory: string
+  indexTemplate: string
+  masterToken: string
+  port: number
+  viewerUrl?: string
+}
+
+const maxSnapshotSize = 1_000_000
+
+const mimeTypes: Record<string, string> = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
+}
+
+const safeHostPattern = /^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?$/
+
+const isSafeHost = (host: string | undefined): host is string =>
+  host !== undefined && safeHostPattern.test(host)
+
+const getHostname = (request: IncomingMessage) => {
+  const host = request.headers.host ?? ''
+  return host.startsWith('[') ? host.slice(1, host.indexOf(']')) : host.split(':')[0]
+}
+
+const isMasterRequest = (request: IncomingMessage) =>
+  ['localhost', '127.0.0.1', '::1'].includes(getHostname(request))
+
+const writeJson = (response: ServerResponse, status: number, value: unknown) => {
+  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
+  response.end(JSON.stringify(value))
+}
+
+const sendSnapshot = (response: ServerResponse, snapshot: Snapshot) =>
+  response.write(`data: ${JSON.stringify(snapshot)}\n\n`)
+
+const readBody = (request: IncomingMessage) =>
+  new Promise<string>((resolveBody, reject) => {
+    let size = 0
+    let body = ''
+    request.setEncoding('utf8')
+    request.on('data', (chunk: string) => {
+      size += Buffer.byteLength(chunk)
+      if (size > maxSnapshotSize) {
+        reject(new Error('Snapshot too large'))
+        request.destroy()
+        return
+      }
+      body += chunk
+    })
+    request.on('end', () => resolveBody(body))
+    request.on('error', reject)
+  })
+
+const isSnapshot = (value: unknown): value is Snapshot =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+
+// Only the path is needed, so a fixed base keeps a malformed Host header from affecting parsing.
+// Returns null for a malformed request target or Host header.
+const parsePathname = (request: IncomingMessage) => {
+  try {
+    const host = request.headers.host
+    if (host !== undefined) new URL(`http://${host}`)
+    return new URL(request.url ?? '/', 'http://localhost').pathname
+  } catch {
+    return null
+  }
+}
+
+const serveStaticFile = async (
+  distDirectory: string,
+  response: ServerResponse,
+  pathname: string,
+) => {
+  const normalizedPath = normalize(pathname).replace(/^[/\\]+/, '')
+  const filePath = resolve(join(distDirectory, normalizedPath))
+  if (!filePath.startsWith(`${distDirectory}/`)) return false
+
+  try {
+    if (!(await stat(filePath)).isFile()) return false
+    const extension = extname(filePath)
+    response.writeHead(200, {
+      'content-type': mimeTypes[extension] ?? 'application/octet-stream',
+      'cache-control': extension === '.html' ? 'no-store' : 'public, max-age=3600',
+    })
+    const stream = createReadStream(filePath)
+    stream.on('error', () => response.destroy())
+    stream.pipe(response)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export const createServerApp = (options: ServerAppOptions): Server => {
+  const { indexTemplate, masterToken, port } = options
+  const distDirectory = resolve(options.distDirectory)
+  const clients = new Set<ServerResponse>()
+  let latestSnapshot: Snapshot | null = null
+  let latestSnapshotJson: string | null = null
+
+  const getViewerUrl = (request: IncomingMessage) =>
+    options.viewerUrl ||
+    `http://${isSafeHost(request.headers.host) ? request.headers.host : `127.0.0.1:${port}`}/`
+
+  const broadcast = (snapshot: Snapshot) => {
+    for (const response of clients) sendSnapshot(response, snapshot)
+  }
+
+  const renderIndex = (request: IncomingMessage) => {
+    const config = isMasterRequest(request)
+      ? { mode: 'local', role: 'master', viewerUrl: getViewerUrl(request), relayToken: masterToken }
+      : { mode: 'local', role: 'viewer' }
+    const json = JSON.stringify(config).replaceAll('<', '\\u003c')
+    const script = `<script>window.__TOURNY_LIVE_CONFIG__=${json}</script>`
+    return indexTemplate.replace(
+      /<script id="tourny-runtime-config">[\s\S]*?<\/script>/,
+      () => script,
+    )
+  }
+
+  const handleRequest = async (request: IncomingMessage, response: ServerResponse) => {
+    const pathname = parsePathname(request)
+    if (pathname === null) {
+      writeJson(response, 400, { error: 'Bad request' })
+      return
+    }
+
+    if (request.method === 'GET' && pathname === '/api/events') {
+      response.writeHead(200, {
+        'cache-control': 'no-cache, no-transform',
+        connection: 'keep-alive',
+        'content-type': 'text/event-stream; charset=utf-8',
+      })
+      response.write(': connected\n\n')
+      clients.add(response)
+      if (latestSnapshot) sendSnapshot(response, latestSnapshot)
+      request.on('close', () => clients.delete(response))
+      return
+    }
+
+    if (request.method === 'POST' && pathname === '/api/snapshot') {
+      if (request.headers['x-tourny-master'] !== masterToken) {
+        writeJson(response, 401, { error: 'Master authorisation required' })
+        return
+      }
+
+      try {
+        const snapshot: unknown = JSON.parse(await readBody(request))
+        if (!isSnapshot(snapshot)) {
+          writeJson(response, 400, { error: 'Invalid snapshot' })
+          return
+        }
+
+        const snapshotJson = JSON.stringify(snapshot)
+        const changed = snapshotJson !== latestSnapshotJson
+        latestSnapshot = snapshot
+        latestSnapshotJson = snapshotJson
+        if (changed) broadcast(snapshot)
+        response.writeHead(204)
+        response.end()
+      } catch {
+        writeJson(response, 400, { error: 'Invalid snapshot' })
+      }
+      return
+    }
+
+    if (request.method !== 'GET') {
+      writeJson(response, 405, { error: 'Method not allowed' })
+      return
+    }
+
+    if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) return
+
+    const html = renderIndex(request)
+    response.writeHead(200, {
+      'cache-control': 'no-store',
+      'content-type': 'text/html; charset=utf-8',
+    })
+    response.end(html)
+  }
+
+  const server = createServer((request, response) => {
+    handleRequest(request, response).catch((error: unknown) => {
+      console.error('Request failed:', error)
+      if (!response.headersSent) {
+        try {
+          writeJson(response, 500, { error: 'Internal server error' })
+        } catch (writeError) {
+          console.error('Could not send error response:', writeError)
+          response.destroy()
+        }
+      } else {
+        response.destroy()
+      }
+    })
+  })
+
+  server.on('clientError', (_error, socket) => {
+    if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
+    else socket.destroy()
+  })
+
+  return server
+}

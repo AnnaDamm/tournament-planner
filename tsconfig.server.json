@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "strict": true
   },
-  "include": ["server.ts", "localNetwork.ts"]
+  "include": ["server.ts", "serverApp.ts", "localNetwork.ts"]
 }

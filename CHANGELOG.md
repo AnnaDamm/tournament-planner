@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Bugfixes
+
+- The local network host no longer stops when it receives a malformed request.
+
 ## v4.0.0
 
 ### Features
