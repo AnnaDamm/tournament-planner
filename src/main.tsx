@@ -11,7 +11,12 @@ if (typeof document !== 'undefined') {
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root')
+if (!rootElement) {
+  throw new Error('The page has no #root element')
+}
+
+createRoot(rootElement).render(
   <BrowserRouter basename={basename}>
     <TournamentProvider>
       <TournamentApp />

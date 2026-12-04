@@ -1,7 +1,12 @@
 import type { EvaluationContext } from '../../evaluation'
 import { getMatchFormat } from '../../format'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
-import { getMatchParticipantIds, getMatchSideIds, hasValidBye } from '../../participants'
+import {
+  getMatchParticipantIds,
+  getMatchSideIds,
+  getValidByeId,
+  getValidByeIds,
+} from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
 import { hasEnteredScore } from '../../scoring/games'
 import { calculateStandings } from '../../standings/standings'
@@ -10,12 +15,15 @@ import type { Match, Participant, Round } from '../../types'
 const randomItem = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 
 const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
-  const previousByeIds = new Set(previousRounds.filter(hasValidBye).map((round) => round.bye!))
+  const previousByeIds = new Set(getValidByeIds(previousRounds))
   if (previousByeIds.size === 0) {
     return randomItem(candidateIds)
   }
 
-  return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? candidateIds.at(-1)!
+  return (
+    [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ??
+    candidateIds[candidateIds.length - 1]
+  )
 }
 
 const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
@@ -85,11 +93,12 @@ export const finalizedParticipantIds = (
   if (rounds.length === 0) {
     return new Set(players.map((player) => player.id))
   }
-  const lastRound = rounds.at(-1)!
+  const lastRound = rounds[rounds.length - 1]
   const finalized = new Set<string>()
 
-  if (hasValidBye(lastRound)) {
-    finalized.add(lastRound.bye!)
+  const lastBye = getValidByeId(lastRound)
+  if (lastBye) {
+    finalized.add(lastBye)
   }
   lastRound.matches.forEach((match) => {
     if (!ctx.rules.getResult(match, getMatchFormat(lastRound, match))) {
@@ -173,7 +182,7 @@ const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
     let fixedThisIteration = false
 
     while (remaining.length >= 2) {
-      const first = remaining.shift()!
+      const [first] = remaining.splice(0, 1)
       const opponentIndex = remaining.findIndex(
         (candidate) => !hasPlayed(first, candidate, previousRounds),
       )
@@ -277,7 +286,7 @@ export const createRoundPlan = (
       .filter((player) => virtualOf(player.id) <= 0)
       .map((player) => player.id)
     if (top.length % 2 === 1) {
-      rest.unshift(top.pop()!)
+      rest.unshift(...top.splice(-1))
     }
     return {
       standings,

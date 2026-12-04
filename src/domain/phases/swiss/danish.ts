@@ -1,6 +1,6 @@
 import type { EvaluationContext } from '../../evaluation'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
-import { getMatchParticipantIds, hasValidBye } from '../../participants'
+import { getMatchParticipantIds, getValidByeIds } from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
 import { calculateStandings } from '../../standings/standings'
 import type { Participant, Round } from '../../types'
@@ -12,8 +12,8 @@ import {
 
 /** The lowest ranked candidate without a bye so far (otherwise simply the lowest ranked). */
 const selectLowestBye = (rankedIds: string[], previousRounds: Round[]) => {
-  const byes = new Set(previousRounds.filter(hasValidBye).map((round) => round.bye!))
-  return [...rankedIds].reverse().find((id) => !byes.has(id)) ?? rankedIds.at(-1)!
+  const byes = new Set(getValidByeIds(previousRounds))
+  return [...rankedIds].reverse().find((id) => !byes.has(id)) ?? rankedIds[rankedIds.length - 1]
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Phase, Round, TournamentSnapshot } from '../types'
+import { expectDefined } from '../expectDefined'
 import { hasEnteredScore } from '../scoring/games'
 import { getPhaseCapabilities, getPhaseMode } from './registry'
 import { createPhaseEvaluationContext, getPhaseEntrants } from './scope'
@@ -90,10 +91,17 @@ export const getResolutionConflicts = (snapshot: PhaseSnapshot): Set<string> =>
   new Set(
     snapshot.phases.flatMap((phase) => {
       const mode = getPhaseMode(phase.mode)
-      const p = mode?.getResolveConflicts && buildPhaseContext(snapshot, phase.id)
-      return p ? mode.getResolveConflicts!(p) : []
+      if (!mode?.getResolveConflicts) {
+        return []
+      }
+      const p = buildPhaseContext(snapshot, phase.id)
+      return p ? mode.getResolveConflicts(p) : []
     }),
   )
+
+/** The context of a phase that is known to be part of the snapshot. */
+const requirePhaseContext = (snapshot: PhaseSnapshot, phaseId: string) =>
+  expectDefined(buildPhaseContext(snapshot, phaseId), `the context of phase ${phaseId}`)
 
 /** The phase after the active one when it can be started now: the active phase is complete. */
 const getNextPhaseToStart = (snapshot: PhaseSnapshot) => {
@@ -119,15 +127,19 @@ export const startNextPhase = <T extends PhaseSnapshot>(snapshot: T): T => {
   }
   const { active, next, resolver, mode } = target
   // Advancing ends the active phase: its last bye counts for the transition.
-  const prevBase = buildPhaseContext(snapshot, active.id)!
+  const prevBase = requirePhaseContext(snapshot, active.id)
   const prev = { ...prevBase, ctx: createPhaseEvaluationContext(snapshot, active.id, true) }
-  const entrants = resolver(prev, getPhaseMode(active.mode)!.getPlacements(prev), next.entry)
+  const entrants = resolver(
+    prev,
+    expectDefined(getPhaseMode(active.mode), 'the mode of the active phase').getPlacements(prev),
+    next.entry,
+  )
   const phases = snapshot.phases.map((phase) =>
     phase.id === next.id ? { ...phase, entrants, startedAt: new Date().toISOString() } : phase,
   )
   const started = { ...snapshot, phases }
   const firstRoundNumber = Math.max(0, ...snapshot.rounds.map((round) => round.number)) + 1
-  const created = mode.initPhase(buildPhaseContext(started, next.id)!, firstRoundNumber)
+  const created = mode.initPhase(requirePhaseContext(started, next.id), firstRoundNumber)
   return applyPhaseResolution({ ...started, rounds: [...snapshot.rounds, ...created] })
 }
 
@@ -142,7 +154,7 @@ export const startFirstPhase = <T extends PhaseSnapshot>(snapshot: T): T => {
   if (!first || !mode || mode.capabilities.manualRounds || snapshot.rounds.length > 0) {
     return snapshot
   }
-  const created = mode.initPhase(buildPhaseContext(snapshot, first.id)!, 1)
+  const created = mode.initPhase(requirePhaseContext(snapshot, first.id), 1)
   return created.length === 0 ? snapshot : applyPhaseResolution({ ...snapshot, rounds: created })
 }
 

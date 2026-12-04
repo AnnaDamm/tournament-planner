@@ -1,7 +1,7 @@
 import type { EvaluationContext } from '../evaluation'
 import { getMatchFormat } from '../format'
 import { isUnknownParticipantId } from '../ids'
-import { getCountedRest, getMatchSideIds, hasValidBye, isRoundByeCounted } from '../participants'
+import { getCountedRest, getMatchSideIds, getValidByeId, isRoundByeCounted } from '../participants'
 import type { CountedResult } from '../ranking/types'
 import type { Participant, ParticipantId, Round, RoundStanding } from '../types'
 
@@ -22,10 +22,8 @@ const applyRoundToStandings = (
   nextRound: Round | undefined,
   ctx: EvaluationContext,
 ) => {
-  const credited = [
-    ...(isRoundByeCounted(round, nextRound, ctx) ? [round.bye!] : []),
-    ...getCountedRest(round, nextRound, ctx),
-  ]
+  const countedBye = isRoundByeCounted(round, nextRound, ctx) ? getValidByeId(round) : undefined
+  const credited = [...(countedBye ? [countedBye] : []), ...getCountedRest(round, nextRound, ctx)]
   credited.forEach((id) => {
     const byeStanding = standings.get(id)
     if (byeStanding) {
@@ -50,7 +48,10 @@ const applyRoundToStandings = (
     const credit = (ids: string[], own: 'a' | 'b') => {
       const isA = own === 'a'
       ids.forEach((id) => {
-        const standing = standings.get(id)!
+        const standing = standings.get(id)
+        if (!standing) {
+          return
+        }
         standing.wins += result.outcome === own ? 1 : 0
         standing.draws = (standing.draws ?? 0) + (result.outcome === 'draw' ? 1 : 0)
         standing.losses += result.outcome === 'draw' || result.outcome === own ? 0 : 1
@@ -102,12 +103,9 @@ export const collectResults = (
 ): CountedResult[] =>
   rounds.flatMap((round, index) => {
     const results: CountedResult[] = []
-    if (
-      isRoundByeCounted(round, rounds[index + 1], ctx) &&
-      hasValidBye(round) &&
-      participantIds.has(round.bye!)
-    ) {
-      results.push({ roundNumber: round.number, kind: 'bye', participantId: round.bye! })
+    const bye = getValidByeId(round)
+    if (bye && isRoundByeCounted(round, rounds[index + 1], ctx) && participantIds.has(bye)) {
+      results.push({ roundNumber: round.number, kind: 'bye', participantId: bye })
     }
     getCountedRest(round, rounds[index + 1], ctx).forEach((id) => {
       if (participantIds.has(id)) {

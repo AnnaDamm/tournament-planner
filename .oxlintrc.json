@@ -7,7 +7,7 @@
     "eslint/max-lines-per-function": ["error", 200],
     "eslint/curly": "error",
     "eslint/no-nested-ternary": "error",
-    "typescript/no-non-null-assertion": "warn",
+    "typescript/no-non-null-assertion": "error",
     "eslint/complexity": ["warn", 15],
     "eslint/max-depth": ["warn", 3],
     "eslint/max-params": ["warn", 4],

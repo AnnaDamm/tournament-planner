@@ -12,7 +12,8 @@ export function EliminationStandings({ phaseId }: { phaseId: string }) {
   const snapshot = useAppSelector(selectTournamentSnapshot)
   const placements = useMemo(() => {
     const p = buildPhaseContext(snapshot, phaseId)
-    const mode = getPhaseModeFor(snapshot.phases.find((phase) => phase.id === phaseId)!)
+    const phase = snapshot.phases.find((item) => item.id === phaseId)
+    const mode = phase && getPhaseModeFor(phase)
     return p && mode ? mode.getPlacements(p) : []
   }, [snapshot, phaseId])
   const names = new Map(snapshot.players.map((player) => [player.id, player.name]))

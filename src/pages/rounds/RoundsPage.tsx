@@ -23,7 +23,7 @@ import type { RoundRest } from '../../domain/phases/types'
 import { noCapabilities } from '../../domain/phases/types'
 import { getRoundCapabilities } from '../../domain/teams/lineups'
 import { phaseViews } from '../phaseViews/registry'
-import type { Participant, Round } from '../../tournamentTypes'
+import type { Participant, Phase, Round, TournamentSnapshot } from '../../tournamentTypes'
 import type { EvaluationContext } from '../../tournament'
 import { useIdleRunningMatchScroll } from '../../hooks/useIdleRunningMatchScroll'
 import {
@@ -56,6 +56,24 @@ type Props = {
 
 const emptyRunningMatchIds = new Set<string>()
 
+const getRestsByRound = (phases: Phase[], snapshot: TournamentSnapshot) => {
+  const result = new Map<number, RoundRest[]>()
+  phases.forEach((phase) => {
+    const mode = getPhaseMode(phase.mode)
+    if (!mode?.getRoundRests) {
+      return
+    }
+    const p = buildPhaseContext(snapshot, phase.id)
+    if (!p) {
+      return
+    }
+    for (const round of p.rounds) {
+      result.set(round.number, mode.getRoundRests(p, round))
+    }
+  })
+  return result
+}
+
 export const RoundsPage = memo(function RoundsPage({
   rounds,
   players,
@@ -81,18 +99,7 @@ export const RoundsPage = memo(function RoundsPage({
   )
   const snapshot = useAppSelector(selectTournamentSnapshot)
   // Resting participants of modes without a bye (odd groups), derived from the rounds.
-  const restsByRound = useMemo(() => {
-    const result = new Map<number, RoundRest[]>()
-    phases.forEach((phase) => {
-      const mode = getPhaseMode(phase.mode)
-      const p = mode?.getRoundRests && buildPhaseContext(snapshot, phase.id)
-      if (!mode?.getRoundRests || !p) {
-        return
-      }
-      p.rounds.forEach((round) => result.set(round.number, mode.getRoundRests!(p, round)))
-    })
-    return result
-  }, [phases, snapshot])
+  const restsByRound = useMemo(() => getRestsByRound(phases, snapshot), [phases, snapshot])
   const activeCapabilities = capabilitiesByPhase.get(activePhaseId) ?? noCapabilities
   const matchLabels = useMemo(
     () =>

@@ -33,8 +33,19 @@ export const isParticipantInRounds = (rounds: Round[], id: ParticipantId) =>
 export const canDeleteParticipant = (rounds: Round[], id: ParticipantId) =>
   !isParticipantInRounds(rounds, id)
 
-export const hasValidBye = (round: Round) =>
-  Boolean(round.bye && !isUnknownParticipantId(round.bye) && !hasMatchParticipant(round, round.bye))
+/** The bye of a round when it is a known participant who is not also playing a match. */
+export const getValidByeId = (round: Round): ParticipantId | undefined =>
+  round.bye && !isUnknownParticipantId(round.bye) && !hasMatchParticipant(round, round.bye)
+    ? round.bye
+    : undefined
+
+export const hasValidBye = (round: Round) => Boolean(getValidByeId(round))
+
+export const getValidByeIds = (rounds: Round[]): ParticipantId[] =>
+  rounds.flatMap((round) => {
+    const bye = getValidByeId(round)
+    return bye ? [bye] : []
+  })
 
 export const isByeCounted = (round: Round, nextRound?: Round) =>
   Boolean(nextRound?.startedAt && hasValidBye(round))

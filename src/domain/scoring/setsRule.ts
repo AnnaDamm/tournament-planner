@@ -10,6 +10,10 @@ export const setsRules = createGameRules({
   isGameComplete: isCompleteGame,
   winnerOf: (game) => (Number(game.a) > Number(game.b) ? 'a' : 'b'),
   points: (game) => ({ a: Number(game.a), b: Number(game.b) }),
-  byePointsPerGame: (defaults) =>
-    Number.isFinite(defaults.gamePoints) ? Math.max(1, Math.floor(defaults.gamePoints!)) : 0,
+  byePointsPerGame: (defaults) => {
+    const { gamePoints } = defaults
+    return gamePoints !== undefined && Number.isFinite(gamePoints)
+      ? Math.max(1, Math.floor(gamePoints))
+      : 0
+  },
 })

@@ -208,9 +208,9 @@ export const buildDoubleEliminationRounds = ({
 
   // The grand final: the winners bracket champion meets the losers bracket champion.
   const winnersChampion = entries[0]
-  const grandFinalSources: [MatchSource, MatchSource] = [winnersChampion!, champion!]
+  const grandFinalSources: [Entry, Entry] = [winnersChampion, champion]
   const addFinal = (
-    sources: [MatchSource, MatchSource],
+    sources: [Entry, Entry],
     bracket: 'final' | 'grandFinalReset',
     titleKey: 'doubleEliminationGrandFinal' | 'doubleEliminationGrandFinalReset',
   ) => {

@@ -26,10 +26,10 @@ const fromStandings =
   ) =>
   (input: Parameters<TieBreaker['compute']>[0]) =>
     new Map(
-      input.participants.map((player) => [
-        player.id,
-        input.standings.has(player.id) ? pick(input.standings.get(player.id)!) : 0,
-      ]),
+      input.participants.map((player) => {
+        const standing = input.standings.get(player.id)
+        return [player.id, standing ? pick(standing) : 0]
+      }),
     )
 
 export const lastLoss: TieBreaker = {

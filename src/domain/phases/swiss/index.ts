@@ -77,7 +77,8 @@ export const swissMode: PhaseMode<SwissConfig> = {
       p.phase.config.variant === 'accelerated'
         ? getVirtualWins(p.entrants, previousRounds(p, round).length, p.phase.config)
         : undefined
-    return rerollBye(p.entrants, rounds, round.number, p.ctx, { virtualWins }).at(-1)!
+    const rerolled = rerollBye(p.entrants, rounds, round.number, p.ctx, { virtualWins })
+    return rerolled[rerolled.length - 1]
   },
   isComplete: (p) =>
     p.rounds.length > 0 && p.rounds.every((round) => isRoundComplete(p.ctx.rules, round)),

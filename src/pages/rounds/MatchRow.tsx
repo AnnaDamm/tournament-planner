@@ -229,6 +229,8 @@ export const MatchRow = memo(function MatchRow({
     )
   }
 
+  const startTime = match.startedAt || match.predictedStart
+
   return (
     <fieldset
       id={`match-${match.id}`}
@@ -258,10 +260,10 @@ export const MatchRow = memo(function MatchRow({
               )}
             </span>
           )}
-          {(match.startedAt || match.predictedStart) && (
+          {startTime && (
             <time
               className={classNames(sharedStyles, styles, 'match-start')}
-              dateTime={match.startedAt ?? match.predictedStart}
+              dateTime={startTime}
               title={t(match.startedAt ? 'startedAt' : 'expectedStart')}
             >
               {match.startedAt ? (
@@ -269,7 +271,7 @@ export const MatchRow = memo(function MatchRow({
               ) : (
                 <CalendarClock size={12} aria-hidden="true" />
               )}{' '}
-              {formatStartTime(match.startedAt ?? match.predictedStart!)}
+              {formatStartTime(startTime)}
             </time>
           )}
         </span>
