@@ -141,9 +141,33 @@ describe('server app', () => {
   })
 
   it('does not echo an unsafe Host header into the viewer URL', async () => {
-    const response = await send({ headers: { host: 'localhost:8080@evil.example' } })
+    const response = await send({ headers: { host: 'localhost:8080@evil.example' } }, viewerPort)
     expect(response.status).toBe(200)
     expect(response.body).not.toContain('evil.example')
+  })
+
+  it('refuses a foreign Host on every master route (DNS rebinding)', async () => {
+    for (const path of ['/', '/api/events', '/index.html', '/api/snapshot']) {
+      for (const method of ['GET', 'POST']) {
+        const response = await send({ method, path, headers: { host: 'evil.example:8080' } })
+        expect(response.status).toBe(421)
+        expect(response.body).not.toContain('secret')
+      }
+    }
+  })
+
+  it('accepts loopback Host names with any port on the master listener', async () => {
+    for (const host of ['localhost', 'localhost:8080', '127.0.0.1:9999', '[::1]:8080']) {
+      const response = await send({ headers: { host } })
+      expect(response.status).toBe(200)
+      expect(response.body).toContain('"role":"master"')
+    }
+  })
+
+  it('does not restrict the Host header on the viewer listener', async () => {
+    const response = await send({ headers: { host: 'evil.example' } }, viewerPort)
+    expect(response.status).toBe(200)
+    expect(response.body).toContain('"role":"viewer"')
   })
 
   it('escapes the injected config so it cannot close the script tag', async () => {

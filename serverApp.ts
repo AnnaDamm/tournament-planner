@@ -65,6 +65,13 @@ const isSnapshot = (value: unknown): value is Snapshot =>
 
 // Only the path is needed, so a fixed base keeps a malformed Host header from affecting parsing.
 // Returns null for a malformed request target or Host header.
+// Defence against DNS rebinding: the master listener hands out the relay token, so it only
+// answers requests addressed to the loopback names. This validates the Host header; it never
+// decides the role.
+const masterHostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
+const isAllowedMasterHost = (host: string | undefined) =>
+  host !== undefined && masterHostPattern.test(host)
+
 const parsePathname = (request: IncomingMessage) => {
   try {
     const host = request.headers.host
@@ -137,6 +144,11 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     const pathname = parsePathname(request)
     if (pathname === null) {
       writeJson(response, 400, { error: 'Bad request' })
+      return
+    }
+
+    if (role === 'master' && !isAllowedMasterHost(request.headers.host)) {
+      writeJson(response, 421, { error: 'Misdirected request' })
       return
     }
 

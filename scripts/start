@@ -165,6 +165,7 @@ is_ipv4() {
   esac
   [ "$(printf '%s' "$1" | awk -F. '{print NF}')" = 4 ] || return 1
   for octet in ${1//./ }; do
+    case "$octet" in 0?*) return 1 ;; esac
     [ "$octet" -le 255 ] || return 1
   done
 }

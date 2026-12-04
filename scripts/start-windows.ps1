@@ -68,7 +68,7 @@ if ($PrintUrl) {
 }
 
 # The viewer listener is published on the LAN address only; loopback is the organiser's.
-$ipv4Pattern = '^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$'
+$ipv4Pattern = '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$'
 $lanAddress = $env:TOURNY_LAN_ADDRESS
 if ($lanAddress) {
   if ($lanAddress -notmatch $ipv4Pattern) {
