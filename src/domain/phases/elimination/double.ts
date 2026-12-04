@@ -1,5 +1,3 @@
-import { clampFormat, withoutDraws } from '../../format'
-import { getSport } from '../../sports/registry'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
 import { hasEnteredScore } from '../../scoring/games'
 import type { ScoringRules } from '../../scoring/types'
@@ -13,6 +11,7 @@ import type {
 } from '../../types'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision, getResolveConflicts, resolveBracketRounds } from './advance'
+import { getBracketFormatFor, getBracketSeededIds } from './shared'
 import { parseEliminationConfig, type EliminationConfig } from './config'
 import { getStandardSeedOrder, nextPowerOfTwo, seedEntrants } from './seeding'
 
@@ -330,30 +329,6 @@ const resolveDouble = (rules: ScoringRules, rounds: Round[]) => {
 
 type DoubleElimination = PhaseContext<DoubleEliminationConfig>
 
-const getFormatFor = (p: DoubleElimination) => {
-  // Missing fields (for example the start score of darts) come from the sport's defaults.
-  const base = clampFormat(
-    p.phase.format ?? p.ctx.scoring.format,
-    getSport(p.ctx.scoring.sport).defaults.format,
-  )
-  return (roundFromEnd: number) =>
-    withoutDraws(
-      clampFormat({ ...base, ...p.phase.config.formatByRoundFromEnd[roundFromEnd] }, base),
-    )
-}
-
-/** The seeds of the participants of a started bracket, in seed order. */
-const getSeededIds = (rounds: Round[]): ParticipantId[] => {
-  const seeds = new Map<number, ParticipantId>()
-  rounds.forEach((round) =>
-    round.matches.forEach((match) => {
-      if (match.sourceA?.kind === 'seed') seeds.set(match.sourceA.seed, match.a)
-      if (match.sourceB?.kind === 'seed') seeds.set(match.sourceB.seed, match.b)
-    }),
-  )
-  return [...seeds.entries()].sort(([first], [second]) => first - second).map(([, id]) => id)
-}
-
 /** The participants that skip the first winners round (they enter in the second one). */
 export const getDoubleByeParticipantIds = (rounds: Round[]): ParticipantId[] =>
   rounds
@@ -367,7 +342,7 @@ export const getDoubleByeParticipantIds = (rounds: Round[]): ParticipantId[] =>
     )
 
 const getPlacements = (p: DoubleElimination): Placement[] => {
-  const seeded = getSeededIds(p.rounds)
+  const seeded = getBracketSeededIds(p.rounds)
   const places = new Map<ParticipantId, { place: number; placeTo?: number }>()
   // Who loses in the losers bracket is out: the later the round, the better the place.
   const losersRounds = p.rounds.filter((round) =>
@@ -428,7 +403,7 @@ export const doubleEliminationMode: PhaseMode<DoubleEliminationConfig> = {
       phaseId: p.phase.id,
       firstRoundNumber,
       grandFinalReset: p.phase.config.grandFinalReset,
-      formatFor: getFormatFor(p),
+      formatFor: getBracketFormatFor(p),
     }),
   planRound: (_p, round) => ({ bye: null, matches: round.matches }),
   resolveRounds: (p) => resolveDouble(p.ctx.rules, p.rounds).rounds,

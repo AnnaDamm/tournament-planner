@@ -204,7 +204,6 @@ export const createRoundPlan = (
   )
   const ranking = rankForPairing(players, previousRounds, isFirstRound, ctx, virtualWins)
   const participantOrder = ranking.map((player) => player.id)
-  const standingsById = new Map(ranking.map((standing) => [standing.id, standing]))
   const createMatches = (pairs: Array<[string, string]>) =>
     sortMatchesByParticipantOrder(
       pairs.map(([a, b], index) => ({
@@ -245,7 +244,7 @@ export const createRoundPlan = (
     }
   }
 
-  if (isFirstRound && virtualWins) {
+  if (virtualWins) {
     // Accelerated: the virtual groups (top half / rest) are paired among themselves.
     const top = knownPlayers.filter((player) => virtualOf(player.id) > 0).map((player) => player.id)
     const rest = knownPlayers
@@ -259,88 +258,16 @@ export const createRoundPlan = (
     }
   }
 
-  if (isFirstRound) {
-    const halfSize = knownPlayers.length / 2
-    return {
-      standings,
-      bye,
-      matches: createMatches(
-        Array.from({ length: halfSize }, (_, index) => [
-          knownPlayers[index].id,
-          knownPlayers[index + halfSize].id,
-        ]),
-      ),
-    }
-  }
-
-  // NOTE: currently unreachable (both branches above return); kept draw-aware for later use.
-  const groups = new Map<
-    string,
-    { wins: number; draws: number; losses: number; players: string[] }
-  >()
-
-  knownPlayers.forEach((player) => {
-    const standing = standingsById.get(player.id)
-    const wins = (standing?.wins ?? 0) + virtualOf(player.id)
-    const draws = standing?.draws ?? 0
-    const losses = standing?.losses ?? 0
-    const key = `${wins}:${draws}:${losses}`
-    const group = groups.get(key) ?? { wins, draws, losses, players: [] }
-    group.players.push(player.id)
-    groups.set(key, group)
-  })
-
-  const pairs: Array<[string, string]> = []
-  const leftovers: string[] = []
-  const sortedGroups = [...groups.values()].sort(
-    (first, second) =>
-      second.wins - first.wins || second.draws - first.draws || second.losses - first.losses,
-  )
-
-  sortedGroups.forEach((group, groupIndex) => {
-    if (group.players.length % 2 === 1) {
-      const lowerGroups = sortedGroups
-        .slice(groupIndex + 1)
-        .filter((candidate) => candidate.wins < group.wins && candidate.players.length > 0)
-      const nextWins = Math.max(...lowerGroups.map((candidate) => candidate.wins), -1)
-      const candidates = lowerGroups
-        .filter((candidate) => candidate.wins === nextWins)
-        .flatMap((candidate) => candidate.players)
-      const compatible = candidates.filter((candidateId) =>
-        group.players.every((groupId) => !hasPlayed(groupId, candidateId, previousRounds)),
-      )
-      const promotedId = randomItem(compatible.length > 0 ? compatible : candidates)
-      if (promotedId) {
-        const sourceGroup = sortedGroups.find((candidate) =>
-          candidate.players.includes(promotedId),
-        )!
-        sourceGroup.players.splice(sourceGroup.players.indexOf(promotedId), 1)
-        group.players.push(promotedId)
-      }
-    }
-
-    const leftover = group.players.length % 2 === 1 ? group.players.at(-1) : undefined
-    const pairablePlayers = leftover ? group.players.slice(0, -1) : group.players
-    pairs.push(...pairGroup(pairablePlayers, previousRounds))
-    if (leftover) leftovers.push(leftover)
-    group.players = []
-  })
-
-  const unknownIds = Array.from(
-    { length: activePlayers.length - knownPlayers.length },
-    (_, index) => unknownParticipantId(roundNumber, index),
-  )
-  const unpaired = [...leftovers, ...unknownIds]
-  if (unpaired.length % 2 === 1) {
-    const pendingByeIndex = unpaired.findIndex(isUnknownParticipantId)
-    unpaired.splice(pendingByeIndex >= 0 ? pendingByeIndex : unpaired.length - 1, 1)
-  }
-  if (unpaired.length >= 2) pairs.push(...pairGroup(unpaired, previousRounds))
-
+  const halfSize = knownPlayers.length / 2
   return {
     standings,
     bye,
-    matches: createMatches(pairs),
+    matches: createMatches(
+      Array.from({ length: halfSize }, (_, index) => [
+        knownPlayers[index].id,
+        knownPlayers[index + halfSize].id,
+      ]),
+    ),
   }
 }
 

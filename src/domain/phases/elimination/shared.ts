@@ -2,10 +2,12 @@ import { clampFormat, withoutDraws } from '../../format'
 import { getSport } from '../../sports/registry'
 import type { ParticipantId, Round } from '../../types'
 import type { PhaseContext } from '../types'
-import type { EliminationConfig } from './config'
+import type { MatchFormat } from '../../types'
 
 /** The format of a round counted from the end: the phase format with the configured override. */
-export const getBracketFormatFor = (p: PhaseContext<EliminationConfig>) => {
+export const getBracketFormatFor = (
+  p: PhaseContext<{ formatByRoundFromEnd: Partial<MatchFormat>[] }>,
+) => {
   // Missing fields (for example the start score of darts) come from the sport's defaults.
   const base = clampFormat(
     p.phase.format ?? p.ctx.scoring.format,
