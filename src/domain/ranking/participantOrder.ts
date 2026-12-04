@@ -21,6 +21,26 @@ export const createParticipantOrderCache = (): ParticipantOrderCache => new Map(
 const sameItems = <T>(a: T[], b: T[]) =>
   a === b || (a.length === b.length && a.every((item, index) => item === b[index]))
 
+/** The index of the first order that cannot be taken from the cache entry. */
+const getFirstStaleOrderIndex = (cached: CacheEntry, rounds: Round[]) => {
+  const reusableCount = Math.min(cached.orders.length, rounds.length)
+  for (let roundIndex = 1; roundIndex < reusableCount; roundIndex += 1) {
+    if (cached.rounds[roundIndex - 1] !== rounds[roundIndex - 1]) {
+      return roundIndex
+    }
+  }
+  return reusableCount
+}
+
+/** The ranked participant ids before one round, computed from the rounds that precede it. */
+const computeOrder = ({ entrants, rounds, ctx }: OrderScope, roundIndex: number) => {
+  const ranking = getRankingParticipants(entrants, rounds.slice(0, roundIndex), ctx)
+  if (roundIndex > 0) {
+    ranking.sort(compareRankingParticipants)
+  }
+  return ranking.map((player) => player.id)
+}
+
 /**
  * The ranked participant ids before every round (the order the round is planned from).
  * Orders of leading rounds that did not change since the previous call (same round objects,
@@ -42,27 +62,13 @@ export const getParticipantOrdersByRound = (
     previous.countedByeRound === ctx.countedByeRound
   const reusable = rulesUnchanged ? previous : undefined
 
-  const orders: string[][] = []
-  let reuse = Boolean(reusable)
-  rounds.forEach((_, roundIndex) => {
-    // Order i depends on rounds 0..i-1, so it stays valid while those are unchanged.
-    const previousRoundChanged =
-      roundIndex > 0 && reusable?.rounds[roundIndex - 1] !== rounds[roundIndex - 1]
-    if (previousRoundChanged) {
-      reuse = false
-    }
-    const cachedOrder = reuse ? reusable?.orders[roundIndex] : undefined
-    if (cachedOrder) {
-      orders.push(cachedOrder)
-      return
-    }
-    reuse = false
-    const ranking = getRankingParticipants(entrants, rounds.slice(0, roundIndex), ctx)
-    if (roundIndex > 0) {
-      ranking.sort(compareRankingParticipants)
-    }
-    orders.push(ranking.map((player) => player.id))
-  })
+  // Order i depends on rounds 0..i-1, so orders up to the first changed round stay valid.
+  const firstStale = reusable ? getFirstStaleOrderIndex(reusable, rounds) : 0
+  const keptOrders = reusable ? reusable.orders.slice(0, firstStale) : []
+  const orders = [...keptOrders]
+  for (let roundIndex = firstStale; roundIndex < rounds.length; roundIndex += 1) {
+    orders.push(computeOrder(scope, roundIndex))
+  }
 
   cache.set(key, {
     entrants,

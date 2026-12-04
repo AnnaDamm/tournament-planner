@@ -1,19 +1,28 @@
-/** Trailing debouncer whose pending call can be flushed (run now) or cancelled. */
+/**
+ * Trailing debouncer whose pending call can be flushed (run now) or cancelled. With maxWaitMs a
+ * burst of calls cannot postpone the run for longer than that after the first pending call.
+ */
 export const createTrailingDebouncer = <Args extends unknown[]>(
   run: (...args: Args) => void,
   delayMs: number,
+  maxWaitMs = Infinity,
 ) => {
   let timer: ReturnType<typeof setTimeout> | undefined
+  let maxTimer: ReturnType<typeof setTimeout> | undefined
   let pending: Args | null = null
 
-  const clearTimer = () => {
+  const clearTimers = () => {
     if (timer !== undefined) {
       clearTimeout(timer)
     }
+    if (maxTimer !== undefined) {
+      clearTimeout(maxTimer)
+    }
     timer = undefined
+    maxTimer = undefined
   }
   const flush = () => {
-    clearTimer()
+    clearTimers()
     if (!pending) {
       return
     }
@@ -22,12 +31,18 @@ export const createTrailingDebouncer = <Args extends unknown[]>(
     run(...args)
   }
   const schedule = (...args: Args) => {
+    const isFirstPending = pending === null
     pending = args
-    clearTimer()
+    if (timer !== undefined) {
+      clearTimeout(timer)
+    }
     timer = setTimeout(flush, delayMs)
+    if (isFirstPending && Number.isFinite(maxWaitMs)) {
+      maxTimer = setTimeout(flush, maxWaitMs)
+    }
   }
   const cancel = () => {
-    clearTimer()
+    clearTimers()
     pending = null
   }
   return { schedule, flush, cancel, hasPending: () => pending !== null }

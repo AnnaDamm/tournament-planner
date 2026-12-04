@@ -9,6 +9,7 @@ import {
   listTournaments,
   loadTournamentState,
   persistDelayMs,
+  persistMaxWaitMs,
   persistTournamentStateSoon,
 } from './storage'
 
@@ -83,9 +84,20 @@ describe('debounced persistence', () => {
     expect(listeners.size).toBe(0)
   })
 
+  it('writes a long typing burst after the max wait', () => {
+    const { storedName, state, write } = setup()
+    for (let elapsed = 0; elapsed < persistMaxWaitMs; elapsed += 100) {
+      write(`Typing ${elapsed}`)
+      vi.advanceTimersByTime(100)
+    }
+    expect(storedName()).toBe('Typing 900')
+    expect(storedName()).not.toBe(state.snapshot.tournamentName)
+  })
+
   it('flushes before storage is read by the library', () => {
     const { state, write } = setup()
     write('Library')
+    flushPendingPersist()
     expect(listTournaments().items[0].name).toBe('Library')
     write('Export')
     expect(getStoredSnapshot(state.snapshot.id)?.tournamentName).toBe('Export')

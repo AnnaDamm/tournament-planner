@@ -342,11 +342,17 @@ export const persistTournamentState = (
 
 /** Typing scores changes the state on every keystroke; the full write waits for a pause. */
 export const persistDelayMs = 400
+/** A long typing burst is still written at least this often, so other tabs cannot supersede it. */
+export const persistMaxWaitMs = 1000
 
 const pendingPersist = createTrailingDebouncer(
-  (snapshot: TournamentSnapshot, revision: StateRevision) =>
-    void persistTournamentState(snapshot, revision),
+  (snapshot: TournamentSnapshot, revision: StateRevision) => {
+    persistTournamentState(snapshot, revision)
+    // The library list (open tournaments page) shows the stored name, so it re-reads it.
+    notifyLibraryChanged()
+  },
   persistDelayMs,
+  persistMaxWaitMs,
 )
 
 /** Stores the snapshot after a short pause; a newer call replaces the waiting one. */
@@ -398,7 +404,6 @@ const readStoredHeader = (id: string) => {
 
 /** Lists the library. Entries whose name differs from the stored snapshot are repaired (self-healing). */
 export const listTournaments = (): TournamentIndex => {
-  flushPendingPersist()
   const index = readIndex()
   if (!index) return { storageVersion: 2, activeId: '', items: [] }
   let repaired = false

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createTrailingDebouncer } from '../debounce'
 import type { LocalSession } from '../liveSharing'
 import { parseTournamentSnapshot } from '../tournamentSnapshot'
 import type { TournamentSnapshot } from '../tournamentTypes'
@@ -12,13 +13,20 @@ type Props = {
 const snapshotRefreshInterval = 5_000
 /** Typing scores changes the snapshot on every keystroke; it is published after a short pause. */
 export const publishDelayMs = 400
+/** A long typing burst is still published at least this often. */
+export const publishMaxWaitMs = 1000
+/** Browsers refuse keepalive requests with bodies above 64 KB. */
+const keepaliveLimitBytes = 60_000
 
 export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) {
   const onSnapshotRef = useRef(onSnapshot)
   const snapshotRef = useRef(snapshot)
+  // The last snapshot a request was started for (avoids a second publication of the same one).
+  const sentRef = useRef<TournamentSnapshot | null>(null)
+  // The last snapshot the server confirmed; a failed final send can therefore be retried.
   const publishedRef = useRef<TournamentSnapshot | null>(null)
   const publicationId = useRef(0)
-  const publishNowRef = useRef<(() => void) | null>(null)
+  const scheduleRef = useRef<(() => void) | null>(null)
   const [isLive, setIsLive] = useState(false)
   const masterSession = session?.role === 'master' ? session : null
 
@@ -34,23 +42,27 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
 
     const controller = new AbortController()
     let closed = false
-    const publishSnapshot = (keepalive = false) => {
+    const publishSnapshot = (leavingPage = false) => {
       const currentPublicationId = ++publicationId.current
-      publishedRef.current = snapshotRef.current
+      const publishedSnapshot = snapshotRef.current
+      const body = JSON.stringify(publishedSnapshot)
+      // A final publication has to outlive the page, which only works for small bodies.
+      const keepalive = leavingPage && new TextEncoder().encode(body).length < keepaliveLimitBytes
+      sentRef.current = publishedSnapshot
       void fetch('/api/snapshot', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           ...(masterSession.relayToken ? { 'x-tourny-master': masterSession.relayToken } : {}),
         },
-        body: JSON.stringify(snapshotRef.current),
-        // A final publication must outlive the page, so it is not tied to the controller.
+        body,
         ...(keepalive ? { keepalive: true } : { signal: controller.signal }),
       })
         .then((response) => {
           if (!response.ok) {
             throw new Error('Snapshot publication failed')
           }
+          publishedRef.current = publishedSnapshot
           if (!closed && currentPublicationId === publicationId.current) {
             setIsLive(true)
           }
@@ -61,41 +73,47 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
           }
         })
     }
-    const publishPending = () => {
+    const debouncer = createTrailingDebouncer(
+      () => publishSnapshot(),
+      publishDelayMs,
+      publishMaxWaitMs,
+    )
+    // Only leaving the page sends a final publication; switching tournaments must not let an
+    // old snapshot overtake the one of the new tournament.
+    const publishOnPageExit = () => {
       if (publishedRef.current !== snapshotRef.current) {
+        debouncer.cancel()
         publishSnapshot(true)
       }
     }
     const publishWhenHidden = () => {
       if (document.visibilityState === 'hidden') {
-        publishPending()
+        publishOnPageExit()
       }
     }
 
     publishSnapshot()
     const refresh = window.setInterval(() => publishSnapshot(), snapshotRefreshInterval)
-    // The debounce timer of snapshot changes publishes through this handle.
-    publishNowRef.current = () => publishSnapshot()
-    window.addEventListener('pagehide', publishPending)
+    scheduleRef.current = () => debouncer.schedule()
+    window.addEventListener('pagehide', publishOnPageExit)
     document.addEventListener('visibilitychange', publishWhenHidden)
 
     return () => {
-      publishNowRef.current = null
+      scheduleRef.current = null
+      debouncer.cancel()
       window.clearInterval(refresh)
-      window.removeEventListener('pagehide', publishPending)
+      window.removeEventListener('pagehide', publishOnPageExit)
       document.removeEventListener('visibilitychange', publishWhenHidden)
-      publishPending()
       closed = true
       controller.abort()
     }
   }, [masterSession])
 
   useEffect(() => {
-    if (!masterSession || publishedRef.current === snapshot) {
+    if (!masterSession || sentRef.current === snapshot) {
       return
     }
-    const timer = window.setTimeout(() => publishNowRef.current?.(), publishDelayMs)
-    return () => window.clearTimeout(timer)
+    scheduleRef.current?.()
   }, [masterSession, snapshot])
 
   useEffect(() => {

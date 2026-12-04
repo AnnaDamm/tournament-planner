@@ -18,6 +18,26 @@ describe('createTrailingDebouncer', () => {
     expect(run).toHaveBeenCalledWith(2)
   })
 
+  it('runs after the max wait even while calls keep arriving', () => {
+    const run = vi.fn()
+    const debounced = createTrailingDebouncer(run, 400, 1000)
+    for (let elapsed = 0; elapsed < 900; elapsed += 100) {
+      debounced.schedule(elapsed)
+      vi.advanceTimersByTime(100)
+    }
+    expect(run).not.toHaveBeenCalled()
+    debounced.schedule('last')
+    vi.advanceTimersByTime(100)
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).toHaveBeenCalledWith('last')
+    // The next burst starts a new max wait.
+    debounced.schedule('next')
+    vi.advanceTimersByTime(399)
+    expect(run).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1)
+    expect(run).toHaveBeenCalledTimes(2)
+  })
+
   it('flushes immediately and only once', () => {
     const run = vi.fn()
     const debounced = createTrailingDebouncer(run, 400)
