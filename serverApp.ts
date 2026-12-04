@@ -63,8 +63,6 @@ const readBody = (request: IncomingMessage) =>
 const isSnapshot = (value: unknown): value is Snapshot =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
-// Only the path is needed, so a fixed base keeps a malformed Host header from affecting parsing.
-// Returns null for a malformed request target or Host header.
 // Defence against DNS rebinding: the master listener hands out the relay token, so it only
 // answers requests addressed to the loopback names. This validates the Host header; it never
 // decides the role.
@@ -72,6 +70,8 @@ const masterHostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 const isAllowedMasterHost = (host: string | undefined) =>
   host !== undefined && masterHostPattern.test(host)
 
+// Only the path is needed, so a fixed base keeps a malformed Host header from affecting parsing.
+// Returns null for a malformed request target or Host header.
 const parsePathname = (request: IncomingMessage) => {
   try {
     const host = request.headers.host
