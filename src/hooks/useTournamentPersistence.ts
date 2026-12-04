@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react'
 import {
+  cancelPendingPersist,
   createNextRevision,
+  flushPendingPersist,
+  flushPendingPersistOnPageExit,
   isNewerRevision,
   persistTournamentState,
+  persistTournamentStateSoon,
   subscribeToTournamentState,
   type StateRevision,
 } from '../storage'
@@ -29,20 +33,27 @@ export function useTournamentPersistence({ store, initialRevision, writable }: P
 
       const revision = createNextRevision(revisionRef.current)
       revisionRef.current = revision
-      persistTournamentState(nextSnapshot, revision)
+      // Debounced: only the latest snapshot of a burst of keystrokes is written.
+      persistTournamentStateSoon(nextSnapshot, revision)
     })
     const unsubscribeExternal = subscribeToTournamentState(previousSnapshot.id, (incoming) => {
       if (!isNewerRevision(incoming.revision, revisionRef.current)) return
       revisionRef.current = incoming.revision
+      // The newer revision of the other tab replaces our waiting write.
+      cancelPendingPersist()
       applyingRemoteRef.current = true
       store.dispatch(snapshotHydrated(incoming.snapshot))
       applyingRemoteRef.current = false
       if (writable) persistTournamentState(incoming.snapshot, incoming.revision, false)
     })
+    // Never lose a waiting write when the page is hidden or closed.
+    const removePageExitFlush = flushPendingPersistOnPageExit()
 
     return () => {
       unsubscribeStore()
       unsubscribeExternal()
+      removePageExitFlush()
+      flushPendingPersist()
     }
   }, [initialRevision, store, writable])
 }

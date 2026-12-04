@@ -65,9 +65,20 @@ const sanitizeFormat = <T extends Partial<MatchFormat>>(
   return { ...rest, noDraws: true } as T
 }
 
+/** The conflicts of a state are computed once per state object (states are immutable). */
+const conflictCache = new WeakMap<State, Set<string>>()
+const getConflictsOf = (state: State) => {
+  let conflicts = conflictCache.get(state)
+  if (!conflicts) {
+    conflicts = getResolutionConflicts(state)
+    conflictCache.set(state, conflicts)
+  }
+  return conflicts
+}
+
 /** True when the new rounds introduce a score conflict that did not exist before. */
 const introducesConflict = (state: State, rounds: Round[]) => {
-  const before = getResolutionConflicts(state)
+  const before = getConflictsOf(state)
   return [...getResolutionConflicts({ ...state, rounds })].some((id) => !before.has(id))
 }
 
@@ -172,11 +183,15 @@ export const isRoundUpdateBlocked = (state: State, index: number, matches: Match
     state.rounds.map((item, roundIndex) => (roundIndex === index ? { ...item, matches } : item)),
   )
 
+/**
+ * Stores new matches of one round. Callers that already checked isRoundUpdateBlocked on the
+ * current state pass checked = true so the conflicts are not computed a second time.
+ */
 export const updateRoundMatches =
-  (index: number, matches: Match[]): TournamentCommand =>
+  (index: number, matches: Match[], checked = false): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    if (isRoundUpdateBlocked(state, index, matches)) return
+    if (!checked && isRoundUpdateBlocked(state, index, matches)) return
     const previousMatches = state.rounds[index]?.matches ?? []
     const ctx = createEvaluationContext(state)
     const round = state.rounds[index]
@@ -201,14 +216,14 @@ export const updateRoundMatches =
   }
 
 export const updateRoundMatch =
-  (index: number, match: Match): TournamentCommand =>
+  (index: number, match: Match, checked = false): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
     const currentMatches = state.rounds[index]?.matches ?? []
     const matches = currentMatches.map((currentMatch) =>
       currentMatch.id === match.id ? match : currentMatch,
     )
-    dispatch(updateRoundMatches(index, matches))
+    dispatch(updateRoundMatches(index, matches, checked))
   }
 
 export const setRoundFormat =
