@@ -16,9 +16,6 @@ const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
   return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? candidateIds.at(-1)!
 }
 
-const isWithdrawn = (players: Participant[], id: string) =>
-  players.some((player) => player.id === id && player.withdrawn)
-
 const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
   rounds.some((round) =>
     round.matches.some((match) => {
@@ -44,7 +41,7 @@ const rankForPairing = (
 ) => {
   // Results against participants who withdrew later still count, as in the displayed table.
   const ranking = getRankingParticipants(players, previousRounds, ctx).filter(
-    (item) => !isWithdrawn(players, item.id),
+    (item) => !item.withdrawn,
   )
   if (!isFirstRound) {
     ranking.sort(compareRankingParticipants)

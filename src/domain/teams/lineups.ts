@@ -148,7 +148,10 @@ export const planTeamRound = (
   random: Random = Math.random,
 ): RoundPlan => {
   const active = entrants.filter((player) => !player.withdrawn)
-  const standings = calculateStandings(active, previousRounds, ctx)
+  // Results against participants who withdrew later still count in the table.
+  const standings = calculateStandings(entrants, previousRounds, ctx).filter(
+    (item) => !item.withdrawn,
+  )
   const rested = countRests(previousRounds)
   const teamSize = getRedrawTeamSize(active.length, size)
   const playingCount = getRedrawTeamCount(active.length, size) * teamSize

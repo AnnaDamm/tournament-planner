@@ -8,6 +8,8 @@ import { withSeed } from '../../../test/seededRandom'
 import { parseSwissConfig } from './config'
 import { getVirtualWins } from './accelerated'
 import { fillDanishUnknown } from './danish'
+import { fillUnknownRound, rerollBye } from './pairing'
+import { rankParticipants } from '../../ranking/rank'
 import { getSwissPlanner } from './variants'
 import { getPhaseCapabilities } from '../registry'
 import { rerollByeInSnapshot } from '../phaseState'
@@ -326,10 +328,90 @@ describe('withdrawal after played rounds', () => {
     expect(ids(fillDanishUnknown(draft, players, rounds, ctx))).toEqual(expected)
   })
 
-  it('still avoids rematches against withdrawn participants (standard)', () => {
-    const plan = getSwissPlanner({ variant: 'standard' })
-    const result = withSeed(1, () => plan(players, rounds, next, undefined, ctx))
-    const played = new Set(rounds[0].matches.map((m) => [m.a, m.b].sort().join('-')))
-    ids(result).forEach((pair) => expect(played.has(pair)).toBe(false))
+  it('standard fill: places the opponent by the record including withdrawn results', () => {
+    const draft: Round = {
+      number: 2,
+      phaseId: 'phase-1',
+      format: { winningGames: 1 },
+      bye: null,
+      matches: [{ id: 'a', a: 'p2', b: '__unknown__:2:0', scoreA: '', scoreB: '' }],
+    }
+    const filled = fillUnknownRound(draft, players, rounds, ctx)
+    expect(['p5', 'p7']).toContain(filled.matches[0].b)
+  })
+})
+
+describe('withdrawal with tie-breakers and byes', () => {
+  it('Danish: Buchholz against withdrawn opponents decides the order', () => {
+    // p5 and p6 withdraw; p1 beat p5 (who won round 2), p2 beat p6 (who lost round 2).
+    const six = makePlayers(6).map((item) =>
+      item.id === 'p5' || item.id === 'p6' ? { ...item, withdrawn: true } : item,
+    )
+    const played = [
+      finishedRound(1, [
+        ['p1', 'p5'],
+        ['p2', 'p6'],
+        ['p3', 'p4'],
+      ]),
+      finishedRound(2, [
+        ['p5', 'p3'],
+        ['p4', 'p6'],
+        ['p2', 'p1'],
+      ]),
+    ]
+    const displayed = rankParticipants(six, played, ctx)
+      .filter((item) => !item.withdrawn)
+      .map((item) => item.id)
+    const plan = getSwissPlanner({ variant: 'danish' })
+    const result = withSeed(1, () =>
+      plan(six, played, { roundNumber: 3, isFirstRound: false }, undefined, ctx),
+    )
+    expect(ids(result)).toEqual(
+      [
+        [displayed[0], displayed[1]],
+        [displayed[2], displayed[3]],
+      ]
+        .map((pair) => pair.sort().join('-'))
+        .sort(),
+    )
+  })
+
+  describe('odd number of active players', () => {
+    // p6 and p8 withdraw after round 1; p9 had the bye. Among the winless, p7 (beaten by the
+    // withdrawn p6) ranks lowest only when that result counts.
+    const nine = makePlayers(9).map((item) =>
+      item.id === 'p6' || item.id === 'p8' ? { ...item, withdrawn: true } : item,
+    )
+    const round1: Round = {
+      ...finishedRound(1, [
+        ['p3', 'p2'],
+        ['p5', 'p4'],
+        ['p6', 'p7'],
+        ['p1', 'p8'],
+      ]),
+      bye: 'p9',
+    }
+    const draftRound = (bye: string): Round => ({
+      number: 2,
+      phaseId: 'phase-1',
+      format: { winningGames: 1 },
+      bye,
+      matches: [],
+    })
+
+    it('gives the bye to the lowest ranked participant', () => {
+      const plan = getSwissPlanner({ variant: 'standard' })
+      for (let seed = 1; seed <= 5; seed++) {
+        const result = withSeed(seed, () =>
+          plan(nine, [round1], { roundNumber: 2, isFirstRound: false }, undefined, ctx),
+        )
+        expect(result.bye).toBe('p7')
+      }
+    })
+
+    it('rerollBye picks the next lowest ranked candidate', () => {
+      const result = rerollBye(nine, [round1, draftRound('p4')], 2, ctx)
+      expect(result[1].bye).toBe('p7')
+    })
   })
 })

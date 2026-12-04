@@ -959,6 +959,7 @@ const de: DocPage[] = [
             items: [
               'Nur der Computer, auf dem der Host im lokalen Netzwerk läuft, kann das Turnier steuern; andere Geräte im Netzwerk können sich nicht mehr als Turnierleitung ausgeben.',
               'Der Host im lokalen Netzwerk beendet sich nicht mehr, wenn er eine fehlerhafte Anfrage erhält.',
+              'Die Swiss-Paarung berücksichtigt Ergebnisse gegen später zurückgezogene Teilnehmende, passend zur Tabelle.',
             ],
           },
         ],
