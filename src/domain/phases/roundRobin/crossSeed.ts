@@ -17,6 +17,28 @@ const countConflicts = (seeds: Seeded[]) => {
   return conflicts
 }
 
+const swap = (seeds: Seeded[], first: number, second: number) => {
+  ;[seeds[first], seeds[second]] = [seeds[second], seeds[first]]
+}
+
+/** Swaps the seed at `first` with later seeds of its tier as long as that lowers the conflicts. */
+const swapWhileImproving = (seeds: Seeded[], first: number, startConflicts: number) => {
+  let best = startConflicts
+  for (let second = first + 1; second < seeds.length; second += 1) {
+    if (seeds[first].tier !== seeds[second].tier) {
+      continue
+    }
+    swap(seeds, first, second)
+    const conflicts = countConflicts(seeds)
+    if (conflicts < best) {
+      best = conflicts
+    } else {
+      swap(seeds, first, second)
+    }
+  }
+  return best
+}
+
 /**
  * Keeps the seed order but swaps participants of the same rank tier (all group winners, all
  * runners-up ...) while that avoids first-round matches between members of one group.
@@ -28,19 +50,9 @@ export const avoidSameGroupPairings = (seeds: Seeded[]): Seeded[] => {
   while (improved) {
     improved = false
     for (let first = 0; first < result.length && best > 0; first += 1) {
-      for (let second = first + 1; second < result.length; second += 1) {
-        if (result[first].tier !== result[second].tier) {
-          continue
-        }
-        ;[result[first], result[second]] = [result[second], result[first]]
-        const conflicts = countConflicts(result)
-        if (conflicts < best) {
-          best = conflicts
-          improved = true
-        } else {
-          ;[result[first], result[second]] = [result[second], result[first]]
-        }
-      }
+      const next = swapWhileImproving(result, first, best)
+      improved = improved || next < best
+      best = next
     }
   }
   return result

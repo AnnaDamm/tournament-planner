@@ -10,15 +10,20 @@
     "typescript/no-non-null-assertion": "error",
     "eslint/complexity": ["warn", 15],
     "eslint/max-depth": ["warn", 3],
-    "eslint/max-params": ["warn", 4],
+    "eslint/max-params": ["warn", 5],
     "eslint/max-nested-callbacks": ["warn", 3],
-    "eslint/max-lines": ["warn", 300]
+    "eslint/max-lines": ["warn", { "max": 300, "skipBlankLines": true, "skipComments": true }]
   },
   "overrides": [
+    {
+      "files": ["src/pages/documentation/content.ts", "src/i18n/messages/**"],
+      "rules": { "eslint/max-lines": "off" }
+    },
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
       "rules": {
         "eslint/max-lines": "off",
+        "eslint/max-params": "off",
         "eslint/max-nested-callbacks": "off",
         "eslint/max-lines-per-function": "off",
         "typescript/no-non-null-assertion": "off"

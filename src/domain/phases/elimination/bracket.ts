@@ -31,15 +31,25 @@ export const getLoserPlaces = (roundFromEnd: number, count: number): [number, nu
   Math.min(2 ** (roundFromEnd + 1), count),
 ]
 
-const createMatch = (
-  id: string,
-  label: string,
-  roundNumber: number,
-  index: number,
-  ids: ParticipantId[],
-  sources: [MatchSource, MatchSource],
-  extra: Partial<Match> = {},
-): Match => {
+type NewMatch = {
+  id: string
+  label: string
+  roundNumber: number
+  index: number
+  ids: ParticipantId[]
+  sources: [MatchSource, MatchSource]
+  extra?: Partial<Match>
+}
+
+const createMatch = ({
+  id,
+  label,
+  roundNumber,
+  index,
+  ids,
+  sources,
+  extra = {},
+}: NewMatch): Match => {
   const side = (source: MatchSource, offset: number) =>
     source.kind === 'seed'
       ? ids[source.seed - 1]
@@ -87,15 +97,15 @@ export const buildSingleEliminationRounds = ({
     extra?: Partial<Match>,
   ) => {
     matchNumber += 1
-    return createMatch(
-      `${phaseId}-m${matchNumber}`,
-      `M${matchNumber}`,
+    return createMatch({
+      id: `${phaseId}-m${matchNumber}`,
+      label: `M${matchNumber}`,
       roundNumber,
       index,
       ids,
       sources,
       extra,
-    )
+    })
   }
 
   for (let index = 0; index < roundCount; index += 1) {

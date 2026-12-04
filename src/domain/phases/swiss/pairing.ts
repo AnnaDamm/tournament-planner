@@ -1,214 +1,21 @@
 import type { EvaluationContext } from '../../evaluation'
-import { getMatchFormat } from '../../format'
-import { expectDefined } from '../../expectDefined'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
-import {
-  getMatchParticipantIds,
-  getMatchSideIds,
-  getValidByeId,
-  getValidByeIds,
-} from '../../participants'
+import { getMatchParticipantIds } from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
 import { hasEnteredScore } from '../../scoring/games'
 import { calculateStandings } from '../../standings/standings'
-import type { Match, Participant, Round } from '../../types'
+import type { Participant, Round } from '../../types'
 
-const randomItem = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
+import {
+  chooseCandidate,
+  finalizedParticipantIds,
+  pairByRanking,
+  rankForPairing,
+  selectBye,
+  sortMatchesByParticipantOrder,
+} from './pairingHelpers'
 
-const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
-  const previousByeIds = new Set(getValidByeIds(previousRounds))
-  if (previousByeIds.size === 0) {
-    return randomItem(candidateIds)
-  }
-
-  const lowestCandidate = expectDefined(candidateIds.at(-1), 'a bye candidate')
-  return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? lowestCandidate
-}
-
-const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
-  rounds.some((round) =>
-    round.matches.some((match) => {
-      const sideA = getMatchSideIds(match, 'a')
-      const sideB = getMatchSideIds(match, 'b')
-      return (
-        (sideA.includes(firstId) && sideB.includes(secondId)) ||
-        (sideA.includes(secondId) && sideB.includes(firstId))
-      )
-    }),
-  )
-
-/**
- * The ranking the standard pairing works from: tie-breaker order, then (accelerated) effective
- * match points including the virtual wins. Shared by the pairing and the bye reroll.
- */
-const rankForPairing = (
-  players: Participant[],
-  previousRounds: Round[],
-  isFirstRound: boolean,
-  ctx: EvaluationContext,
-  virtualWins?: Map<string, number>,
-) => {
-  // Results against participants who withdrew later still count, as in the displayed table.
-  const ranking = getRankingParticipants(players, previousRounds, ctx).filter(
-    (item) => !item.withdrawn,
-  )
-  if (!isFirstRound) {
-    ranking.sort(compareRankingParticipants)
-    // Stable: equal effective match points keep the tie-breaker order from above.
-    if (virtualWins) {
-      const effective = (id: string, matchPoints: number) =>
-        matchPoints + (virtualWins.get(id) ?? 0) * ctx.scoring.matchPoints.win
-      ranking.sort(
-        (first, second) =>
-          effective(second.id, second.matchPoints) - effective(first.id, first.matchPoints),
-      )
-    }
-  }
-  return ranking
-}
-
-export const sortMatchesByParticipantOrder = (matches: Match[], participantOrder: string[]) => {
-  const orderByParticipant = new Map(participantOrder.map((id, index) => [id, index]))
-  const getOrder = (id: string) => orderByParticipant.get(id) ?? Number.MAX_SAFE_INTEGER
-  const getMatchOrder = (match: Match) =>
-    [getOrder(match.a), getOrder(match.b)].sort((first, second) => first - second)
-
-  return [...matches].sort((first, second) => {
-    const firstOrder = getMatchOrder(first)
-    const secondOrder = getMatchOrder(second)
-    return (
-      firstOrder[0] - secondOrder[0] ||
-      firstOrder[1] - secondOrder[1] ||
-      first.id.localeCompare(second.id)
-    )
-  })
-}
-
-export const finalizedParticipantIds = (
-  players: Participant[],
-  rounds: Round[],
-  ctx: EvaluationContext,
-) => {
-  if (rounds.length === 0) {
-    return new Set(players.map((player) => player.id))
-  }
-  const lastRound = expectDefined(rounds.at(-1), 'a last round')
-  const finalized = new Set<string>()
-
-  const lastBye = getValidByeId(lastRound)
-  if (lastBye) {
-    finalized.add(lastBye)
-  }
-  lastRound.matches.forEach((match) => {
-    if (!ctx.rules.getResult(match, getMatchFormat(lastRound, match))) {
-      return
-    }
-    getMatchParticipantIds(match).forEach((id) => {
-      if (!isUnknownParticipantId(id)) {
-        finalized.add(id)
-      }
-    })
-  })
-  return finalized
-}
-
-const shuffled = <T>(items: T[]) => {
-  const result = [...items]
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[result[index], result[swapIndex]] = [result[swapIndex], result[index]]
-  }
-  return result
-}
-
-const pairGroup = (group: string[], rounds: Round[]): Array<[string, string]> => {
-  const findWithoutRematches = (remaining: string[]): Array<[string, string]> | null => {
-    if (remaining.length === 0) {
-      return []
-    }
-    const first = remaining[0]
-    for (const second of shuffled(remaining.slice(1))) {
-      if (hasPlayed(first, second, rounds)) {
-        continue
-      }
-      const next = remaining.filter((id) => id !== first && id !== second)
-      const result = findWithoutRematches(next)
-      if (result) {
-        return [[first, second], ...result]
-      }
-    }
-    return null
-  }
-
-  const noRematches = findWithoutRematches(shuffled(group))
-  if (noRematches) {
-    return noRematches
-  }
-  const fallback = shuffled(group)
-  return Array.from({ length: fallback.length / 2 }, (_, index) => [
-    fallback[index * 2],
-    fallback[index * 2 + 1],
-  ])
-}
-
-const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
-  const fixedPairs: Array<[string, string]> = []
-  const fixedParticipantIds = new Set<string>()
-
-  const getUnfixedParticipantIds = () =>
-    participantIds.filter((participantId) => !fixedParticipantIds.has(participantId))
-
-  const findBottomFix = (unfixedParticipantIds: string[]): [string, string] | null => {
-    const bottomIndex = unfixedParticipantIds.length - 1
-    const bottomId = unfixedParticipantIds[bottomIndex]
-    if (!bottomId) {
-      return null
-    }
-
-    for (let index = bottomIndex - 1; index >= 0; index -= 1) {
-      const opponentId = unfixedParticipantIds[index]
-      if (!hasPlayed(bottomId, opponentId, previousRounds)) {
-        return [opponentId, bottomId]
-      }
-    }
-    return null
-  }
-
-  while (true) {
-    const unfixedParticipantIds = getUnfixedParticipantIds()
-    const remaining = [...unfixedParticipantIds]
-    const pairs: Array<[string, string]> = [...fixedPairs]
-    let fixedThisIteration = false
-
-    while (remaining.length >= 2) {
-      const first = remaining.shift()
-      if (first === undefined) {
-        break
-      }
-      const opponentIndex = remaining.findIndex(
-        (candidate) => !hasPlayed(first, candidate, previousRounds),
-      )
-      if (opponentIndex < 0) {
-        const bottomFix = findBottomFix(unfixedParticipantIds)
-        if (!bottomFix) {
-          return [...fixedPairs, ...pairGroup(unfixedParticipantIds, previousRounds)]
-        }
-        fixedPairs.push(bottomFix)
-        fixedParticipantIds.add(bottomFix[0])
-        fixedParticipantIds.add(bottomFix[1])
-        fixedThisIteration = true
-        break
-      }
-
-      const [second] = remaining.splice(opponentIndex, 1)
-      pairs.push([first, second])
-    }
-
-    if (!fixedThisIteration) {
-      return pairs
-    }
-  }
-}
+export { finalizedParticipantIds, sortMatchesByParticipantOrder }
 
 export type PlannedRound = { roundNumber: number; isFirstRound: boolean }
 
@@ -224,6 +31,7 @@ const slidePairs = (ids: string[]): Array<[string, string]> => {
   return Array.from({ length: half }, (_, index) => [ids[index], ids[index + half]])
 }
 
+// oxlint-disable-next-line eslint/max-params -- positional public API, pinned by the tests
 export const createRoundPlan = (
   players: Participant[],
   previousRounds: Round[],
@@ -311,49 +119,6 @@ export const createRoundPlan = (
       ]),
     ),
   }
-}
-
-const chooseCandidate = (
-  opponentId: string | undefined,
-  available: Participant[],
-  standingsById: Map<string, { wins: number; losses: number }>,
-  previousRounds: Round[],
-  participantOrder: string[],
-) => {
-  const orderByParticipant = new Map(participantOrder.map((id, index) => [id, index]))
-  const sortByParticipantOrder = (first: Participant, second: Participant) =>
-    (orderByParticipant.get(first.id) ?? Number.MAX_SAFE_INTEGER) -
-    (orderByParticipant.get(second.id) ?? Number.MAX_SAFE_INTEGER)
-  const opponentStanding = opponentId ? standingsById.get(opponentId) : undefined
-  const sameRecord =
-    opponentStanding === undefined
-      ? []
-      : available.filter((player) => {
-          const standing = standingsById.get(player.id)
-          return (
-            standing?.wins === opponentStanding.wins && standing.losses === opponentStanding.losses
-          )
-        })
-  const lowerWins =
-    opponentStanding === undefined
-      ? []
-      : available.filter(
-          (player) => (standingsById.get(player.id)?.wins ?? 0) < opponentStanding.wins,
-        )
-  const nextLowerWins = Math.max(
-    ...lowerWins.map((player) => standingsById.get(player.id)?.wins ?? 0),
-    -1,
-  )
-  const nextLower = lowerWins.filter(
-    (player) => (standingsById.get(player.id)?.wins ?? 0) === nextLowerWins,
-  )
-  const possible = [sameRecord, nextLower].find((group) => group.length > 0) ?? available
-  const withoutRematch = opponentId
-    ? possible.filter((player) => !hasPlayed(opponentId, player.id, previousRounds))
-    : possible
-  return [...(withoutRematch.length > 0 ? withoutRematch : possible)].sort(
-    sortByParticipantOrder,
-  )[0]
 }
 
 export const fillUnknownRound = (

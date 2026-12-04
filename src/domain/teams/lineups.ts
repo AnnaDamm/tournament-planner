@@ -38,6 +38,54 @@ export const countPartners = (previousLineups: ParticipantId[][]) => {
 
 const MAX_RESTARTS = 40
 
+/** The cost of a team: every pair of members counts quadratically with how often it was a team. */
+const createTeamCost = (counts: Map<string, number>) => (team: ParticipantId[]) =>
+  team.reduce(
+    (sum, first, index) =>
+      sum +
+      team.slice(index + 1).reduce((inner, second) => {
+        const times = counts.get(pairKey(first, second)) ?? 0
+        return inner + times * times
+      }, 0),
+    0,
+  )
+
+type TeamCost = ReturnType<typeof createTeamCost>
+
+/** Swaps single members between two teams while that lowers their combined cost. */
+const improveTeamPair = (
+  teams: ParticipantId[][],
+  first: number,
+  second: number,
+  teamCost: TeamCost,
+) => {
+  let improved = false
+  for (let x = 0; x < teams[first].length; x += 1) {
+    for (let y = 0; y < teams[second].length; y += 1) {
+      const before = teamCost(teams[first]) + teamCost(teams[second])
+      const swappedFirst = teams[first].map((id, index) => (index === x ? teams[second][y] : id))
+      const swappedSecond = teams[second].map((id, index) => (index === y ? teams[first][x] : id))
+      if (teamCost(swappedFirst) + teamCost(swappedSecond) < before) {
+        teams[first] = swappedFirst
+        teams[second] = swappedSecond
+        improved = true
+      }
+    }
+  }
+  return improved
+}
+
+/** One sweep over all pairs of teams; true when any swap helped. */
+const improvePass = (teams: ParticipantId[][], teamCost: TeamCost) => {
+  let improved = false
+  for (let first = 0; first < teams.length; first += 1) {
+    for (let second = first + 1; second < teams.length; second += 1) {
+      improved = improveTeamPair(teams, first, second, teamCost) || improved
+    }
+  }
+  return improved
+}
+
 /**
  * Forms the teams of one round. People are shuffled into teams of `size` (the leftover forms
  * ONE smaller team); then members are swapped between teams as long as that reduces the number
@@ -57,40 +105,11 @@ export const drawRoundLineups = (
   }
   const counts = countPartners(previousLineups)
   const teamSize = getEffectiveTeamSize(playerIds.length, size)
-  const teamCost = (team: ParticipantId[]) =>
-    team.reduce(
-      (sum, first, index) =>
-        sum +
-        team.slice(index + 1).reduce((inner, second) => {
-          const times = counts.get(pairKey(first, second)) ?? 0
-          return inner + times * times
-        }, 0),
-      0,
-    )
+  const teamCost = createTeamCost(counts)
   const improve = (teams: ParticipantId[][]) => {
     let improved = true
     while (improved) {
-      improved = false
-      for (let first = 0; first < teams.length; first += 1) {
-        for (let second = first + 1; second < teams.length; second += 1) {
-          for (let x = 0; x < teams[first].length; x += 1) {
-            for (let y = 0; y < teams[second].length; y += 1) {
-              const before = teamCost(teams[first]) + teamCost(teams[second])
-              const swappedFirst = teams[first].map((id, index) =>
-                index === x ? teams[second][y] : id,
-              )
-              const swappedSecond = teams[second].map((id, index) =>
-                index === y ? teams[first][x] : id,
-              )
-              if (teamCost(swappedFirst) + teamCost(swappedSecond) < before) {
-                teams[first] = swappedFirst
-                teams[second] = swappedSecond
-                improved = true
-              }
-            }
-          }
-        }
-      }
+      improved = improvePass(teams, teamCost)
     }
     return teams
   }
@@ -141,6 +160,7 @@ const chooseResting = (
  * (`rest`), preferring those who rested the fewest times; when the number of full teams is
  * odd, one full team sits out as well (again the one that rested least).
  */
+// oxlint-disable-next-line eslint/max-params -- positional public API, pinned by the tests
 export const planTeamRound = (
   entrants: Participant[],
   previousRounds: Round[],
