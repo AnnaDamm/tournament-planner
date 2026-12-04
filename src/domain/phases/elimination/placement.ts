@@ -149,7 +149,7 @@ const getPlacements = (p: PlacementPhase): Placement[] => {
   )
   return seeded
     .map((participantId) => {
-      const [place, placeTo] = ranges.get(participantId)!
+      const [place, placeTo] = ranges.get(participantId) ?? [1, seeded.length]
       return { participantId, place, ...(placeTo > place ? { placeTo } : {}) }
     })
     .sort(
@@ -216,7 +216,8 @@ export const getWalkovers = (rounds: Round[]): Walkover[] => {
     round.matches.forEach((match) =>
       (['a', 'b'] as const).forEach((side) => {
         const source = side === 'a' ? match.sourceA : match.sourceB
-        if (!source || !match.places) {
+        const matchPlaces = match.places
+        if (!source || !matchPlaces) {
           return
         }
         let origin = index - 1
@@ -228,9 +229,7 @@ export const getWalkovers = (rounds: Round[]): Walkover[] => {
         for (let skipped = origin + 1; skipped < index; skipped += 1) {
           const group = rounds[skipped].matches.find(
             (item) =>
-              item.places &&
-              item.places[0] <= match.places![0] &&
-              item.places[1] >= match.places![1],
+              item.places && item.places[0] <= matchPlaces[0] && item.places[1] >= matchPlaces[1],
           )
           if (group?.places) {
             result.push({

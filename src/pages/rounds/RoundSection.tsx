@@ -78,6 +78,7 @@ export const RoundSection = memo(function RoundSection({
     !nextRoundStarted &&
     !isRoundComplete(rules, round)
   const isCurrentRound = runningMatchIds.size > 0
+  const startTime = round.startedAt || round.predictedStart
   const keyboardMoveActive = keyboardMove !== null
   const isKeyboardMoveRound = keyboardMove?.roundIndex === roundIndex
   const selectedParticipantId = isKeyboardMoveRound ? keyboardMove.participantId : null
@@ -203,10 +204,10 @@ export const RoundSection = memo(function RoundSection({
                 <span aria-hidden="true">
                   {t('round')} {String(round.number).padStart(2, '0')}
                 </span>
-                {!round.notNeeded && (round.startedAt || round.predictedStart) && (
+                {!round.notNeeded && startTime && (
                   <time
                     className={classNames(sharedStyles, styles, 'round-started')}
-                    dateTime={round.startedAt ?? round.predictedStart}
+                    dateTime={startTime}
                     title={t(round.startedAt ? 'startedAt' : 'expectedStart')}
                   >
                     {round.startedAt ? (
@@ -214,7 +215,7 @@ export const RoundSection = memo(function RoundSection({
                     ) : (
                       <CalendarClock size={12} aria-hidden="true" />
                     )}{' '}
-                    {formatStartTime(round.startedAt ?? round.predictedStart!)}
+                    {formatStartTime(startTime)}
                   </time>
                 )}
               </span>

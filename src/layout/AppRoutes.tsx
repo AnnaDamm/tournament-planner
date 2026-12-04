@@ -57,9 +57,8 @@ export function AppRoutes({
   const phases = useAppSelector(selectPhases)
   const activePhaseId = useAppSelector(selectActivePhaseId)
   const [chosenPhaseId, setChosenPhaseId] = useState<string | null>(null)
-  const phaseId = phases.some((phase) => phase.id === chosenPhaseId)
-    ? chosenPhaseId!
-    : activePhaseId
+  const chosenPhase = phases.find((phase) => phase.id === chosenPhaseId)
+  const phaseId = chosenPhase?.id ?? activePhaseId
   const courtCount = useAppSelector(selectCourtCount)
   const participantsAreTeams = useAppSelector(selectParticipantsAreTeams)
   const standingsBeforeRounds = useAppSelector(selectStandingsBeforeRounds)

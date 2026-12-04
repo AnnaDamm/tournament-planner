@@ -26,7 +26,8 @@ export function RoundFormatField({
 }: Props) {
   const term = useTerm()
   const round = t(roundKey)
-  const hasOverride = override?.winningGames !== undefined
+  const ownWinningGames = override?.winningGames
+  const hasOverride = ownWinningGames !== undefined
   return (
     <div className={classNames(sharedStyles, 'settings-field')}>
       <label htmlFor={`${idPrefix}-own`} className={classNames(sharedStyles, 'check')}>
@@ -48,7 +49,7 @@ export function RoundFormatField({
           </span>
           <NumberField
             id={`${idPrefix}-games`}
-            value={override.winningGames!}
+            value={ownWinningGames}
             max={99}
             disabled={disabled}
             onChange={(winningGames) => onChange({ ...override, winningGames })}

@@ -48,11 +48,7 @@ export const getRunningMatchIds = (rules: ScoringRules, round: Round, defaultCou
   }
   const capacity = Math.max(1, Math.floor(defaultCourtCount) || 1)
   const assignedMatches = round.matches.filter(
-    (match) =>
-      !isMatchComplete(rules, round, match) &&
-      Number.isInteger(match.court) &&
-      match.court! >= 1 &&
-      match.court! <= capacity,
+    (match) => !isMatchComplete(rules, round, match) && hasAssignedCourt(match, capacity),
   )
   if (assignedMatches.length > 0) {
     return new Set(assignedMatches.map((match) => match.id))
@@ -118,8 +114,15 @@ const getComputedRunningMatchIdsByRound = (
   return runningByRound
 }
 
+const getAssignedCourt = (match: Match, capacity: number): number | undefined => {
+  const { court } = match
+  return court !== undefined && Number.isInteger(court) && court >= 1 && court <= capacity
+    ? court
+    : undefined
+}
+
 const hasAssignedCourt = (match: Match, capacity: number) =>
-  Number.isInteger(match.court) && match.court! >= 1 && match.court! <= capacity
+  getAssignedCourt(match, capacity) !== undefined
 
 const getAssignedRunningMatchIdsByRound = (
   rules: ScoringRules,
@@ -239,15 +242,15 @@ export const assignCourtsToMatches = (
   }
 
   candidates.forEach((candidate) => {
-    const court = candidate.match.court
+    const court = getAssignedCourt(candidate.match, capacity)
     if (
+      court === undefined ||
       !canAssignCourt(candidate, capacity, usedCourts, occupiedParticipants, assignedByRound) ||
-      !hasAssignedCourt(candidate.match, capacity) ||
-      usedCourts.has(court!)
+      usedCourts.has(court)
     ) {
       return
     }
-    assign(candidate, court!)
+    assign(candidate, court)
   })
 
   candidates.forEach((candidate) => {

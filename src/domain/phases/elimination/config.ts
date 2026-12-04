@@ -33,8 +33,10 @@ const parseFormatOverride = (raw: unknown): Partial<MatchFormat> => {
 /** Overrides without trailing empty entries. */
 export const trimFormatOverrides = (formats: Partial<MatchFormat>[]) => {
   const result = [...formats]
-  while (result.length > 0 && Object.keys(result.at(-1)!).length === 0) {
+  let last = result.at(-1)
+  while (last && Object.keys(last).length === 0) {
     result.pop()
+    last = result.at(-1)
   }
   return result
 }

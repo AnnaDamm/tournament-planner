@@ -23,9 +23,10 @@ export const getPhaseEntrants = (
     return snapshot.players
   }
   const byId = new Map(snapshot.players.map((player) => [player.id, player]))
-  return (snapshot.phases[index].entrants ?? []).flatMap((id) =>
-    byId.has(id) ? [byId.get(id)!] : [],
-  )
+  return (snapshot.phases[index].entrants ?? []).flatMap((id) => {
+    const player = byId.get(id)
+    return player ? [player] : []
+  })
 }
 
 /**

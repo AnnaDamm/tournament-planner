@@ -46,7 +46,10 @@ export const getCircleSchedule = (ids: ParticipantId[]): Pairing[][] => {
     }
     rounds.push(pairings)
     // Rotate everybody except the first slot.
-    slots.splice(1, 0, slots.pop()!)
+    const lastSlot = slots.pop()
+    if (lastSlot !== undefined) {
+      slots.splice(1, 0, lastSlot)
+    }
   }
   return rounds
 }

@@ -17,9 +17,8 @@ import { usePresenterLayout } from './usePresenterLayout'
 import { useRoundDialogs } from './useRoundDialogs'
 import { useRunningRounds } from './useRunningRounds'
 import { t } from '../../i18n'
-import { getPhaseCapabilities, getPhaseMode } from '../../domain/phases/registry'
-import { buildPhaseContext } from '../../domain/phases/phaseState'
-import type { RoundRest } from '../../domain/phases/types'
+import { getPhaseCapabilities } from '../../domain/phases/registry'
+import { getRestsByRound } from '../../domain/phases/phaseState'
 import { noCapabilities } from '../../domain/phases/types'
 import { getRoundCapabilities } from '../../domain/teams/lineups'
 import { phaseViews } from '../phaseViews/registry'
@@ -81,18 +80,7 @@ export const RoundsPage = memo(function RoundsPage({
   )
   const snapshot = useAppSelector(selectTournamentSnapshot)
   // Resting participants of modes without a bye (odd groups), derived from the rounds.
-  const restsByRound = useMemo(() => {
-    const result = new Map<number, RoundRest[]>()
-    phases.forEach((phase) => {
-      const mode = getPhaseMode(phase.mode)
-      const p = mode?.getRoundRests && buildPhaseContext(snapshot, phase.id)
-      if (!mode?.getRoundRests || !p) {
-        return
-      }
-      p.rounds.forEach((round) => result.set(round.number, mode.getRoundRests!(p, round)))
-    })
-    return result
-  }, [phases, snapshot])
+  const restsByRound = useMemo(() => getRestsByRound(phases, snapshot), [phases, snapshot])
   const activeCapabilities = capabilitiesByPhase.get(activePhaseId) ?? noCapabilities
   const matchLabels = useMemo(
     () =>

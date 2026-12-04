@@ -58,8 +58,9 @@ export const getPresenterRange = <T extends OrderItem>(
   if (running.start >= 0) {
     return running
   }
-  const isRound = (item: T) => item.roundIndex !== undefined && !isSkipped(item.roundIndex)
-  const open = items.findIndex((item) => isRound(item) && isOpen(item.roundIndex!))
+  const isRound = (item: T): item is T & { roundIndex: number } =>
+    item.roundIndex !== undefined && !isSkipped(item.roundIndex)
+  const open = items.findIndex((item) => isRound(item) && isOpen(item.roundIndex))
   if (open >= 0) {
     return { start: open, end: open }
   }
