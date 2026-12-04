@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyTournamentSnapshot } from '../snapshot'
-import type { Participant, Phase, Round } from '../types'
+import type { Phase, Round } from '../types'
 import { createDefaultPhase } from '../defaults'
-import { match } from '../../test/fixtures'
+import { match, people, round } from '../../test/fixtures'
 import { drawTeams } from './draw'
 import { canChangeDrawnTeams, getAutoDrawnPlayers } from './drawPermissions'
-
-const people = (count: number): Participant[] =>
-  Array.from({ length: count }, (_, index) => ({
-    id: `p${index + 1}`,
-    name: `Person ${index + 1}`,
-  }))
 
 describe('auto draw', () => {
   const state = (mode: 'fixed' | 'drawOnce' | 'drawEachRound') => ({
@@ -32,13 +26,11 @@ describe('auto draw', () => {
 
 describe('canChangeDrawnTeams', () => {
   const swiss = [createDefaultPhase()]
+  // Relies on singleElimination having no manualRounds: a bracket builds all rounds at once,
+  // so a single planned round must already lock the teams (unlike the Swiss phase above).
   const bracket: Phase[] = [{ ...createDefaultPhase(), mode: 'singleElimination', config: {} }]
-  const make = (number: number, sets: Array<[number, number]>): Round => ({
-    number,
-    phaseId: createDefaultPhase().id,
-    format: { winningGames: 2 },
-    matches: [match(`m${number}`, 'p1', 'p2', sets)],
-  })
+  const make = (number: number, sets: Array<[number, number]>): Round =>
+    round(number, [match(`m${number}`, 'p1', 'p2', sets)])
   const planned = (number: number) => make(number, [])
   const scored = (number: number) => make(number, [[21, 10]])
 
