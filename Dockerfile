@@ -29,6 +29,7 @@ WORKDIR /app
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server/server.js ./server.js
+COPY --from=build /app/dist-server/serverApp.js ./serverApp.js
 COPY --from=build /app/dist-server/localNetwork.js ./localNetwork.js
 COPY --from=build /app/package.json ./package.json
 

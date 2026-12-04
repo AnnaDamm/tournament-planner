@@ -28,6 +28,7 @@ services:
 
   host:
     profiles: [production]
+    restart: unless-stopped
     build:
       context: .
       target: production
