@@ -28,8 +28,12 @@ export const createDanishPlan = (
   ctx: EvaluationContext,
 ) => {
   const active = players.filter((player) => !player.withdrawn)
-  const standings = calculateStandings(active, previousRounds, ctx)
-  const ranking = getRankingParticipants(active, previousRounds, ctx)
+  const standings = calculateStandings(players, previousRounds, ctx).filter(
+    (item) => !item.withdrawn,
+  )
+  const ranking = getRankingParticipants(players, previousRounds, ctx).filter(
+    (item) => !item.withdrawn,
+  )
   if (!isFirstRound) ranking.sort(compareRankingParticipants)
   const order = ranking.map((player) => player.id)
   const finalized = finalizedParticipantIds(active, previousRounds, ctx)
@@ -68,10 +72,12 @@ export const fillDanishUnknown = (
   ctx: EvaluationContext,
 ): Round => {
   const active = players.filter((player) => !player.withdrawn)
-  const standings = calculateStandings(active, previousRounds, ctx)
-  const ranking = getRankingParticipants(active, previousRounds, ctx).sort(
-    compareRankingParticipants,
+  const standings = calculateStandings(players, previousRounds, ctx).filter(
+    (item) => !item.withdrawn,
   )
+  const ranking = getRankingParticipants(players, previousRounds, ctx)
+    .filter((item) => !item.withdrawn)
+    .sort(compareRankingParticipants)
   const order = ranking.map((player) => player.id)
   const finalized = finalizedParticipantIds(active, previousRounds, ctx)
   const used = new Set<string>()

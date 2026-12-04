@@ -371,6 +371,7 @@ const en: DocPage[] = [
             items: [
               'Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.',
               'The local network host no longer stops when it receives a malformed request.',
+              'Swiss pairings count results against participants who withdrew later, matching the table.',
             ],
           },
         ],
@@ -958,6 +959,7 @@ const de: DocPage[] = [
             items: [
               'Nur der Computer, auf dem der Host im lokalen Netzwerk läuft, kann das Turnier steuern; andere Geräte im Netzwerk können sich nicht mehr als Turnierleitung ausgeben.',
               'Der Host im lokalen Netzwerk beendet sich nicht mehr, wenn er eine fehlerhafte Anfrage erhält.',
+              'Die Swiss-Paarung berücksichtigt Ergebnisse gegen später zurückgezogene Teilnehmende, passend zur Tabelle.',
             ],
           },
         ],
