@@ -8,6 +8,7 @@
 - A score typed just before reloading or closing the page is no longer lost.
 - Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.
 - The local network host no longer stops when it receives a malformed request.
+- The local network host limits live connections, drops stalled viewers and sends security headers.
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.

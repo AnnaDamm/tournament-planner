@@ -7,8 +7,11 @@ import { createServerApp } from './serverApp.js'
 process.on('unhandledRejection', (reason) => {
   console.error('Unhandled rejection:', reason)
 })
+// The process state is unknown after an uncaught exception, so exit and let the restart policy
+// start a clean instance.
 process.on('uncaughtException', (error) => {
   console.error('Uncaught exception:', error)
+  process.exit(1)
 })
 
 // The organiser (master) and the viewers use separate listeners. Who is the organiser is
@@ -26,7 +29,7 @@ const lanAddress = getLanAddress()
 const viewerUrl =
   process.env.TOURNY_VIEWER_URL || (lanAddress ? `http://${lanAddress}:${viewerPort}/` : undefined)
 
-const { masterServer, viewerServer } = createServerApp({
+const app = createServerApp({
   distDirectory,
   indexTemplate,
   masterToken,
@@ -34,9 +37,28 @@ const { masterServer, viewerServer } = createServerApp({
   viewerUrl,
 })
 
+const { masterServer, viewerServer } = app
+
 masterServer.listen(masterPort, masterHost, () => {
   console.log(`Tourny master: http://localhost:${masterPort}/ (${masterHost})`)
 })
 viewerServer.listen(viewerPort, viewerHost, () => {
   console.log(`Tourny viewers: port ${viewerPort} (${viewerHost})`)
 })
+
+// Node runs as PID 1 in the container and would ignore SIGTERM, so `podman stop` waited for
+// the kill timeout. Close the live connections and exit right away.
+const shutdownTimeoutMs = 5000
+const shutdown = (signal: string) => {
+  console.log(`Received ${signal}, shutting down`)
+  setTimeout(() => process.exit(1), shutdownTimeoutMs).unref()
+  app.close().then(
+    () => process.exit(0),
+    (error: unknown) => {
+      console.error('Shutdown failed:', error)
+      process.exit(1)
+    },
+  )
+}
+process.once('SIGTERM', () => shutdown('SIGTERM'))
+process.once('SIGINT', () => shutdown('SIGINT'))

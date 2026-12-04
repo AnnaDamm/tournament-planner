@@ -1,7 +1,8 @@
 import { mkdtemp, writeFile } from 'node:fs/promises'
-import type { Server } from 'node:http'
+import type { IncomingHttpHeaders, Server } from 'node:http'
 import { request } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import { connect, type AddressInfo, type Socket } from 'node:net'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -49,6 +50,29 @@ const send = (options: SendOptions = {}, targetPort = masterPort) =>
       },
     )
     req.on('error', reject)
+    req.end(options.body)
+  })
+
+type RawResponse = { status: number; headers: IncomingHttpHeaders }
+
+// Resolves on the response head, so it also works for endless event streams.
+const sendRaw = (options: SendOptions & { abort?: boolean } = {}, targetPort = masterPort) =>
+  new Promise<RawResponse>((resolveResponse, reject) => {
+    const req = request(
+      {
+        host: '127.0.0.1',
+        port: targetPort,
+        method: options.method ?? 'GET',
+        path: options.path ?? '/',
+        headers: options.headers,
+      },
+      (response) => {
+        resolveResponse({ status: response.statusCode ?? 0, headers: response.headers })
+        req.destroy()
+      },
+    )
+    req.on('error', () => {})
+    req.on('close', () => reject(new Error('closed')))
     req.end(options.body)
   })
 
@@ -130,7 +154,7 @@ describe('server app', () => {
     const post = await send({
       method: 'POST',
       path: '/api/snapshot',
-      headers: { 'x-tourny-master': 'secret' },
+      headers: { 'x-tourny-master': 'secret', 'content-type': 'application/json' },
       body: '{"hello":"viewers"}',
     })
     expect(post.status).toBe(204)
@@ -223,5 +247,176 @@ describe('server app', () => {
     )
     expect([400, 'closed']).toContain(outcome)
     expect((await send()).status).toBe(200)
+  })
+})
+
+describe('security headers and snapshot content type', () => {
+  it('sends security headers on every kind of response', async () => {
+    const page = await sendRaw({ headers: { host: 'localhost' } })
+    const missing = await sendRaw({ method: 'DELETE' })
+    const events = await sendRaw({ path: '/api/events', abort: true })
+    for (const response of [page, missing, events]) {
+      expect(response.headers['x-content-type-options']).toBe('nosniff')
+      expect(response.headers['referrer-policy']).toBe('no-referrer')
+      expect(response.headers['x-frame-options']).toBe('DENY')
+      expect(response.headers['cross-origin-opener-policy']).toBe('same-origin')
+      expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'")
+    }
+  })
+
+  it('allows exactly the inline blocks of the page in the CSP', async () => {
+    const inlineApp = createServerApp({
+      distDirectory: await mkdtemp(join(tmpdir(), 'tourny-server-')),
+      indexTemplate:
+        '<html><head><style>a{}</style><script id="tourny-runtime-config"></script></head><body><script type="module">run()</script></body></html>',
+      masterToken: 'secret',
+      viewerPort: 0,
+    })
+    const inlinePort = await listen(inlineApp.viewerServer)
+    try {
+      const response = await sendRaw({ path: '/index.html' }, inlinePort)
+      const policy = response.headers['content-security-policy'] as string
+      const hash = (content: string) =>
+        `'sha256-${createHash('sha256').update(content).digest('base64')}'`
+      const configScript = 'window.__TOURNY_LIVE_CONFIG__={"mode":"local","role":"viewer"}'
+      expect(policy).toContain(`script-src ${hash(configScript)} ${hash('run()')};`)
+      expect(policy).toContain(`style-src ${hash('a{}')};`)
+      expect(policy).not.toMatch(/script-src[^;]*unsafe/)
+    } finally {
+      await inlineApp.close()
+    }
+  })
+
+  it('rejects snapshots that are not application/json with 415', async () => {
+    for (const headers of [
+      { 'x-tourny-master': 'secret' },
+      { 'x-tourny-master': 'secret', 'content-type': 'text/plain' },
+      { 'x-tourny-master': 'secret', 'content-type': 'application/x-www-form-urlencoded' },
+    ]) {
+      const response = await send({ method: 'POST', path: '/api/snapshot', headers, body: '{}' })
+      expect(response.status).toBe(415)
+    }
+    const accepted = await send({
+      method: 'POST',
+      path: '/api/snapshot',
+      headers: { 'x-tourny-master': 'secret', 'content-type': 'Application/JSON; charset=utf-8' },
+      body: '{}',
+    })
+    expect(accepted.status).toBe(204)
+  })
+})
+
+describe('live connections', () => {
+  const openClient = (port: number, paused = false) =>
+    new Promise<Socket>((resolveSocket) => {
+      const socket = connect(port, '127.0.0.1', () => {
+        socket.write('GET /api/events HTTP/1.1\r\nHost: localhost\r\n\r\n')
+      })
+      socket.once('data', () => {
+        if (paused) {
+          socket.pause()
+        }
+        resolveSocket(socket)
+      })
+    })
+
+  const waitFor = async (condition: () => boolean) => {
+    for (let attempt = 0; attempt < 200 && !condition(); attempt += 1) {
+      await new Promise((resolveWait) => setTimeout(resolveWait, 25))
+    }
+    expect(condition()).toBe(true)
+  }
+
+  const createApp = async (extra: Partial<Parameters<typeof createServerApp>[0]>) => {
+    const liveApp = createServerApp({
+      distDirectory: await mkdtemp(join(tmpdir(), 'tourny-server-')),
+      indexTemplate,
+      masterToken: 'secret',
+      viewerPort: 0,
+      ...extra,
+    })
+    return { liveApp, livePort: await listen(liveApp.masterServer) }
+  }
+
+  it('answers 503 when the live connection limit is reached and frees slots on close', async () => {
+    const { liveApp, livePort } = await createApp({ maxSseClients: 2 })
+    const sockets: Socket[] = []
+    try {
+      sockets.push(await openClient(livePort), await openClient(livePort))
+      expect(liveApp.clientCount()).toBe(2)
+      const refused = await send({ path: '/api/events', headers: { host: 'localhost' } }, livePort)
+      expect(refused.status).toBe(503)
+      sockets[0].destroy()
+      await waitFor(() => liveApp.clientCount() === 1)
+      sockets.push(await openClient(livePort))
+      expect(liveApp.clientCount()).toBe(2)
+    } finally {
+      sockets.forEach((socket) => socket.destroy())
+      await liveApp.close()
+    }
+  })
+
+  it('drops a client that does not read its data', async () => {
+    const { liveApp, livePort } = await createApp({ maxClientBufferBytes: 100_000 })
+    const stalled = await openClient(livePort, true)
+    const healthy = await openClient(livePort)
+    healthy.on('data', () => {})
+    try {
+      expect(liveApp.clientCount()).toBe(2)
+      for (let index = 0; index < 100 && liveApp.clientCount() === 2; index += 1) {
+        await send(
+          {
+            method: 'POST',
+            path: '/api/snapshot',
+            headers: {
+              host: 'localhost',
+              'x-tourny-master': 'secret',
+              'content-type': 'application/json',
+            },
+            body: JSON.stringify({ index, data: 'x'.repeat(500_000) }),
+          },
+          livePort,
+        )
+      }
+      expect(liveApp.clientCount()).toBe(1)
+    } finally {
+      stalled.destroy()
+      healthy.destroy()
+      await liveApp.close()
+    }
+  })
+
+  it('sends heartbeats and stops the timer when the last client leaves', async () => {
+    const setSpy = vi.spyOn(globalThis, 'setInterval')
+    const clearSpy = vi.spyOn(globalThis, 'clearInterval')
+    const { liveApp, livePort } = await createApp({ heartbeatIntervalMs: 20 })
+    const heartbeatCalls = () => setSpy.mock.calls.filter(([, delay]) => delay === 20).length
+    try {
+      expect(heartbeatCalls()).toBe(0)
+      const client = await openClient(livePort)
+      let received = ''
+      client.on('data', (chunk: Buffer) => (received += chunk.toString()))
+      await waitFor(() => received.includes(': keep-alive'))
+      expect(heartbeatCalls()).toBe(1)
+      const clearedBefore = clearSpy.mock.calls.length
+      client.destroy()
+      await waitFor(() => liveApp.clientCount() === 0)
+      expect(clearSpy.mock.calls.length).toBe(clearedBefore + 1)
+    } finally {
+      setSpy.mockRestore()
+      clearSpy.mockRestore()
+      await liveApp.close()
+    }
+  })
+
+  it('ends live clients and closes the listeners on close()', async () => {
+    const { liveApp, livePort } = await createApp({})
+    const client = await openClient(livePort)
+    const ended = new Promise<void>((resolveEnd) => client.on('end', resolveEnd))
+    client.resume()
+    await liveApp.close()
+    await ended
+    expect(liveApp.clientCount()).toBe(0)
+    client.destroy()
   })
 })
