@@ -24,7 +24,7 @@ export function SeedHandle({ playerId, playerName, pickedId, pickedName, onActiv
   return (
     <button
       id={seedHandleId(playerId)}
-      className={classNames(sharedStyles, styles, 'drag-handle-button seed-handle')}
+      className={classNames(sharedStyles, styles, 'seed-handle')}
       type="button"
       aria-label={label}
       title={label}

@@ -286,8 +286,11 @@ export function RankingsPage({
                       styles,
                       player.withdrawn ? 'withdrawn-row' : '',
                     )}
-                    draggable={canSeed}
-                    onDragStart={(event) => event.dataTransfer.setData('text/plain', player.id)}
+                    draggable={canSeed && seedMove.pickedId === null}
+                    onDragStart={(event) => {
+                      seedMove.cancel()
+                      event.dataTransfer.setData('text/plain', player.id)
+                    }}
                     onDragOver={(event) => canSeed && event.preventDefault()}
                     onDrop={(event) => {
                       event.preventDefault()

@@ -56,6 +56,50 @@
     opacity: 0.4;
   }
 
+  /* Own class (not drag-handle-button) so the rounds grid-area does not move it in the card layout. */
+  .seed-handle {
+    display: inline-grid;
+    place-items: center;
+    margin-right: 8px;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #68746e;
+    vertical-align: middle;
+    cursor: grab;
+    touch-action: manipulation;
+  }
+
+  .seed-handle[aria-pressed='true'] {
+    background: #c9f268;
+    color: #233117;
+  }
+
+  /* Large touch target only where a finger is the pointer; keeps desktop rows compact. */
+  @media (pointer: coarse) {
+    .seed-handle {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media print {
+    .seed-handle {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .seed-handle {
+      color: #a1afa5;
+    }
+
+    .seed-handle[aria-pressed='true'] {
+      color: #233117;
+    }
+  }
+
   .rank {
     display: inline-grid;
     place-items: center;
