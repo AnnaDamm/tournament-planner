@@ -7,9 +7,13 @@ type OrderItem = { roundIndex?: number }
  * on top and its rounds newest first.
  */
 export const splitForPresenter = <T extends OrderItem>(items: T[], start: number, end: number) => {
-  if (start < 0) return { group: [] as T[], after: items }
+  if (start < 0) {
+    return { group: [] as T[], after: items }
+  }
   let leadStart = start
-  while (leadStart > 0 && items[leadStart - 1].roundIndex === undefined) leadStart -= 1
+  while (leadStart > 0 && items[leadStart - 1].roundIndex === undefined) {
+    leadStart -= 1
+  }
   return {
     group: items.slice(start, end + 1),
     after: [
@@ -26,10 +30,16 @@ const newestFirst = <T extends OrderItem>(items: T[]) => {
   items.forEach((item) => {
     const last = blocks.at(-1)
     if (item.roundIndex === undefined) {
-      if (last && last.rounds.length === 0) last.head.push(item)
-      else blocks.push({ head: [item], rounds: [] })
-    } else if (last) last.rounds.push(item)
-    else blocks.push({ head: [], rounds: [item] })
+      if (last && last.rounds.length === 0) {
+        last.head.push(item)
+      } else {
+        blocks.push({ head: [item], rounds: [] })
+      }
+    } else if (last) {
+      last.rounds.push(item)
+    } else {
+      blocks.push({ head: [], rounds: [item] })
+    }
   })
   return blocks.reverse().flatMap((block) => [...block.head, ...block.rounds.reverse()])
 }
@@ -45,11 +55,17 @@ export const getPresenterRange = <T extends OrderItem>(
   isOpen: (roundIndex: number) => boolean,
   isSkipped: (roundIndex: number) => boolean = () => false,
 ) => {
-  if (running.start >= 0) return running
+  if (running.start >= 0) {
+    return running
+  }
   const isRound = (item: T) => item.roundIndex !== undefined && !isSkipped(item.roundIndex)
   const open = items.findIndex((item) => isRound(item) && isOpen(item.roundIndex!))
-  if (open >= 0) return { start: open, end: open }
+  if (open >= 0) {
+    return { start: open, end: open }
+  }
   let last = items.map(isRound).lastIndexOf(true)
-  if (last < 0) last = items.map((item) => item.roundIndex !== undefined).lastIndexOf(true)
+  if (last < 0) {
+    last = items.map((item) => item.roundIndex !== undefined).lastIndexOf(true)
+  }
   return { start: last, end: last }
 }

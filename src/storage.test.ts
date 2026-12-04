@@ -137,7 +137,9 @@ describe('storage migration', () => {
     const data = stubLocalStorage({ [`${prefix}tournament`]: v1Envelope() })
     const original = localStorage.setItem.bind(localStorage)
     localStorage.setItem = (key: string, value: string) => {
-      if (key.startsWith(`${prefix}tournament:`)) throw new Error('quota')
+      if (key.startsWith(`${prefix}tournament:`)) {
+        throw new Error('quota')
+      }
       original(key, value)
     }
     const first = loadTournamentState()
@@ -159,7 +161,9 @@ describe('storage migration', () => {
     })
     const original = localStorage.setItem.bind(localStorage)
     localStorage.setItem = (key: string, value: string) => {
-      if (key.startsWith(`${prefix}tournament:`)) throw new Error('quota')
+      if (key.startsWith(`${prefix}tournament:`)) {
+        throw new Error('quota')
+      }
       original(key, value)
     }
     loadTournamentState()
@@ -191,7 +195,9 @@ describe('storage migration', () => {
     const data = stubLocalStorage({ [`${prefix}players`]: JSON.stringify([]) })
     const original = localStorage.setItem.bind(localStorage)
     localStorage.setItem = (key: string, value: string) => {
-      if (key === `${prefix}tournaments`) throw new Error('quota')
+      if (key === `${prefix}tournaments`) {
+        throw new Error('quota')
+      }
       original(key, value)
     }
     loadTournamentState()
@@ -369,7 +375,9 @@ describe('tournament library', () => {
     const id = createTournament('B')! // B is the active tournament, the first one is not
     const setItem = localStorage.setItem
     vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
-      if (key === prefix + 'tournaments') throw new Error('quota')
+      if (key === prefix + 'tournaments') {
+        throw new Error('quota')
+      }
       setItem.call(localStorage, key, value)
     })
     expect(renameTournament(id, 'Renamed')).toBe(false)
@@ -385,7 +393,9 @@ describe('tournament library', () => {
     const failIndex = vi
       .spyOn(localStorage, 'setItem')
       .mockImplementation((key: string, value: string) => {
-        if (key === prefix + 'tournaments') throw new Error('quota')
+        if (key === prefix + 'tournaments') {
+          throw new Error('quota')
+        }
         setItem.call(localStorage, key, value)
       })
     // The settings page saves a new name through persistTournamentState.
@@ -408,7 +418,9 @@ describe('tournament library', () => {
     const a = loadTournamentState()
     const setItem = localStorage.setItem
     vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
-      if (key === prefix + 'tournaments') throw new Error('quota')
+      if (key === prefix + 'tournaments') {
+        throw new Error('quota')
+      }
       setItem.call(localStorage, key, value)
     })
     expect(addTournament({ ...a.snapshot, tournamentName: 'Imported' })).toBeNull()
@@ -461,7 +473,9 @@ describe('library write safety', () => {
     expect(posted).toHaveLength(1)
     const setItem = localStorage.setItem
     vi.spyOn(localStorage, 'setItem').mockImplementation((key: string, value: string) => {
-      if (key === prefix + 'tournaments') throw new Error('quota')
+      if (key === prefix + 'tournaments') {
+        throw new Error('quota')
+      }
       setItem.call(localStorage, key, value)
     })
     const renamed = { ...a.snapshot, tournamentName: 'Rejected' }

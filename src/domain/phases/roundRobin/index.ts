@@ -15,7 +15,9 @@ const buildRounds = (p: RoundRobin, firstRoundNumber: number): Round[] => {
   const ids = (p.phase.config.seeding === 'random' ? shuffle(active) : active).map(
     (participant) => participant.id,
   )
-  if (ids.length < 2) return []
+  if (ids.length < 2) {
+    return []
+  }
   const groups = distributeToGroups(ids, p.phase.config.groupCount)
   const perGroup = groups.map((members) => getCircleSchedule(members))
   const legRounds = Math.max(...perGroup.map((schedule) => schedule.length))
@@ -39,7 +41,9 @@ const buildRounds = (p: RoundRobin, firstRoundNumber: number): Round[] => {
       const longest = Math.max(...perGroupMatches.map((items) => items.length))
       for (let position = 0; position < longest; position += 1) {
         perGroupMatches.forEach((items) => {
-          if (items[position]) matches.push(items[position])
+          if (items[position]) {
+            matches.push(items[position])
+          }
         })
       }
       rounds.push({ number, phaseId: p.phase.id, bye: null, format, matches })

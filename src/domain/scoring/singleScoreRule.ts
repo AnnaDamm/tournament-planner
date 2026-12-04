@@ -16,10 +16,14 @@ export const singleScoreRules: ScoringRules = {
       : null,
   getResult: (match, format) => {
     const game = getMatchGames(match).find(isNumericGame)
-    if (!game) return null
+    if (!game) {
+      return null
+    }
     const a = Number(game.a)
     const b = Number(game.b)
-    if (a === b && format.noDraws) return null
+    if (a === b && format.noDraws) {
+      return null
+    }
     const outcome = a > b ? 'a' : b > a ? 'b' : 'draw'
     return {
       outcome,

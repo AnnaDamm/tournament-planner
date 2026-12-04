@@ -38,7 +38,9 @@ export function PlacementRoundsView({ phaseId }: { phaseId: string }) {
       matchLabel: (id: string) => matchLabels.get(id) ?? id,
     }
   }, [snapshot.players, rounds])
-  if (rounds.length === 0) return null
+  if (rounds.length === 0) {
+    return null
+  }
   const walkovers = getWalkovers(rounds)
   const Heading = snapshot.phases.length >= 2 ? 'h3' : 'h2'
   const headingId = `placement-bracket-${phaseId}`

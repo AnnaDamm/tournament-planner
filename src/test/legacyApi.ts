@@ -212,11 +212,17 @@ export const getCurrentRoundNumber = (rounds: V1Round[], defaultCourtCount = 1) 
 
 /** v1 semantics: only v1 documents are accepted, the result is shown in the v1 shape. */
 export const parseTournamentSnapshot = (value: unknown): V1TournamentSnapshot | null => {
-  if (typeof value !== 'object' || value === null) return null
+  if (typeof value !== 'object' || value === null) {
+    return null
+  }
   const version = (value as { version?: unknown }).version
-  if (version !== undefined && version !== 1) return null
+  if (version !== undefined && version !== 1) {
+    return null
+  }
   const snapshot = parseSnapshot(value)
-  if (!snapshot) return null
+  if (!snapshot) {
+    return null
+  }
   return {
     version: 1,
     tournamentName: snapshot.tournamentName,

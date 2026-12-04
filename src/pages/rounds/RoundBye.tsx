@@ -61,7 +61,9 @@ export function RoundBye({
           aria-pressed={isSelected}
           onClick={() => onKeyboardSwap(bye)}
           onDragStart={(event) => {
-            if (keyboardMoveActive) return
+            if (keyboardMoveActive) {
+              return
+            }
             event.stopPropagation()
             event.dataTransfer.effectAllowed = 'move'
             const dragPreview =

@@ -23,14 +23,18 @@ const updateParticipantOrder = (ordered: Participant[], state: RootState['tourna
 export const addParticipants =
   (names: string[]): TournamentCommand =>
   (dispatch) => {
-    if (names.length > 0) dispatch(participantsAdded(names.map(createParticipant)))
+    if (names.length > 0) {
+      dispatch(participantsAdded(names.map(createParticipant)))
+    }
   }
 
 export const deleteParticipant =
   (id: string): TournamentCommand =>
   (dispatch, getState) => {
     // Once a round refers to the participant, deleting would corrupt it: they can only withdraw.
-    if (!canDeleteParticipant(getState().tournament.rounds, id)) return
+    if (!canDeleteParticipant(getState().tournament.rounds, id)) {
+      return
+    }
     dispatch(participantDeleted(id))
   }
 
@@ -53,7 +57,9 @@ export const reorderParticipants =
     const ordered = [...state.players]
     const from = ordered.findIndex((player) => player.id === draggedId)
     const to = ordered.findIndex((player) => player.id === targetId)
-    if (from < 0 || to < 0) return
+    if (from < 0 || to < 0) {
+      return
+    }
     const [dragged] = ordered.splice(from, 1)
     ordered.splice(to, 0, dragged)
     dispatch(participantsReordered(updateParticipantOrder(ordered, state)))

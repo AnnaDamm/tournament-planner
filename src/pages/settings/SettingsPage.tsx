@@ -40,15 +40,23 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
+    if (!dialog) {
+      return
+    }
+    if (!dialog.open) {
+      dialog.showModal()
+    }
     const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) navigate(-1)
+      if (event.target === dialog) {
+        navigate(-1)
+      }
     }
     dialog.addEventListener('click', handleBackdropClick)
     return () => {
       dialog.removeEventListener('click', handleBackdropClick)
-      if (dialog.open) dialog.close()
+      if (dialog.open) {
+        dialog.close()
+      }
     }
   }, [navigate])
 
@@ -73,7 +81,9 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   }
 
   const handleImport = async (file: File | undefined) => {
-    if (!file) return
+    if (!file) {
+      return
+    }
     const imported = await onImport(file)
     setImportError(!imported)
   }

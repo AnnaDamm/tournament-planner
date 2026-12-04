@@ -24,7 +24,9 @@ describe('v1 fixtures', () => {
   it.each(files)('%s projections', (name) => {
     const json = JSON.parse(readFileSync(new URL(name, directory), 'utf8'))
     const snapshot = parseTournamentSnapshot(json)
-    if (!snapshot) throw new Error(`${name} does not parse`)
+    if (!snapshot) {
+      throw new Error(`${name} does not parse`)
+    }
     const { players, rounds, defaultSetPoints } = snapshot
     expect(projectRanking(calculateStandings(players, rounds, defaultSetPoints))).toMatchSnapshot(
       'standings',

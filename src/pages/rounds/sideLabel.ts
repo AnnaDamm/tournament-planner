@@ -12,7 +12,9 @@ const getSourceLabel = (source: MatchSource, context: SideLabelContext) => {
     const match = context.matchLabel(source.matchId)
     return tf(source.kind === 'winner' ? 'phasesSourceWinner' : 'phasesSourceLoser', { match })
   }
-  if (source.kind === 'seed') return tf('phasesSourceSeed', { seed: source.seed })
+  if (source.kind === 'seed') {
+    return tf('phasesSourceSeed', { seed: source.seed })
+  }
   if (source.kind === 'groupRank') {
     return tf('phasesSourceGroup', { group: source.group, rank: source.rank })
   }
@@ -27,7 +29,11 @@ export const getSideLabel = (match: Match, side: 'a' | 'b', context: SideLabelCo
   const id = side === 'a' ? match.a : match.b
   const lineup = side === 'a' ? match.lineupA : match.lineupB
   const source = side === 'a' ? match.sourceA : match.sourceB
-  if (lineup?.length) return lineup.map((member) => context.name(member)).join(' & ')
-  if (source && isUnknownParticipantId(id)) return getSourceLabel(source, context)
+  if (lineup?.length) {
+    return lineup.map((member) => context.name(member)).join(' & ')
+  }
+  if (source && isUnknownParticipantId(id)) {
+    return getSourceLabel(source, context)
+  }
   return context.name(id)
 }

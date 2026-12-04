@@ -110,7 +110,9 @@ export function RankingsPage({
     const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: phases.length - 1 }[
       event.key
     ]
-    if (target === undefined) return
+    if (target === undefined) {
+      return
+    }
     event.preventDefault()
     const next = phases[(target + phases.length) % phases.length]
     onPhaseChange(next.id)
@@ -296,8 +298,9 @@ export function RankingsPage({
                     onDrop={(event) => {
                       event.preventDefault()
                       const draggedId = event.dataTransfer.getData('text/plain')
-                      if (draggedId && draggedId !== player.id)
+                      if (draggedId && draggedId !== player.id) {
                         dispatch(reorderParticipants(draggedId, player.id))
+                      }
                     }}
                   >
                     <td

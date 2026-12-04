@@ -23,7 +23,9 @@ const referenceOrders = (snapshot: typeof large) =>
         scope.rounds.slice(0, roundIndex),
         scope.ctx,
       )
-      if (roundIndex > 0) ranking.sort(compareRankingParticipants)
+      if (roundIndex > 0) {
+        ranking.sort(compareRankingParticipants)
+      }
       return ranking.map((player) => player.id)
     })
   })
@@ -80,7 +82,9 @@ describe('participant order by round', () => {
     const before = orders(large)
     const after = orders(edited)
     expect(after).toEqual(referenceOrders(edited)[0])
-    for (let index = 0; index <= 5; index += 1) expect(after[index]).toBe(before[index])
+    for (let index = 0; index <= 5; index += 1) {
+      expect(after[index]).toBe(before[index])
+    }
 
     const truncated = { ...edited, rounds: edited.rounds.slice(0, 4) }
     expect(orders(truncated)).toEqual(referenceOrders(truncated)[0])
@@ -126,12 +130,19 @@ describe('performance (128 participants, 10 rounds)', () => {
     const conflicts = time(() => getResolutionConflicts(large))
     const players = large.players
     const findLookups = time(() => {
-      for (let round = 0; round < 10; round += 1)
-        for (const { id } of players) players.find((player) => player.id === id)
+      for (let round = 0; round < 10; round += 1) {
+        for (const { id } of players) {
+          players.find((player) => player.id === id)
+        }
+      }
     })
     const names = new Map(players.map((player) => [player.id, player.name]))
     const mapLookups = time(() => {
-      for (let round = 0; round < 10; round += 1) for (const { id } of players) names.get(id)
+      for (let round = 0; round < 10; round += 1) {
+        for (const { id } of players) {
+          names.get(id)
+        }
+      }
     })
 
     const f = (value: number) => value.toFixed(2)

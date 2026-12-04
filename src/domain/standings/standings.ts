@@ -39,10 +39,14 @@ const applyRoundToStandings = (
   round.matches.forEach((match) => {
     const sideA = getMatchSideIds(match, 'a')
     const sideB = getMatchSideIds(match, 'b')
-    if ([...sideA, ...sideB].some((id) => isUnknownParticipantId(id) || !standings.has(id))) return
+    if ([...sideA, ...sideB].some((id) => isUnknownParticipantId(id) || !standings.has(id))) {
+      return
+    }
 
     const result = ctx.rules.getResult(match, getMatchFormat(round, match))
-    if (!result) return
+    if (!result) {
+      return
+    }
     const credit = (ids: string[], own: 'a' | 'b') => {
       const isA = own === 'a'
       ids.forEach((id) => {
@@ -112,9 +116,13 @@ export const collectResults = (
     })
     round.matches.forEach((match) => {
       const ids = [...getMatchSideIds(match, 'a'), ...getMatchSideIds(match, 'b')]
-      if (ids.some((id) => !participantIds.has(id))) return
+      if (ids.some((id) => !participantIds.has(id))) {
+        return
+      }
       const result = ctx.rules.getResult(match, getMatchFormat(round, match))
-      if (result) results.push({ roundNumber: round.number, kind: 'match', match, result })
+      if (result) {
+        results.push({ roundNumber: round.number, kind: 'match', match, result })
+      }
     })
     return results
   })

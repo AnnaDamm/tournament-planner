@@ -57,9 +57,15 @@ const getSetScore = (playerId: string, match: Round['matches'][number]) =>
     (score, set) => {
       const own = Number(set.own)
       const opponent = Number(set.opponent)
-      if (!Number.isFinite(own) || !Number.isFinite(opponent) || own === opponent) return score
-      if (own > opponent) score.own += 1
-      if (opponent > own) score.opponent += 1
+      if (!Number.isFinite(own) || !Number.isFinite(opponent) || own === opponent) {
+        return score
+      }
+      if (own > opponent) {
+        score.own += 1
+      }
+      if (opponent > own) {
+        score.opponent += 1
+      }
       return score
     },
     { own: 0, opponent: 0 },
@@ -91,11 +97,19 @@ export function PlayerHistoryDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (player && !dialog.open) dialog.showModal()
-    if (!player && dialog.open) dialog.close()
+    if (!dialog) {
+      return
+    }
+    if (player && !dialog.open) {
+      dialog.showModal()
+    }
+    if (!player && dialog.open) {
+      dialog.close()
+    }
     const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) onClose()
+      if (event.target === dialog) {
+        onClose()
+      }
     }
     dialog.addEventListener('click', handleBackdropClick)
     return () => dialog.removeEventListener('click', handleBackdropClick)
@@ -131,7 +145,9 @@ export function PlayerHistoryDialog({
   const getCreditKind = (round: Round, roundIndex: number, playerId: string) => {
     const next = getNextRoundInPhase(roundIndex)
     const roundCtx = scopeFor(round.phaseId).ctx
-    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) return 'bye'
+    if (isRoundByeCounted(round, next, roundCtx) && round.bye === playerId) {
+      return 'bye'
+    }
     return getCountedRest(round, next, roundCtx).includes(playerId) ? 'rest' : null
   }
   const playedRoundIndexes = player
@@ -155,7 +171,9 @@ export function PlayerHistoryDialog({
         const creditKind = getCreditKind(round, roundIndex, player.id)
         const isBye = creditKind !== null
         const isWithdrawal = !match && !isBye && roundIndex === withdrawalRoundIndex
-        if (!match && !isBye && !isWithdrawal) return []
+        if (!match && !isBye && !isWithdrawal) {
+          return []
+        }
         const isRunning = match
           ? (runningMatchIdsByRound.get(round.number)?.has(match.id) ?? false)
           : false

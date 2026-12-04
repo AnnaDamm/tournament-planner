@@ -229,7 +229,9 @@ export const selectScheduledRounds = createSelector(
 
     return scheduledRounds.map((scheduledRound, roundIndex) => {
       const currentRound = rounds[roundIndex]
-      if (!currentRound || currentRound === scheduledRound) return scheduledRound
+      if (!currentRound || currentRound === scheduledRound) {
+        return scheduledRound
+      }
 
       const matches = scheduledRound.matches.map((scheduledMatch, matchIndex) => {
         const currentMatch = currentRound.matches[matchIndex]
@@ -270,7 +272,9 @@ export const selectNextMatchTargets = createSelector(
 
     rounds.forEach((round) => {
       round.matches.forEach((match) => {
-        if (getRoundMatchResult(ctx, round, match) || runningMatchIds.has(match.id)) return
+        if (getRoundMatchResult(ctx, round, match) || runningMatchIds.has(match.id)) {
+          return
+        }
         getMatchParticipantIds(match).forEach((id) => targetsByParticipant.get(id)?.push(match.id))
       })
     })
@@ -298,6 +302,8 @@ export const selectParticipantNameById = createSelector(
 )
 
 export const selectParticipantName = (state: RootState, id: string) => {
-  if (isUnknownParticipantId(id)) return undefined
+  if (isUnknownParticipantId(id)) {
+    return undefined
+  }
   return selectParticipantNameById(state).get(id)
 }

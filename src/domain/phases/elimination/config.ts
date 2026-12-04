@@ -15,7 +15,9 @@ export const defaultEliminationConfig = (): EliminationConfig => ({
 })
 
 const parseFormatOverride = (raw: unknown): Partial<MatchFormat> => {
-  if (typeof raw !== 'object' || raw === null) return {}
+  if (typeof raw !== 'object' || raw === null) {
+    return {}
+  }
   const value = raw as Record<string, unknown>
   const override: Partial<MatchFormat> = {}
   if (typeof value.winningGames === 'number') {
@@ -31,19 +33,29 @@ const parseFormatOverride = (raw: unknown): Partial<MatchFormat> => {
 /** Overrides without trailing empty entries. */
 export const trimFormatOverrides = (formats: Partial<MatchFormat>[]) => {
   const result = [...formats]
-  while (result.length > 0 && Object.keys(result.at(-1)!).length === 0) result.pop()
+  while (result.length > 0 && Object.keys(result.at(-1)!).length === 0) {
+    result.pop()
+  }
   return result
 }
 
 export const parseEliminationConfig = (raw: unknown): EliminationConfig | null => {
   const defaults = defaultEliminationConfig()
-  if (raw === undefined || raw === null) return defaults
-  if (typeof raw !== 'object') return null
+  if (raw === undefined || raw === null) {
+    return defaults
+  }
+  if (typeof raw !== 'object') {
+    return null
+  }
   const value = raw as Record<string, unknown>
   const seeding = value.seeding ?? defaults.seeding
-  if (seeding !== 'standard' && seeding !== 'random') return null
+  if (seeding !== 'standard' && seeding !== 'random') {
+    return null
+  }
   const formats = value.formatByRoundFromEnd ?? []
-  if (!Array.isArray(formats)) return null
+  if (!Array.isArray(formats)) {
+    return null
+  }
   return {
     seeding,
     thirdPlaceMatch: value.thirdPlaceMatch === true,

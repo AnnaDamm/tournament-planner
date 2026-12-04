@@ -34,7 +34,9 @@ export const createDanishPlan = (
   const ranking = getRankingParticipants(players, previousRounds, ctx).filter(
     (item) => !item.withdrawn,
   )
-  if (!isFirstRound) ranking.sort(compareRankingParticipants)
+  if (!isFirstRound) {
+    ranking.sort(compareRankingParticipants)
+  }
   const order = ranking.map((player) => player.id)
   const finalized = finalizedParticipantIds(active, previousRounds, ctx)
   let known = order.filter((id) => finalized.has(id))
@@ -82,7 +84,9 @@ export const fillDanishUnknown = (
   const finalized = finalizedParticipantIds(active, previousRounds, ctx)
   const used = new Set<string>()
   const collect = (id: string | null | undefined) => {
-    if (id && !isUnknownParticipantId(id)) used.add(id)
+    if (id && !isUnknownParticipantId(id)) {
+      used.add(id)
+    }
   }
   collect(round.bye)
   round.matches.forEach((match) => getMatchParticipantIds(match).forEach(collect))
@@ -98,7 +102,9 @@ export const fillDanishUnknown = (
     available.splice(available.indexOf(bye), 1)
   }
   const replace = (id: string) => (isUnknownParticipantId(id) ? (available.shift() ?? id) : id)
-  if (bye && isUnknownParticipantId(bye)) bye = available.pop() ?? bye
+  if (bye && isUnknownParticipantId(bye)) {
+    bye = available.pop() ?? bye
+  }
   const matches = round.matches.map((match) => ({
     ...match,
     a: replace(match.a),

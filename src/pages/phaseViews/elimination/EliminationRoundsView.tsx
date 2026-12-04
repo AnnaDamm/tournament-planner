@@ -24,7 +24,9 @@ export function EliminationRoundsView({ phaseId }: { phaseId: string }) {
       matchLabel: (id: string) => matchLabels.get(id) ?? id,
     }
   }, [snapshot.players, rounds])
-  if (rounds.length === 0) return null
+  if (rounds.length === 0) {
+    return null
+  }
   const byes = getByeParticipantIds(rounds).map(labels.name)
   const Heading = snapshot.phases.length >= 2 ? 'h3' : 'h2'
   const headingId = `bracket-${phaseId}`

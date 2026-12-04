@@ -19,16 +19,24 @@ export function useIdleRunningMatchScroll(
   currentRoundFirst = false,
 ) {
   useEffect(() => {
-    if (readOnly && currentRoundFirst) window.scrollTo({ top: 0, behavior: 'auto' })
+    if (readOnly && currentRoundFirst) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
   }, [currentRoundFirst, readOnly])
 
   useEffect(() => {
-    if (!readOnly || currentRoundFirst) return
+    if (!readOnly || currentRoundFirst) {
+      return
+    }
 
     const scrollToRunningMatch = () => {
-      if (!matchId) return
+      if (!matchId) {
+        return
+      }
       const target = document.getElementById(`match-${matchId}`)
-      if (!target) return
+      if (!target) {
+        return
+      }
       const targetCenter = target.getBoundingClientRect().top + target.offsetHeight / 2
       window.scrollBy({
         top: targetCenter - window.innerHeight * 0.3,

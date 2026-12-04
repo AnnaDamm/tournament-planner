@@ -16,19 +16,25 @@ const TournamentDraftContext = createContext<TournamentDraft | null>(null)
 
 export function useTournament() {
   const session = useContext(TournamentSessionContext)
-  if (!session) throw new Error('useTournament must be used inside TournamentProvider')
+  if (!session) {
+    throw new Error('useTournament must be used inside TournamentProvider')
+  }
   return session
 }
 
 export function useTournamentDialogRefs() {
   const dialogRefs = useContext(TournamentDialogRefsContext)
-  if (!dialogRefs) throw new Error('useTournamentDialogRefs must be used inside TournamentProvider')
+  if (!dialogRefs) {
+    throw new Error('useTournamentDialogRefs must be used inside TournamentProvider')
+  }
   return dialogRefs
 }
 
 export function useTournamentDraft() {
   const draft = useContext(TournamentDraftContext)
-  if (!draft) throw new Error('useTournamentDraft must be used inside TournamentProvider')
+  if (!draft) {
+    throw new Error('useTournamentDraft must be used inside TournamentProvider')
+  }
   return draft
 }
 

@@ -19,7 +19,9 @@ export const getPhaseEntrants = (
   phaseId: string,
 ): Participant[] => {
   const index = snapshot.phases.findIndex((phase) => phase.id === phaseId)
-  if (index <= 0) return snapshot.players
+  if (index <= 0) {
+    return snapshot.players
+  }
   const byId = new Map(snapshot.players.map((player) => [player.id, player]))
   return (snapshot.phases[index].entrants ?? []).flatMap((id) =>
     byId.has(id) ? [byId.get(id)!] : [],
@@ -38,7 +40,9 @@ export const createPhaseEvaluationContext = (
   const ctx = createEvaluationContext(snapshot, phaseId)
   const index = snapshot.phases.findIndex((phase) => phase.id === phaseId)
   const last = snapshot.rounds.filter((round) => round.phaseId === phaseId).at(-1)
-  if (!last) return ctx
+  if (!last) {
+    return ctx
+  }
   const later = new Set(snapshot.phases.slice(index + 1).map((phase) => phase.id))
   const successorStarted =
     snapshot.phases.slice(index + 1).some((phase) => phase.startedAt) ||
@@ -72,8 +76,12 @@ export const mergePhasesOnSave = (
   const byId = new Map(current.map((phase) => [phase.id, phase]))
   const merged = draft.map((phase) => {
     const stored = byId.get(phase.id)
-    if (!stored) return phase
-    if (isPhaseLocked(stored, rounds)) return stored
+    if (!stored) {
+      return phase
+    }
+    if (isPhaseLocked(stored, rounds)) {
+      return stored
+    }
     const { entrants: _entrants, startedAt: _startedAt, ...rest } = phase
     return {
       ...rest,

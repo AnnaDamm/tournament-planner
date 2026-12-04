@@ -23,7 +23,9 @@ export function useDisplayModeEffects(readonlyFocusMode: boolean) {
       )
     }
     const clearIdleTimer = () => {
-      if (fullscreenIdleTimerRef.current) clearTimeout(fullscreenIdleTimerRef.current)
+      if (fullscreenIdleTimerRef.current) {
+        clearTimeout(fullscreenIdleTimerRef.current)
+      }
       fullscreenIdleTimerRef.current = null
     }
     const setCursorHidden = (hidden: boolean) =>
@@ -32,7 +34,9 @@ export function useDisplayModeEffects(readonlyFocusMode: boolean) {
       document.documentElement.classList.toggle(fullscreenHeaderVisibleClass, visible)
     const scheduleCursorHide = () => {
       clearIdleTimer()
-      if (!isFullscreenMode()) return
+      if (!isFullscreenMode()) {
+        return
+      }
       fullscreenIdleTimerRef.current = setTimeout(() => setCursorHidden(true), 3_000)
     }
     const handleDisplayModeChange = () => {
@@ -43,7 +47,9 @@ export function useDisplayModeEffects(readonlyFocusMode: boolean) {
       document.documentElement.classList.toggle(focusModeActiveClass, readonlyFocusMode)
       setHeaderVisible(false)
       setCursorHidden(false)
-      if (isFullscreen) scheduleCursorHide()
+      if (isFullscreen) {
+        scheduleCursorHide()
+      }
     }
     const handlePointerActivity = (event: PointerEvent) => {
       const isFullscreen = isFullscreenMode()
@@ -51,7 +57,9 @@ export function useDisplayModeEffects(readonlyFocusMode: boolean) {
         setCursorHidden(false)
         scheduleCursorHide()
       }
-      if (!isFullscreen) return
+      if (!isFullscreen) {
+        return
+      }
       const headerHeight = fullscreenHeader?.offsetHeight ?? 92
       if (event.clientY <= 100) {
         setHeaderVisible(true)
@@ -89,7 +97,9 @@ export function useViewRotation(readonlyRotationMode: boolean) {
   const navigate = useNavigate()
   const location = useLocation()
   useEffect(() => {
-    if (!readonlyRotationMode) return
+    if (!readonlyRotationMode) {
+      return
+    }
     const interval = window.setInterval(() => {
       const nextPath = location.pathname === '/rounds' ? '/table' : '/rounds'
       navigate({ pathname: nextPath, search: location.search, hash: location.hash })

@@ -16,7 +16,9 @@ type Props = {
 export function TeamMembersButton({ player, onOpen }: Props) {
   const participantType = useAppSelector(selectParticipantType)
   const { mode } = useAppSelector(selectTeams)
-  if (participantType !== 'teams' || mode === 'drawEachRound') return null
+  if (participantType !== 'teams' || mode === 'drawEachRound') {
+    return null
+  }
   const label = `${t('teamsEditMembers')}: ${player.name}`
   return (
     <button

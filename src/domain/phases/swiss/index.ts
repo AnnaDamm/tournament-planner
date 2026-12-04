@@ -70,7 +70,9 @@ export const swissMode: PhaseMode<SwissConfig> = {
   rerollBye: (p, round) => {
     const rounds = [...previousRounds(p, round), round]
     // The Danish bye rule is deterministic: there is no other valid candidate to reroll to.
-    if (p.phase.config.variant === 'danish') return round
+    if (p.phase.config.variant === 'danish') {
+      return round
+    }
     const virtualWins =
       p.phase.config.variant === 'accelerated'
         ? getVirtualWins(p.entrants, previousRounds(p, round).length, p.phase.config)

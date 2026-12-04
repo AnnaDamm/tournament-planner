@@ -50,20 +50,25 @@ export const startScheduledRound =
   (dispatch, getState) => {
     // "Draw once" teams are drawn before the first round or a bracket is built.
     const drawn = getAutoDrawnPlayers(getState().tournament)
-    if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    if (drawn) {
+      dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    }
     const state = getState().tournament
     if (
       state.players.filter((player) => !player.withdrawn).length < 2 ||
       state.rounds.some((round) => round.startedAt)
-    )
+    ) {
       return
+    }
 
     // A bracket is created completely when the tournament starts.
     const bracket = startFirstPhase(state)
     const phase = getActivePhase(bracket)
     const mode = getPhaseMode(phase.mode)
     const p = buildPhaseContext(bracket, phase.id)
-    if (!mode || !p) return
+    if (!mode || !p) {
+      return
+    }
     const existing = bracket.rounds[0]
     const base: Round = existing ?? {
       number: 1,
@@ -104,12 +109,16 @@ export const updatePredictedStarts =
     let changed = false
     const rounds = state.rounds.map((round, index) => {
       const scheduledRound = scheduledRounds[index]
-      if (!scheduledRound) return round
+      if (!scheduledRound) {
+        return round
+      }
       const matchesChanged = round.matches.some(
         (match, matchIndex) =>
           match.predictedStart !== scheduledRound.matches[matchIndex]?.predictedStart,
       )
-      if (!matchesChanged && round.predictedStart === scheduledRound.predictedStart) return round
+      if (!matchesChanged && round.predictedStart === scheduledRound.predictedStart) {
+        return round
+      }
       changed = true
       return {
         ...round,
@@ -120,7 +129,9 @@ export const updatePredictedStarts =
         })),
       }
     })
-    if (changed) dispatch(predictedStartsUpdated(rounds))
+    if (changed) {
+      dispatch(predictedStartsUpdated(rounds))
+    }
   }
 
 export const getScheduledRounds = (snapshot: TournamentSnapshot, scheduledStart: string): Round[] =>

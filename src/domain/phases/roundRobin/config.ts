@@ -14,12 +14,22 @@ export const defaultRoundRobinConfig = (): RoundRobinConfig => ({
 })
 
 export const parseRoundRobinConfig = (raw: unknown): RoundRobinConfig | null => {
-  if (raw === undefined || raw === null) return defaultRoundRobinConfig()
-  if (typeof raw !== 'object') return null
+  if (raw === undefined || raw === null) {
+    return defaultRoundRobinConfig()
+  }
+  if (typeof raw !== 'object') {
+    return null
+  }
   const { groupCount = 2, legs = 1, seeding = 'snake' } = raw as Record<string, unknown>
-  if (typeof groupCount !== 'number' || !Number.isFinite(groupCount)) return null
-  if (legs !== 1 && legs !== 2) return null
-  if (seeding !== 'snake' && seeding !== 'random') return null
+  if (typeof groupCount !== 'number' || !Number.isFinite(groupCount)) {
+    return null
+  }
+  if (legs !== 1 && legs !== 2) {
+    return null
+  }
+  if (seeding !== 'snake' && seeding !== 'random') {
+    return null
+  }
   return {
     groupCount: Math.min(MAX_GROUPS, Math.max(1, Math.floor(groupCount))),
     legs,

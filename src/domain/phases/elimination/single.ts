@@ -27,7 +27,9 @@ const getPlacements = (p: Elimination): Placement[] => {
     const fromEnd = bracketRounds.length - 1 - bracketRounds.indexOf(round)
     round.matches.forEach((match) => {
       const decision = getDecision(p.ctx.rules, round, match)
-      if (!decision) return
+      if (!decision) {
+        return
+      }
       if (match.bracket === 'final' || match.bracket === 'thirdPlace') {
         const first = match.places?.[0] ?? 1
         places.set(decision.winner, { place: first })

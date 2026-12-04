@@ -24,7 +24,9 @@ export function NumberField({ id, value, min = 1, max, disabled = false, onChang
   if (knownValue !== value) {
     // The value changed from outside (reset, import): show it unless it is what is being typed.
     setKnownValue(value)
-    if (clamp(text) !== value) setText(String(value))
+    if (clamp(text) !== value) {
+      setText(String(value))
+    }
   }
 
   return (
@@ -39,7 +41,9 @@ export function NumberField({ id, value, min = 1, max, disabled = false, onChang
       onChange={(event) => {
         const raw = event.currentTarget.value
         setText(raw)
-        if (raw.trim() !== '' && Number.isFinite(Number(raw))) onChange(clamp(raw))
+        if (raw.trim() !== '' && Number.isFinite(Number(raw))) {
+          onChange(clamp(raw))
+        }
       }}
       onBlur={() => {
         const next = clamp(text)

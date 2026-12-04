@@ -99,11 +99,12 @@ function inlineAssets(): Plugin {
         const filePath = resolve(assetsPath, fileName)
         const content = readFileSync(filePath, 'utf8')
         const assetUrl = `${assetBase}${fileName}`
-        if (fileName.endsWith('.css'))
+        if (fileName.endsWith('.css')) {
           source = source.replace(
             new RegExp(`<link[^>]*href="${assetUrl}"[^>]*>`),
             () => `<style>${content}</style>`,
           )
+        }
         if (fileName.endsWith('.js')) {
           const safeContent = content.replace(/<\/script/gi, '<\\/script')
           source = source.replace(

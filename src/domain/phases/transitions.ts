@@ -19,7 +19,9 @@ const notWithdrawn: TransitionResolver = (prev, placements) =>
  * (table points, game difference, point difference), because groups can differ in size.
  */
 export const topNPerGroup: TransitionResolver = (prev, placements, transition) => {
-  if (transition.kind !== 'topNPerGroup') return []
+  if (transition.kind !== 'topNPerGroup') {
+    return []
+  }
   const withdrawn = new Set(prev.entrants.filter((player) => player.withdrawn).map((p) => p.id))
   const groups = [...new Set(placements.map((placement) => placement.group ?? ''))].sort()
   const byGroup = groups.map((group) =>
@@ -36,14 +38,18 @@ export const topNPerGroup: TransitionResolver = (prev, placements, transition) =
   ).flat()
   const ordered = avoidSameGroupPairings(qualified).map((seed) => seed.id)
   const extra = transition.bestRemaining ?? 0
-  if (extra <= 0) return ordered
+  if (extra <= 0) {
+    return ordered
+  }
   const stats = new Map(
     rankParticipants(prev.entrants, prev.rounds, prev.ctx).map((p) => [p.id, p]),
   )
   const perMatch = (id: string) => {
     const row = stats.get(id)
     const played = row ? row.wins + row.draws + row.losses : 0
-    if (!row || played === 0) return [0, 0, 0]
+    if (!row || played === 0) {
+      return [0, 0, 0]
+    }
     return [
       row.matchPoints / played,
       (row.setsWon - row.setsLost) / played,
@@ -53,7 +59,9 @@ export const topNPerGroup: TransitionResolver = (prev, placements, transition) =
   const remaining: string[] = []
   for (let rank = count; remaining.length < extra; rank += 1) {
     const tier = byGroup.flatMap((members) => (members[rank] ? [members[rank].id] : []))
-    if (tier.length === 0) break
+    if (tier.length === 0) {
+      break
+    }
     tier.sort((first, second) => {
       const [a, b] = [perMatch(first), perMatch(second)]
       const index = a.findIndex((value, position) => value !== b[position])

@@ -6,7 +6,9 @@ export const MIN_TEAM_SIZE = 2
 export const MAX_TEAM_SIZE = 16
 
 export const parseTeamSettings = (raw: unknown): TeamSettings => {
-  if (typeof raw !== 'object' || raw === null) return { ...DEFAULT_TEAM_SETTINGS }
+  if (typeof raw !== 'object' || raw === null) {
+    return { ...DEFAULT_TEAM_SETTINGS }
+  }
   const { mode, teamSize } = raw as Record<string, unknown>
   return {
     mode: mode === 'drawOnce' || mode === 'drawEachRound' ? mode : 'fixed',

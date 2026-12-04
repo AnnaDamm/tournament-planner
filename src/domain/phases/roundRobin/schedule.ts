@@ -27,14 +27,18 @@ export type Pairing = { a: ParticipantId; b: ParticipantId }
 export const getCircleSchedule = (ids: ParticipantId[]): Pairing[][] => {
   const slots: (ParticipantId | null)[] = ids.length % 2 === 0 ? [...ids] : [...ids, null]
   const size = slots.length
-  if (size < 2) return []
+  if (size < 2) {
+    return []
+  }
   const rounds: Pairing[][] = []
   for (let round = 0; round < size - 1; round += 1) {
     const pairings: Pairing[] = []
     for (let index = 0; index < size / 2; index += 1) {
       const first = slots[index]
       const second = slots[size - 1 - index]
-      if (first === null || second === null) continue
+      if (first === null || second === null) {
+        continue
+      }
       // Alternate the sides of the first board so nobody is always side A.
       pairings.push(
         index === 0 && round % 2 === 1 ? { a: second, b: first } : { a: first, b: second },

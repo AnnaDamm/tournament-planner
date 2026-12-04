@@ -20,18 +20,29 @@ export const swapRoundPlayers = (
   draggedId: string,
   targetId: string,
 ) => {
-  if (!draggedId || draggedId === targetId) return rounds
+  if (!draggedId || draggedId === targetId) {
+    return rounds
+  }
   return rounds.map((round, index) => {
-    if (index !== roundIndex) return round
-    if (isRoundComplete(rules, round)) return round
-    if (rounds[roundIndex + 1]?.startedAt && (round.bye === draggedId || round.bye === targetId))
+    if (index !== roundIndex) {
       return round
+    }
+    if (isRoundComplete(rules, round)) {
+      return round
+    }
+    if (rounds[roundIndex + 1]?.startedAt && (round.bye === draggedId || round.bye === targetId)) {
+      return round
+    }
     const draggedMatch = round.matches.find(
       (match) => match.a === draggedId || match.b === draggedId,
     )
     const targetMatch = round.matches.find((match) => match.a === targetId || match.b === targetId)
-    if (draggedMatch && hasEnteredScore(draggedMatch)) return round
-    if (targetMatch && hasEnteredScore(targetMatch)) return round
+    if (draggedMatch && hasEnteredScore(draggedMatch)) {
+      return round
+    }
+    if (targetMatch && hasEnteredScore(targetMatch)) {
+      return round
+    }
     return {
       ...round,
       bye: round.bye === draggedId ? targetId : round.bye === targetId ? draggedId : round.bye,

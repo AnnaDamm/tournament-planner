@@ -25,8 +25,12 @@ export const getBracketSeededIds = (rounds: Round[]): ParticipantId[] => {
   const seeds = new Map<number, ParticipantId>()
   rounds.forEach((round) =>
     round.matches.forEach((match) => {
-      if (match.sourceA?.kind === 'seed') seeds.set(match.sourceA.seed, match.a)
-      if (match.sourceB?.kind === 'seed') seeds.set(match.sourceB.seed, match.b)
+      if (match.sourceA?.kind === 'seed') {
+        seeds.set(match.sourceA.seed, match.a)
+      }
+      if (match.sourceB?.kind === 'seed') {
+        seeds.set(match.sourceB.seed, match.b)
+      }
     }),
   )
   return [...seeds.entries()].sort(([first], [second]) => first - second).map(([, id]) => id)

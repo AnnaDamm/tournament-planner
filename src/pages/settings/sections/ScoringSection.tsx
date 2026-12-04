@@ -37,7 +37,9 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
     })
   const changePoints = (key: 'win' | 'draw', value: string) => {
     const points = Number(value)
-    if (value.trim() === '' || !Number.isFinite(points) || points < 0) return
+    if (value.trim() === '' || !Number.isFinite(points) || points < 0) {
+      return
+    }
     setDraft((current) => ({
       ...current,
       scoring: {

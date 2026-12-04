@@ -18,7 +18,9 @@ export function PlayerNameEditor({ player }: Props) {
   }, [player.name])
 
   const commit = () => {
-    if (draft !== player.name) dispatch(renameParticipant(player.id, draft))
+    if (draft !== player.name) {
+      dispatch(renameParticipant(player.id, draft))
+    }
   }
 
   return (
@@ -30,7 +32,9 @@ export function PlayerNameEditor({ player }: Props) {
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') event.currentTarget.blur()
+        if (event.key === 'Enter') {
+          event.currentTarget.blur()
+        }
         if (event.key === 'Escape') {
           setDraft(player.name)
           event.currentTarget.blur()

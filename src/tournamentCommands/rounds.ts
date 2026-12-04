@@ -60,7 +60,9 @@ const sanitizeFormat = <T extends Partial<MatchFormat>>(
   format: T,
 ) => {
   const phase = state.phases.find((item) => item.id === phaseId)
-  if (!phase || !getPhaseMode(phase.mode)?.capabilities.resolvesRounds) return format
+  if (!phase || !getPhaseMode(phase.mode)?.capabilities.resolvesRounds) {
+    return format
+  }
   const { fixedGames: _fixedGames, ...rest } = format
   return { ...rest, noDraws: true } as T
 }
@@ -120,7 +122,9 @@ const updateMatchFormat = (
         ? {
             ...round,
             matches: round.matches.map((match) => {
-              if (match.id !== matchId || hasEnteredScore(match)) return match
+              if (match.id !== matchId || hasEnteredScore(match)) {
+                return match
+              }
               const { format: _previous, ...rest } = match
               const override = toMatchOverride(
                 round,
@@ -143,12 +147,16 @@ const deleteRoundAndStartReadyRounds = (state: State, number: number) =>
 
 export const createRound = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament
-  if (state.players.filter((player) => !player.withdrawn).length < 2) return
+  if (state.players.filter((player) => !player.withdrawn).length < 2) {
+    return
+  }
   const phase = getActivePhase(state)
   const mode = getPhaseMode(phase.mode)
   const p = buildPhaseContext(state, phase.id)
   const created = p && mode?.createRound?.(p, state.rounds.length + 1)
-  if (!created) return
+  if (!created) {
+    return
+  }
   dispatch(
     roundCreated({
       ...created,
@@ -233,7 +241,9 @@ export const setRoundFormat =
   (dispatch, getState) => {
     const state = getState().tournament
     const rounds = updateRoundFormat(state, number, format, courtCount)
-    if (introducesConflict(state, rounds)) return
+    if (introducesConflict(state, rounds)) {
+      return
+    }
     dispatch(roundSettingsChanged(rounds))
   }
 
@@ -243,7 +253,9 @@ export const setMatchFormat =
   (dispatch, getState) => {
     const state = getState().tournament
     const rounds = updateMatchFormat(state, number, matchId, format)
-    if (introducesConflict(state, rounds)) return
+    if (introducesConflict(state, rounds)) {
+      return
+    }
     dispatch(roundSettingsChanged(rounds))
   }
 
@@ -270,7 +282,9 @@ export const reroll =
   (dispatch, getState) => {
     // "Draw once" teams are drawn when the first round is planned.
     const drawn = getAutoDrawnPlayers(getState().tournament)
-    if (drawn) dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    if (drawn) {
+      dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+    }
     const state = getState().tournament
     dispatch(roundRerolled(finishRoundChange(state, rerollRoundInSnapshot(state, number))))
   }

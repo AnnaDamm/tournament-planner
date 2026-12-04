@@ -113,7 +113,9 @@ describe('server app', () => {
           response.setEncoding('utf8')
           response.on('data', (chunk: string) => {
             buffer += chunk
-            if (buffer.includes(': connected')) markConnected()
+            if (buffer.includes(': connected')) {
+              markConnected()
+            }
             if (buffer.includes('data:')) {
               resolveEvent(buffer)
               req.destroy()

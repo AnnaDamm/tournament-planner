@@ -18,10 +18,14 @@ export const useKeyboardMove = (onKeyboardMoveActiveChange: (active: boolean) =>
   }, [keyboardMove, onKeyboardMoveActiveChange])
   useEffect(() => () => onKeyboardMoveActiveChange(false), [onKeyboardMoveActiveChange])
   useEffect(() => {
-    if (!keyboardMove) return
+    if (!keyboardMove) {
+      return
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape') {
+        return
+      }
       event.preventDefault()
       setKeyboardMove(null)
     }

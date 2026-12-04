@@ -26,8 +26,12 @@ export function DeleteTournamentDialog({ name, isLast, onConfirm, onClose }: Pro
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
+    if (!dialog) {
+      return
+    }
+    if (!dialog.open) {
+      dialog.showModal()
+    }
     cancelRef.current?.focus()
     const handleClose = () => onCloseRef.current()
     dialog.addEventListener('close', handleClose)

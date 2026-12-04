@@ -32,7 +32,9 @@ export const defaultDoubleEliminationConfig = (): DoubleEliminationConfig => ({
 
 export const parseDoubleEliminationConfig = (raw: unknown): DoubleEliminationConfig | null => {
   const base = parseEliminationConfig(raw)
-  if (!base) return null
+  if (!base) {
+    return null
+  }
   const value = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
   return {
     seeding: base.seeding,
@@ -45,7 +47,9 @@ type Entry = MatchSource | null
 
 /** The order in which the losers of a winners round meet the losers bracket survivors. */
 const orderDrops = (losers: Entry[], pattern: number): Entry[] => {
-  if (pattern === 0) return [...losers].reverse()
+  if (pattern === 0) {
+    return [...losers].reverse()
+  }
   if (pattern === 1) {
     const half = losers.length / 2
     return [...losers.slice(half), ...losers.slice(0, half)]
@@ -74,7 +78,9 @@ export const buildDoubleEliminationRounds = ({
   grandFinalReset,
   formatFor,
 }: DoubleBracketOptions): Round[] => {
-  if (ids.length < 2) return []
+  if (ids.length < 2) {
+    return []
+  }
   const size = nextPowerOfTwo(ids.length)
   const winnersRoundCount = Math.log2(size)
   const rounds: Round[] = []
@@ -156,7 +162,9 @@ export const buildDoubleEliminationRounds = ({
         'losers',
         losersRounds,
       ).winners
-      if (winnersRoundCount === 1) champion = played.losers[0]
+      if (winnersRoundCount === 1) {
+        champion = played.losers[0]
+      }
     } else {
       // The losers of this winners round drop in; the order cycles (reversed, halves swapped,
       // straight) so that the same pairs meet again as late as possible.
@@ -178,7 +186,9 @@ export const buildDoubleEliminationRounds = ({
       }
     }
   }
-  if (winnersRoundCount > 1) champion = survivors[0]
+  if (winnersRoundCount > 1) {
+    champion = survivors[0]
+  }
 
   // Titles and formats are known once the number of rounds is.
   winnersRounds.forEach((round, index) => {
@@ -247,7 +257,9 @@ export const buildDoubleEliminationRounds = ({
 const findMatch = (rounds: Round[], bracket: Match['bracket']) => {
   for (const round of rounds) {
     const match = round.matches.find((item) => item.bracket === bracket)
-    if (match) return { round, match }
+    if (match) {
+      return { round, match }
+    }
   }
   return undefined
 }
@@ -272,7 +284,9 @@ const placeholders = (round: Round, match: Match): Match => ({
 
 /** The reset round, marked as not needed (or not) and with the matching title. */
 const withResetState = (round: Round, match: Match, notNeeded: boolean): Round => {
-  if (match === round.matches[0] && Boolean(round.notNeeded) === notNeeded) return round
+  if (match === round.matches[0] && Boolean(round.notNeeded) === notNeeded) {
+    return round
+  }
   const { notNeeded: _previous, ...rest } = round
   return {
     ...rest,
@@ -313,8 +327,9 @@ const resolveDouble = (rules: ScoringRules, rounds: Round[]) => {
   const decided = Boolean(grandFinal && getDecision(rules, grandFinal.round, grandFinal.match))
   let match = reset.match
   const scored = hasEnteredScore(match)
-  if (scored) conflicts.push(`${match.id}:reset`)
-  else if (!isUnknownParticipantId(match.a) || !isUnknownParticipantId(match.b)) {
+  if (scored) {
+    conflicts.push(`${match.id}:reset`)
+  } else if (!isUnknownParticipantId(match.a) || !isUnknownParticipantId(match.b)) {
     match = placeholders(reset.round, match)
   }
   const round = withResetState(reset.round, match, decided && !scored)
@@ -353,8 +368,9 @@ const getPlacements = (p: DoubleElimination): Placement[] => {
     const last = first + round.matches.length - 1
     round.matches.forEach((match) => {
       const decision = getDecision(p.ctx.rules, round, match)
-      if (decision)
+      if (decision) {
         places.set(decision.loser, { place: first, ...(last > first ? { placeTo: last } : {}) })
+      }
     })
     first = last + 1
   })

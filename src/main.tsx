@@ -5,7 +5,9 @@ import { locale } from './i18n'
 import { TournamentApp } from './layout/TournamentApp'
 import { TournamentProvider } from './context/TournamentProvider'
 
-if (typeof document !== 'undefined') document.documentElement.lang = locale
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = locale
+}
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
 

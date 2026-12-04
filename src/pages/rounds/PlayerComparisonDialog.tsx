@@ -100,7 +100,9 @@ export const getDirectStats = (
       .filter((match) => isMatchBetween(match, firstId, secondId))
       .forEach((match) => {
         const result = getRoundMatchResult(ctx, round, match)
-        if (!result) return
+        if (!result) {
+          return
+        }
         const firstSide = getParticipantSide(match, firstId)
         const first = stats[0]
         const second = stats[1]
@@ -183,22 +185,34 @@ export function PlayerComparisonDialog({
     [scope, roundsBeforeSelected],
   )
   const comparison = useMemo(() => {
-    if (!playerIds) return null
+    if (!playerIds) {
+      return null
+    }
     const stats = view === 'current' ? currentStats : previousStats
     const comparisonRounds = view === 'current' ? phaseRounds : roundsBeforeSelected
     const first = stats.get(playerIds[0])
     const second = stats.get(playerIds[1])
-    if (!first || !second) return null
+    if (!first || !second) {
+      return null
+    }
     return { first, second, direct: getDirectStats(ctx, first.id, second.id, comparisonRounds) }
   }, [ctx, currentStats, phaseRounds, playerIds, previousStats, roundsBeforeSelected, view])
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (comparison && !dialog.open) dialog.showModal()
-    if (!comparison && dialog.open) dialog.close()
+    if (!dialog) {
+      return
+    }
+    if (comparison && !dialog.open) {
+      dialog.showModal()
+    }
+    if (!comparison && dialog.open) {
+      dialog.close()
+    }
     const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) onClose()
+      if (event.target === dialog) {
+        onClose()
+      }
     }
     dialog.addEventListener('click', handleBackdropClick)
     return () => dialog.removeEventListener('click', handleBackdropClick)

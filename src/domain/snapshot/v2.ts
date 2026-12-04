@@ -51,9 +51,12 @@ const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
 
 const parseParticipant = (value: unknown): Participant | null => {
-  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string')
+  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string') {
     return null
-  if (value.withdrawn !== undefined && typeof value.withdrawn !== 'boolean') return null
+  }
+  if (value.withdrawn !== undefined && typeof value.withdrawn !== 'boolean') {
+    return null
+  }
   const members = value.members
   if (
     members !== undefined &&
@@ -64,8 +67,9 @@ const parseParticipant = (value: unknown): Participant | null => {
           isRecord(member) && typeof member.id === 'string' && typeof member.name === 'string',
       )
     )
-  )
+  ) {
     return null
+  }
   return {
     id: value.id,
     name: value.name,
@@ -75,7 +79,9 @@ const parseParticipant = (value: unknown): Participant | null => {
 }
 
 const isMatch = (value: unknown): value is Match => {
-  if (!isV1Match(value)) return false
+  if (!isV1Match(value)) {
+    return false
+  }
   const extra = value as unknown as Record<string, unknown>
   return (
     (extra.outcome === undefined || ['a', 'b', 'draw'].includes(extra.outcome as string)) &&
@@ -87,7 +93,9 @@ const isMatch = (value: unknown): value is Match => {
 
 const parseScoring = (raw: unknown): ScoringSettings => {
   const defaults = createDefaultSettingsParts().scoring
-  if (!isRecord(raw)) return defaults
+  if (!isRecord(raw)) {
+    return defaults
+  }
   const sport = sportIds.includes(raw.sport as SportId) ? (raw.sport as SportId) : 'other'
   const base = getSport(sport).defaults
   const points = isRecord(raw.matchPoints) ? raw.matchPoints : {}
@@ -106,7 +114,9 @@ const parseEntry = (raw: unknown): PhaseTransition => {
   if (isRecord(raw) && isFiniteNumber(raw.count)) {
     const count = Math.floor(raw.count)
     // A phase needs at least two entrants to ever complete.
-    if (raw.kind === 'topN') return { kind: 'topN', count: Math.max(2, count) }
+    if (raw.kind === 'topN') {
+      return { kind: 'topN', count: Math.max(2, count) }
+    }
     if (raw.kind === 'topNPerGroup') {
       return {
         kind: 'topNPerGroup',
@@ -121,11 +131,14 @@ const parseEntry = (raw: unknown): PhaseTransition => {
 }
 
 const parsePhase = (raw: unknown): Phase | null => {
-  if (!isRecord(raw) || typeof raw.id !== 'string' || !modeIds.includes(raw.mode as PhaseModeId))
+  if (!isRecord(raw) || typeof raw.id !== 'string' || !modeIds.includes(raw.mode as PhaseModeId)) {
     return null
+  }
   const mode = getPhaseMode(raw.mode as PhaseModeId)
   const config = mode?.parseConfig(raw.config)
-  if (!mode || !config) return null
+  if (!mode || !config) {
+    return null
+  }
   return {
     id: raw.id,
     name: typeof raw.name === 'string' ? raw.name : '',
@@ -157,8 +170,9 @@ const parseRound = (
     !raw.matches.every(isMatch) ||
     (raw.predictedStart !== undefined && typeof raw.predictedStart !== 'string') ||
     (raw.courtCount !== undefined && !isFiniteNumber(raw.courtCount))
-  )
+  ) {
     return null
+  }
   // Hand-edited or legacy documents may still carry winningGames on the round.
   const legacyGames = isFiniteNumber(raw.winningGames) ? raw.winningGames : fallback.winningGames
   const format = clampFormat(isRecord(raw.format) ? raw.format : undefined, {
@@ -183,25 +197,40 @@ const parseRound = (
 }
 
 export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnapshot | null => {
-  if (value.version !== 2) return null
+  if (value.version !== 2) {
+    return null
+  }
   const tournamentName = typeof value.tournamentName === 'string' ? value.tournamentName.trim() : ''
-  if (!tournamentName) return null
-  if (value.participantType !== 'players' && value.participantType !== 'teams') return null
-  if (!isFiniteNumber(value.courtCount)) return null
-  if (!Array.isArray(value.players) || !Array.isArray(value.rounds)) return null
+  if (!tournamentName) {
+    return null
+  }
+  if (value.participantType !== 'players' && value.participantType !== 'teams') {
+    return null
+  }
+  if (!isFiniteNumber(value.courtCount)) {
+    return null
+  }
+  if (!Array.isArray(value.players) || !Array.isArray(value.rounds)) {
+    return null
+  }
 
   const players = value.players.map(parseParticipant)
-  if (players.some((player) => !player)) return null
+  if (players.some((player) => !player)) {
+    return null
+  }
 
   const phases =
     value.phases === undefined ? createDefaultSettingsParts().phases : parsePhases(value.phases)
-  if (!phases) return null
+  if (!phases) {
+    return null
+  }
   const scoring = parseScoring(value.scoring)
   const rounds = value.rounds.map((round) =>
     parseRound(round, phases[0]?.id ?? DEFAULT_PHASE_ID, scoring.format),
   )
-  if (rounds.some((round) => !round || !phases.some((phase) => phase.id === round.phaseId)))
+  if (rounds.some((round) => !round || !phases.some((phase) => phase.id === round.phaseId))) {
     return null
+  }
 
   // A valid empty list is a real configuration (ranking by match points, then name).
   const rawTieBreakers = isStringArray(value.tieBreakers) ? value.tieBreakers : null
@@ -234,7 +263,9 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
 }
 
 const parsePhases = (raw: unknown): Phase[] | null => {
-  if (!Array.isArray(raw) || raw.length === 0) return null
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return null
+  }
   const phases = raw.map(parsePhase)
   return phases.some((phase) => !phase) ? null : (phases as Phase[])
 }

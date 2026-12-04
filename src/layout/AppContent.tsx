@@ -12,10 +12,14 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
   const { bulkRef, bulkInputRef, confirmRef } = useTournamentDialogRefs()
   const onAdd = useCallback(() => {
     const dialog = bulkRef.current
-    if (!dialog) return
+    if (!dialog) {
+      return
+    }
     dialog.showModal()
     window.setTimeout(() => {
-      if (dialog.open) bulkInputRef.current?.focus()
+      if (dialog.open) {
+        bulkInputRef.current?.focus()
+      }
     }, 0)
   }, [bulkInputRef, bulkRef])
   const onDeleteAll = useCallback(() => confirmRef.current?.showModal(), [confirmRef])

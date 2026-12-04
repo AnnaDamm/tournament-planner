@@ -11,7 +11,9 @@ const randomItem = <T>(items: T[]) => items[Math.floor(Math.random() * items.len
 
 const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
   const previousByeIds = new Set(previousRounds.filter(hasValidBye).map((round) => round.bye!))
-  if (previousByeIds.size === 0) return randomItem(candidateIds)
+  if (previousByeIds.size === 0) {
+    return randomItem(candidateIds)
+  }
 
   return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? candidateIds.at(-1)!
 }
@@ -80,15 +82,23 @@ export const finalizedParticipantIds = (
   rounds: Round[],
   ctx: EvaluationContext,
 ) => {
-  if (rounds.length === 0) return new Set(players.map((player) => player.id))
+  if (rounds.length === 0) {
+    return new Set(players.map((player) => player.id))
+  }
   const lastRound = rounds.at(-1)!
   const finalized = new Set<string>()
 
-  if (hasValidBye(lastRound)) finalized.add(lastRound.bye!)
+  if (hasValidBye(lastRound)) {
+    finalized.add(lastRound.bye!)
+  }
   lastRound.matches.forEach((match) => {
-    if (!ctx.rules.getResult(match, getMatchFormat(lastRound, match))) return
+    if (!ctx.rules.getResult(match, getMatchFormat(lastRound, match))) {
+      return
+    }
     getMatchParticipantIds(match).forEach((id) => {
-      if (!isUnknownParticipantId(id)) finalized.add(id)
+      if (!isUnknownParticipantId(id)) {
+        finalized.add(id)
+      }
     })
   })
   return finalized
@@ -105,19 +115,27 @@ const shuffled = <T>(items: T[]) => {
 
 const pairGroup = (group: string[], rounds: Round[]): Array<[string, string]> => {
   const findWithoutRematches = (remaining: string[]): Array<[string, string]> | null => {
-    if (remaining.length === 0) return []
+    if (remaining.length === 0) {
+      return []
+    }
     const first = remaining[0]
     for (const second of shuffled(remaining.slice(1))) {
-      if (hasPlayed(first, second, rounds)) continue
+      if (hasPlayed(first, second, rounds)) {
+        continue
+      }
       const next = remaining.filter((id) => id !== first && id !== second)
       const result = findWithoutRematches(next)
-      if (result) return [[first, second], ...result]
+      if (result) {
+        return [[first, second], ...result]
+      }
     }
     return null
   }
 
   const noRematches = findWithoutRematches(shuffled(group))
-  if (noRematches) return noRematches
+  if (noRematches) {
+    return noRematches
+  }
   const fallback = shuffled(group)
   return Array.from({ length: fallback.length / 2 }, (_, index) => [
     fallback[index * 2],
@@ -135,11 +153,15 @@ const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
   const findBottomFix = (unfixedParticipantIds: string[]): [string, string] | null => {
     const bottomIndex = unfixedParticipantIds.length - 1
     const bottomId = unfixedParticipantIds[bottomIndex]
-    if (!bottomId) return null
+    if (!bottomId) {
+      return null
+    }
 
     for (let index = bottomIndex - 1; index >= 0; index -= 1) {
       const opponentId = unfixedParticipantIds[index]
-      if (!hasPlayed(bottomId, opponentId, previousRounds)) return [opponentId, bottomId]
+      if (!hasPlayed(bottomId, opponentId, previousRounds)) {
+        return [opponentId, bottomId]
+      }
     }
     return null
   }
@@ -157,7 +179,9 @@ const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
       )
       if (opponentIndex < 0) {
         const bottomFix = findBottomFix(unfixedParticipantIds)
-        if (!bottomFix) return [...fixedPairs, ...pairGroup(unfixedParticipantIds, previousRounds)]
+        if (!bottomFix) {
+          return [...fixedPairs, ...pairGroup(unfixedParticipantIds, previousRounds)]
+        }
         fixedPairs.push(bottomFix)
         fixedParticipantIds.add(bottomFix[0])
         fixedParticipantIds.add(bottomFix[1])
@@ -169,7 +193,9 @@ const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
       pairs.push([first, second])
     }
 
-    if (!fixedThisIteration) return pairs
+    if (!fixedThisIteration) {
+      return pairs
+    }
   }
 }
 
@@ -250,7 +276,9 @@ export const createRoundPlan = (
     const rest = knownPlayers
       .filter((player) => virtualOf(player.id) <= 0)
       .map((player) => player.id)
-    if (top.length % 2 === 1) rest.unshift(top.pop()!)
+    if (top.length % 2 === 1) {
+      rest.unshift(top.pop()!)
+    }
     return {
       standings,
       bye,
@@ -332,7 +360,9 @@ export const fillUnknownRound = (
   const finalizedIds = finalizedParticipantIds(activePlayers, previousRounds, ctx)
   const usedIds = new Set<string>()
   const collect = (id: string | null | undefined) => {
-    if (id && !isUnknownParticipantId(id)) usedIds.add(id)
+    if (id && !isUnknownParticipantId(id)) {
+      usedIds.add(id)
+    }
   }
   collect(round.bye)
   round.matches.forEach((match) => getMatchParticipantIds(match).forEach(collect))
@@ -363,18 +393,26 @@ export const fillUnknownRound = (
       previousRounds,
       participantOrder,
     )
-    if (!candidate) return id
+    if (!candidate) {
+      return id
+    }
     available.splice(available.indexOf(candidate), 1)
     usedIds.add(candidate.id)
     return candidate.id
   }
 
-  if (bye && isUnknownParticipantId(bye)) bye = replace(bye)
+  if (bye && isUnknownParticipantId(bye)) {
+    bye = replace(bye)
+  }
   const matches = round.matches.map((match) => {
     let a = match.a
     let b = match.b
-    if (isUnknownParticipantId(a) && !isUnknownParticipantId(b)) a = replace(a, b)
-    if (isUnknownParticipantId(b) && !isUnknownParticipantId(a)) b = replace(b, a)
+    if (isUnknownParticipantId(a) && !isUnknownParticipantId(b)) {
+      a = replace(a, b)
+    }
+    if (isUnknownParticipantId(b) && !isUnknownParticipantId(a)) {
+      b = replace(b, a)
+    }
     if (isUnknownParticipantId(a) && isUnknownParticipantId(b)) {
       a = replace(a)
       b = replace(b)
@@ -397,9 +435,13 @@ export const rerollRound = (
   ctx: EvaluationContext,
 ) => {
   const index = rounds.findIndex((round) => round.number === number)
-  if (index < 0) return rounds
+  if (index < 0) {
+    return rounds
+  }
   const round = rounds[index]
-  if (round.matches.some(hasEnteredScore)) return rounds
+  if (round.matches.some(hasEnteredScore)) {
+    return rounds
+  }
   const plan = createRoundPlan(
     players,
     rounds.slice(0, index),
@@ -422,25 +464,35 @@ export const rerollBye = (
   hooks: PairingHooks = {},
 ) => {
   const index = rounds.findIndex((round) => round.number === number)
-  if (index < 0) return rounds
+  if (index < 0) {
+    return rounds
+  }
   const round = rounds[index]
-  if (!round.bye || round.matches.some(hasEnteredScore)) return rounds
+  if (!round.bye || round.matches.some(hasEnteredScore)) {
+    return rounds
+  }
 
   const activePlayers = players.filter((player) => !player.withdrawn)
-  if (activePlayers.length % 2 === 0) return rounds
+  if (activePlayers.length % 2 === 0) {
+    return rounds
+  }
   const virtualWins = hooks.virtualWins?.size ? hooks.virtualWins : undefined
   const ranking = rankForPairing(players, rounds.slice(0, index), index === 0, ctx, virtualWins)
   const finalizedIds = finalizedParticipantIds(activePlayers, rounds.slice(0, index), ctx)
   const candidateIds = ranking
     .filter((player) => finalizedIds.has(player.id))
     .map((player) => player.id)
-  if (!candidateIds.includes(round.bye) || candidateIds.length < 2) return rounds
+  if (!candidateIds.includes(round.bye) || candidateIds.length < 2) {
+    return rounds
+  }
 
   const nextBye = selectBye(
     candidateIds.filter((participantId) => participantId !== round.bye),
     rounds.slice(0, index),
   )
-  if (!nextBye) return rounds
+  if (!nextBye) {
+    return rounds
+  }
 
   return rounds.map((item, roundIndex) =>
     roundIndex === index

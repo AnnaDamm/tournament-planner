@@ -150,7 +150,9 @@ export function TieBreakerListEditor({ idPrefix, value, onChange }: Props) {
                   }),
                 )
                 // The add control disappears with the last entry: focus the new entry instead.
-                if (available.length === 1) focusTarget.current = () => byId(`${addId}-up`)
+                if (available.length === 1) {
+                  focusTarget.current = () => byId(`${addId}-up`)
+                }
                 onChange([...value, addId as TieBreakerId])
               }}
             >

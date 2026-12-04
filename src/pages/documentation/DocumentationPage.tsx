@@ -39,8 +39,12 @@ export function DocumentationPage() {
   const { slug } = useParams()
   const page = docs.find((candidate) => candidate.slug === slug)
 
-  if (!slug) return <Navigate to={`/docs/${docs[0].slug}`} replace />
-  if (!page) return <Navigate to="/docs" replace />
+  if (!slug) {
+    return <Navigate to={`/docs/${docs[0].slug}`} replace />
+  }
+  if (!page) {
+    return <Navigate to="/docs" replace />
+  }
 
   return (
     <div className={classNames(sharedStyles, styles, 'docs-layout')}>

@@ -10,7 +10,9 @@ export const outcomeOnlyRules: ScoringRules = {
   isGameComplete: () => false,
   getResult: (match, format) => {
     const { outcome } = match
-    if (!outcome || (outcome === 'draw' && format.noDraws)) return null
+    if (!outcome || (outcome === 'draw' && format.noDraws)) {
+      return null
+    }
     return {
       outcome,
       winner: outcome === 'draw' ? null : outcome === 'a' ? match.a : match.b,

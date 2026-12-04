@@ -26,7 +26,9 @@ export function TeamDrawControls() {
   const rounds = useAppSelector(selectRounds)
   const phases = useAppSelector(selectPhases)
   const [status, setStatus] = useState('')
-  if (participantType !== 'teams' || teams.mode !== 'drawOnce') return null
+  if (participantType !== 'teams' || teams.mode !== 'drawOnce') {
+    return null
+  }
 
   const drawn = hasDrawnTeams(players)
   const editable = canChangeDrawnTeams({ rounds, phases })

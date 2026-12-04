@@ -25,7 +25,9 @@ export const buildRoundListItems = (
       roundIndex,
       node,
     }))
-    if (!SinglePhaseView || rounds.length === 0) return roundItems
+    if (!SinglePhaseView || rounds.length === 0) {
+      return roundItems
+    }
     const viewItem: ListItem = {
       key: 'phase-view',
       node: <SinglePhaseView key="phase-view" phaseId={phases[0].id} />,
@@ -39,7 +41,9 @@ export const buildRoundListItems = (
         ? [roundIndex]
         : [],
     )
-    if (phaseRounds.length === 0 && !phase.startedAt) return []
+    if (phaseRounds.length === 0 && !phase.startedAt) {
+      return []
+    }
     const RoundsView = phaseViews[phase.mode]?.RoundsView
     return [
       {

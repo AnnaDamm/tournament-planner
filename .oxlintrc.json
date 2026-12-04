@@ -4,6 +4,7 @@
   "rules": {
     "import/no-cycle": ["error", { "ignoreTypes": false }],
     "react/no-multi-comp": "error",
-    "eslint/max-lines-per-function": ["error", 200]
+    "eslint/max-lines-per-function": ["error", 200],
+    "eslint/curly": "error"
   }
 }

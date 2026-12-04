@@ -37,12 +37,16 @@ export function RoundSettingsDialog({
   }
 
   useEffect(() => {
-    if (round && !dialogRef.current?.open) dialogRef.current?.showModal()
+    if (round && !dialogRef.current?.open) {
+      dialogRef.current?.showModal()
+    }
   }, [round])
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
+    if (!dialog) {
+      return
+    }
     const handleBackdropClick = (event: MouseEvent) => {
       if (event.target === dialog) {
         dialog.close()
@@ -53,7 +57,9 @@ export function RoundSettingsDialog({
     return () => dialog.removeEventListener('click', handleBackdropClick)
   }, [onClose])
 
-  if (!round) return null
+  if (!round) {
+    return null
+  }
   const save = () => {
     onSave(round.number, format, courtCount)
     close()

@@ -29,7 +29,9 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
       showPoints: rules.entry !== 'single' && rules.entry !== 'outcome',
     }
   }, [snapshot, phaseId])
-  if (groups.length === 0) return <p>{t('phasesNoRounds')}</p>
+  if (groups.length === 0) {
+    return <p>{t('phasesNoRounds')}</p>
+  }
   return (
     <div className={classNames(sharedStyles, styles, 'groups')}>
       {groups.map(({ group, rows }) => (

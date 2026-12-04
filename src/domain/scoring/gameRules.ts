@@ -68,12 +68,16 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     const games = getMatchGames(match).filter((game) => kind.isGameComplete(game, format))
     const fixed = getFixedGames(format)
     if (fixed !== undefined) {
-      if (games.length < fixed) return null
+      if (games.length < fixed) {
+        return null
+      }
       const counted = games.slice(0, fixed)
       const winsA = counted.filter((game) => kind.winnerOf(game) === 'a').length
       const winsB = counted.length - winsA
       const outcome = winsA > winsB ? 'a' : winsB > winsA ? 'b' : 'draw'
-      if (outcome === 'draw' && !allowsDraw(format)) return null
+      if (outcome === 'draw' && !allowsDraw(format)) {
+        return null
+      }
       return buildResult(kind, match, format, counted, outcome)
     }
     const winningGames = Math.max(1, format.winningGames || 1)
@@ -81,8 +85,11 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     let winsB = 0
     // Only the games up to and including the deciding one count; later ones are ignored.
     for (let index = 0; index < games.length; index += 1) {
-      if (kind.winnerOf(games[index]) === 'a') winsA += 1
-      else winsB += 1
+      if (kind.winnerOf(games[index]) === 'a') {
+        winsA += 1
+      } else {
+        winsB += 1
+      }
       if (winsA >= winningGames || winsB >= winningGames) {
         const outcome = winsA >= winningGames ? 'a' : 'b'
         return buildResult(kind, match, format, games.slice(0, index + 1), outcome)
@@ -96,7 +103,9 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
 
   const getVisibleGameCount = (match: Match, format: MatchFormat) => {
     const fixed = getFixedGames(format)
-    if (fixed !== undefined) return fixed
+    if (fixed !== undefined) {
+      return fixed
+    }
     const targetWins = clampWinningGames(format.winningGames)
     let winsA = 0
     let winsB = 0
@@ -104,11 +113,18 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     let winnerAt = -1
 
     getMatchGames(match).forEach((game, index) => {
-      if (!kind.isGameComplete(game, format)) return
+      if (!kind.isGameComplete(game, format)) {
+        return
+      }
       completedGames += 1
-      if (kind.winnerOf(game) === 'a') winsA += 1
-      else winsB += 1
-      if (winnerAt === -1 && (winsA >= targetWins || winsB >= targetWins)) winnerAt = index
+      if (kind.winnerOf(game) === 'a') {
+        winsA += 1
+      } else {
+        winsB += 1
+      }
+      if (winnerAt === -1 && (winsA >= targetWins || winsB >= targetWins)) {
+        winnerAt = index
+      }
     })
 
     return Math.max(

@@ -75,7 +75,9 @@ const isAllowedMasterHost = (host: string | undefined) =>
 const parsePathname = (request: IncomingMessage) => {
   try {
     const host = request.headers.host
-    if (host !== undefined) new URL(`http://${host}`)
+    if (host !== undefined) {
+      new URL(`http://${host}`)
+    }
     return new URL(request.url ?? '/', 'http://localhost').pathname
   } catch {
     return null
@@ -89,10 +91,14 @@ const serveStaticFile = async (
 ) => {
   const normalizedPath = normalize(pathname).replace(/^[/\\]+/, '')
   const filePath = resolve(join(distDirectory, normalizedPath))
-  if (!filePath.startsWith(`${distDirectory}/`)) return false
+  if (!filePath.startsWith(`${distDirectory}/`)) {
+    return false
+  }
 
   try {
-    if (!(await stat(filePath)).isFile()) return false
+    if (!(await stat(filePath)).isFile()) {
+      return false
+    }
     const extension = extname(filePath)
     response.writeHead(200, {
       'content-type': mimeTypes[extension] ?? 'application/octet-stream',
@@ -118,7 +124,9 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
   const viewerUrl = options.viewerUrl || `http://127.0.0.1:${viewerPort}/`
 
   const broadcast = (snapshot: Snapshot) => {
-    for (const response of clients) sendSnapshot(response, snapshot)
+    for (const response of clients) {
+      sendSnapshot(response, snapshot)
+    }
   }
 
   const renderIndex = (role: Role) => {
@@ -160,7 +168,9 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
       })
       response.write(': connected\n\n')
       clients.add(response)
-      if (latestSnapshot) sendSnapshot(response, latestSnapshot)
+      if (latestSnapshot) {
+        sendSnapshot(response, latestSnapshot)
+      }
       request.on('close', () => clients.delete(response))
       return
     }
@@ -186,7 +196,9 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
         const changed = snapshotJson !== latestSnapshotJson
         latestSnapshot = snapshot
         latestSnapshotJson = snapshotJson
-        if (changed) broadcast(snapshot)
+        if (changed) {
+          broadcast(snapshot)
+        }
         response.writeHead(204)
         response.end()
       } catch {
@@ -200,7 +212,9 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
       return
     }
 
-    if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) return
+    if (pathname !== '/' && (await serveStaticFile(distDirectory, response, pathname))) {
+      return
+    }
 
     const html = renderIndex(role)
     response.writeHead(200, {
@@ -228,8 +242,11 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     })
 
     server.on('clientError', (_error, socket) => {
-      if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
-      else socket.destroy()
+      if (socket.writable) {
+        socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
+      } else {
+        socket.destroy()
+      }
     })
 
     return server

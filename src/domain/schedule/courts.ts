@@ -35,7 +35,9 @@ export const getRoundCourtCount = (round: Round, defaultCourtCount = 1) => {
 }
 
 export const getRunningMatchIds = (rules: ScoringRules, round: Round, defaultCourtCount = 1) => {
-  if (!round.startedAt) return new Set<string>()
+  if (!round.startedAt) {
+    return new Set<string>()
+  }
   const capacity = Math.max(1, Math.floor(defaultCourtCount) || 1)
   const assignedMatches = round.matches.filter(
     (match) =>
@@ -44,7 +46,9 @@ export const getRunningMatchIds = (rules: ScoringRules, round: Round, defaultCou
       match.court! >= 1 &&
       match.court! <= capacity,
   )
-  if (assignedMatches.length > 0) return new Set(assignedMatches.map((match) => match.id))
+  if (assignedMatches.length > 0) {
+    return new Set(assignedMatches.map((match) => match.id))
+  }
   const runningMatches = round.matches
     .filter((match) => !isMatchComplete(rules, round, match))
     .slice(0, getRoundCourtCount(round, defaultCourtCount))
@@ -66,11 +70,15 @@ const getComputedRunningMatchIdsByRound = (
     const blockedParticipants = new Set(blockedByPreviousRounds)
     incompleteMatches.forEach((match) => {
       getMatchParticipantIds(match).forEach((id) => {
-        if (!isUnknownParticipantId(id)) blockedByPreviousRounds.add(id)
+        if (!isUnknownParticipantId(id)) {
+          blockedByPreviousRounds.add(id)
+        }
       })
     })
 
-    if (!round.startedAt && !includeUnstarted) return []
+    if (!round.startedAt && !includeUnstarted) {
+      return []
+    }
     return incompleteMatches.map((match) => ({ round, match, blockedParticipants }))
   })
   const prioritizedCandidates = candidates.sort(
@@ -79,11 +87,17 @@ const getComputedRunningMatchIdsByRound = (
   let assignedCourts = 0
 
   for (const { round, match, blockedParticipants } of prioritizedCandidates) {
-    if (assignedCourts >= capacity) break
+    if (assignedCourts >= capacity) {
+      break
+    }
     const runningIds = runningByRound.get(round.number) ?? new Set<string>()
-    if (runningIds.size >= getRoundCourtCount(round, capacity)) continue
+    if (runningIds.size >= getRoundCourtCount(round, capacity)) {
+      continue
+    }
     const participantIds = getMatchParticipantIds(match)
-    if (participantIds.some(isUnknownParticipantId)) continue
+    if (participantIds.some(isUnknownParticipantId)) {
+      continue
+    }
     if (participantIds.some((id) => blockedParticipants.has(id) || occupiedParticipants.has(id))) {
       continue
     }
@@ -107,7 +121,9 @@ const getAssignedRunningMatchIdsByRound = (
   const capacity = Math.max(1, Math.floor(defaultCourtCount) || 1)
   const runningByRound = new Map<number, Set<string>>()
   rounds.forEach((round) => {
-    if (!round.startedAt) return
+    if (!round.startedAt) {
+      return
+    }
     const runningIds = new Set(
       round.matches
         .filter(
@@ -115,7 +131,9 @@ const getAssignedRunningMatchIdsByRound = (
         )
         .map((match) => match.id),
     )
-    if (runningIds.size > 0) runningByRound.set(round.number, runningIds)
+    if (runningIds.size > 0) {
+      runningByRound.set(round.number, runningIds)
+    }
   })
   return runningByRound
 }
@@ -151,10 +169,14 @@ const getCourtCandidates = (rules: ScoringRules, rounds: Round[]) => {
     const blockedParticipants = new Set(blockedByPreviousRounds)
     incompleteMatches.forEach((match) => {
       getMatchParticipantIds(match).forEach((id) => {
-        if (!isUnknownParticipantId(id)) blockedByPreviousRounds.add(id)
+        if (!isUnknownParticipantId(id)) {
+          blockedByPreviousRounds.add(id)
+        }
       })
     })
-    if (!round.startedAt) return []
+    if (!round.startedAt) {
+      return []
+    }
     return incompleteMatches.map((match) => ({ round, match, blockedParticipants }))
   })
   return candidates.sort(
@@ -197,7 +219,9 @@ export const assignCourtsToMatches = (
   const assignedStartTimes = new Map<string, string>()
   const assign = (candidate: CourtCandidate, court: number) => {
     assignedCourts.set(candidate.match.id, court)
-    if (!candidate.match.startedAt) assignedStartTimes.set(candidate.match.id, startedAt)
+    if (!candidate.match.startedAt) {
+      assignedStartTimes.set(candidate.match.id, startedAt)
+    }
     usedCourts.add(court)
     assignedByRound.set(
       candidate.round.number,
@@ -219,14 +243,18 @@ export const assignCourtsToMatches = (
   })
 
   candidates.forEach((candidate) => {
-    if (assignedCourts.has(candidate.match.id)) return
+    if (assignedCourts.has(candidate.match.id)) {
+      return
+    }
     if (!canAssignCourt(candidate, capacity, usedCourts, occupiedParticipants, assignedByRound)) {
       return
     }
     const court = Array.from({ length: capacity }, (_, index) => index + 1).find(
       (value) => !usedCourts.has(value),
     )
-    if (court !== undefined) assign(candidate, court)
+    if (court !== undefined) {
+      assign(candidate, court)
+    }
   })
 
   let changed = false
@@ -235,7 +263,9 @@ export const assignCourtsToMatches = (
     matches: round.matches.map((match) => {
       const court = assignedCourts.get(match.id)
       const startedAt = assignedStartTimes.get(match.id)
-      if (match.court === court && (!startedAt || match.startedAt === startedAt)) return match
+      if (match.court === court && (!startedAt || match.startedAt === startedAt)) {
+        return match
+      }
       changed = true
       return { ...match, court, startedAt: match.startedAt ?? startedAt }
     }),
