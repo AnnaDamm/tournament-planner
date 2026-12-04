@@ -1,13 +1,6 @@
-import { getMatchGames, getWinnerAndLoser } from './games'
+import { getMatchGames, getOutcome, getWinnerAndLoser } from './games'
 import { isNumericGame } from './gameRules'
 import type { ScoringRules } from './types'
-
-const getOutcome = (a: number, b: number) => {
-  if (a > b) {
-    return 'a'
-  }
-  return b > a ? 'b' : 'draw'
-}
 
 /** Football: one score line per match; a draw is possible unless the format forbids it. */
 export const singleScoreRules: ScoringRules = {

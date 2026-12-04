@@ -12,6 +12,14 @@ export const getMatchGames = (match: Match): GameScore[] => {
   return []
 }
 
+/** The outcome of a match from the wins (or goals) of both sides. */
+export const getOutcome = (valueA: number, valueB: number): MatchResult['outcome'] => {
+  if (valueA > valueB) {
+    return 'a'
+  }
+  return valueB > valueA ? 'b' : 'draw'
+}
+
 /** Winner and loser of a decided match; both are null for a draw. */
 export const getWinnerAndLoser = (match: Match, outcome: MatchResult['outcome']) => {
   if (outcome === 'draw') {

@@ -49,6 +49,14 @@ const positionPopover = (trigger: HTMLElement | null, popover: HTMLElement | nul
 }
 
 // The search popover with its trigger: finds players and jumps to their table row or next match.
+/** The next finding to jump to; without a current one, start at the first or the last. */
+const getNextFindingIndex = (currentIndex: number | null, direction: 1 | -1, count: number) => {
+  if (currentIndex === null) {
+    return direction > 0 ? 0 : count - 1
+  }
+  return (currentIndex + direction + count) % count
+}
+
 export function PlayerSearch({ participantNames, participantTargets, nextMatchTargets }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -90,11 +98,11 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
       return
     }
     const cursor = findingCursorRef.current
-    let nextIndex = direction > 0 ? 0 : matchingParticipants.length - 1
-    if (cursor.key === normalizedSearch) {
-      nextIndex =
-        (cursor.index + direction + matchingParticipants.length) % matchingParticipants.length
-    }
+    const nextIndex = getNextFindingIndex(
+      cursor.key === normalizedSearch ? cursor.index : null,
+      direction,
+      matchingParticipants.length,
+    )
     findingCursorRef.current = { key: normalizedSearch, index: nextIndex }
     if (!isTablePage) {
       navigate(pathWithSearch('/table'))

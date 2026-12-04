@@ -217,7 +217,10 @@ export function PlayerHistoryDialog({
           if (isRunning) {
             return 'running'
           }
-          if (result?.outcome === 'draw' || !(isBye || result)) {
+          if (result?.outcome === 'draw') {
+            return ''
+          }
+          if (!isBye && !result) {
             return ''
           }
           return won || isBye ? 'positive' : 'negative'

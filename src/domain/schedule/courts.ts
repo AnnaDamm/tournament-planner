@@ -5,6 +5,14 @@ import { hasEnteredScore } from '../scoring/games'
 import type { ScoringRules } from '../scoring/types'
 import type { Match, Round } from '../types'
 
+/** The earliest actual match start wins, then the round's own start, then the predicted one. */
+const getRoundStart = (actualStarts: number[], roundStartedAt: number, nextRoundStart: number) => {
+  if (actualStarts.length) {
+    return Math.min(...actualStarts)
+  }
+  return Number.isFinite(roundStartedAt) ? roundStartedAt : nextRoundStart
+}
+
 export const getCurrentRoundNumber = (
   rules: ScoringRules,
   rounds: Round[],
@@ -305,10 +313,7 @@ export const calculateExpectedMatchStarts = (
       .map((value) => new Date(value).getTime())
       .filter(Number.isFinite)
     const roundStartedAt = round.startedAt ? new Date(round.startedAt).getTime() : NaN
-    let roundStart = Number.isFinite(roundStartedAt) ? roundStartedAt : nextRoundStart
-    if (actualStarts.length) {
-      roundStart = Math.min(...actualStarts)
-    }
+    const roundStart = getRoundStart(actualStarts, roundStartedAt, nextRoundStart)
 
     if (!Number.isFinite(roundStart)) {
       return round

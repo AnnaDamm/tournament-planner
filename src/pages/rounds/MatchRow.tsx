@@ -185,41 +185,44 @@ export const MatchRow = memo(function MatchRow({
     }
     commitDebouncer.schedule(commit)
   }
-  let entry = (
-    <SetScores
-      draftSets={draftSets}
-      visibleSetCount={visibleSetCount}
-      setCount={setCount}
-      readOnly={entryLocked}
-      playerA={nameA}
-      playerB={nameB}
-      gameErrors={gameErrors}
-      updateSet={updateSet}
-      scheduleCommit={scheduleCommit}
-      keyboardMoveActive={keyboardMoveActive}
-    />
-  )
-  if (rules.entry === 'outcome') {
-    entry = (
-      <OutcomeEntry
-        outcome={match.outcome}
-        allowsDraw={rules.allowsDraw(format)}
+  const renderEntry = () => {
+    if (rules.entry === 'outcome') {
+      return (
+        <OutcomeEntry
+          outcome={match.outcome}
+          allowsDraw={rules.allowsDraw(format)}
+          readOnly={entryLocked}
+          playerA={nameA}
+          playerB={nameB}
+          onChange={setOutcome}
+          keyboardMoveActive={keyboardMoveActive}
+        />
+      )
+    }
+    if (rules.id === 'gamesOnly' && !entryLocked) {
+      return (
+        <GameWinnerEntry
+          draftGames={draftSets}
+          visibleGameCount={visibleSetCount}
+          gameCount={setCount}
+          playerA={nameA}
+          playerB={nameB}
+          setGame={setGame}
+          scheduleCommit={scheduleCommit}
+          keyboardMoveActive={keyboardMoveActive}
+        />
+      )
+    }
+    return (
+      <SetScores
+        draftSets={draftSets}
+        visibleSetCount={visibleSetCount}
+        setCount={setCount}
         readOnly={entryLocked}
         playerA={nameA}
         playerB={nameB}
-        onChange={setOutcome}
-        keyboardMoveActive={keyboardMoveActive}
-      />
-    )
-  } else if (rules.id === 'gamesOnly' && !entryLocked) {
-    entry = (
-      <GameWinnerEntry
-        draftGames={draftSets}
-        visibleGameCount={visibleSetCount}
-        gameCount={setCount}
-        playerA={nameA}
-        playerB={nameB}
-        setGame={setGame}
+        gameErrors={gameErrors}
+        updateSet={updateSet}
         scheduleCommit={scheduleCommit}
         keyboardMoveActive={keyboardMoveActive}
       />
@@ -469,7 +472,7 @@ export const MatchRow = memo(function MatchRow({
           <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
         </span>
       </span>
-      {entry}
+      {renderEntry()}
     </fieldset>
   )
 })

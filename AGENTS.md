@@ -88,4 +88,5 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Prefer early returns over deep nesting.
 - Use descriptive names, not abbreviations.
 - Comments explain why, not what.
+- Functions longer than 200 lines fail lint (`eslint/max-lines-per-function`, an error); split them.
 - The warning-level lint rules (non-null assertion, complexity, max-depth, max-params, max-nested-callbacks, max-lines) must not gain new warnings in changed code.

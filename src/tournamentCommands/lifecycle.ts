@@ -22,6 +22,7 @@ import {
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
+import type { RoundPlan } from '../domain/phases/types'
 import type { TournamentCommand } from './types'
 
 export const deleteAllTournamentData = (): TournamentCommand => (dispatch) => {
@@ -44,6 +45,18 @@ export const importTournamentSnapshot =
       }),
     )
   }
+
+/** A round that has matches keeps them with its bye and people sitting out; only the
+ * standings come from the new plan. */
+const planFirstRound = (existing: Round | undefined, base: Round, plan: RoundPlan): Round => {
+  if (!existing) {
+    return applyRoundPlan(base, plan)
+  }
+  if (existing.matches.length) {
+    return { ...existing, standings: plan.standings }
+  }
+  return applyRoundPlan(existing, plan)
+}
 
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
@@ -79,14 +92,7 @@ export const startScheduledRound =
       matches: [],
     }
     const plan = mode.planRound(p, base)
-    // A round that has matches keeps them with its bye and people sitting out; only the
-    // standings come from the new plan.
-    let firstRound: Round = applyRoundPlan(base, plan)
-    if (existing) {
-      firstRound = existing.matches.length
-        ? { ...existing, standings: plan.standings }
-        : applyRoundPlan(existing, plan)
-    }
+    const firstRound = planFirstRound(existing, base, plan)
     const rounds = existing ? [firstRound, ...bracket.rounds.slice(1)] : [firstRound]
     const { rules } = p.ctx
     const startedAt = new Date(startAt).toISOString()

@@ -1,6 +1,6 @@
 import type { I18nText } from '../types'
 import type { GameScore, Match, MatchFormat } from '../types'
-import { getMatchGames, getWinnerAndLoser } from './games'
+import { getMatchGames, getOutcome, getWinnerAndLoser } from './games'
 import type { MatchResult, ScoringRuleId, ScoringRules } from './types'
 
 /** What differs between the rules that play a number of games (sets, maps, legs, ...). */
@@ -38,13 +38,6 @@ export const getFixedGames = (format: MatchFormat) =>
 const allowsDraw = (format: MatchFormat) => {
   const fixed = getFixedGames(format)
   return !format.noDraws && fixed !== undefined && fixed % 2 === 0
-}
-
-const getOutcome = (winsA: number, winsB: number): MatchResult['outcome'] => {
-  if (winsA > winsB) {
-    return 'a'
-  }
-  return winsB > winsA ? 'b' : 'draw'
 }
 
 const buildResult = (
