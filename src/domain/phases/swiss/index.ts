@@ -1,3 +1,4 @@
+import { expectDefined } from '../../expectDefined'
 import { rankParticipants } from '../../ranking/rank'
 import { isRoundComplete } from '../../schedule/courts'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
@@ -78,7 +79,7 @@ export const swissMode: PhaseMode<SwissConfig> = {
         ? getVirtualWins(p.entrants, previousRounds(p, round).length, p.phase.config)
         : undefined
     const rerolled = rerollBye(p.entrants, rounds, round.number, p.ctx, { virtualWins })
-    return rerolled[rerolled.length - 1]
+    return expectDefined(rerolled.at(-1), 'the rerolled round')
   },
   isComplete: (p) =>
     p.rounds.length > 0 && p.rounds.every((round) => isRoundComplete(p.ctx.rules, round)),

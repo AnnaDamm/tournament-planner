@@ -20,7 +20,6 @@
       "rules": {
         "eslint/max-lines": "off",
         "eslint/max-nested-callbacks": "off",
-        "eslint/max-statements": "off",
         "eslint/max-lines-per-function": "off",
         "typescript/no-non-null-assertion": "off"
       }

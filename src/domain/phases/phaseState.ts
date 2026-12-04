@@ -4,7 +4,7 @@ import { hasEnteredScore } from '../scoring/games'
 import { getPhaseCapabilities, getPhaseMode } from './registry'
 import { createPhaseEvaluationContext, getPhaseEntrants } from './scope'
 import { transitionResolvers } from './transitions'
-import type { PhaseContext, PhaseMode, RoundPlan } from './types'
+import type { PhaseContext, PhaseMode, RoundPlan, RoundRest } from './types'
 
 type PhaseSnapshot = Pick<
   TournamentSnapshot,
@@ -98,6 +98,25 @@ export const getResolutionConflicts = (snapshot: PhaseSnapshot): Set<string> =>
       return p ? mode.getResolveConflicts(p) : []
     }),
   )
+
+/** The resting participants per round number of the modes that rest people without a bye. */
+export const getRestsByRound = (phases: Phase[], snapshot: PhaseSnapshot) => {
+  const result = new Map<number, RoundRest[]>()
+  phases.forEach((phase) => {
+    const mode = getPhaseMode(phase.mode)
+    if (!mode?.getRoundRests) {
+      return
+    }
+    const p = buildPhaseContext(snapshot, phase.id)
+    if (!p) {
+      return
+    }
+    for (const round of p.rounds) {
+      result.set(round.number, mode.getRoundRests(p, round))
+    }
+  })
+  return result
+}
 
 /** The context of a phase that is known to be part of the snapshot. */
 const requirePhaseContext = (snapshot: PhaseSnapshot, phaseId: string) =>

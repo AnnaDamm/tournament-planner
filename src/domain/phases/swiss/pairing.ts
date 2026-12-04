@@ -1,5 +1,6 @@
 import type { EvaluationContext } from '../../evaluation'
 import { getMatchFormat } from '../../format'
+import { expectDefined } from '../../expectDefined'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
 import {
   getMatchParticipantIds,
@@ -20,10 +21,8 @@ const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
     return randomItem(candidateIds)
   }
 
-  return (
-    [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ??
-    candidateIds[candidateIds.length - 1]
-  )
+  const lowestCandidate = expectDefined(candidateIds.at(-1), 'a bye candidate')
+  return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? lowestCandidate
 }
 
 const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
@@ -93,7 +92,7 @@ export const finalizedParticipantIds = (
   if (rounds.length === 0) {
     return new Set(players.map((player) => player.id))
   }
-  const lastRound = rounds[rounds.length - 1]
+  const lastRound = expectDefined(rounds.at(-1), 'a last round')
   const finalized = new Set<string>()
 
   const lastBye = getValidByeId(lastRound)
@@ -182,7 +181,10 @@ const pairByRanking = (participantIds: string[], previousRounds: Round[]) => {
     let fixedThisIteration = false
 
     while (remaining.length >= 2) {
-      const [first] = remaining.splice(0, 1)
+      const first = remaining.shift()
+      if (first === undefined) {
+        break
+      }
       const opponentIndex = remaining.findIndex(
         (candidate) => !hasPlayed(first, candidate, previousRounds),
       )
@@ -286,7 +288,10 @@ export const createRoundPlan = (
       .filter((player) => virtualOf(player.id) <= 0)
       .map((player) => player.id)
     if (top.length % 2 === 1) {
-      rest.unshift(...top.splice(-1))
+      const lowestTop = top.pop()
+      if (lowestTop !== undefined) {
+        rest.unshift(lowestTop)
+      }
     }
     return {
       standings,

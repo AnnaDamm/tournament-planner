@@ -17,13 +17,12 @@ import { usePresenterLayout } from './usePresenterLayout'
 import { useRoundDialogs } from './useRoundDialogs'
 import { useRunningRounds } from './useRunningRounds'
 import { t } from '../../i18n'
-import { getPhaseCapabilities, getPhaseMode } from '../../domain/phases/registry'
-import { buildPhaseContext } from '../../domain/phases/phaseState'
-import type { RoundRest } from '../../domain/phases/types'
+import { getPhaseCapabilities } from '../../domain/phases/registry'
+import { getRestsByRound } from '../../domain/phases/phaseState'
 import { noCapabilities } from '../../domain/phases/types'
 import { getRoundCapabilities } from '../../domain/teams/lineups'
 import { phaseViews } from '../phaseViews/registry'
-import type { Participant, Phase, Round, TournamentSnapshot } from '../../tournamentTypes'
+import type { Participant, Round } from '../../tournamentTypes'
 import type { EvaluationContext } from '../../tournament'
 import { useIdleRunningMatchScroll } from '../../hooks/useIdleRunningMatchScroll'
 import {
@@ -55,24 +54,6 @@ type Props = {
 }
 
 const emptyRunningMatchIds = new Set<string>()
-
-const getRestsByRound = (phases: Phase[], snapshot: TournamentSnapshot) => {
-  const result = new Map<number, RoundRest[]>()
-  phases.forEach((phase) => {
-    const mode = getPhaseMode(phase.mode)
-    if (!mode?.getRoundRests) {
-      return
-    }
-    const p = buildPhaseContext(snapshot, phase.id)
-    if (!p) {
-      return
-    }
-    for (const round of p.rounds) {
-      result.set(round.number, mode.getRoundRests(p, round))
-    }
-  })
-  return result
-}
 
 export const RoundsPage = memo(function RoundsPage({
   rounds,

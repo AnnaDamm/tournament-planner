@@ -1,4 +1,5 @@
 import type { EvaluationContext } from '../../evaluation'
+import { expectDefined } from '../../expectDefined'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
 import { getMatchParticipantIds, getValidByeIds } from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
@@ -13,7 +14,8 @@ import {
 /** The lowest ranked candidate without a bye so far (otherwise simply the lowest ranked). */
 const selectLowestBye = (rankedIds: string[], previousRounds: Round[]) => {
   const byes = new Set(getValidByeIds(previousRounds))
-  return [...rankedIds].reverse().find((id) => !byes.has(id)) ?? rankedIds[rankedIds.length - 1]
+  const lowestRanked = expectDefined(rankedIds.at(-1), 'a ranked candidate')
+  return [...rankedIds].reverse().find((id) => !byes.has(id)) ?? lowestRanked
 }
 
 /**
