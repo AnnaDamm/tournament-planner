@@ -235,7 +235,7 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
   errorTitle: 'Etwas ist schiefgelaufen',
   errorText:
-    'Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Dein zuletzt gespeicherter Stand bleibt erhalten. Exportiere es als Sicherung, öffne die Turnierliste oder lade die Seite neu.',
+    'Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Dein zuletzt gespeicherter Stand bleibt erhalten. Exportiere das Turnier als Sicherung, öffne die Turnierliste oder lade die Seite neu.',
   errorExport: 'Turnier exportieren (JSON)',
   errorLibrary: 'Zur Turnierliste',
   errorReload: 'Seite neu laden',
