@@ -136,6 +136,19 @@ export const coreEn = {
   walkoverOnWithdrawal: 'Walkover when withdrawing',
   walkoverOnWithdrawalHelp:
     'When a participant withdraws, their open matches (also in later rounds, with both sides known) are awarded to the opponents as walkovers. Undoing the withdrawal takes these walkovers back. Matches of drawn team lineups and matches where both sides withdrew stay open.',
+  checkInBeforeStart: 'Check-in before the start',
+  checkInBeforeStartHelp:
+    'Before the start, the table shows who is present. Starting the first round asks whether to withdraw everyone who is not checked in; the scheduled automatic start withdraws them without asking, as long as at least two participants stay.',
+  checkInPresent: 'Present: {name}',
+  checkInCount: '{checkedIn} of {total} checked in',
+  checkInAll: 'Check in all',
+  checkInReset: 'Reset check-in',
+  checkInStartTitle: 'Not everyone is checked in',
+  checkInStartDescription:
+    '{count} not checked in: {names}. Withdraw them and start? Withdrawn participants can be reinstated later.',
+  checkInStartTooFew:
+    'At least two participants must stay in the tournament. Check in more participants first.',
+  checkInStartConfirm: 'Withdraw and start',
   reroll: 'Recalculate pairings',
   rerollBye: 'Recalculate bye',
   shuffle: 'Shuffle',
@@ -338,6 +351,19 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   walkoverOnWithdrawal: 'Kampflos beim Zurückziehen',
   walkoverOnWithdrawalHelp:
     'Zieht sich ein Teilnehmer zurück, werden seine offenen Begegnungen (auch in späteren Runden, sobald beide Seiten feststehen) für die Gegner kampflos gewertet. Wird der Rückzug zurückgenommen, entfallen diese Wertungen wieder. Begegnungen mit ausgelosten Team-Aufstellungen und Begegnungen, in denen beide Seiten zurückgezogen sind, bleiben offen.',
+  checkInBeforeStart: 'Check-in vor dem Start',
+  checkInBeforeStartHelp:
+    'Vor dem Start zeigt die Tabelle, wer anwesend ist. Beim Start der ersten Runde wird gefragt, ob alle, die nicht eingecheckt sind, zurückgezogen werden sollen; der geplante automatische Start zieht sie ohne Rückfrage zurück, solange mindestens zwei Teilnehmende bleiben.',
+  checkInPresent: 'Anwesend: {name}',
+  checkInCount: '{checkedIn} von {total} eingecheckt',
+  checkInAll: 'Alle einchecken',
+  checkInReset: 'Check-in zurücksetzen',
+  checkInStartTitle: 'Nicht alle sind eingecheckt',
+  checkInStartDescription:
+    '{count} Teilnehmende sind nicht eingecheckt: {names}. Zurückziehen und starten? Zurückgezogene lassen sich später wieder aufnehmen.',
+  checkInStartTooFew:
+    'Mindestens zwei Teilnehmende müssen im Turnier bleiben. Checke zuerst weitere Teilnehmende ein.',
+  checkInStartConfirm: 'Zurückziehen und starten',
   reroll: 'Paarungen neu berechnen',
   rerollBye: 'Bye neu berechnen',
   shuffle: 'Mischen',

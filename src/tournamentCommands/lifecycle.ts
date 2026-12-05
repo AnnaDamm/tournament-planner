@@ -22,7 +22,8 @@ import {
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
-import { undoCheckpointed } from '../undoHistory'
+import { undoCheckpointed, undoStepContinued } from '../undoHistory'
+import { withdrawNotCheckedIn } from './checkIn'
 import type { RoundPlan } from '../domain/phases/types'
 import type { TournamentCommand } from './types'
 
@@ -71,6 +72,13 @@ const planFirstRound = (existing: Round | undefined, base: Round, plan: RoundPla
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
   (dispatch, getState) => {
+    // Not checked-in participants leave before teams are drawn or a bracket is built, so the
+    // start continues the same undo step. Nobody leaves when fewer than two would stay.
+    if (!getState().tournament.rounds.some((round) => round.startedAt)) {
+      if (withdrawNotCheckedIn(dispatch, getState)) {
+        dispatch(undoStepContinued())
+      }
+    }
     // "Draw once" teams are drawn before the first round or a bracket is built.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {

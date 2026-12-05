@@ -1,6 +1,7 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
+import { CheckInBar } from './CheckInBar'
 import { SeedingLockedNote } from './SeedingLockedNote'
 import { t } from '../../i18n'
 
@@ -27,6 +28,7 @@ export function ParticipantsHeader({
         </span>
       </div>
       {showLockedNote && <SeedingLockedNote />}
+      {showLockedNote && <CheckInBar />}
       {hasDuplicateNames && (
         <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
           {t('duplicateWarning')}

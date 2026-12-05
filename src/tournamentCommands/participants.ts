@@ -22,7 +22,7 @@ import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
 import type { TournamentCommand } from './types'
 
-const reseedRounds = (state: RootState['tournament'], players: Participant[]) => {
+export const reseedRounds = (state: RootState['tournament'], players: Participant[]) => {
   const reseeded = { ...state, players }
   if (regeneratesFirstPhase(reseeded)) {
     return regenerateFirstPhaseRounds(reseeded)
@@ -99,27 +99,31 @@ const getRoundsAfterWithdrawalToggle = (
   return introducesConflict(state, rounds) ? state.rounds : rounds
 }
 
+/** The participants and rounds after a participant withdrew or came back. */
+export const getWithdrawalToggleChange = (state: RootState['tournament'], id: string) => {
+  const players = state.players.map((player) =>
+    player.id === id ? { ...player, withdrawn: !player.withdrawn } : player,
+  )
+  if (regeneratesFirstPhase(state)) {
+    return withParticipantChange(state, players)
+  }
+  return { players, rounds: getRoundsAfterWithdrawalToggle(state, players, id) }
+}
+
 export const toggleParticipantWithdrawal =
   (id: string): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    const players = state.players.map((player) =>
-      player.id === id ? { ...player, withdrawn: !player.withdrawn } : player,
-    )
-    const toggled = players.find((player) => player.id === id)
+    const change = getWithdrawalToggleChange(state, id)
+    const toggled = change.players.find((player) => player.id === id)
     if (toggled?.withdrawn) {
       dispatch(undoCheckpointed({ kind: 'participantWithdrawn', subject: toggled.name }))
     }
-    if (regeneratesFirstPhase(state)) {
-      dispatch(participantsUpdated(withParticipantChange(state, players)))
+    if (regeneratesFirstPhase(state) || change.rounds !== state.rounds) {
+      dispatch(participantsUpdated(change))
       return
     }
-    const rounds = getRoundsAfterWithdrawalToggle(state, players, id)
-    if (rounds === state.rounds) {
-      dispatch(participantWithdrawalToggled(id))
-      return
-    }
-    dispatch(participantsUpdated({ players, rounds }))
+    dispatch(participantWithdrawalToggled(id))
   }
 
 export const reorderParticipants =

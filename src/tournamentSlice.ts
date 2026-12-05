@@ -36,6 +36,11 @@ export type ParticipantRenamedPayload = {
   name: string
 }
 
+export type ParticipantsCheckedInPayload = {
+  ids: string[]
+  checkedIn: boolean
+}
+
 export type ScheduledRoundStartedPayload = {
   rounds: Round[]
   scheduledStart: string
@@ -74,6 +79,14 @@ const tournamentSlice = createSlice({
       const player = state.players.find((item) => item.id === action.payload)
       if (player) {
         player.withdrawn = !player.withdrawn
+      }
+    },
+    participantsCheckedIn: (state, action: PayloadAction<ParticipantsCheckedInPayload>) => {
+      const { ids, checkedIn } = action.payload
+      for (const player of state.players) {
+        if (ids.includes(player.id)) {
+          player.checkedIn = checkedIn
+        }
       }
     },
     participantsReordered: (state, action: PayloadAction<ParticipantsReorderedPayload>) => {
@@ -154,6 +167,7 @@ export const {
   participantsUpdated,
   participantRenamed,
   participantWithdrawalToggled,
+  participantsCheckedIn,
   participantsReordered,
   teamsDrawn,
   participantMembersChanged,

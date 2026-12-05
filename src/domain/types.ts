@@ -7,6 +7,8 @@ export type Participant = {
   id: ParticipantId
   name: string
   withdrawn?: boolean
+  /** Present before the start; only used while the tournament has the check-in setting on. */
+  checkedIn?: boolean
   members?: Member[]
 }
 
@@ -118,6 +120,8 @@ export type TournamentSettings = {
   scheduledStart: string
   /** Withdrawing counts the open matches of started rounds as walkovers for the opponents; unset = on. */
   autoWalkoverOnWithdrawal?: boolean
+  /** Participants are checked in before the start; those who are not get withdrawn. Unset = off. */
+  checkInBeforeStart?: boolean
   scoring: ScoringSettings
   tieBreakers: TieBreakerId[]
   teams: TeamSettings
