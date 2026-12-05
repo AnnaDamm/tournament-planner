@@ -24,6 +24,8 @@ import {
   selectStandingsBeforeRounds,
 } from '../tournamentSelectors'
 import { importTournamentSnapshot } from '../tournamentCommands'
+import { addTournament } from '../storage'
+import type { TournamentSnapshot } from '../tournamentTypes'
 import { useAppDispatch, useAppSelector, useAppStore } from '../storeHooks'
 import { DocumentationPage } from '../pages/documentation/DocumentationPage'
 import { RankingsPage } from '../pages/rankings/RankingsPage'
@@ -110,20 +112,20 @@ export function AppRoutes({
     () => downloadTournament(store.getState().tournament),
     [store],
   )
-  const importTournament = useCallback(
-    async (file: File) => {
-      try {
-        const imported = parseTournamentSnapshot(JSON.parse(await file.text()))
-        if (!imported) {
-          return false
-        }
-        dispatch(importTournamentSnapshot(imported))
-        return true
-      } catch (error) {
-        console.error('The import file could not be read:', error)
-        return false
-      }
-    },
+  const parseImport = useCallback(async (file: File) => {
+    try {
+      return parseTournamentSnapshot(JSON.parse(await file.text()))
+    } catch (error) {
+      console.error('The import file could not be read:', error)
+      return null
+    }
+  }, [])
+  const importAsNew = useCallback(
+    (snapshot: TournamentSnapshot) => addTournament(snapshot) !== null,
+    [],
+  )
+  const replaceCurrent = useCallback(
+    (snapshot: TournamentSnapshot) => dispatch(importTournamentSnapshot(snapshot)),
     [dispatch],
   )
 
@@ -189,7 +191,9 @@ export function AppRoutes({
           ) : (
             <SettingsPage
               onExport={exportTournament}
-              onImport={importTournament}
+              parseImport={parseImport}
+              importAsNew={importAsNew}
+              replaceCurrent={replaceCurrent}
               onDeleteAll={onDeleteAll}
             />
           )

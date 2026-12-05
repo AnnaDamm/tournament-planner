@@ -17,6 +17,7 @@ import { rankingColumns, type RankingRow } from './columns'
 import { getPhaseInfo } from './phaseInfo'
 import { PhasePanel } from './PhasePanel'
 import { ParticipantsHeader } from './ParticipantsHeader'
+import { AutoStartNotice } from '../../shared/AutoStartNotice'
 
 export type Stat = RankingRow
 
@@ -142,6 +143,7 @@ export function RankingsPage({
           />
         )}
       </PageTitle>
+      {!readOnly && <AutoStartNotice />}
       {!hasStandings && participantsHeader}
       {phases.length >= 2 && (
         <PhaseTabs phases={phases} phaseId={phaseId} onPhaseChange={onPhaseChange} />

@@ -59,6 +59,13 @@ export const coreEn = {
     'The settings were changed in the meantime. When you save, your changes are applied on top of them.',
   importError:
     'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
+  importConfirmTitle: 'Replace the current tournament?',
+  importConfirmDescription: 'Replace the current tournament "{current}" with "{imported}"?',
+  importAsNew: 'Import as new tournament',
+  importReplace: 'Replace',
+  importReplaced: 'Replaced the current tournament with "{name}".',
+  autoStartNotice: 'Round 1 starts automatically at {time}.',
+  autoStartChange: 'Change in the settings',
   errorTitle: 'Something went wrong',
   errorText:
     'This page hit an unexpected error. Your last saved state is kept. Export it as a backup, go to the tournament list or reload the page.',
@@ -243,6 +250,13 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
     'Die Einstellungen wurden inzwischen geändert. Beim Speichern werden deine Änderungen übernommen.',
   importError:
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
+  importConfirmTitle: 'Aktuelles Turnier ersetzen?',
+  importConfirmDescription: 'Aktuelles Turnier „{current}“ durch „{imported}“ ersetzen?',
+  importAsNew: 'Als neues Turnier importieren',
+  importReplace: 'Ersetzen',
+  importReplaced: 'Aktuelles Turnier durch „{name}“ ersetzt.',
+  autoStartNotice: 'Runde 1 startet automatisch um {time}.',
+  autoStartChange: 'In den Einstellungen ändern',
   errorTitle: 'Etwas ist schiefgelaufen',
   errorText:
     'Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Dein zuletzt gespeicherter Stand bleibt erhalten. Exportiere das Turnier als Sicherung, öffne die Turnierliste oder lade die Seite neu.',
