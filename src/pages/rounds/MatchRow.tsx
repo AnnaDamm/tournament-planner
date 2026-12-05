@@ -2,18 +2,19 @@ import styles from './MatchRow.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarClock, Clock, GitCompareArrows, GripVertical, Settings2 } from 'lucide-react'
 import type { Match, MatchFormat, SetScore } from '../../tournamentTypes'
 import type { ScoringRules } from '../../domain/scoring/types'
 import { t, tf } from '../../i18n'
 import type { MatchOutcome } from '../../domain/types'
-import { hasEnteredScore, isUnknownParticipantId } from '../../tournament'
+import { getMatchPermissions } from './matchPermissions'
+import { MatchMeta } from './MatchMeta'
+import { MatchScore } from './MatchScore'
+import { MatchPlayerSide } from './MatchPlayerSide'
+import { MatchTools } from './MatchTools'
 import { GameWinnerEntry } from './GameWinnerEntry'
 import { OutcomeEntry } from './OutcomeEntry'
 import { SetScores } from './SetScores'
-import { SideNameButtons } from './SideNameButtons'
 import { getSideLabel } from './sideLabel'
-import { getDropTabIndex } from './dropTabIndex'
 import { createTrailingDebouncer } from '../../debounce'
 import { flushPendingPersist } from '../../storage'
 
@@ -60,13 +61,6 @@ const trimGames = (games: SetScore[], match: Match, format: MatchFormat, rules: 
     }
   })
   return lastEnteredIndex >= 0 ? games.slice(0, lastEnteredIndex + 1) : []
-}
-
-const formatStartTime = (value: string) => {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
 }
 
 // oxlint-disable-next-line eslint/max-lines-per-function
@@ -129,16 +123,18 @@ export const MatchRow = memo(function MatchRow({
     }
   }, [commitDebouncer])
   const matchResult = rules.getResult(match, format)
-  const entryLocked = readOnly || scoresLocked
-  const canReorder = canSwap && !readOnly && !hasEnteredScore(match)
-  const canEditFormat = !readOnly && !hasEnteredScore(match)
+  const { entryLocked, canReorder, canEditFormat, canKeyboardDropA, canKeyboardDropB } =
+    getMatchPermissions({
+      match,
+      readOnly,
+      scoresLocked,
+      canSwap,
+      keyboardMoveActive,
+      selectedParticipantId,
+    })
   const matchLabel = (id: string) => matchLabels.get(id) ?? id
   const nameA = getSideLabel(match, 'a', { name, matchLabel })
   const nameB = getSideLabel(match, 'b', { name, matchLabel })
-  const canKeyboardDropA =
-    keyboardMoveActive && selectedParticipantId !== null && selectedParticipantId !== match.a
-  const canKeyboardDropB =
-    keyboardMoveActive && selectedParticipantId !== null && selectedParticipantId !== match.b
   const draftResult = useMemo(() => {
     if (rules.entry === 'outcome') {
       return null
@@ -229,8 +225,6 @@ export const MatchRow = memo(function MatchRow({
     )
   }
 
-  const startTime = match.startedAt || match.predictedStart
-
   return (
     <fieldset
       id={`match-${match.id}`}
@@ -244,236 +238,49 @@ export const MatchRow = memo(function MatchRow({
       <span className={classNames(sharedStyles, styles, 'match-court')} aria-hidden="true">
         {match.court ?? '–'}
       </span>
-      {(match.startedAt || match.predictedStart || match.label || match.group) && (
-        <span className={classNames(sharedStyles, styles, 'match-meta')}>
-          {(match.label || match.group) && (
-            <span className={classNames(sharedStyles, styles, 'match-badges')}>
-              {match.label && (
-                <span className={classNames(sharedStyles, styles, 'match-badge')}>
-                  {match.label}
-                </span>
-              )}
-              {match.group && (
-                <span className={classNames(sharedStyles, styles, 'match-badge')}>
-                  {tf('phasesGroupBadge', { group: match.group })}
-                </span>
-              )}
-            </span>
-          )}
-          {startTime && (
-            <time
-              className={classNames(sharedStyles, styles, 'match-start')}
-              dateTime={startTime}
-              title={t(match.startedAt ? 'startedAt' : 'expectedStart')}
-            >
-              {match.startedAt ? (
-                <Clock size={12} aria-hidden="true" />
-              ) : (
-                <CalendarClock size={12} aria-hidden="true" />
-              )}{' '}
-              {formatStartTime(startTime)}
-            </time>
-          )}
-        </span>
-      )}
-      <span className={classNames(sharedStyles, styles, 'match-tools')}>
-        {!isUnknownParticipantId(match.a) &&
-          !isUnknownParticipantId(match.b) &&
-          !match.lineupA &&
-          !match.lineupB && (
-            <button
-              className={classNames(sharedStyles, styles, 'compare-button')}
-              type="button"
-              tabIndex={keyboardMoveActive ? -1 : undefined}
-              inert={keyboardMoveActive}
-              aria-label={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-              title={`${t('comparePlayers')}: ${nameA} ${t('versus')} ${nameB}`}
-              onClick={() => onCompare(match.a, match.b)}
-            >
-              <GitCompareArrows size={16} aria-hidden="true" />
-            </button>
-          )}
-        {canEditFormat && (
-          <button
-            className={classNames(sharedStyles, styles, 'compare-button')}
-            type="button"
-            tabIndex={keyboardMoveActive ? -1 : undefined}
-            inert={keyboardMoveActive}
-            aria-label={`${t('phasesMatchSettings')}: ${nameA} ${t('versus')} ${nameB}`}
-            title={`${t('phasesMatchSettings')}: ${nameA} ${t('versus')} ${nameB}`}
-            onClick={() => onMatchSettings(match.id)}
-          >
-            <Settings2 size={16} aria-hidden="true" />
-          </button>
-        )}
-      </span>
-      <span
-        className={classNames(
-          styles,
-          `drag-hint match-player match-player-a ${matchResult?.winner === match.a ? 'winner' : ''} ${canReorder ? '' : 'locked'}`,
-        )}
-        draggable={false}
-        onDragOver={(event) => canReorder && event.preventDefault()}
-        onDrop={(event) => {
-          if (
-            canReorder &&
-            event.dataTransfer.getData('application/x-courtly-round') === String(roundIndex)
-          ) {
-            onSwap(event.dataTransfer.getData('text/plain'), match.a)
-          }
-        }}
-      >
-        {canReorder && (
-          <button
-            className={classNames(sharedStyles, styles, 'drag-handle-button')}
-            type="button"
-            draggable={canReorder && !keyboardMoveActive}
-            disabled={keyboardMoveActive && !canKeyboardDropA}
-            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropA)}
-            data-keyboard-drop-target={canKeyboardDropA ? roundIndex : undefined}
-            aria-label={`${t('moveParticipant')}: ${nameA}`}
-            title={`${t('moveParticipant')}: ${nameA}`}
-            aria-pressed={selectedParticipantId === match.a}
-            onClick={() => onKeyboardSwap(match.a)}
-            onDragStart={(event) => {
-              if (!canReorder || keyboardMoveActive) {
-                return
-              }
-              event.stopPropagation()
-              event.dataTransfer.effectAllowed = 'move'
-              const dragPreview =
-                event.currentTarget.querySelector<HTMLElement>('[data-drag-preview]')
-              if (dragPreview) {
-                event.dataTransfer.setDragImage(
-                  dragPreview,
-                  dragPreview.offsetWidth / 2,
-                  dragPreview.offsetHeight / 2,
-                )
-              }
-              event.dataTransfer.setData('text/plain', match.a)
-              event.dataTransfer.setData('application/x-courtly-round', String(roundIndex))
-            }}
-          >
-            <GripVertical size={16} aria-hidden="true" />
-            <span
-              className={classNames(sharedStyles, 'drag-preview')}
-              data-drag-preview
-              aria-hidden="true"
-            >
-              <GripVertical size={16} aria-hidden="true" />
-              <span className={classNames(sharedStyles, 'drag-preview-info')}>
-                <span className={classNames(sharedStyles, 'drag-preview-name')}>{nameA}</span>
-                <small className={classNames(sharedStyles, styles, 'player-record')}>
-                  {recordA}
-                </small>
-              </span>
-            </span>
-          </button>
-        )}
-        <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <SideNameButtons
-            id={match.a}
-            label={nameA}
-            lineup={match.lineupA}
-            name={name}
-            keyboardMoveActive={keyboardMoveActive}
-            onPlayerClick={onPlayerClick}
-          />
-          <small className={classNames(sharedStyles, styles, 'player-record')}>{recordA}</small>
-        </span>
-      </span>
-      {draftResult && rules.entry !== 'outcome' ? (
-        <span
-          className={classNames(sharedStyles, styles, 'match-score')}
-          aria-label={`${draftResult.gamesA}:${draftResult.gamesB}${draftResult.outcome === 'draw' ? `, ${t('draw')}` : ''}`}
-        >
-          {draftResult.gamesA} : {draftResult.gamesB}
-          {draftResult.outcome === 'draw' && (
-            <small className={classNames(sharedStyles, styles, 'match-draw')} aria-hidden="true">
-              {t('draw')}
-            </small>
-          )}
-        </span>
-      ) : (
-        <span className={classNames(sharedStyles, styles, 'versus')} aria-hidden="true">
-          VS
-        </span>
-      )}
-      <span
-        className={classNames(
-          styles,
-          `drag-hint match-player match-player-b ${matchResult?.winner === match.b ? 'winner' : ''} ${canReorder ? '' : 'locked'}`,
-        )}
-        draggable={false}
-        onDragOver={(event) => canReorder && event.preventDefault()}
-        onDrop={(event) => {
-          if (
-            canReorder &&
-            event.dataTransfer.getData('application/x-courtly-round') === String(roundIndex)
-          ) {
-            onSwap(event.dataTransfer.getData('text/plain'), match.b)
-          }
-        }}
-      >
-        {canReorder && (
-          <button
-            className={classNames(sharedStyles, styles, 'drag-handle-button')}
-            type="button"
-            draggable={canReorder && !keyboardMoveActive}
-            disabled={keyboardMoveActive && !canKeyboardDropB}
-            tabIndex={getDropTabIndex(keyboardMoveActive, canKeyboardDropB)}
-            data-keyboard-drop-target={canKeyboardDropB ? roundIndex : undefined}
-            aria-label={`${t('moveParticipant')}: ${nameB}`}
-            title={`${t('moveParticipant')}: ${nameB}`}
-            aria-pressed={selectedParticipantId === match.b}
-            onClick={() => onKeyboardSwap(match.b)}
-            onDragStart={(event) => {
-              if (!canReorder || keyboardMoveActive) {
-                return
-              }
-              event.stopPropagation()
-              event.dataTransfer.effectAllowed = 'move'
-              const dragPreview =
-                event.currentTarget.querySelector<HTMLElement>('[data-drag-preview]')
-              if (dragPreview) {
-                event.dataTransfer.setDragImage(
-                  dragPreview,
-                  dragPreview.offsetWidth / 2,
-                  dragPreview.offsetHeight / 2,
-                )
-              }
-              event.dataTransfer.setData('text/plain', match.b)
-              event.dataTransfer.setData('application/x-courtly-round', String(roundIndex))
-            }}
-          >
-            <GripVertical size={16} aria-hidden="true" />
-            <span
-              className={classNames(sharedStyles, 'drag-preview')}
-              data-drag-preview
-              aria-hidden="true"
-            >
-              <GripVertical size={16} aria-hidden="true" />
-              <span className={classNames(sharedStyles, 'drag-preview-info')}>
-                <span className={classNames(sharedStyles, 'drag-preview-name')}>{nameB}</span>
-                <small className={classNames(sharedStyles, styles, 'player-record')}>
-                  {recordB}
-                </small>
-              </span>
-            </span>
-          </button>
-        )}
-        <span className={classNames(sharedStyles, styles, 'player-info')}>
-          <SideNameButtons
-            id={match.b}
-            label={nameB}
-            lineup={match.lineupB}
-            name={name}
-            keyboardMoveActive={keyboardMoveActive}
-            onPlayerClick={onPlayerClick}
-          />
-          <small className={classNames(sharedStyles, styles, 'player-record')}>{recordB}</small>
-        </span>
-      </span>
+      <MatchMeta match={match} />
+      <MatchTools
+        match={match}
+        nameA={nameA}
+        nameB={nameB}
+        canEditFormat={canEditFormat}
+        keyboardMoveActive={keyboardMoveActive}
+        onCompare={onCompare}
+        onMatchSettings={onMatchSettings}
+      />
+      <MatchPlayerSide
+        match={match}
+        side="a"
+        label={nameA}
+        record={recordA}
+        winner={matchResult?.winner === match.a}
+        canReorder={canReorder}
+        canKeyboardDrop={canKeyboardDropA}
+        roundIndex={roundIndex}
+        selectedParticipantId={selectedParticipantId}
+        keyboardMoveActive={keyboardMoveActive}
+        name={name}
+        onSwap={onSwap}
+        onKeyboardSwap={onKeyboardSwap}
+        onPlayerClick={onPlayerClick}
+      />
+      <MatchScore result={draftResult} />
+      <MatchPlayerSide
+        match={match}
+        side="b"
+        label={nameB}
+        record={recordB}
+        winner={matchResult?.winner === match.b}
+        canReorder={canReorder}
+        canKeyboardDrop={canKeyboardDropB}
+        roundIndex={roundIndex}
+        selectedParticipantId={selectedParticipantId}
+        keyboardMoveActive={keyboardMoveActive}
+        name={name}
+        onSwap={onSwap}
+        onKeyboardSwap={onKeyboardSwap}
+        onPlayerClick={onPlayerClick}
+      />
       {renderEntry()}
     </fieldset>
   )

@@ -203,6 +203,40 @@ export type Walkover = {
   side: 'a' | 'b'
 }
 
+type SideLookup = {
+  rounds: Round[]
+  roundOf: Map<string, number>
+  /** The index of the round the match is in. */
+  index: number
+  match: Match
+  side: 'a' | 'b'
+}
+
+/** The walkovers of one side of a match: the rounds between its source and the match. */
+const getSideWalkovers = ({ rounds, roundOf, index, match, side }: SideLookup): Walkover[] => {
+  const source = side === 'a' ? match.sourceA : match.sourceB
+  const matchPlaces = match.places
+  if (!source || !matchPlaces) {
+    return []
+  }
+  let origin = index - 1
+  if (source.kind === 'seed') {
+    origin = -1
+  } else if (source.kind === 'winner' || source.kind === 'loser') {
+    origin = roundOf.get(source.matchId) ?? index - 1
+  }
+  const result: Walkover[] = []
+  for (let skipped = origin + 1; skipped < index; skipped += 1) {
+    const group = rounds[skipped].matches.find(
+      (item) => item.places && item.places[0] <= matchPlaces[0] && item.places[1] >= matchPlaces[1],
+    )
+    if (group?.places) {
+      result.push({ roundNumber: rounds[skipped].number, places: group.places, match, side })
+    }
+  }
+  return result
+}
+
 /**
  * The walkovers of the bracket: an entry that goes from a group straight into the next round
  * without a match. They are found as the sides of a match that come from a seed or from a match
@@ -214,33 +248,9 @@ export const getWalkovers = (rounds: Round[]): Walkover[] => {
   const result: Walkover[] = []
   rounds.forEach((round, index) =>
     round.matches.forEach((match) =>
-      (['a', 'b'] as const).forEach((side) => {
-        const source = side === 'a' ? match.sourceA : match.sourceB
-        const matchPlaces = match.places
-        if (!source || !matchPlaces) {
-          return
-        }
-        let origin = index - 1
-        if (source.kind === 'seed') {
-          origin = -1
-        } else if (source.kind === 'winner' || source.kind === 'loser') {
-          origin = roundOf.get(source.matchId) ?? index - 1
-        }
-        for (let skipped = origin + 1; skipped < index; skipped += 1) {
-          const group = rounds[skipped].matches.find(
-            (item) =>
-              item.places && item.places[0] <= matchPlaces[0] && item.places[1] >= matchPlaces[1],
-          )
-          if (group?.places) {
-            result.push({
-              roundNumber: rounds[skipped].number,
-              places: group.places,
-              match,
-              side,
-            })
-          }
-        }
-      }),
+      (['a', 'b'] as const).forEach((side) =>
+        result.push(...getSideWalkovers({ rounds, roundOf, index, match, side })),
+      ),
     ),
   )
   return result

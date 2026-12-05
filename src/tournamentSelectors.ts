@@ -55,18 +55,13 @@ export const selectBreakBetweenMatchesMinutes = (state: RootState) =>
   state.tournament.breakBetweenMatchesMinutes
 export const selectScheduledStart = (state: RootState) => state.tournament.scheduledStart
 
-export const selectTournamentSettings = createSelector(
+const selectGeneralSettings = createSelector(
   [
     selectTournamentName,
     selectParticipantType,
     selectCourtCount,
     selectExpectedDurationMinutes,
     selectBreakBetweenMatchesMinutes,
-    selectScheduledStart,
-    selectScoring,
-    selectTieBreakers,
-    selectTeams,
-    selectPhases,
   ],
   (
     tournamentName,
@@ -74,17 +69,18 @@ export const selectTournamentSettings = createSelector(
     courtCount,
     expectedDurationMinutes,
     breakBetweenMatchesMinutes,
-    scheduledStart,
-    scoring,
-    tieBreakers,
-    teams,
-    phases,
-  ): TournamentSettings => ({
+  ) => ({
     tournamentName,
     participantType,
     courtCount,
     expectedDurationMinutes,
     breakBetweenMatchesMinutes,
+  }),
+)
+
+const selectPlayingSettings = createSelector(
+  [selectScheduledStart, selectScoring, selectTieBreakers, selectTeams, selectPhases],
+  (scheduledStart, scoring, tieBreakers, teams, phases) => ({
     scheduledStart,
     scoring,
     tieBreakers,
@@ -93,24 +89,33 @@ export const selectTournamentSettings = createSelector(
   }),
 )
 
+export const selectTournamentSettings = createSelector(
+  [selectGeneralSettings, selectPlayingSettings],
+  (general, playing): TournamentSettings => ({ ...general, ...playing }),
+)
+
 export const selectActivePhaseId = createSelector(
   [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
   (players, rounds, scoring, tieBreakers, phases) =>
     getActivePhase({ players, rounds, scoring, tieBreakers, phases }).id,
 )
 
+/** The tournament parts the phase computations work on. */
+const selectSnapshotParts = createSelector(
+  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
+  (players, rounds, scoring, tieBreakers, phases) => ({
+    players,
+    rounds,
+    scoring,
+    tieBreakers,
+    phases,
+  }),
+)
+
 /** Entrants, rounds and evaluation context of one phase (the first phase covers everybody). */
 export const selectPhaseScope = createSelector(
-  [
-    selectPlayers,
-    selectRounds,
-    selectScoring,
-    selectTieBreakers,
-    selectPhases,
-    (_state: RootState, phaseId: string) => phaseId,
-  ],
-  (players, rounds, scoring, tieBreakers, phases, phaseId) =>
-    getPhaseScope({ players, rounds, scoring, tieBreakers, phases }, phaseId),
+  [selectSnapshotParts, (_state: RootState, phaseId: string) => phaseId],
+  (parts, phaseId) => getPhaseScope(parts, phaseId),
 )
 
 /** The next phase when "Start next phase" is possible right now. */
@@ -197,34 +202,30 @@ export const selectSortedParticipants = createSelector(
   },
 )
 
-export const selectScheduledRounds = createSelector(
-  [
-    selectRounds,
-    selectCourtCount,
-    selectExpectedDurationMinutes,
-    selectBreakBetweenMatchesMinutes,
-    selectScheduledStart,
-    selectPlayers,
-    selectParticipantType,
-    selectTeams,
-  ],
-  (
-    rounds,
-    courtCount,
+const selectScheduleTiming = createSelector(
+  [selectExpectedDurationMinutes, selectBreakBetweenMatchesMinutes, selectScheduledStart],
+  (durationMinutes, breakMinutes, scheduledStart) => ({
     durationMinutes,
     breakMinutes,
     scheduledStart,
-    players,
-    participantType,
-    teams,
-  ) => {
+  }),
+)
+
+const selectMatchesPerRound = createSelector(
+  [selectPlayers, selectParticipantType, selectTeams],
+  (players, participantType, teams) => getMatchesPerRound({ players, participantType, teams }),
+)
+
+export const selectScheduledRounds = createSelector(
+  [selectRounds, selectCourtCount, selectScheduleTiming, selectMatchesPerRound],
+  (rounds, courtCount, timing, matchesPerRound) => {
     const scheduledRounds = calculateExpectedMatchStarts(
       rounds,
       courtCount,
-      durationMinutes,
-      breakMinutes,
-      scheduledStart,
-      getMatchesPerRound({ players, participantType, teams }),
+      timing.durationMinutes,
+      timing.breakMinutes,
+      timing.scheduledStart,
+      matchesPerRound,
     )
 
     return scheduledRounds.map((scheduledRound, roundIndex) => {
@@ -270,13 +271,13 @@ export const selectNextMatchTargets = createSelector(
     )
     const targetsByParticipant = new Map(players.map((player) => [player.id, [] as string[]]))
 
-    rounds.forEach((round) => {
-      round.matches.forEach((match) => {
-        if (getRoundMatchResult(ctx, round, match) || runningMatchIds.has(match.id)) {
-          return
-        }
-        getMatchParticipantIds(match).forEach((id) => targetsByParticipant.get(id)?.push(match.id))
-      })
+    const openMatches = rounds.flatMap((round) =>
+      round.matches.filter(
+        (match) => !getRoundMatchResult(ctx, round, match) && !runningMatchIds.has(match.id),
+      ),
+    )
+    openMatches.forEach((match) => {
+      getMatchParticipantIds(match).forEach((id) => targetsByParticipant.get(id)?.push(match.id))
     })
 
     return players.flatMap((player) =>

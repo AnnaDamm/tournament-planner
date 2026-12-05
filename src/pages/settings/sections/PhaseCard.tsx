@@ -4,15 +4,14 @@ import { classNames } from '../../../styles/classNames'
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { t, tf } from '../../../i18n'
 import { phaseModes } from '../../../domain/phases/registry'
-import { transitionResolvers } from '../../../domain/phases/transitions'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
 import type { SportId } from '../../../domain/sports/types'
-import type { Phase, PhaseModeId, PhaseTransition } from '../../../domain/types'
+import type { Phase, PhaseModeId } from '../../../domain/types'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
-import { NumberField } from '../../../shared/form/NumberField'
 import { DEFAULT_TIE_BREAKERS } from '../../../domain/ranking/registry'
 import { phaseViews } from '../../phaseViews/registry'
 import { getPhaseName } from '../../phaseViews/phaseName'
+import { PhaseEntryFields } from './PhaseEntryFields'
 import { TieBreakerListEditor } from './TieBreakerListEditor'
 
 type Props = {
@@ -29,19 +28,6 @@ type Props = {
   onChange: (phase: Phase) => void
   onMove: (direction: -1 | 1) => void
   onRemove: () => void
-}
-
-const entryLabels: Record<PhaseTransition['kind'], Parameters<typeof t>[0]> = {
-  all: 'phasesEntryAll',
-  topN: 'phasesEntryTopN',
-  topNPerGroup: 'phasesEntryTopNPerGroup',
-}
-
-const entryKinds = Object.keys(transitionResolvers) as PhaseTransition['kind'][]
-
-const createTransition = (kind: PhaseTransition['kind'], previous: PhaseTransition) => {
-  const count = 'count' in previous ? previous.count : 4
-  return kind === 'all' ? { kind } : { kind, count }
 }
 
 // oxlint-disable-next-line eslint/max-lines-per-function
@@ -67,10 +53,6 @@ export function PhaseCard({
   const title = tf('phasesPhaseLabel', { number: index + 1 })
   // Bracket phases are ranked by the bracket, not by tie-breakers.
   const hasOwnTieBreakers = phase.mode === 'swiss' || phase.mode === 'roundRobin'
-  const hasCount = phase.entry.kind === 'topN' || phase.entry.kind === 'topNPerGroup'
-  const kinds = entryKinds.includes(phase.entry.kind)
-    ? entryKinds
-    : [...entryKinds, phase.entry.kind]
 
   return (
     <fieldset className={cn('phase-card')} disabled={locked} aria-labelledby={`${id}-title`}>
@@ -161,70 +143,7 @@ export function PhaseCard({
           onChange={(config) => onChange({ ...phase, config })}
         />
       )}
-      {index === 0 ? (
-        <p className={cn('setting-status')}>{t('phasesEntryFirst')}</p>
-      ) : (
-        <>
-          <div className={cn('settings-field')}>
-            <label htmlFor={`${id}-entry`}>
-              <b>{t('phasesEntry')}</b>
-            </label>
-            <select
-              id={`${id}-entry`}
-              value={phase.entry.kind}
-              onChange={(event) =>
-                onChange({
-                  ...phase,
-                  entry: createTransition(
-                    event.target.value as PhaseTransition['kind'],
-                    phase.entry,
-                  ),
-                })
-              }
-            >
-              {kinds.map((kind) => (
-                <option key={kind} value={kind}>
-                  {t(entryLabels[kind])}
-                </option>
-              ))}
-            </select>
-          </div>
-          {hasCount && 'count' in phase.entry && (
-            <div className={cn('settings-field')}>
-              <label htmlFor={`${id}-entry-count`}>
-                <b>{t('phasesEntryCount')}</b>
-              </label>
-              <NumberField
-                id={`${id}-entry-count`}
-                min={phase.entry.kind === 'topN' ? 2 : 1}
-                value={phase.entry.count}
-                onChange={(count) =>
-                  onChange({ ...phase, entry: { ...phase.entry, count } as PhaseTransition })
-                }
-              />
-            </div>
-          )}
-          {phase.entry.kind === 'topNPerGroup' && (
-            <div className={cn('settings-field')}>
-              <label htmlFor={`${id}-entry-remaining`}>
-                <b>{t('groupsBestRemaining')}</b>
-                <small>{t('groupsBestRemainingHelp')}</small>
-              </label>
-              <NumberField
-                id={`${id}-entry-remaining`}
-                min={0}
-                value={phase.entry.bestRemaining ?? 0}
-                onChange={(bestRemaining) =>
-                  onChange({
-                    ...phase,
-                    entry: { ...phase.entry, bestRemaining } as PhaseTransition,
-                  })
-                }
-              />
-            </div>
-          )}
-        </>
-      )}
+      <PhaseEntryFields phase={phase} index={index} id={id} onChange={onChange} />
       <label htmlFor={`${id}-own-format`} className={cn('check')}>
         <input
           id={`${id}-own-format`}

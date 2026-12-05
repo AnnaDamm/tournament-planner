@@ -66,6 +66,17 @@ const isParticipant = (value: unknown): value is V1Participant =>
   isFiniteNumber(value.scored) &&
   isFiniteNumber(value.conceded)
 
+const isOptionalString = (value: unknown) => value === undefined || typeof value === 'string'
+
+const isOptionalCourt = (value: unknown) =>
+  value === undefined || (isFiniteNumber(value) && Number.isInteger(value) && value >= 1)
+
+const isStringSet = (set: unknown) =>
+  isRecord(set) && typeof set.a === 'string' && typeof set.b === 'string'
+
+const isOptionalSets = (value: unknown) =>
+  value === undefined || (Array.isArray(value) && value.every(isStringSet))
+
 export const isV1Match = (value: unknown): value is V1Match =>
   isRecord(value) &&
   typeof value.id === 'string' &&
@@ -73,24 +84,42 @@ export const isV1Match = (value: unknown): value is V1Match =>
   typeof value.b === 'string' &&
   typeof value.scoreA === 'string' &&
   typeof value.scoreB === 'string' &&
-  (value.court === undefined ||
-    (isFiniteNumber(value.court) && Number.isInteger(value.court) && value.court >= 1)) &&
-  (value.predictedStart === undefined || typeof value.predictedStart === 'string') &&
-  (value.startedAt === undefined || typeof value.startedAt === 'string') &&
-  (value.sets === undefined ||
-    (Array.isArray(value.sets) &&
-      value.sets.every(
-        (set) => isRecord(set) && typeof set.a === 'string' && typeof set.b === 'string',
-      )))
+  isOptionalCourt(value.court) &&
+  isOptionalString(value.predictedStart) &&
+  isOptionalString(value.startedAt) &&
+  isOptionalSets(value.sets)
 
 const isRound = (value: unknown): value is V1Round =>
   isRecord(value) &&
   isFiniteNumber(value.number) &&
-  (value.predictedStart === undefined || typeof value.predictedStart === 'string') &&
+  isOptionalString(value.predictedStart) &&
   isFiniteNumber(value.winningGames) &&
   Array.isArray(value.matches) &&
   value.matches.every(isV1Match) &&
   (value.courtCount === undefined || isFiniteNumber(value.courtCount))
+
+type V1Core = {
+  players: V1Participant[]
+  rounds: V1Round[]
+  participantType: 'players' | 'teams'
+  courtCount: number
+  defaultWinningGames: number
+}
+
+/** The required parts of a version 1 snapshot (lists and numbers that must be valid). */
+const hasV1Core = (value: Record<string, unknown>): value is Record<string, unknown> & V1Core =>
+  Array.isArray(value.players) &&
+  value.players.every(isParticipant) &&
+  Array.isArray(value.rounds) &&
+  value.rounds.every(isRound) &&
+  (value.participantType === 'players' || value.participantType === 'teams') &&
+  isFiniteNumber(value.courtCount) &&
+  isFiniteNumber(value.defaultWinningGames) &&
+  (value.defaultSetPoints === undefined || isFiniteNumber(value.defaultSetPoints))
+
+/** A whole number of at least `min`, or the fallback when the value is no number. */
+const wholeNumberOr = (value: unknown, fallback: number, min: number) =>
+  typeof value === 'number' ? Math.max(min, Math.floor(value)) : fallback
 
 export const parseV1Snapshot = (value: unknown): V1TournamentSnapshot | null => {
   if (!isRecord(value)) {
@@ -99,19 +128,7 @@ export const parseV1Snapshot = (value: unknown): V1TournamentSnapshot | null => 
   if (value.version !== undefined && value.version !== 1) {
     return null
   }
-  if (!Array.isArray(value.players) || !value.players.every(isParticipant)) {
-    return null
-  }
-  if (!Array.isArray(value.rounds) || !value.rounds.every(isRound)) {
-    return null
-  }
-  if (value.participantType !== 'players' && value.participantType !== 'teams') {
-    return null
-  }
-  if (!isFiniteNumber(value.courtCount) || !isFiniteNumber(value.defaultWinningGames)) {
-    return null
-  }
-  if (value.defaultSetPoints !== undefined && !isFiniteNumber(value.defaultSetPoints)) {
+  if (!hasV1Core(value)) {
     return null
   }
 
@@ -128,18 +145,9 @@ export const parseV1Snapshot = (value: unknown): V1TournamentSnapshot | null => 
     participantType: value.participantType,
     courtCount: Math.max(1, Math.floor(value.courtCount)),
     defaultWinningGames: Math.min(99, Math.max(1, Math.floor(value.defaultWinningGames))),
-    defaultSetPoints:
-      value.defaultSetPoints === undefined
-        ? 21
-        : Math.max(1, Math.floor(value.defaultSetPoints as number)),
-    expectedDurationMinutes:
-      typeof value.expectedDurationMinutes === 'number'
-        ? Math.max(1, Math.floor(value.expectedDurationMinutes))
-        : 25,
-    breakBetweenMatchesMinutes:
-      typeof value.breakBetweenMatchesMinutes === 'number'
-        ? Math.max(0, Math.floor(value.breakBetweenMatchesMinutes))
-        : 5,
+    defaultSetPoints: wholeNumberOr(value.defaultSetPoints, 21, 1),
+    expectedDurationMinutes: wholeNumberOr(value.expectedDurationMinutes, 25, 1),
+    breakBetweenMatchesMinutes: wholeNumberOr(value.breakBetweenMatchesMinutes, 5, 0),
     scheduledStart: typeof value.scheduledStart === 'string' ? value.scheduledStart : '',
   }
 }

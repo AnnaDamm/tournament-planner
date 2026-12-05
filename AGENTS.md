@@ -88,5 +88,4 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Prefer early returns over deep nesting.
 - Use descriptive names, not abbreviations.
 - Comments explain why, not what.
-- Functions longer than 200 lines fail lint (`eslint/max-lines-per-function`, an error); split them.
-- The warning-level lint rules (complexity, max-depth, max-params, max-nested-callbacks, max-lines) must not gain new warnings in changed code.
+- These limits fail lint (all errors, tests exempt from max-params, max-nested-callbacks and max-lines): at most 200 lines per function (`eslint/max-lines-per-function`), complexity 15 (`eslint/complexity`), nesting depth 3 (`eslint/max-depth`), 5 parameters (`eslint/max-params`; group more into an options object), 3 nested callbacks (`eslint/max-nested-callbacks`) and 300 lines per file without blank lines and comments (`eslint/max-lines`; data-only files such as documentation content and i18n messages are exempt). Split code into small helpers or sibling modules instead of disabling a rule.
