@@ -29,7 +29,11 @@ export function PhasePanel({ phaseInfo, participantTable }: Props) {
       {showsSecondTable && (
         <>
           <div
-            className={classNames(sharedStyles, styles, 'section-head ranking-participants-head')}
+            className={classNames(
+              sharedStyles,
+              styles,
+              'section-head ranking-participants-head ranking-participants-after-standings',
+            )}
           >
             <h2>{t('participantList')}</h2>
           </div>
