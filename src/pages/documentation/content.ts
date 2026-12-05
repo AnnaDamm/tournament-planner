@@ -300,7 +300,7 @@ const en: DocPage[] = [
         title: 'JSON export and import',
         text: [
           'Export downloads the complete state (format version 2) named after the tournament and may contain personal data. Import also accepts exports from older versions (format version 1).',
-          'Import validates and replaces all tournament data. It cannot merge or undo. Invalid files leave the current state unchanged.',
+          'Import validates and replaces all tournament data. It cannot merge; the replacement can be undone with the Undo button or Ctrl+Z until another tournament is opened. Invalid files leave the current state unchanged.',
         ],
       },
       {
@@ -346,7 +346,7 @@ const en: DocPage[] = [
           'No rematch guarantee when a complete rematch-free solution is impossible.',
           'No sport-specific validation, drawn matches, or team rosters.',
           'No accounts, roles, cloud database, or cross-device live synchronization.',
-          'No PDF/CSV export or undo for imports, deletion, or score changes.',
+          'No PDF/CSV export. The undo history (last 20 destructive actions) is kept in memory only and does not cover score changes.',
         ],
       },
       {
@@ -373,6 +373,7 @@ const en: DocPage[] = [
               'New tie-breakers for the configurable ranking: head-to-head (a mini-table of the matches among exactly the tied participants, evaluated as a whole group so three-way ties stay consistent), game difference, point difference, number of wins and Sonneborn-Berger (match points of defeated opponents plus half of drawn opponents; a bye adds 0).',
               'Walkover ("w.o.") results: the new flag button of an open match awards the match to one side, which counts as a win with the minimum winning score of the sport (all games needed to win, for example 21:0 per game; 3:0 goals in football; only a win for sports without scores) and is marked "w.o." in the rounds, the history, the bracket and the presenter; the undo button next to it takes it back. When a participant withdraws, their open matches, also in later rounds and in bracket matches once both sides are known, are awarded to the opponents automatically (switchable in the settings) and taken back when the withdrawal is undone; the winner advances in brackets. Matches of drawn team lineups and matches where both sides withdrew stay open, and an automatic walkover that you take back is not awarded again. In Swiss phases only started rounds are awarded, so planned rounds can still be paired again; in a running tournament, open matches of participants who withdrew earlier are awarded with the next change.',
               'The settings of every tournament in the tournament list can now be opened and saved with the new settings button of its row, without making it the open tournament: the sport and phase locks follow that tournament, importing and deleting everything are only offered for the open tournament, and a tab that has the tournament open picks up the saved settings.',
+              'Undo for destructive actions: deleting a participant or round, withdrawing, shuffling or reordering participants, recalculating pairings, drawing teams, deleting all data, replacing the tournament by an import and saving settings that regenerate rounds show a message with an Undo button for 10 seconds (it stays while hovered or focused), and the last 20 such changes of the open tournament can be undone with the new Undo button in the header or Ctrl+Z (not while typing in a field); score entries are not part of the history, the history is kept in memory only and ends when another tournament is opened or the page is reloaded, and viewers cannot undo.',
             ],
           },
           {
@@ -912,7 +913,7 @@ const de: DocPage[] = [
         title: 'JSON-Export und -Import',
         text: [
           'Der Export enthält den vollständigen Stand im Format Version 2 und kann personenbezogene Daten enthalten. Der Import akzeptiert auch Exporte älterer Versionen (Format Version 1).',
-          'Der Import validiert und ersetzt alles. Zusammenführen und Undo sind unmöglich; ungültige Dateien verändern nichts.',
+          'Der Import validiert und ersetzt alles. Zusammenführen ist unmöglich, das Ersetzen lässt sich mit „Rückgängig“ oder Strg+Z zurücknehmen; ungültige Dateien verändern nichts.',
         ],
       },
       {
@@ -958,7 +959,7 @@ const de: DocPage[] = [
           'Keine Rematch-Garantie ohne vollständige Lösung.',
           'Keine Sportprüfung, Unentschieden oder Teamaufstellungen.',
           'Keine Konten, Rollen, Cloud oder Geräte-Synchronisierung.',
-          'Kein PDF/CSV und kein Undo.',
+          'Kein PDF/CSV. Der Rückgängig-Verlauf (letzte 20 destruktive Aktionen) liegt nur im Arbeitsspeicher und umfasst keine Ergebnisänderungen.',
         ],
       },
       {
@@ -985,6 +986,7 @@ const de: DocPage[] = [
               'Neue Tie-Breaker für die einstellbare Rangliste: direkter Vergleich (Mini-Tabelle der Spiele unter genau den Gleichplatzierten, als ganze Gruppe bewertet, damit auch Dreiergleichstände stimmig bleiben), Satzdifferenz, Punktedifferenz, Anzahl Siege und Sonneborn-Berger (Matchpunkte besiegter Gegner plus die Hälfte der unentschiedenen; ein Freilos zählt 0).',
               'Kampflose Ergebnisse („kampflos“): Der neue Flaggen-Button einer offenen Begegnung wertet sie für eine Seite. Das zählt als Sieg mit dem Mindest-Siegergebnis der Sportart (alle nötigen Spiele, zum Beispiel 21:0 je Satz; 3:0 Tore im Fußball; bei Sportarten ohne Ergebnis nur ein Sieg) und ist in Runden, Historie, Turnierbaum und Presenter mit „kampflos“ gekennzeichnet; der Zurück-Button daneben nimmt die Wertung zurück. Zieht sich jemand zurück, werden seine offenen Begegnungen, auch in späteren Runden und in Turnierbaum-Spielen sobald beide Seiten feststehen, automatisch für die Gegner gewertet (in den Einstellungen abschaltbar) und beim Rückgängigmachen des Rückzugs wieder zurückgenommen; in Turnierbäumen kommt der Sieger weiter. Begegnungen mit ausgelosten Team-Aufstellungen und Begegnungen, in denen beide Seiten zurückgezogen sind, bleiben offen; eine zurückgenommene automatische Wertung wird nicht erneut vergeben. In Schweizer Phasen werden nur gestartete Runden gewertet, damit geplante Runden neu gepaart werden können; in einem laufenden Turnier werden offene Begegnungen früher zurückgezogener Teilnehmender mit der nächsten Änderung gewertet.',
               'Die Einstellungen jedes Turniers in der Turnierliste lassen sich jetzt mit dem neuen Einstellungen-Button seiner Zeile öffnen und speichern, ohne das Turnier zu öffnen: Die Sperren von Sportart und Phasen richten sich nach diesem Turnier, Importieren und „Alles löschen“ gibt es nur für das geöffnete Turnier, und ein Tab, in dem das Turnier geöffnet ist, übernimmt die gespeicherten Einstellungen.',
+              'Rückgängig für destruktive Aktionen: Das Löschen eines Teilnehmers oder einer Runde, Zurückziehen, Mischen oder Umsortieren der Teilnehmer, Neuberechnen der Paarungen, Auslosen der Teams, Löschen aller Daten, Ersetzen des Turniers durch einen Import und Speichern von Einstellungen, die Runden neu erstellen, zeigen 10 Sekunden lang eine Meldung mit dem Button „Rückgängig“ (sie bleibt, solange sie überfahren oder fokussiert ist). Die letzten 20 solcher Änderungen des geöffneten Turniers lassen sich mit dem neuen Rückgängig-Button in der Kopfzeile oder Strg+Z (nicht beim Tippen in einem Feld) zurücknehmen; Ergebnis-Eingaben gehören nicht zum Verlauf, der Verlauf liegt nur im Arbeitsspeicher und endet beim Öffnen eines anderen Turniers oder Neuladen der Seite, und Zuschauer können nichts rückgängig machen.',
             ],
           },
           {

@@ -6,6 +6,7 @@ import { useAppStore } from '../storeHooks'
 import { downloadTournament } from '../tournamentExport'
 import { ErrorBoundary } from './ErrorBoundary'
 import { StorageWarning } from './StorageWarning'
+import { UndoToast } from './UndoToast'
 
 type Props = {
   onKeyboardMoveActiveChange: (active: boolean) => void
@@ -46,6 +47,7 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
         />
       </ErrorBoundary>
       {!readOnly && <AppDialogs />}
+      {!readOnly && <UndoToast />}
     </>
   )
 }

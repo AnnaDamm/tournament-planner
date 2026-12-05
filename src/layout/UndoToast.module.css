@@ -1,0 +1,29 @@
+@layer components {
+  .undo-toast-region {
+    position: fixed;
+    inset: auto 16px 16px;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .undo-toast {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 100%;
+    padding: 10px 12px 10px 16px;
+    border-radius: 8px;
+    background: #17201d;
+    color: #fff;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+    pointer-events: auto;
+  }
+
+  .undo-toast-button {
+    border: 1px solid #c9f268;
+    background: transparent;
+    color: #c9f268;
+  }
+}

@@ -23,7 +23,7 @@ import {
   selectSortedParticipants,
   selectStandingsBeforeRounds,
 } from '../tournamentSelectors'
-import { importTournamentSnapshot } from '../tournamentCommands'
+import { replaceTournamentWithImport } from '../tournamentCommands'
 import { addTournament, switchTournament } from '../storage'
 import type { TournamentSnapshot } from '../tournamentTypes'
 import { useAppDispatch, useAppSelector, useAppStore } from '../storeHooks'
@@ -123,7 +123,7 @@ export function AppRoutes({
   }, [])
   const importAsNew = useCallback((snapshot: TournamentSnapshot) => addTournament(snapshot), [])
   const replaceCurrent = useCallback(
-    (snapshot: TournamentSnapshot) => dispatch(importTournamentSnapshot(snapshot)),
+    (snapshot: TournamentSnapshot) => dispatch(replaceTournamentWithImport(snapshot)),
     [dispatch],
   )
 

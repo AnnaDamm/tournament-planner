@@ -9,6 +9,7 @@ import { doubleEliminationEn } from './messages/doubleElimination'
 import { placementEn } from './messages/placement'
 import { teamsEn } from './messages/teams'
 import { libraryEn } from './messages/library'
+import { undoEn } from './messages/undo'
 
 export const en = {
   ...coreEn,
@@ -22,4 +23,5 @@ export const en = {
   ...placementEn,
   ...teamsEn,
   ...libraryEn,
+  ...undoEn,
 } as const

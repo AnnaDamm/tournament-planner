@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, LockOpen, Settings2 } from 'lucide-react'
 import { useNavigate, type To } from 'react-router-dom'
 import { HeaderTooltip } from './HeaderTooltip'
 import { PlayerSearch } from './PlayerSearch'
+import { UndoButton } from './UndoButton'
 import { ViewModeButtons } from './ViewModeButtons'
 import { t } from '../i18n'
 import type { LocalMasterConfig } from '../liveSharing'
@@ -49,6 +50,7 @@ export function HeaderActions({
         participantTargets={participantTargets}
         nextMatchTargets={nextMatchTargets}
       />
+      {!readOnly && <UndoButton />}
       {!readOnly && (
         <button
           className={classNames(sharedStyles, styles, 'icon-btn')}

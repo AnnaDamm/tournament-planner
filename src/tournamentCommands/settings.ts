@@ -6,6 +6,7 @@ import { regenerateFirstPhaseRounds } from '../domain/phases/firstPhaseSeeding'
 import { getSportLock } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
 import { settingsSaved } from '../tournamentSlice'
+import { undoCheckpointed } from '../undoHistory'
 import type { SettingsSavedPayload } from '../tournamentSlice'
 import type { TournamentSettings, TournamentSnapshot } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
@@ -95,5 +96,11 @@ export const applySettingsToSnapshot = (
 export const saveTournamentSettings =
   (settings: TournamentSettings): TournamentCommand =>
   (dispatch, getState) => {
-    dispatch(settingsSaved(computeSettingsSave(getState().tournament, settings)))
+    const state = getState().tournament
+    const saved = computeSettingsSave(state, settings)
+    // Only a save that regenerates rounds or players is worth undoing.
+    if (saved.rounds !== state.rounds || (saved.players && saved.players !== state.players)) {
+      dispatch(undoCheckpointed({ kind: 'settingsSaved' }))
+    }
+    dispatch(settingsSaved(saved))
   }
