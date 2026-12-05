@@ -5,7 +5,9 @@ import type { TiedGroups } from './types'
 export const groupByKey = (keys: Map<ParticipantId, string>): TiedGroups => {
   const idsByKey = new Map<string, ParticipantId[]>()
   keys.forEach((key, id) => {
-    idsByKey.set(key, [...(idsByKey.get(key) ?? []), id])
+    const group = idsByKey.get(key) ?? []
+    group.push(id)
+    idsByKey.set(key, group)
   })
   return new Map([...keys].map(([id, key]) => [id, idsByKey.get(key) ?? [id]]))
 }

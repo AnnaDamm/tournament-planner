@@ -25,10 +25,10 @@ export const tieBreakersEn = {
     'Among exactly the participants still tied, the matches between them are counted like a small table by match points. Matches against anyone else and byes are ignored. If they are still equal, the next tie-breaker decides.',
   tieBreakersGameDifference: 'Game difference',
   tieBreakersGameDifferenceHelp:
-    'Games (sets, goals) won minus games lost. A higher difference ranks higher.',
+    'Games (sets, goals) won minus games lost. A counted bye adds its bye credit. A higher difference ranks higher.',
   tieBreakersPointDifference: 'Point difference',
   tieBreakersPointDifferenceHelp:
-    'Points scored minus points conceded. A higher difference ranks higher.',
+    'Points scored minus points conceded. A counted bye adds its bye credit. A higher difference ranks higher.',
   tieBreakersWins: 'Number of wins',
   tieBreakersWinsHelp: 'More match wins ranks higher. A counted bye or walkover is a win.',
   tieBreakersSonnebornBerger: 'Sonneborn-Berger',
@@ -77,13 +77,13 @@ export const tieBreakersDe: { [Key in keyof typeof tieBreakersEn]: string } = {
     'Unter genau den noch gleichauf liegenden Teilnehmenden zählen die Spiele untereinander wie eine kleine Tabelle nach Matchpunkten. Spiele gegen andere und Freilose werden ignoriert. Bleibt es gleich, entscheidet der nächste Tie-Breaker.',
   tieBreakersGameDifference: 'Satzdifferenz',
   tieBreakersGameDifferenceHelp:
-    'Gewonnene minus verlorene Sätze (Tore, Spiele). Eine höhere Differenz steht weiter oben.',
+    'Gewonnene minus verlorene Sätze (Tore, Spiele). Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
   tieBreakersPointDifference: 'Punktedifferenz',
   tieBreakersPointDifferenceHelp:
-    'Erzielte minus kassierte Punkte. Eine höhere Differenz steht weiter oben.',
+    'Erzielte minus kassierte Punkte. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
   tieBreakersWins: 'Anzahl Siege',
   tieBreakersWinsHelp:
-    'Mehr gewonnene Matches stehen weiter oben. Ein gezähltes Freilos oder Walkover ist ein Sieg.',
+    'Mehr gewonnene Matches stehen weiter oben. Ein gezähltes Freilos oder eine kampflose Wertung ist ein Sieg.',
   tieBreakersSonnebornBerger: 'Sonneborn-Berger',
   tieBreakersSonnebornBergerHelp:
     'Summe der Matchpunkte aller besiegten Gegner plus die Hälfte der Matchpunkte der Gegner, gegen die unentschieden gespielt wurde. Ein Freilos zählt 0. Eine höhere Summe steht weiter oben.',

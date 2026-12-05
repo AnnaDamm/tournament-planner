@@ -157,6 +157,22 @@ describe('tie-breakers', () => {
 })
 
 describe('head-to-head', () => {
+  // A, B and C end with 2 points each; inside the group C beat A and B, and A beat B.
+  const threeWayTieRounds = [
+    round(1, [
+      ['C', 'A'],
+      ['B', 'D'],
+    ]),
+    round(2, [
+      ['C', 'B'],
+      ['A', 'D'],
+    ]),
+    round(3, [
+      ['A', 'B'],
+      ['B', 'E'],
+    ]),
+  ]
+
   const order = (list: Round[], tieBreakerIds: TieBreakerId[]) =>
     rankParticipants(players, list, ctxFor(tieBreakerIds)).map((item) => item.id)
 
@@ -176,43 +192,19 @@ describe('head-to-head', () => {
 
   it('ranks a three-way tie by the mini-table of the whole group', () => {
     // A, B and C have 2 points each. Inside the group C beat A and B, and A beat B.
-    const list = [
-      round(1, [
-        ['C', 'A'],
-        ['B', 'D'],
-      ]),
-      round(2, [
-        ['C', 'B'],
-        ['A', 'D'],
-      ]),
-      round(3, [
-        ['A', 'B'],
-        ['B', 'E'],
-      ]),
-    ]
+    const list = threeWayTieRounds
     expect(order(list, []).slice(0, 3)).toEqual(['A', 'B', 'C'])
     expect(order(list, ['headToHead']).slice(0, 3)).toEqual(['C', 'A', 'B'])
   })
 
   it('ignores matches against participants outside the tied group', () => {
-    const list = [
-      round(1, [
-        ['C', 'A'],
-        ['B', 'D'],
-      ]),
-      round(2, [
-        ['C', 'B'],
-        ['A', 'D'],
-      ]),
-      round(3, [
-        ['A', 'B'],
-        ['B', 'E'],
-      ]),
-    ]
+    const list = threeWayTieRounds
     const group = getRankingParticipants(players, list, ctxFor(['headToHead']))
-    const values_ = Object.fromEntries(group.map((item) => [item.id, item.tieBreakValues[0]]))
+    const headToHeadValues = Object.fromEntries(
+      group.map((item) => [item.id, item.tieBreakValues[0]]),
+    )
     // The mini-table of A, B, C counts 2 wins for C, 1 for A and 0 for B; D, E and F are single.
-    expect(values_).toMatchObject({ A: 1, B: 0, C: 2 })
+    expect(headToHeadValues).toMatchObject({ A: 1, B: 0, C: 2 })
   })
 
   it('leaves a circular tie to the next criterion', () => {

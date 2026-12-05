@@ -23,15 +23,20 @@ const computeTieBreakerValues = (input: RankingInput) => {
       String(input.standings.get(player.id)?.matchPoints ?? 0),
     ]),
   )
+  // Only head-to-head reads the groups, so nothing is grouped after the last one of them.
+  const lastGroupUser = input.ctx.tieBreakers.lastIndexOf('headToHead')
   const values: Map<string, number>[] = []
-  input.ctx.tieBreakers.forEach((id) => {
+  input.ctx.tieBreakers.forEach((id, index) => {
     const tieBreaker = tieBreakers[id]
     if (!tieBreaker) {
       return
     }
-    const computed = tieBreaker.compute(input, groupByKey(keys))
+    const groups = index <= lastGroupUser ? groupByKey(keys) : new Map()
+    const computed = tieBreaker.compute(input, groups)
     values.push(computed)
-    keys = refineKeys(keys, computed)
+    if (index < lastGroupUser) {
+      keys = refineKeys(keys, computed)
+    }
   })
   return values
 }
