@@ -173,8 +173,10 @@ export const coreEn = {
   drawShort: 'D',
   sport: 'Sport',
   sportHelp: 'Sets the rules and the terminology used throughout the app.',
-  sportLocked:
-    'The sport and the scoring rules can no longer be changed because rounds were already generated or started.',
+  sportLockedDeletable:
+    'The sport and the scoring rules cannot be changed while rounds exist. Delete the planned rounds without results to change the sport.',
+  sportLockedFixed:
+    'The sport and the scoring rules cannot be changed while rounds exist. Generated or scored rounds cannot be removed.',
 } as const
 
 export const coreDe: { [Key in keyof typeof coreEn]: string } = {
@@ -352,6 +354,8 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   drawShort: 'U',
   sport: 'Sportart',
   sportHelp: 'Legt die Regeln und die Begriffe fest, die in der ganzen App verwendet werden.',
-  sportLocked:
-    'Sportart und Wertungsregeln können nicht mehr geändert werden, weil bereits Runden erzeugt oder gestartet wurden.',
+  sportLockedDeletable:
+    'Sportart und Wertungsregeln können nicht geändert werden, solange Runden existieren. Lösche geplante Runden ohne Ergebnisse, um die Sportart zu ändern.',
+  sportLockedFixed:
+    'Sportart und Wertungsregeln können nicht geändert werden, solange Runden existieren. Erzeugte Runden oder Runden mit Ergebnissen lassen sich nicht entfernen.',
 }
