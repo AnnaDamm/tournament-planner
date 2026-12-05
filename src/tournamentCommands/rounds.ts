@@ -275,13 +275,14 @@ export const fillUnknown =
 export const reroll =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
-    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
     // "Draw once" teams are drawn when the first round is planned.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {
       dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
     }
     const state = getState().tournament
+    // The checkpoint comes right before the single action it belongs to.
+    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
     dispatch(roundRerolled(finishRoundChange(state, rerollRoundInSnapshot(state, number))))
   }
 

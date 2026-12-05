@@ -9,9 +9,13 @@ type UndoState = {
 
 /** The undo stack of the open tournament and the action that restores its latest snapshot. */
 export function useUndoHistory(): UndoState {
-  const { undoHistory } = useAppStore()
+  const store = useAppStore()
+  const { undoHistory } = store
   const dispatch = useAppDispatch()
   const entries = useSyncExternalStore(undoHistory.subscribe, undoHistory.getEntries)
-  const undo = useCallback(() => undoLastChange(undoHistory, dispatch), [dispatch, undoHistory])
+  const undo = useCallback(
+    () => undoLastChange(undoHistory, dispatch, () => store.getState().tournament),
+    [dispatch, store, undoHistory],
+  )
   return { entries, undo }
 }

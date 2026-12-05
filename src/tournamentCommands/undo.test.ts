@@ -15,6 +15,9 @@ import {
   updateRoundMatch,
 } from '.'
 
+const undoLast = (store: ReturnType<typeof createStore>) =>
+  undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
+
 const players = makePlayers(4).map(({ id, name }) => ({ id, name }))
 
 const makeRound = (number: number): Round => ({
@@ -31,6 +34,37 @@ const createStore = (rounds: Round[] = []) =>
   createTournamentStore({ ...createEmptyTournamentSnapshot(), courtCount: 1, players, rounds })
 
 describe('undo history', () => {
+  it('cannot undo after a later score edit, which would be lost', () => {
+    const store = createStore([makeRound(1)])
+    store.dispatch(deleteParticipant('p4'))
+    const [match] = store.getState().tournament.rounds[0].matches
+    store.dispatch(updateRoundMatch(0, { ...match, scoreA: '1', scoreB: '0' }))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+    expect(undoLast(store)).toBeUndefined()
+    expect(store.getState().tournament.rounds[0].matches[0].scoreA).toBe('1')
+  })
+
+  it('drops stale entries when the tournament changes by other means', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p1'))
+    store.dispatch(renameParticipant('p2', 'Anna'))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+  })
+
+  it('undoes a delete right after it and two destructive actions in a row', () => {
+    const store = createStore()
+    const original = store.getState().tournament
+    store.dispatch(deleteParticipant('p1'))
+    expect(undoLast(store)).toBeDefined()
+    expect(store.getState().tournament).toBe(original)
+
+    store.dispatch(deleteParticipant('p1'))
+    store.dispatch(deleteParticipant('p2'))
+    expect(undoLast(store)).toBeDefined()
+    expect(undoLast(store)).toBeDefined()
+    expect(store.getState().tournament).toBe(original)
+  })
+
   it('starts empty for a new store, so a tournament switch clears it', () => {
     const store = createStore()
     store.dispatch(deleteParticipant('p1'))
@@ -47,7 +81,7 @@ describe('undo history', () => {
     expect(entry.label).toEqual({ kind: 'participantDeleted', subject: 'Player B' })
     expect(entry.snapshot).toBe(before)
 
-    undoLastChange(store.undoHistory, store.dispatch)
+    undoLast(store)
     expect(store.getState().tournament).toBe(before)
     expect(store.undoHistory.getEntries()).toHaveLength(0)
   })
@@ -60,12 +94,12 @@ describe('undo history', () => {
     ])
   })
 
-  it('pushes when a participant withdraws but not when they return', () => {
+  it('pushes when a participant withdraws; returning is a later change that ends the history', () => {
     const store = createStore()
     store.dispatch(toggleParticipantWithdrawal('p1'))
     expect(store.undoHistory.getEntries()).toHaveLength(1)
     store.dispatch(toggleParticipantWithdrawal('p1'))
-    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
   })
 
   it('pushes for deleting all data and for a user import, not for live sync', () => {
@@ -93,11 +127,11 @@ describe('undo history', () => {
     const store = createStore()
     store.dispatch(deleteParticipant('p1'))
     store.dispatch(deleteParticipant('p2'))
-    undoLastChange(store.undoHistory, store.dispatch)
+    undoLast(store)
     expect(store.getState().tournament.players).toHaveLength(3)
-    undoLastChange(store.undoHistory, store.dispatch)
+    undoLast(store)
     expect(store.getState().tournament.players).toHaveLength(4)
-    expect(undoLastChange(store.undoHistory, store.dispatch)).toBeUndefined()
+    expect(undoLast(store)).toBeUndefined()
   })
 
   it('keeps only the latest entries', () => {
