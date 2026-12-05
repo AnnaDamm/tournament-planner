@@ -1,9 +1,12 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { resolveScoringRules, getSport, sports } from '../../../domain/sports/registry'
 import type { SportId } from '../../../domain/sports/types'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
+import { useAppSelector } from '../../../storeHooks'
+import { selectSportLock } from '../../../tournamentSelectors'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
 import type { SettingsSectionProps } from './types'
 
@@ -12,13 +15,21 @@ const rulesOptionKeys = {
   outcomeOnly: 'sportsRulesOutcome',
 } as const
 
-export function ScoringSection({ draft, setDraft, started }: SettingsSectionProps) {
+export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
+  const lock = useAppSelector(selectSportLock)
+  const locked = lock !== 'unlocked'
+  const lockedId = useId()
+  // The selects stay focusable (aria-disabled) so screen readers announce the explanation.
+  const lockedProps = locked ? { 'aria-disabled': true, 'aria-describedby': lockedId } : undefined
   const sport = getSport(draft.scoring.sport)
   const rules = resolveScoringRules(draft.scoring)
   const rulesChoices = [sport.rules, ...(sport.alternativeRules ?? [])].filter(
     (id): id is keyof typeof rulesOptionKeys => id in rulesOptionKeys,
   )
-  const changeSport = (id: SportId) =>
+  const changeSport = (id: SportId) => {
+    if (locked) {
+      return
+    }
     setDraft((current) => {
       const { defaults } = getSport(id)
       return {
@@ -30,11 +41,16 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
         },
       }
     })
-  const changeRules = (id: ScoringRuleId) =>
+  }
+  const changeRules = (id: ScoringRuleId) => {
+    if (locked) {
+      return
+    }
     setDraft((current) => {
       const { rules: _previous, ...scoring } = current.scoring
       return { ...current, scoring: id === sport.rules ? scoring : { ...scoring, rules: id } }
     })
+  }
   const changePoints = (key: 'win' | 'draw', value: string) => {
     const points = Number(value)
     if (value.trim() === '' || !Number.isFinite(points) || points < 0) {
@@ -59,7 +75,7 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
         <select
           id="sport"
           value={draft.scoring.sport}
-          disabled={started}
+          {...lockedProps}
           onChange={(event) => changeSport(event.target.value as SportId)}
         >
           {sports.map((item) => (
@@ -68,6 +84,11 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
             </option>
           ))}
         </select>
+        {locked && (
+          <small id={lockedId} className={classNames(sharedStyles, 'setting-status')}>
+            {t(lock === 'deletable' ? 'sportLockedDeletable' : 'sportLockedFixed')}
+          </small>
+        )}
       </div>
       {rulesChoices.length > 1 && (
         <div className={classNames(sharedStyles, 'settings-field')}>
@@ -78,7 +99,7 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
           <select
             id="scoring-rules"
             value={rules.id}
-            disabled={started}
+            {...lockedProps}
             onChange={(event) => changeRules(event.target.value as ScoringRuleId)}
           >
             {rulesChoices.map((id) => (

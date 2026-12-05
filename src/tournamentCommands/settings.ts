@@ -2,12 +2,38 @@ import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
 import { mergePhasesOnSave } from '../domain/phases/scope'
 import { dissolveTeams, hasDrawnTeams } from '../domain/teams/draw'
 import { canRedrawEachRound, normalizeTeamSettings } from '../domain/teams/settings'
+import { regenerateFirstPhaseRounds } from '../domain/phases/firstPhaseSeeding'
+import { getSportLock } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
 import { settingsSaved } from '../tournamentSlice'
+import type { RootState } from '../store'
 import type { TournamentSettings } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
 import type { TournamentCommand } from './types'
+
+type State = RootState['tournament']
+
+/** True when the sport or the scoring rules of the new settings differ from the stored ones. */
+const changesSport = (settings: TournamentSettings, state: State) =>
+  settings.scoring.sport !== state.scoring.sport || settings.scoring.rules !== state.scoring.rules
+
+const withLockedSport = (settings: TournamentSettings, state: State) => {
+  const { rules: _rules, ...scoring } = settings.scoring
+  const { sport, rules } = state.scoring
+  return { ...scoring, sport, ...(rules ? { rules } : {}) }
+}
+
+/**
+ * The scoring and phases to store. Generated rounds keep formats of the sport they were created
+ * with, so a locked sport stays.
+ */
+const resolveScoring = (settings: TournamentSettings, state: State) => {
+  if (getSportLock(state) !== 'unlocked') {
+    return { scoring: withLockedSport(settings, state), sportChanged: false }
+  }
+  return { scoring: settings.scoring, sportChanged: changesSport(settings, state) }
+}
 
 export const saveTournamentSettings =
   (settings: TournamentSettings): TournamentCommand =>
@@ -21,8 +47,10 @@ export const saveTournamentSettings =
     if (started && redrawing && !canRedrawEachRound(phases)) {
       phases = state.phases
     }
+    const { scoring, sportChanged } = resolveScoring(settings, state)
     const saved = {
       ...settings,
+      scoring,
       phases,
       // The way teams are formed is fixed once a round started; redrawing every round needs
       // Swiss phases only.
@@ -36,7 +64,11 @@ export const saveTournamentSettings =
       hasDrawnTeams(state.players)
     const players = dissolve ? dissolveTeams(state.players) : state.players
     const { rules } = createEvaluationContext(saved)
-    let rounds = updateRoundsForCourtCount(rules, state.rounds, saved.courtCount)
+    // A generated bracket or groups are rebuilt so their formats follow the new sport.
+    const baseRounds = sportChanged
+      ? regenerateFirstPhaseRounds({ ...state, ...saved, players })
+      : state.rounds
+    let rounds = updateRoundsForCourtCount(rules, baseRounds, saved.courtCount)
     if (dissolve) {
       const next = { ...state, ...saved, players, rounds }
       const [first] = rounds

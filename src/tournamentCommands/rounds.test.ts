@@ -125,22 +125,14 @@ describe('deleteRound', () => {
     expect(state.phases).toEqual(phases)
   })
 
-  describe('rounds with entered results (the guard lives only in the UI today)', () => {
+  describe('rounds with entered results', () => {
     const scored: Array<[string, Partial<Match>]> = [
       ['a score', { scoreA: '21', scoreB: '5' }],
       ['sets', { sets: [{ a: '21', b: '5' }] }],
       ['an outcome', { outcome: 'a' }],
     ]
 
-    // Current behaviour: the command deletes unconditionally; RoundActions only hides the button.
-    it.each(scored)('currently deletes a round that has %s', (_name, extra) => {
-      const store = swissStore([makeRound(1, [['p1', 'p2']], extra), makeRound(2, [['p3', 'p4']])])
-      store.dispatch(deleteRound(1))
-      expect(summary(store)).toEqual([[1, 'm20']])
-    })
-
-    // Desired behaviour (#119): the command itself refuses to delete a round with results.
-    it.fails.each(scored)('should refuse to delete a round that has %s (#119)', (_name, extra) => {
+    it.each(scored)('should refuse to delete a round that has %s', (_name, extra) => {
       const store = swissStore([makeRound(1, [['p1', 'p2']], extra), makeRound(2, [['p3', 'p4']])])
       store.dispatch(deleteRound(1))
       expect(summary(store)).toEqual([
@@ -150,7 +142,7 @@ describe('deleteRound', () => {
     })
   })
 
-  describe('knockout rounds (manual deletion is not offered in the UI)', () => {
+  describe('knockout rounds', () => {
     const bracketStore = () => {
       const base = createEmptyTournamentSnapshot()
       const snapshot: TournamentSnapshot = {
@@ -171,15 +163,9 @@ describe('deleteRound', () => {
       return store
     }
 
-    it('currently deletes bracket rounds like any other round', () => {
+    it('should keep the bracket intact', () => {
       const store = bracketStore()
       expect(store.getState().tournament.rounds).toHaveLength(2)
-      store.dispatch(deleteRound(2))
-      expect(store.getState().tournament.rounds).toHaveLength(1)
-    })
-
-    it.fails('should keep the bracket intact (#119)', () => {
-      const store = bracketStore()
       store.dispatch(deleteRound(2))
       expect(store.getState().tournament.rounds).toHaveLength(2)
     })

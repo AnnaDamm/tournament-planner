@@ -838,6 +838,12 @@
     gap: 20px;
   }
 
+  :global(.settings-field) select[aria-disabled='true'] {
+    color: #6b7a70;
+    background: #f0f3f1;
+    cursor: not-allowed;
+  }
+
   :global(.settings-field) label {
     display: flex;
     flex-direction: column;
@@ -898,6 +904,13 @@
       background: #202c25;
       border-color: #3d4b42;
       color: #edf4ef;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(.settings-field) select[aria-disabled='true'] {
+      background: #2a3730;
+      color: #9fb0a5;
     }
   }
 

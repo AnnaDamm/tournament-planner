@@ -4,6 +4,7 @@ import { classNames } from '../../styles/classNames'
 import { ArrowDown, Calculator, ListPlus, Play, RefreshCw, Settings2, X } from 'lucide-react'
 import { t } from '../../i18n'
 import { hasEnteredScore, isUnknownParticipantId } from '../../tournament'
+import { canDeleteRound } from '../../domain/phases/roundDeletion'
 import type { PhaseCapabilities } from '../../domain/phases/types'
 import type { Round } from '../../tournamentTypes'
 
@@ -33,14 +34,13 @@ const getVisibleActions = (
   const hasUnknownSide = round.matches.some(
     (match) => isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b),
   )
-  const hasResult = round.matches.some((match) => match.scoreA || match.scoreB || match.outcome)
   return {
     rerollKey: calculatesPairings ? ('calculatePairings' as const) : ('reroll' as const),
     showStart: !round.startedAt && !needsPairing,
     showFillUnknown: capabilities.fillUnknown && hasUnknownSide,
     showReroll: capabilities.reroll && (calculatesPairings || isUnstarted),
     showRerollBye: Boolean(capabilities.rerollBye && round.bye && isUnstarted),
-    showDelete: capabilities.manualRounds && !hasResult,
+    showDelete: canDeleteRound(round, capabilities),
   }
 }
 

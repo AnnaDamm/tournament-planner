@@ -150,4 +150,35 @@ describe('saveTournamentSettings', () => {
     expect(phases[1].startedAt).toBe(state.phases[1].startedAt)
     expect(phases[1].name).toBe('Final Swiss')
   })
+
+  describe('sport and scoring rules', () => {
+    const changeSport = (store: ReturnType<typeof createTournamentStore>) => {
+      const state = store.getState().tournament
+      store.dispatch(
+        saveTournamentSettings({
+          ...state,
+          scoring: { ...state.scoring, sport: 'football', format: { winningGames: 1 } },
+        }),
+      )
+      return store.getState().tournament
+    }
+
+    it('changes the sport while no round exists', () => {
+      const snapshot = twoPhaseSnapshot()
+      const store = createTournamentStore({ ...snapshot, rounds: [] })
+      expect(changeSport(store).scoring.sport).toBe('football')
+    })
+
+    it('keeps the sport and the round formats once rounds exist', () => {
+      const snapshot = twoPhaseSnapshot()
+      const store = createTournamentStore(snapshot)
+      const before = store.getState().tournament
+      const after = changeSport(store)
+      expect(after.scoring.sport).toBe(before.scoring.sport)
+      expect(after.scoring.rules).toBe(before.scoring.rules)
+      expect(after.rounds.map((round) => round.format)).toEqual(
+        before.rounds.map((round) => round.format),
+      )
+    })
+  })
 })
