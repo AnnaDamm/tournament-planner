@@ -63,9 +63,12 @@ export const coreEn = {
   importConfirmDescription:
     'Create "{imported}" as a new tournament, or replace the current tournament "{current}"? Replacing loses the data of "{current}".',
   importAsNew: 'Import as new tournament',
+  importOpen: 'Open',
   importReplace: 'Replace',
   importReplaced: 'Replaced the current tournament with "{name}".',
   autoStartNotice: 'Round 1 starts automatically at {time}.',
+  autoStartWaiting:
+    'Round 1 starts automatically as soon as at least 2 participants are registered.',
   autoStartChange: 'Change in the settings',
   errorTitle: 'Something went wrong',
   errorText:
@@ -255,9 +258,12 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   importConfirmDescription:
     'Soll „{imported}“ als neues Turnier angelegt werden oder das aktuelle Turnier „{current}“ ersetzen? Beim Ersetzen gehen die Daten von „{current}“ verloren.',
   importAsNew: 'Als neues Turnier importieren',
+  importOpen: 'Öffnen',
   importReplace: 'Ersetzen',
   importReplaced: 'Aktuelles Turnier durch „{name}“ ersetzt.',
   autoStartNotice: 'Runde 1 startet automatisch um {time}.',
+  autoStartWaiting:
+    'Runde 1 startet automatisch, sobald mindestens 2 Teilnehmende angemeldet sind.',
   autoStartChange: 'In den Einstellungen ändern',
   errorTitle: 'Etwas ist schiefgelaufen',
   errorText:

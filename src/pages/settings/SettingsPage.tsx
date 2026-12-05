@@ -15,11 +15,14 @@ import { useAppDispatch, useAppSelector } from '../../storeHooks'
 import type { TournamentSnapshot } from '../../tournamentTypes'
 import { ImportConfirmDialog } from './ImportConfirmDialog'
 import { useImportFlow } from './useImportFlow'
+import { isOwnCancel } from './isOwnCancel'
 
 type Props = {
   onExport: () => void
   parseImport: (file: File) => Promise<TournamentSnapshot | null>
-  importAsNew: (snapshot: TournamentSnapshot) => boolean
+  /** Stores the snapshot as another tournament; returns its id, or null when it was not stored. */
+  importAsNew: (snapshot: TournamentSnapshot) => string | null
+  openTournament: (id: string) => boolean
   replaceCurrent: (snapshot: TournamentSnapshot) => void
   onDeleteAll: () => void
 }
@@ -31,6 +34,7 @@ export function SettingsPage({
   onExport,
   parseImport,
   importAsNew,
+  openTournament,
   replaceCurrent,
   onDeleteAll,
 }: Props) {
@@ -47,7 +51,12 @@ export function SettingsPage({
   const started = rounds.some((round) => round.startedAt)
   // The lock can change without the settings changing, so the shown sport follows it.
   const shownDraft = lockSportToStored(draft, settings, sportLocked)
-  const importFlow = useImportFlow({ parseImport, importAsNew, replaceCurrent })
+  const importFlow = useImportFlow({
+    parseImport,
+    importAsNew,
+    openTournament,
+    replaceCurrent,
+  })
 
   if (settings !== baseline) {
     // Stored settings changed (import, another tab, scheduled start). Adjusting state
@@ -87,6 +96,9 @@ export function SettingsPage({
   }, [navigate])
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!isOwnCancel(event)) {
+      return
+    }
     event.preventDefault()
     navigate(-1)
   }
@@ -190,11 +202,22 @@ export function SettingsPage({
               {importFlow.error}
             </p>
           )}
-          {importFlow.notice && (
-            <output className={classNames(sharedStyles, styles, 'setting-status')}>
-              {importFlow.notice}
-            </output>
-          )}
+          {/* Always rendered so screen readers announce the text once it is filled in. */}
+          <output className={classNames(sharedStyles, styles, 'setting-status')}>
+            {importFlow.notice}
+            {importFlow.canOpenImported && (
+              <>
+                {' '}
+                <button
+                  className={classNames(sharedStyles, styles, 'button ghost')}
+                  type="button"
+                  onClick={importFlow.openImported}
+                >
+                  {t('importOpen')}
+                </button>
+              </>
+            )}
+          </output>
         </form>
         {importFlow.pending && (
           <ImportConfirmDialog

@@ -12,19 +12,14 @@ type Props = {
   currentName: string
   importedName: string
   onChoose: (choice: ImportChoice) => void
-  /** Called whenever the dialog closes (choice, cancel, escape or backdrop). */
+  /** Called whenever the dialog closes (choice, cancel, escape or backdrop). Keep it stable. */
   onClose: () => void
 }
 
 /** Mount it only while asking; it opens itself as a modal and focuses the safe default. */
 export function ImportConfirmDialog({ currentName, importedName, onChoose, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const onCloseRef = useRef(onClose)
   const defaultRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -35,10 +30,14 @@ export function ImportConfirmDialog({ currentName, importedName, onChoose, onClo
       dialog.showModal()
     }
     defaultRef.current?.focus()
-    const handleClose = () => onCloseRef.current()
-    dialog.addEventListener('close', handleClose)
-    return () => dialog.removeEventListener('close', handleClose)
   }, [])
+
+  // onClose must be stable (useCallback) so the listener is not re-added on every render.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.addEventListener('close', onClose)
+    return () => dialog?.removeEventListener('close', onClose)
+  }, [onClose])
 
   const choose = (choice: ImportChoice) => {
     onChoose(choice)

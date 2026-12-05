@@ -3,7 +3,7 @@
   dialog.import-confirm-dialog {
     width: min(600px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
-    overflow: visible;
+    overflow: auto;
   }
 
   .import-confirm-dialog :global(.dialog-actions) {
