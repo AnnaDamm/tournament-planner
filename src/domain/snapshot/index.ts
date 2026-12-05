@@ -22,7 +22,8 @@ export const parseTournamentSnapshot = (value: unknown): TournamentSnapshot | nu
     return parseV2Snapshot(value)
   }
   const v1 = parseV1Snapshot(value)
-  return v1 ? migrateV1ToV2(v1) : null
+  // The migrated snapshot passes the same checks and limits as a stored v2 one.
+  return v1 ? parseV2Snapshot({ ...migrateV1ToV2(v1) }) : null
 }
 
 export const createEmptyTournamentSnapshot = (isViewer = false): TournamentSnapshot => ({

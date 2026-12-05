@@ -8,6 +8,7 @@ import type { MatchFormat, Round } from '../../tournamentTypes'
 import type { ScoringRuleId } from '../../domain/scoring/types'
 import type { SportId } from '../../domain/sports/types'
 import { MatchFormatFields } from '../../shared/form/MatchFormatFields'
+import { MAX_COURTS } from '../../domain/snapshot/shape'
 import { NumberField } from '../../shared/form/NumberField'
 
 type Props = {
@@ -101,7 +102,12 @@ export function RoundSettingsDialog({
         />
         <label htmlFor="round-court-count">
           <span>{t('courts')}</span>
-          <NumberField id="round-court-count" value={courtCount} onChange={setCourtCount} />
+          <NumberField
+            id="round-court-count"
+            max={MAX_COURTS}
+            value={courtCount}
+            onChange={setCourtCount}
+          />
         </label>
       </div>
       <div className={classNames(sharedStyles, styles, 'dialog-actions')}>

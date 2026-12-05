@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles.css'
 import { locale } from './i18n'
 import { TournamentApp } from './layout/TournamentApp'
+import { ErrorBoundary } from './layout/ErrorBoundary'
 import { TournamentProvider } from './context/TournamentProvider'
 
 if (typeof document !== 'undefined') {
@@ -19,7 +20,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <BrowserRouter basename={basename}>
     <TournamentProvider>
-      <TournamentApp />
+      <ErrorBoundary>
+        <TournamentApp />
+      </ErrorBoundary>
     </TournamentProvider>
   </BrowserRouter>,
 )

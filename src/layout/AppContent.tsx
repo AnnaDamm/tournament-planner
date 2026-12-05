@@ -4,6 +4,7 @@ import { AppRoutes } from './AppRoutes'
 import { useTournament, useTournamentDialogRefs } from '../context/TournamentContext'
 import { useAppStore } from '../storeHooks'
 import { downloadTournament } from '../tournamentExport'
+import { ErrorBoundary } from './ErrorBoundary'
 import { StorageWarning } from './StorageWarning'
 
 type Props = {
@@ -35,13 +36,15 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
   return (
     <>
       {!readOnly && <StorageWarning onExport={exportTournament} />}
-      <AppRoutes
-        localMaster={localMaster}
-        readOnly={readOnly}
-        onAdd={onAdd}
-        onDeleteAll={onDeleteAll}
-        onKeyboardMoveActiveChange={onKeyboardMoveActiveChange}
-      />
+      <ErrorBoundary>
+        <AppRoutes
+          localMaster={localMaster}
+          readOnly={readOnly}
+          onAdd={onAdd}
+          onDeleteAll={onDeleteAll}
+          onKeyboardMoveActiveChange={onKeyboardMoveActiveChange}
+        />
+      </ErrorBoundary>
       {!readOnly && <AppDialogs />}
     </>
   )

@@ -147,7 +147,7 @@ const en: DocPage[] = [
       {
         title: 'Courts',
         text: [
-          'The default and minimum are 1, with no fixed maximum. This globally limits concurrent matches. Decimals are rounded down and invalid values become 1.',
+          'The default and minimum are 1, the maximum is 64. This globally limits concurrent matches. Decimals are rounded down and invalid values become 1.',
           'Each round also has a court limit, and both limits apply. Changing global capacity can start prepared later rounds automatically.',
         ],
       },
@@ -369,6 +369,7 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
+              'Damaged or hand-edited tournament files are now checked when importing or loading: unknown round titles, absurd numbers (for example thousands of courts), duplicate participant or phase IDs and malformed standings, places or bracket links are rejected or corrected instead of freezing the app, and an unexpected error on a page shows a recovery screen with JSON export, the tournament list and reload instead of a blank page. Importing a valid file in the tournament list that cannot be stored now says so (full browser storage) instead of reporting a broken file, and exported files of every phase type are covered by import round-trip tests.',
               'Failed saving (for example a full browser storage, or storage that is blocked or unavailable) is no longer silent: a persistent warning explains that changes are not saved, offers exporting the tournament and links to the tournament list to delete old tournaments, asks for confirmation before you open or create another tournament and lose unsaved changes, and disappears after the next successful save.',
               'Changing the seeding or adding, deleting or withdrawing participants after the bracket or groups were generated now rebuilds them while no result exists; once a result exists (or the first round started), the seeding and adding participants are locked with an explanation instead of silently having no effect.',
               'Entering scores stays responsive in large tournaments: results are saved and published after a short typing pause (and immediately when leaving the page), and the ranking is no longer recalculated for every round on each keystroke.',
@@ -742,7 +743,7 @@ const de: DocPage[] = [
       {
         title: 'Spielfelder',
         text: [
-          'Standard und Minimum sind 1, ohne festes Maximum. Der Wert begrenzt alle parallelen Begegnungen. Dezimalwerte werden abgerundet, ungültige werden 1.',
+          'Standard und Minimum sind 1, das Maximum ist 64. Der Wert begrenzt alle parallelen Begegnungen. Dezimalwerte werden abgerundet, ungültige werden 1.',
           'Zusätzlich gilt das Limit jeder Runde. Eine globale Änderung kann vorbereitete Runden starten.',
         ],
       },
@@ -964,6 +965,7 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
+              'Beschädigte oder von Hand bearbeitete Turnierdateien werden beim Importieren und Laden jetzt geprüft: unbekannte Rundentitel, unsinnige Zahlen (zum Beispiel tausende Spielfelder), doppelte Teilnehmenden- oder Phasen-IDs sowie fehlerhafte Tabellen, Platzierungen oder Turnierbaum-Verknüpfungen werden abgelehnt oder korrigiert, statt die App einzufrieren, und ein unerwarteter Fehler auf einer Seite zeigt statt einer leeren Seite eine Wiederherstellungsansicht mit JSON-Export, Turnierliste und Neuladen. Das Importieren einer gültigen Datei in der Turnierliste, die nicht gespeichert werden kann, meldet das jetzt (voller Browser-Speicher), statt eine defekte Datei anzuzeigen, und exportierte Dateien aller Phasenarten sind durch Import-Rundlauf-Tests abgedeckt.',
               'Ein fehlgeschlagenes Speichern (zum Beispiel bei vollem, gesperrtem oder nicht verfügbarem Browser-Speicher) bleibt nicht mehr unbemerkt: Ein dauerhafter Hinweis erklärt, dass Änderungen nicht gespeichert werden, bietet den Export des Turniers an, verweist auf die Turnierliste zum Löschen alter Turniere, fragt nach, bevor du ein anderes Turnier öffnest oder anlegst und dabei ungespeicherte Änderungen verlierst, und verschwindet nach dem nächsten erfolgreichen Speichern.',
               'Das Ändern der Setzliste sowie das Hinzufügen, Löschen oder Zurückziehen von Teilnehmenden nach dem Erzeugen von Turnierbaum oder Gruppen erzeugt diese neu, solange kein Ergebnis eingetragen ist; danach (oder nach Start der ersten Runde) sind Setzliste und Hinzufügen mit Erklärung gesperrt, statt ohne Wirkung zu bleiben.',
               'Die Eingabe von Ergebnissen bleibt auch in großen Turnieren flüssig: Ergebnisse werden nach einer kurzen Tipppause gespeichert und veröffentlicht (beim Verlassen der Seite sofort), und die Rangfolge wird nicht mehr bei jedem Tastendruck für jede Runde neu berechnet.',

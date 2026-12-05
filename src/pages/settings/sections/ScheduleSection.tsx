@@ -2,6 +2,7 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { NumberField } from '../../../shared/form/NumberField'
+import { MAX_COURTS } from '../../../domain/snapshot/shape'
 import type { SettingsSectionProps } from './types'
 
 export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
@@ -55,6 +56,7 @@ export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
         </label>
         <NumberField
           id="court-count"
+          max={MAX_COURTS}
           value={draft.courtCount}
           onChange={(value) => setDraft((current) => ({ ...current, courtCount: value }))}
         />

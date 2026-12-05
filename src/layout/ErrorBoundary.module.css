@@ -1,0 +1,43 @@
+@layer components {
+  .error-screen {
+    --error-border: #b91c1c;
+    --error-background: #fef2f2;
+    --error-text: #450a0a;
+
+    max-width: 640px;
+    margin: 32px auto;
+    padding: 16px 20px;
+    border: 2px solid var(--error-border);
+    border-radius: 8px;
+    background: var(--error-background);
+    color: var(--error-text);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .error-screen {
+      --error-border: #f87171;
+      --error-background: #2a1010;
+      --error-text: #fee2e2;
+    }
+  }
+
+  .error-screen h2 {
+    margin: 0 0 8px;
+  }
+
+  .error-screen p {
+    margin: 0 0 12px;
+  }
+
+  .error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .error-button {
+    border: 1px solid var(--error-border);
+    color: inherit;
+  }
+}
