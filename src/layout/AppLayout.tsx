@@ -190,7 +190,6 @@ export function AppLayout({
               rotationMode={readonlyRotationMode}
               pathWithSearch={pathWithSearch}
               onToggleViewParam={toggleViewParam}
-              navigate={navigate}
             />
           </div>
         </header>

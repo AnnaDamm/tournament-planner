@@ -2,7 +2,7 @@ import styles from './AppLayout.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { ArrowLeft, BookOpen, LockOpen, Settings2 } from 'lucide-react'
-import type { NavigateFunction, To } from 'react-router-dom'
+import { useNavigate, type To } from 'react-router-dom'
 import { HeaderTooltip } from './HeaderTooltip'
 import { PlayerSearch } from './PlayerSearch'
 import { ViewModeButtons } from './ViewModeButtons'
@@ -23,7 +23,6 @@ type Props = {
   rotationMode: boolean
   pathWithSearch: (pathname: string) => To
   onToggleViewParam: (param: 'focus' | 'rotate', enabled: boolean) => void
-  navigate: NavigateFunction
 }
 
 /** The buttons and search in the header: documentation, live state, view modes and settings. */
@@ -41,8 +40,8 @@ export function HeaderActions({
   rotationMode,
   pathWithSearch,
   onToggleViewParam,
-  navigate,
 }: Props) {
+  const navigate = useNavigate()
   return (
     <>
       <PlayerSearch

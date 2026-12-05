@@ -8,9 +8,9 @@ export type Snapshot = Record<string, unknown>
 
 export const maxSnapshotSize = 1_000_000
 
-// Applied to every response. The page CSP is added per document (see buildPage); everything
+// Applied to every response. The page CSP is added per document (see createPageRenderer); everything
 // else may only load from its own origin.
-export const defaultContentSecurityPolicy =
+const defaultContentSecurityPolicy =
   "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 export const securityHeaders = {
   'content-security-policy': defaultContentSecurityPolicy,
@@ -22,11 +22,11 @@ export const securityHeaders = {
 
 // The build inlines all scripts and styles into index.html, so the CSP allows exactly those
 // blocks by hash instead of allowing inline code in general.
-export const inlineBlockPattern = /<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/g
-export const hashSource = (content: string) =>
+const inlineBlockPattern = /<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/g
+const hashSource = (content: string) =>
   `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`
 
-export const buildContentSecurityPolicy = (html: string) => {
+const buildContentSecurityPolicy = (html: string) => {
   const scriptHashes: string[] = []
   const styleHashes: string[] = []
   for (const [, tag, content] of html.matchAll(inlineBlockPattern)) {
@@ -52,7 +52,7 @@ export const buildContentSecurityPolicy = (html: string) => {
 export const isJsonContentType = (contentType: string | undefined) =>
   contentType !== undefined && contentType.split(';')[0].trim().toLowerCase() === 'application/json'
 
-export const mimeTypes: Record<string, string> = {
+const mimeTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -90,7 +90,7 @@ export const isSnapshot = (value: unknown): value is Snapshot =>
 // Defence against DNS rebinding: the master listener hands out the relay token, so it only
 // answers requests addressed to the loopback names. This validates the Host header; it never
 // decides the role.
-export const masterHostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
+const masterHostPattern = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i
 export const isAllowedMasterHost = (host: string | undefined) =>
   host !== undefined && masterHostPattern.test(host)
 

@@ -15,9 +15,9 @@ import {
   getDirectStats,
   getStats,
 } from './comparisonStats'
+import type { Participant, Round } from '../../tournamentTypes'
 
 export { getDirectStats }
-import type { Participant, Round } from '../../tournamentTypes'
 
 type PlayerPair = readonly [string, string]
 

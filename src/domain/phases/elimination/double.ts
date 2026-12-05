@@ -4,11 +4,11 @@ import type { PhaseContext, PhaseMode, Placement } from '../types'
 import { getDecision } from './advance'
 import { getBracketFormatFor, getBracketSeededIds } from './shared'
 import { parseEliminationConfig, type EliminationConfig } from './config'
-export { buildDoubleEliminationRounds, type DoubleBracketOptions } from './doubleBuild'
 import { buildDoubleEliminationRounds } from './doubleBuild'
 import { findMatch, isGrandFinalResetNeeded, resolveDouble } from './doubleReset'
 import { seedEntrants } from './seeding'
 
+export { buildDoubleEliminationRounds, type DoubleBracketOptions } from './doubleBuild'
 export { isGrandFinalResetNeeded }
 
 export type DoubleEliminationConfig = Omit<EliminationConfig, 'thirdPlaceMatch'> & {
