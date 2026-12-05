@@ -77,7 +77,8 @@ const getOutcomeLabel = ({ isWithdrawal, isRunning, isBye, result, won }: Outcom
   if (result.outcome === 'draw') {
     return t('draw')
   }
-  return won ? t('win') : t('loss')
+  const label = won ? t('win') : t('loss')
+  return result.walkover ? `${label} (${t('walkoverShort')})` : label
 }
 
 const getOutcomeClass = ({ isWithdrawal, isRunning, isBye, result, won }: OutcomeFacts) => {

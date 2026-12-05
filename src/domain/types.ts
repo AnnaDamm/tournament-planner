@@ -39,6 +39,9 @@ export type Match = {
   startedAt?: string
   format?: Partial<MatchFormat> // per-match override
   outcome?: MatchOutcome // only for score-less rules
+  walkover?: 'a' | 'b' // that side wins without playing; the scoring rules generate the result
+  walkoverAuto?: true // the walkover was set when the other side withdrew (undone on re-entry)
+  walkoverDismissed?: true // the organiser took an automatic walkover back: do not award it again
   label?: string // 'M3', 'QF1' (language-neutral)
   group?: string // group label 'A'
   bracket?: 'winners' | 'losers' | 'final' | 'grandFinalReset' | 'thirdPlace' | 'placement'
@@ -113,6 +116,8 @@ export type TournamentSettings = {
   expectedDurationMinutes: number
   breakBetweenMatchesMinutes: number
   scheduledStart: string
+  /** Withdrawing counts the open matches of started rounds as walkovers for the opponents; unset = on. */
+  autoWalkoverOnWithdrawal?: boolean
   scoring: ScoringSettings
   tieBreakers: TieBreakerId[]
   teams: TeamSettings

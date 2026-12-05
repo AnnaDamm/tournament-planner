@@ -12,5 +12,6 @@ export const gamesOnlyRules = createGameRules({
   isGameComplete: isCompleteGame,
   winnerOf: (game) => (Number(game.a) > Number(game.b) ? 'a' : 'b'),
   points: () => ({ a: 0, b: 0 }),
+  walkoverGame: () => ({ a: '1', b: '0' }),
   byePointsPerGame: () => 0,
 })

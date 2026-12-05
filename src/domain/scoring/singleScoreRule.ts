@@ -36,6 +36,16 @@ export const singleScoreRules: ScoringRules = {
       pointsB: b,
     }
   },
+  // Football-style forfeit: 3:0 for the awarded side.
+  getWalkoverResult: (match, side) => ({
+    outcome: side,
+    ...getWinnerAndLoser(match, side),
+    games: [side === 'a' ? { a: '3', b: '0' } : { a: '0', b: '3' }],
+    gamesA: side === 'a' ? 3 : 0,
+    gamesB: side === 'a' ? 0 : 3,
+    pointsA: side === 'a' ? 3 : 0,
+    pointsB: side === 'a' ? 0 : 3,
+  }),
   getMaxGameCount: () => 1,
   getVisibleGameCount: () => 1,
   getByeCredit: () => ({ gamesWon: 0, points: 0 }),

@@ -30,4 +30,5 @@ export const getWinnerAndLoser = (match: Match, outcome: MatchResult['outcome'])
 
 export const hasEnteredScore = (match: Match) =>
   match.outcome !== undefined ||
+  match.walkover !== undefined ||
   getMatchGames(match).some((game) => game.a.trim() !== '' || game.b.trim() !== '')

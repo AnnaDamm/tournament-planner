@@ -4,7 +4,7 @@ export const placementEn = {
   placementRound: 'Round {number}',
   placementPlaces: 'Places {places}',
   placementBracket: 'Placement bracket',
-  placementByes: 'Walkover (no opponent): {names}',
+  placementByes: 'Bye (no opponent): {names}',
   placementLastRound: 'Last round',
   placementSecondLastRound: 'Second to last round',
   placementThirdLastRound: 'Third to last round',

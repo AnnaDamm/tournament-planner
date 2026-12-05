@@ -5,6 +5,7 @@ import { compareRankingParticipants, getRankingParticipants } from '../../rankin
 import { hasEnteredScore } from '../../scoring/games'
 import { calculateStandings } from '../../standings/standings'
 import type { Participant, Round } from '../../types'
+import { withoutDismissedWalkover } from '../../walkover'
 
 import {
   chooseCandidate,
@@ -196,7 +197,7 @@ export const fillUnknownRound = (
       a = replace(a)
       b = replace(b)
     }
-    return { ...match, a, b }
+    return { ...withoutDismissedWalkover(match), a, b }
   })
 
   return {

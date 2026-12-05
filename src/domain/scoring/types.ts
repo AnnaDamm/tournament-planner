@@ -12,6 +12,8 @@ export type MatchResult = {
   gamesB: number
   pointsA: number
   pointsB: number
+  /** The result was generated for a walkover instead of being played. */
+  walkover?: boolean
 }
 
 export type ScoringRules = {
@@ -24,6 +26,8 @@ export type ScoringRules = {
   /** Why an entered game is invalid (shown next to the input); null when it is fine or unfinished. */
   getGameError?(game: GameScore, format: MatchFormat): I18nText | null
   getResult(match: Match, format: MatchFormat): MatchResult | null // null = not finished
+  /** The result of a match the given side wins by walkover: the minimum winning score, 0 for the loser. */
+  getWalkoverResult(match: Match, side: 'a' | 'b', format: MatchFormat): MatchResult
   getMaxGameCount(format: MatchFormat): number
   getVisibleGameCount(match: Match, format: MatchFormat): number
   getByeCredit(

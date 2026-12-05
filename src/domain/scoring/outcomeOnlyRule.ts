@@ -24,6 +24,15 @@ export const outcomeOnlyRules: ScoringRules = {
       pointsB: 0,
     }
   },
+  getWalkoverResult: (match, side) => ({
+    outcome: side,
+    ...getWinnerAndLoser(match, side),
+    games: [],
+    gamesA: 0,
+    gamesB: 0,
+    pointsA: 0,
+    pointsB: 0,
+  }),
   getMaxGameCount: () => 1,
   getVisibleGameCount: () => 1,
   getByeCredit: () => ({ gamesWon: 0, points: 0 }),

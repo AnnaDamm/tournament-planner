@@ -1,5 +1,6 @@
 import type { ScoringRules } from './domain/scoring/types'
-import type { Participant, Round } from './tournamentTypes'
+import type { Match, Participant, Round } from './tournamentTypes'
+import { withoutDismissedWalkover } from './domain/walkover'
 import { createId, hasEnteredScore, isRoundComplete, startReadyRounds } from './tournament'
 
 export const createParticipant = (name: string): Participant => ({ id: createId(), name })
@@ -12,6 +13,16 @@ export const updateRoundsForCourtCount = (
   rounds: Round[],
   courtCount: number,
 ) => startReadyRounds(rules, rounds, courtCount)
+
+/** The match with swapped sides; a changed pairing forgets a dismissed walkover. */
+const swapMatchSides = (match: Match, swap: (id: string) => string): Match => {
+  const a = swap(match.a)
+  const b = swap(match.b)
+  if (a === match.a && b === match.b) {
+    return match
+  }
+  return { ...withoutDismissedWalkover(match), a, b }
+}
 
 export const swapRoundPlayers = (
   rules: ScoringRules,
@@ -52,11 +63,7 @@ export const swapRoundPlayers = (
     return {
       ...round,
       bye: round.bye ? swap(round.bye) : round.bye,
-      matches: round.matches.map((match) => ({
-        ...match,
-        a: swap(match.a),
-        b: swap(match.b),
-      })),
+      matches: round.matches.map((match) => swapMatchSides(match, swap)),
     }
   })
 }

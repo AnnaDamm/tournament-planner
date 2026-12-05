@@ -5,15 +5,18 @@ import { GitCompareArrows, Settings2 } from 'lucide-react'
 import { t } from '../../i18n'
 import { isUnknownParticipantId } from '../../tournament'
 import type { Match } from '../../tournamentTypes'
+import { WalkoverMenu } from './WalkoverMenu'
 
 type Props = {
   match: Match
   nameA: string
   nameB: string
   canEditFormat: boolean
+  canAwardWalkover: boolean
   keyboardMoveActive: boolean
   onCompare: (firstId: string, secondId: string) => void
   onMatchSettings: (matchId: string) => void
+  onAwardWalkover: (side: 'a' | 'b') => void
 }
 
 /** The compare and settings buttons of a match. */
@@ -22,9 +25,11 @@ export function MatchTools({
   nameA,
   nameB,
   canEditFormat,
+  canAwardWalkover,
   keyboardMoveActive,
   onCompare,
   onMatchSettings,
+  onAwardWalkover,
 }: Props) {
   return (
     <span className={classNames(sharedStyles, styles, 'match-tools')}>
@@ -44,6 +49,15 @@ export function MatchTools({
             <GitCompareArrows size={16} aria-hidden="true" />
           </button>
         )}
+      {canAwardWalkover && (
+        <WalkoverMenu
+          matchId={match.id}
+          nameA={nameA}
+          nameB={nameB}
+          keyboardMoveActive={keyboardMoveActive}
+          onAward={onAwardWalkover}
+        />
+      )}
       {canEditFormat && (
         <button
           className={classNames(sharedStyles, styles, 'compare-button')}

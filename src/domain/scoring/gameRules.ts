@@ -13,6 +13,8 @@ export type GameKind = {
   winnerOf(game: GameScore): 'a' | 'b'
   /** The points both sides score in a complete game. */
   points(game: GameScore, format: MatchFormat): { a: number; b: number }
+  /** The game a walkover winner is credited with, seen from the winner. */
+  walkoverGame(format: MatchFormat): GameScore
   /** Points credited per won game for a bye. */
   byePointsPerGame(defaults: MatchFormat): number
   getGameError?(game: GameScore, format: MatchFormat): I18nText | null
@@ -96,6 +98,15 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     return null
   }
 
+  // The winner takes every game it needs: all of a fixed number, or the winning games of best-of-N.
+  const getWalkoverResult = (match: Match, side: 'a' | 'b', format: MatchFormat) => {
+    const gameCount = getFixedGames(format) ?? clampWinningGames(format.winningGames)
+    const winnerGame = kind.walkoverGame(format)
+    const game = side === 'a' ? winnerGame : { a: winnerGame.b, b: winnerGame.a }
+    const games = Array.from({ length: gameCount }, () => game)
+    return buildResult(kind, match, format, games, side)
+  }
+
   const getMaxGameCount = (format: MatchFormat) =>
     getFixedGames(format) ?? clampWinningGames(format.winningGames) * 2 - 1
 
@@ -140,6 +151,7 @@ export const createGameRules = (kind: GameKind): ScoringRules => {
     isGameComplete: kind.isGameComplete,
     getGameError: kind.getGameError,
     getResult,
+    getWalkoverResult,
     getMaxGameCount,
     getVisibleGameCount,
     getByeCredit: (roundFormat, defaults) => {
