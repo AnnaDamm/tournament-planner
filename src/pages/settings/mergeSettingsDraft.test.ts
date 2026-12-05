@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeSettingsDraft } from './mergeSettingsDraft'
+import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { createDefaultSettingsParts } from '../../domain/defaults'
 import type { TournamentSettings } from '../../domain/types'
 
@@ -79,5 +79,13 @@ describe('mergeSettingsDraft', () => {
     const incoming = { ...baseline, tournamentName: 'Renamed' }
     const result = mergeSettingsDraft(draft, baseline, incoming, unlocked)
     expect(result.draft.scoring.sport).toBe('darts')
+  })
+
+  it('replaces an edited sport by the stored one when the lock appears without a settings change', () => {
+    const draft = { ...baseline, scoring: { ...baseline.scoring, sport: 'darts' as const } }
+    const result = lockSportToStored(draft, baseline, true)
+    expect(result.scoring).toEqual(baseline.scoring)
+    expect(lockSportToStored(draft, baseline, false)).toBe(draft)
+    expect(lockSportToStored(baseline, baseline, true)).toBe(baseline)
   })
 })

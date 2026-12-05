@@ -28,6 +28,7 @@ function mergeTouchedFields(
   incoming: TournamentSettings,
 ): TournamentSettings {
   const merged: Record<string, unknown> = { ...incoming }
+  // Every key of the draft is either taken from the draft or from incoming, so the shape holds.
   const draftFields: Record<string, unknown> = draft
   const baselineFields: Record<string, unknown> = baseline
   for (const key of Object.keys(draftFields)) {
@@ -36,7 +37,24 @@ function mergeTouchedFields(
       merged[key] = draftFields[key]
     }
   }
-  return { ...incoming, ...merged }
+  return merged as TournamentSettings
+}
+
+/**
+ * Once the stored sport is locked, an edited sport or rules cannot be saved without mixing
+ * the sport with the stored formats, so the stored scoring replaces the draft's. The lock can
+ * change without the settings changing (another tab creates a round), so this also runs on
+ * render and on save.
+ */
+export function lockSportToStored(
+  draft: TournamentSettings,
+  stored: TournamentSettings,
+  sportLocked: boolean,
+): TournamentSettings {
+  if (sportLocked && hasEditedSport(draft, stored)) {
+    return { ...draft, scoring: stored.scoring }
+  }
+  return draft
 }
 
 /**
@@ -59,9 +77,7 @@ export function mergeSettingsDraft(
     return { draft: incoming, keptUserEdits: false }
   }
   const merged = mergeTouchedFields(draft, baseline, incoming)
-  const droppedSport = sportLocked && hasEditedSport(draft, incoming)
-  if (droppedSport) {
-    merged.scoring = incoming.scoring
-  }
-  return { draft: merged, keptUserEdits: droppedSport || !isSame(merged, incoming) }
+  const locked = lockSportToStored(merged, incoming, sportLocked)
+  const droppedSport = locked !== merged
+  return { draft: locked, keptUserEdits: droppedSport || !isSame(locked, incoming) }
 }

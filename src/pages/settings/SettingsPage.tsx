@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
-import { mergeSettingsDraft } from './mergeSettingsDraft'
+import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
 import { selectRounds, selectSportLock, selectTournamentSettings } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
@@ -34,6 +34,8 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   const [baseline, setBaseline] = useState<TournamentSettings>(settings)
   const [changedUnderneath, setChangedUnderneath] = useState(false)
   const started = rounds.some((round) => round.startedAt)
+  // The lock can change without the settings changing, so the shown sport follows it.
+  const shownDraft = lockSportToStored(draft, settings, sportLocked)
   const [importError, setImportError] = useState(false)
 
   if (settings !== baseline) {
@@ -78,10 +80,10 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
     event.preventDefault()
     dispatch(
       saveTournamentSettings({
-        ...draft,
-        tournamentName: draft.tournamentName.trim() || 'Tourny',
-        scoring: { ...draft.scoring, format: clampFormat(draft.scoring.format) },
-        phases: draft.phases.map((phase) =>
+        ...shownDraft,
+        tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
+        scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
+        phases: shownDraft.phases.map((phase) =>
           phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
         ),
       }),
@@ -128,7 +130,7 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
             {changedUnderneath ? t('settingsChangedUnderneath') : ''}
           </output>
           {sections.map(({ id, Component }) => (
-            <Component key={id} draft={draft} setDraft={setDraft} started={started} />
+            <Component key={id} draft={shownDraft} setDraft={setDraft} started={started} />
           ))}
           <div className={classNames(sharedStyles, styles, 'dialog-actions settings-form-actions')}>
             <button
