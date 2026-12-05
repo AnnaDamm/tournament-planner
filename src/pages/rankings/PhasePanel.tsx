@@ -10,12 +10,12 @@ type Props = {
   participantTable: ReactNode
 }
 
-/** The phase standings, followed by the participant table for bracket modes. */
+/** The phase standings, followed by the participant table with its controls. */
 export function PhasePanel({ phaseInfo, participantTable }: Props) {
-  const { phase, standingsView, showsParticipantTable, panelRole, panelLabelledBy } = phaseInfo
+  const { phase, standingsView, panelRole, panelLabelledBy } = phaseInfo
   const panelContent =
     standingsView && phase ? createElement(standingsView, { phaseId: phase.id }) : participantTable
-  const showsSecondTable = Boolean(standingsView) && showsParticipantTable
+  const showsSecondTable = Boolean(standingsView)
   return (
     <>
       <div
