@@ -173,6 +173,8 @@ export const coreEn = {
   drawShort: 'D',
   sport: 'Sport',
   sportHelp: 'Sets the rules and the terminology used throughout the app.',
+  sportLocked:
+    'The sport and the scoring rules can no longer be changed because rounds were already generated or started.',
 } as const
 
 export const coreDe: { [Key in keyof typeof coreEn]: string } = {
@@ -350,4 +352,6 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   drawShort: 'U',
   sport: 'Sportart',
   sportHelp: 'Legt die Regeln und die Begriffe fest, die in der ganzen App verwendet werden.',
+  sportLocked:
+    'Sportart und Wertungsregeln können nicht mehr geändert werden, weil bereits Runden erzeugt oder gestartet wurden.',
 }

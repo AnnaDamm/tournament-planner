@@ -2,12 +2,22 @@ import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
 import { mergePhasesOnSave } from '../domain/phases/scope'
 import { dissolveTeams, hasDrawnTeams } from '../domain/teams/draw'
 import { canRedrawEachRound, normalizeTeamSettings } from '../domain/teams/settings'
+import { isSportLocked } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
 import { settingsSaved } from '../tournamentSlice'
+import type { RootState } from '../store'
 import type { TournamentSettings } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
 import type { TournamentCommand } from './types'
+
+type State = RootState['tournament']
+
+const withLockedSport = (settings: TournamentSettings, state: State) => {
+  const { rules: _rules, ...scoring } = settings.scoring
+  const { sport, rules } = state.scoring
+  return { ...scoring, sport, ...(rules ? { rules } : {}) }
+}
 
 export const saveTournamentSettings =
   (settings: TournamentSettings): TournamentCommand =>
@@ -23,6 +33,8 @@ export const saveTournamentSettings =
     }
     const saved = {
       ...settings,
+      // Generated rounds keep formats of the sport they were created with: no change then.
+      scoring: isSportLocked(state.rounds) ? withLockedSport(settings, state) : settings.scoring,
       phases,
       // The way teams are formed is fixed once a round started; redrawing every round needs
       // Swiss phases only.

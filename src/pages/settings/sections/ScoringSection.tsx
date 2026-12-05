@@ -4,6 +4,9 @@ import { t } from '../../../i18n'
 import { resolveScoringRules, getSport, sports } from '../../../domain/sports/registry'
 import type { SportId } from '../../../domain/sports/types'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
+import { isSportLocked } from '../../../domain/sports/lock'
+import { useAppSelector } from '../../../storeHooks'
+import { selectRounds } from '../../../tournamentSelectors'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
 import type { SettingsSectionProps } from './types'
 
@@ -12,7 +15,8 @@ const rulesOptionKeys = {
   outcomeOnly: 'sportsRulesOutcome',
 } as const
 
-export function ScoringSection({ draft, setDraft, started }: SettingsSectionProps) {
+export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
+  const locked = isSportLocked(useAppSelector(selectRounds))
   const sport = getSport(draft.scoring.sport)
   const rules = resolveScoringRules(draft.scoring)
   const rulesChoices = [sport.rules, ...(sport.alternativeRules ?? [])].filter(
@@ -59,7 +63,8 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
         <select
           id="sport"
           value={draft.scoring.sport}
-          disabled={started}
+          disabled={locked}
+          aria-describedby={locked ? 'sport-locked' : undefined}
           onChange={(event) => changeSport(event.target.value as SportId)}
         >
           {sports.map((item) => (
@@ -68,6 +73,11 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
             </option>
           ))}
         </select>
+        {locked && (
+          <small id="sport-locked" className={classNames(sharedStyles, 'setting-status')}>
+            {t('sportLocked')}
+          </small>
+        )}
       </div>
       {rulesChoices.length > 1 && (
         <div className={classNames(sharedStyles, 'settings-field')}>
@@ -78,7 +88,7 @@ export function ScoringSection({ draft, setDraft, started }: SettingsSectionProp
           <select
             id="scoring-rules"
             value={rules.id}
-            disabled={started}
+            disabled={locked}
             onChange={(event) => changeRules(event.target.value as ScoringRuleId)}
           >
             {rulesChoices.map((id) => (

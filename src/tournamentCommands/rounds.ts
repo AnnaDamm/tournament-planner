@@ -8,6 +8,7 @@ import {
   rerollRoundInSnapshot,
 } from '../domain/phases/phaseState'
 import { getPhaseMode } from '../domain/phases/registry'
+import { canDeleteRound } from '../domain/phases/roundDeletion'
 import { clampFormat } from '../domain/format'
 import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import {
@@ -263,6 +264,13 @@ export const deleteRound =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
+    const round = state.rounds.find((item) => item.number === number)
+    const phase = state.phases.find((item) => item.id === round?.phaseId)
+    const mode = phase && getPhaseMode(phase.mode)
+    // Brackets and groups are generated as a whole; rounds with results are never discarded.
+    if (!round || !mode || !canDeleteRound(round, mode.capabilities)) {
+      return
+    }
     dispatch(roundDeleted(deleteRoundAndStartReadyRounds(state, number)))
   }
 
