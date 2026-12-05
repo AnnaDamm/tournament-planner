@@ -80,6 +80,15 @@ export type PhaseMode<C> = {
   /** Ids of matches whose scores conflict with the resolution (see resolveRounds). */
   getResolveConflicts?(p: PhaseContext<C>): string[]
   isComplete(p: PhaseContext<C>): boolean
+  /** False when the phase plans a fixed number of rounds that all exist (manualRounds only). */
+  canCreateRound?(p: PhaseContext<C>): boolean
+  /** The planned number of rounds of a phase config, when it has one (shown as "round x of y"). */
+  getPlannedRounds?(config: C): number | undefined
+  /**
+   * The config of a phase that already has rounds after applying the settings that stay editable
+   * (for example raising the planned rounds). Returns `stored` itself when nothing changes.
+   */
+  mergeLockedConfig?(stored: C, draft: C, playedRounds: number): C
   getPlacements(p: PhaseContext<C>): Placement[] // table + transitions
   /** Who rests in a round without a bye (for example in odd groups); derived, never stored. */
   getRoundRests?(p: PhaseContext<C>, round: Round): RoundRest[]

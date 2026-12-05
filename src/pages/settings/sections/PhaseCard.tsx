@@ -22,6 +22,12 @@ type Props = {
   defaultFormat: NonNullable<Phase['format']>
   tieBreakers: NonNullable<Phase['tieBreakers']>
   locked: boolean
+  /** Rounds this phase already has. */
+  playedRounds: number
+  /** Participants the phase has, or will have when it starts. */
+  entrantCount: number
+  /** A later phase has started: settings that stay editable in a started phase are locked too. */
+  superseded: boolean
   canMoveUp: boolean
   canMoveDown: boolean
   canRemove: boolean
@@ -39,6 +45,9 @@ export function PhaseCard({
   defaultFormat,
   tieBreakers,
   locked,
+  playedRounds,
+  entrantCount,
+  superseded,
   canMoveUp,
   canMoveDown,
   canRemove,
@@ -49,13 +58,14 @@ export function PhaseCard({
   const cn = (...values: string[]) => classNames(sharedStyles, styles, ...values)
   const mode = phaseModes[phase.mode]
   const ConfigEditor = phaseViews[phase.mode]?.ConfigEditor
+  const LiveConfigEditor = phaseViews[phase.mode]?.LiveConfigEditor
   const id = `phase-${phase.id}`
   const title = tf('phasesPhaseLabel', { number: index + 1 })
   // Bracket phases are ranked by the bracket, not by tie-breakers.
   const hasOwnTieBreakers = phase.mode === 'swiss' || phase.mode === 'roundRobin'
 
   return (
-    <fieldset className={cn('phase-card')} disabled={locked} aria-labelledby={`${id}-title`}>
+    <fieldset className={cn('phase-card')} aria-labelledby={`${id}-title`}>
       <div className={cn('phase-card-head')}>
         <h3 id={`${id}-title`}>
           {title}
@@ -98,105 +108,121 @@ export function PhaseCard({
         </div>
       </div>
       {locked && <p className={cn('setting-status')}>{t('phasesLocked')}</p>}
-      <div className={cn('settings-field')}>
-        <label htmlFor={`${id}-name`}>
-          <b>{t('phasesName')}</b>
-          <small>{t('phasesNameHelp')}</small>
-        </label>
-        <input
-          id={`${id}-name`}
-          type="text"
-          maxLength={60}
-          value={phase.name}
-          onChange={(event) => onChange({ ...phase, name: event.target.value })}
-        />
-      </div>
-      <div className={cn('settings-field')}>
-        <label htmlFor={`${id}-mode`}>
-          <b>{t('phasesMode')}</b>
-        </label>
-        <select
-          id={`${id}-mode`}
-          value={phase.mode}
-          onChange={(event) => {
-            const next = phaseModes[event.target.value as PhaseModeId]
-            onChange({
-              ...phase,
-              mode: event.target.value as PhaseModeId,
-              config: next ? next.defaultConfig() : undefined,
-            })
-          }}
-        >
-          {!mode && <option value={phase.mode}>{phase.mode}</option>}
-          {Object.values(phaseModes).map((item) => (
-            <option key={item.id} value={item.id}>
-              {t(item.labelKey)}
-            </option>
-          ))}
-        </select>
-      </div>
-      {ConfigEditor && (
-        <ConfigEditor
+      <fieldset className={cn('phase-card-group')} disabled={locked}>
+        <div className={cn('settings-field')}>
+          <label htmlFor={`${id}-name`}>
+            <b>{t('phasesName')}</b>
+            <small>{t('phasesNameHelp')}</small>
+          </label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            maxLength={60}
+            value={phase.name}
+            onChange={(event) => onChange({ ...phase, name: event.target.value })}
+          />
+        </div>
+        <div className={cn('settings-field')}>
+          <label htmlFor={`${id}-mode`}>
+            <b>{t('phasesMode')}</b>
+          </label>
+          <select
+            id={`${id}-mode`}
+            value={phase.mode}
+            onChange={(event) => {
+              const next = phaseModes[event.target.value as PhaseModeId]
+              onChange({
+                ...phase,
+                mode: event.target.value as PhaseModeId,
+                config: next ? next.defaultConfig() : undefined,
+              })
+            }}
+          >
+            {!mode && <option value={phase.mode}>{phase.mode}</option>}
+            {Object.values(phaseModes).map((item) => (
+              <option key={item.id} value={item.id}>
+                {t(item.labelKey)}
+              </option>
+            ))}
+          </select>
+        </div>
+        {ConfigEditor && (
+          <ConfigEditor
+            config={phase.config}
+            disabled={locked}
+            idPrefix={`${id}-config`}
+            onChange={(config) => onChange({ ...phase, config })}
+          />
+        )}
+      </fieldset>
+      {LiveConfigEditor && (
+        <LiveConfigEditor
           config={phase.config}
-          disabled={locked}
           idPrefix={`${id}-config`}
+          playedRounds={playedRounds}
+          entrantCount={entrantCount}
+          disabled={superseded}
           onChange={(config) => onChange({ ...phase, config })}
         />
       )}
-      <PhaseEntryFields phase={phase} index={index} id={id} onChange={onChange} />
-      <label htmlFor={`${id}-own-format`} className={cn('check')}>
-        <input
-          id={`${id}-own-format`}
-          type="checkbox"
-          checked={phase.format !== undefined}
-          onChange={(event) => {
-            const { format: _format, ...rest } = phase
-            onChange(event.currentTarget.checked ? { ...rest, format: { ...defaultFormat } } : rest)
-          }}
-        />{' '}
-        {t('phasesOwnFormat')}
-      </label>
-      {phase.format && (
-        <div className={cn('round-settings-fields')}>
-          <MatchFormatFields
-            idPrefix={`${id}-format`}
-            sportId={sportId}
-            rulesId={rulesId}
-            noDraws={Boolean(mode?.capabilities.resolvesRounds)}
-            format={phase.format}
-            variant="dialog"
-            onChange={(format) => onChange({ ...phase, format })}
-          />
-        </div>
-      )}
-      {hasOwnTieBreakers && (
-        <label htmlFor={`${id}-own-tie-breakers`} className={cn('check')}>
+      <fieldset className={cn('phase-card-group')} disabled={locked}>
+        <PhaseEntryFields phase={phase} index={index} id={id} onChange={onChange} />
+        <label htmlFor={`${id}-own-format`} className={cn('check')}>
           <input
-            id={`${id}-own-tie-breakers`}
+            id={`${id}-own-format`}
             type="checkbox"
-            checked={phase.tieBreakers !== undefined}
+            checked={phase.format !== undefined}
             onChange={(event) => {
-              const { tieBreakers: _tieBreakers, ...rest } = phase
+              const { format: _format, ...rest } = phase
               onChange(
-                event.currentTarget.checked
-                  ? {
-                      ...rest,
-                      tieBreakers: [...(tieBreakers.length ? tieBreakers : DEFAULT_TIE_BREAKERS)],
-                    }
-                  : rest,
+                event.currentTarget.checked ? { ...rest, format: { ...defaultFormat } } : rest,
               )
             }}
           />{' '}
-          {t('tieBreakersOwn')}
+          {t('phasesOwnFormat')}
         </label>
-      )}
-      {hasOwnTieBreakers && phase.tieBreakers && (
-        <TieBreakerListEditor
-          idPrefix={`${id}-tie-breakers`}
-          value={phase.tieBreakers}
-          onChange={(next) => onChange({ ...phase, tieBreakers: next })}
-        />
-      )}
+        {phase.format && (
+          <div className={cn('round-settings-fields')}>
+            <MatchFormatFields
+              idPrefix={`${id}-format`}
+              sportId={sportId}
+              rulesId={rulesId}
+              noDraws={Boolean(mode?.capabilities.resolvesRounds)}
+              format={phase.format}
+              variant="dialog"
+              onChange={(format) => onChange({ ...phase, format })}
+            />
+          </div>
+        )}
+        {hasOwnTieBreakers && (
+          <label htmlFor={`${id}-own-tie-breakers`} className={cn('check')}>
+            <input
+              id={`${id}-own-tie-breakers`}
+              type="checkbox"
+              checked={phase.tieBreakers !== undefined}
+              onChange={(event) => {
+                const { tieBreakers: _tieBreakers, ...rest } = phase
+                onChange(
+                  event.currentTarget.checked
+                    ? {
+                        ...rest,
+                        tieBreakers: [...(tieBreakers.length ? tieBreakers : DEFAULT_TIE_BREAKERS)],
+                      }
+                    : rest,
+                )
+              }}
+            />{' '}
+            {t('tieBreakersOwn')}
+          </label>
+        )}
+        {hasOwnTieBreakers && phase.tieBreakers && (
+          <TieBreakerListEditor
+            idPrefix={`${id}-tie-breakers`}
+            value={phase.tieBreakers}
+            onChange={(next) => onChange({ ...phase, tieBreakers: next })}
+          />
+        )}
+      </fieldset>
     </fieldset>
   )
 }

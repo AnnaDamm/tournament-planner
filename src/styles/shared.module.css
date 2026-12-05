@@ -851,6 +851,13 @@
     gap: 5px;
   }
 
+  :global(.settings-field) > input[type='checkbox'] {
+    justify-self: end;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
   :global(.settings-field) select,
   :global(.settings-field) input[type='number'],
   :global(.settings-field) input[type='text'] {

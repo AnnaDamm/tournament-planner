@@ -21,7 +21,13 @@
     border-radius: 10px;
   }
 
-  .phase-card:disabled {
+  /* Groups the locked part of a card; the card itself stays enabled for settings that can change later. */
+  .phase-card-group {
+    display: contents;
+  }
+
+  /* display: contents boxes have no opacity of their own, so dim the children. */
+  .phase-card-group:disabled > * {
     opacity: 0.8;
   }
 

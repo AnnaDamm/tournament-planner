@@ -6,7 +6,7 @@ import { t, tf } from '../../i18n'
 import { getPhaseName } from '../phaseViews/phaseName'
 import { createRound, startNextPhase } from '../../tournamentCommands'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
-import { selectStartablePhase } from '../../tournamentSelectors'
+import { selectCanCreateRound, selectStartablePhase } from '../../tournamentSelectors'
 
 type Props = {
   readOnly: boolean
@@ -18,6 +18,8 @@ type Props = {
 export function RoundListActions({ readOnly, manualRounds, keyboardMoveActive }: Props) {
   const dispatch = useAppDispatch()
   const startablePhase = useAppSelector(selectStartablePhase)
+  // A Swiss phase with all its planned rounds offers no further round.
+  const canCreate = useAppSelector(selectCanCreateRound)
   return (
     <div className={classNames(sharedStyles, styles, 'round-list-actions')}>
       {!readOnly && startablePhase && (
@@ -30,7 +32,7 @@ export function RoundListActions({ readOnly, manualRounds, keyboardMoveActive }:
           {tf('phasesStartNext', { name: getPhaseName(startablePhase) })}
         </button>
       )}
-      {!readOnly && manualRounds && (
+      {!readOnly && manualRounds && canCreate && (
         <button
           className={classNames(sharedStyles, styles, 'button primary')}
           inert={keyboardMoveActive}

@@ -15,7 +15,9 @@ export const getVirtualWins = (
   playedRounds: number,
   config: SwissConfig,
 ): Map<string, number> | undefined => {
-  const rounds = config.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS
+  const configured = config.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS
+  // Accelerated rounds beyond the planned rounds would never be played.
+  const rounds = Math.min(configured, config.plannedRounds ?? configured)
   const active = players.filter((player) => !player.withdrawn)
   if (playedRounds >= rounds) {
     return undefined

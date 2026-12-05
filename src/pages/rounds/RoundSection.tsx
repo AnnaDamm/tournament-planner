@@ -12,6 +12,7 @@ import type { KeyboardMove } from './useKeyboardMove'
 import { t, tf } from '../../i18n'
 import { isUnknownParticipantId } from '../../domain/ids'
 import type { PhaseCapabilities, RoundRest } from '../../domain/phases/types'
+import type { RoundProgress } from '../../domain/phases/roundProgress'
 import { getMatchFormat, isRoundComplete, sortMatchesByParticipantOrder } from '../../tournament'
 import { selectEvaluationContext } from '../../tournamentSelectors'
 import { useAppSelector } from '../../storeHooks'
@@ -35,6 +36,8 @@ type Props = {
   matchResetKeys?: Record<string, number>
   /** 2 for a single phase; 3 below a phase heading. */
   headingLevel: 2 | 3
+  /** "Round x of y" of phases with a planned number of rounds. */
+  progress?: RoundProgress
 }
 
 type Rules = ReturnType<typeof selectEvaluationContext>['rules']
@@ -88,6 +91,7 @@ export const RoundSection = memo(function RoundSection({
   readOnly,
   matchResetKeys,
   headingLevel,
+  progress,
 }: Props) {
   const {
     name,
@@ -204,7 +208,7 @@ export const RoundSection = memo(function RoundSection({
                 {t('currentRound')}
               </div>
             )}
-            <RoundTitleLine round={round} headingLevel={headingLevel} />
+            <RoundTitleLine round={round} headingLevel={headingLevel} progress={progress} />
           </div>
           {round.rest?.length ? (
             <span className={classNames(sharedStyles, styles, 'bye-pill locked')}>
