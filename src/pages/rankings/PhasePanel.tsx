@@ -31,7 +31,9 @@ export function PhasePanel({ phaseInfo, participantsHeader, participantTable }: 
             <h2>{t('phaseStandings')}</h2>
           </div>
           <div className={classNames(sharedStyles, styles, 'table-wrap')}>{standings}</div>
-          <div className={styles['ranking-participants-after-standings']}>{participantsHeader}</div>
+          <div className={classNames(styles, 'ranking-participants-after-standings')}>
+            {participantsHeader}
+          </div>
         </>
       )}
       <div className={classNames(sharedStyles, styles, 'table-wrap')}>{participantTable}</div>
