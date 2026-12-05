@@ -20,6 +20,9 @@ export const swissEn = {
   swissPlannedRoundsSuggestion: 'Suggestion for {players} participants: {rounds} rounds.',
   swissUseSuggestion: 'Use suggestion ({rounds} rounds)',
   swissRoundOf: 'of {total}',
+  swissSuggestionBelowPlayed: 'The suggestion is below the rounds that already exist.',
+  swissSuggestionInUse: 'The suggestion is already set.',
+  swissPlannedRoundsSuperseded: 'A later phase has started, so the planned rounds are fixed.',
 } as const
 
 export const swissDe: { [Key in keyof typeof swissEn]: string } = {
@@ -44,4 +47,8 @@ export const swissDe: { [Key in keyof typeof swissEn]: string } = {
   swissPlannedRoundsSuggestion: 'Vorschlag für {players} Teilnehmende: {rounds} Runden.',
   swissUseSuggestion: 'Vorschlag übernehmen ({rounds} Runden)',
   swissRoundOf: 'von {total}',
+  swissSuggestionBelowPlayed: 'Der Vorschlag liegt unter den bereits vorhandenen Runden.',
+  swissSuggestionInUse: 'Der Vorschlag ist bereits eingetragen.',
+  swissPlannedRoundsSuperseded:
+    'Eine spätere Phase hat begonnen, daher sind die geplanten Runden festgelegt.',
 }

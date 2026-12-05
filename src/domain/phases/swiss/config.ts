@@ -40,8 +40,8 @@ export const parseSwissConfig = (raw: unknown): SwissConfig | null => {
     config.plannedRounds = planned
   }
   if (isNumber(acceleratedRounds)) {
-    // Accelerated rounds beyond the planned rounds would never be played.
-    config.acceleratedRounds = clampRounds(acceleratedRounds, planned)
+    // Stored as entered: lowering and raising the planned rounds must not lose this setting.
+    config.acceleratedRounds = clampRounds(acceleratedRounds)
   }
   return config
 }

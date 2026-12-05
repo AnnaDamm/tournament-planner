@@ -66,10 +66,25 @@ export const getPhaseScope = (snapshot: ScopeSnapshot, phaseId: string): PhaseSc
 export const isPhaseLocked = (phase: Phase, rounds: Pick<Round, 'phaseId'>[]) =>
   Boolean(phase.startedAt) || rounds.some((round) => round.phaseId === phase.id)
 
-/** A locked phase keeps its structure but takes the settings its mode lets you change later. */
-const mergeLockedPhase = (stored: Phase, draft: Phase, rounds: Pick<Round, 'phaseId'>[]): Phase => {
+/** True when a later phase has started: this phase is over and keeps all its settings. */
+export const isPhaseSuperseded = (
+  phases: Phase[],
+  index: number,
+  rounds: Pick<Round, 'phaseId'>[],
+) => phases.slice(index + 1).some((later) => isPhaseLocked(later, rounds))
+
+/**
+ * A locked phase keeps its structure but takes the settings its mode lets you change later, as
+ * long as no later phase has started.
+ */
+const mergeLockedPhase = (
+  stored: Phase,
+  draft: Phase,
+  rounds: Pick<Round, 'phaseId'>[],
+  superseded: boolean,
+): Phase => {
   const mode = getPhaseMode(stored.mode)
-  if (!mode?.mergeLockedConfig || draft.mode !== stored.mode) {
+  if (superseded || !mode?.mergeLockedConfig || draft.mode !== stored.mode) {
     return stored
   }
   const storedConfig = mode.parseConfig(stored.config) ?? mode.defaultConfig()
@@ -95,7 +110,13 @@ export const mergePhasesOnSave = (
       return phase
     }
     if (isPhaseLocked(stored, rounds)) {
-      return mergeLockedPhase(stored, phase, rounds)
+      const storedIndex = current.findIndex((item) => item.id === stored.id)
+      return mergeLockedPhase(
+        stored,
+        phase,
+        rounds,
+        isPhaseSuperseded(current, storedIndex, rounds),
+      )
     }
     const { entrants: _entrants, startedAt: _startedAt, ...rest } = phase
     return {

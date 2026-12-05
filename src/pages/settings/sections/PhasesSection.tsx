@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 import { t, tf } from '../../../i18n'
 import { createId } from '../../../domain/ids'
 import { phaseModes } from '../../../domain/phases/registry'
-import { isPhaseLocked } from '../../../domain/phases/scope'
+import { estimateEntrantCount } from '../../../domain/phases/entrantEstimate'
+import { isPhaseLocked, isPhaseSuperseded } from '../../../domain/phases/scope'
 import type { Phase } from '../../../domain/types'
 import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseCard } from './PhaseCard'
@@ -106,9 +107,12 @@ export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSect
           tieBreakers={draft.tieBreakers}
           locked={locked(phase)}
           playedRounds={rounds.filter((round) => round.phaseId === phase.id).length}
-          entrantCount={
-            phase.entrants?.length ?? players.filter((player) => !player.withdrawn).length
-          }
+          entrantCount={estimateEntrantCount(
+            phases,
+            index,
+            players.filter((player) => !player.withdrawn).length,
+          )}
+          superseded={isPhaseSuperseded(phases, index, rounds)}
           canMoveUp={index > 0 && !locked(phase) && !locked(phases[index - 1])}
           canMoveDown={index < phases.length - 1 && !locked(phase) && !locked(phases[index + 1])}
           canRemove={phases.length > 1 && !locked(phase)}

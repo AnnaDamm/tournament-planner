@@ -23,6 +23,8 @@ export type PhaseView = {
     /** Participants the phase has (or will have) at its start. */
     entrantCount: number
     idPrefix: string
+    /** The phase is over (a later phase started): its settings cannot change any more. */
+    disabled: boolean
   }>
   /** Replaces the default ranking table of the phase. */
   StandingsView?: ComponentType<{ phaseId: string }>

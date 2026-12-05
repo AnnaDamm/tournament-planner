@@ -851,7 +851,7 @@
     gap: 5px;
   }
 
-  :global(.settings-field) input[type='checkbox'] {
+  :global(.settings-field) > input[type='checkbox'] {
     justify-self: end;
     width: 20px;
     height: 20px;

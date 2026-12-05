@@ -8,6 +8,7 @@ import { mergePhasesOnSave } from '../scope'
 import { swissMode } from './index'
 import { parseSwissConfig, suggestSwissRounds } from './config'
 import { getVirtualWins } from './accelerated'
+import { estimateEntrantCount } from '../entrantEstimate'
 
 const withPlannedRounds = (plannedRounds: number | undefined): TournamentSnapshot => {
   const snapshot = twoPhaseSnapshot()
@@ -31,13 +32,13 @@ describe('parsing the planned rounds', () => {
     expect(parseSwissConfig({ variant: 'standard' })).toEqual({ variant: 'standard' })
   })
 
-  it('keeps the accelerated rounds within the planned rounds', () => {
+  it('stores the accelerated rounds as entered and caps them only where they are used', () => {
     const config = parseSwissConfig({
       variant: 'accelerated',
       acceleratedRounds: 6,
       plannedRounds: 3,
     })
-    expect(config).toEqual({ variant: 'accelerated', acceleratedRounds: 3, plannedRounds: 3 })
+    expect(config).toEqual({ variant: 'accelerated', acceleratedRounds: 6, plannedRounds: 3 })
     const players = twoPhaseSnapshot().players
     expect(getVirtualWins(players, 3, config!)).toBeUndefined()
     expect(getVirtualWins(players, 2, config!)).toBeDefined()
@@ -139,5 +140,45 @@ describe('changing the plan after the phase started', () => {
       twoRounds,
     )
     expect(merged[0]).toBe(stored[0])
+  })
+
+  it('keeps the accelerated rounds when the planned rounds are lowered and raised again', () => {
+    const accelerated = { variant: 'accelerated', acceleratedRounds: 5, plannedRounds: 4 }
+    const stored: Phase[] = [{ ...started(4)[0], config: accelerated }, started(4)[1]]
+    const merged = mergePhasesOnSave(
+      stored,
+      [{ ...stored[0], config: { ...accelerated, plannedRounds: 2 } }, stored[1]],
+      rounds,
+    )
+    expect(merged[0].config).toEqual({ ...accelerated, plannedRounds: 2 })
+    const raised = mergePhasesOnSave(
+      merged,
+      [{ ...merged[0], config: accelerated }, stored[1]],
+      rounds,
+    )
+    expect(raised[0].config).toEqual(accelerated)
+  })
+
+  it('locks the plan once a later phase has started', () => {
+    const [first, second] = started(2)
+    const later = { ...second, startedAt: 'x', entrants: ['p1', 'p2'] }
+    const stored = [first, later]
+    const merged = mergePhasesOnSave(
+      stored,
+      [{ ...first, config: { variant: 'standard', plannedRounds: 5 } }, later],
+      rounds,
+    )
+    expect(merged[0]).toBe(first)
+  })
+})
+
+describe('expected entrants of a later phase', () => {
+  it('uses the entry rule until the phase has started', () => {
+    const [first, second] = twoPhaseSnapshot().phases
+    const phases = [first, { ...second, entry: { kind: 'topN' as const, count: 4 } }]
+    expect(estimateEntrantCount(phases, 1, 16)).toBe(4)
+    expect(estimateEntrantCount(phases, 0, 16)).toBe(16)
+    const started = [first, { ...phases[1], entrants: ['p1', 'p2', 'p3'] }]
+    expect(estimateEntrantCount(started, 1, 16)).toBe(3)
   })
 })

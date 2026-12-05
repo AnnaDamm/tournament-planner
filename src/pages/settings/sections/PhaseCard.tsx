@@ -26,6 +26,8 @@ type Props = {
   playedRounds: number
   /** Participants the phase has, or will have when it starts. */
   entrantCount: number
+  /** A later phase has started: settings that stay editable in a started phase are locked too. */
+  superseded: boolean
   canMoveUp: boolean
   canMoveDown: boolean
   canRemove: boolean
@@ -45,6 +47,7 @@ export function PhaseCard({
   locked,
   playedRounds,
   entrantCount,
+  superseded,
   canMoveUp,
   canMoveDown,
   canRemove,
@@ -158,6 +161,7 @@ export function PhaseCard({
           idPrefix={`${id}-config`}
           playedRounds={playedRounds}
           entrantCount={entrantCount}
+          disabled={superseded}
           onChange={(config) => onChange({ ...phase, config })}
         />
       )}

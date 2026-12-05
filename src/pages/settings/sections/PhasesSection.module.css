@@ -26,7 +26,8 @@
     display: contents;
   }
 
-  .phase-card-group:disabled {
+  /* display: contents boxes have no opacity of their own, so dim the children. */
+  .phase-card-group:disabled > * {
     opacity: 0.8;
   }
 

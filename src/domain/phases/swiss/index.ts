@@ -48,8 +48,7 @@ export const swissMode: PhaseMode<SwissConfig> = {
       return stored
     }
     const { plannedRounds: _previous, ...rest } = stored
-    const merged = planned === undefined ? rest : { ...rest, plannedRounds: planned }
-    return parseSwissConfig(merged) ?? stored
+    return planned === undefined ? rest : { ...rest, plannedRounds: planned }
   },
   createRound: (p, number) => {
     if (hasAllPlannedRounds(p)) {
