@@ -80,6 +80,8 @@ const parseParticipant = (value: unknown): Participant | null => {
     id: value.id,
     name: value.name,
     ...(value.withdrawn === undefined ? {} : { withdrawn: value.withdrawn as boolean }),
+    // A damaged flag is dropped, not rejected: the participant is simply not checked in.
+    ...(value.checkedIn === true ? { checkedIn: true } : {}),
     ...(members === undefined
       ? {}
       : { members: (members as NonNullable<Participant['members']>).slice(0, MAX_MEMBERS) }),
@@ -266,6 +268,10 @@ const parseRounds = (
 const parseAutoWalkoverSetting = (raw: unknown) =>
   typeof raw === 'boolean' ? { autoWalkoverOnWithdrawal: raw } : {}
 
+/** The check-in setting when it is a boolean; anything else falls back to the default (off). */
+const parseCheckInSetting = (raw: unknown) =>
+  typeof raw === 'boolean' ? { checkInBeforeStart: raw } : {}
+
 export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnapshot | null => {
   if (value.version !== 2) {
     return null
@@ -304,6 +310,7 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     breakBetweenMatchesMinutes: wholeNumberOr(value.breakBetweenMatchesMinutes, 5, 0),
     scheduledStart: typeof value.scheduledStart === 'string' ? value.scheduledStart : '',
     ...parseAutoWalkoverSetting(value.autoWalkoverOnWithdrawal),
+    ...parseCheckInSetting(value.checkInBeforeStart),
     scoring,
     tieBreakers: parseTieBreakers(value.tieBreakers),
     teams: parseTeamSettings(value.teams),

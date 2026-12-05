@@ -9,6 +9,7 @@ export type UndoKind =
   | 'participantDeleted'
   | 'participantWithdrawn'
   | 'participantsReseeded'
+  | 'checkInWithdrawn'
   | 'roundDeleted'
   | 'roundRerolled'
   | 'settingsSaved'

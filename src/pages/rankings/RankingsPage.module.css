@@ -180,6 +180,34 @@
     color: #c28635;
   }
 
+  .check-in-btn {
+    border: 1px solid #c9d3cc;
+    border-radius: 6px;
+    background: transparent;
+    color: #68746e;
+    padding: 3px;
+    margin-right: 8px;
+    cursor: pointer;
+  }
+
+  .check-in-btn[aria-pressed='false'] svg {
+    opacity: 0.35;
+  }
+
+  .check-in-btn[aria-pressed='true'] {
+    border-color: #2f7d4f;
+    background: #2f7d4f;
+    color: #ffffff;
+  }
+
+  .check-in-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+  }
+
   .withdrawn-label {
     color: #a36e2b;
     font-size: 11px;

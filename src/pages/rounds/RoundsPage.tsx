@@ -10,6 +10,8 @@ import { RoundSection } from './RoundSection'
 import { RoundList } from './RoundList'
 import { RoundListActions } from './RoundListActions'
 import { RoundDialogs } from './RoundDialogs'
+import { CheckInStartPrompt } from './CheckInStartPrompt'
+import { useCheckInStart } from './useCheckInStart'
 import { RoundActionsContext, type RoundActions } from './RoundActionsContext'
 import { buildRoundListItems } from './roundListItems'
 import { useBlockedMatchUpdates } from './useBlockedMatchUpdates'
@@ -84,6 +86,8 @@ export const RoundsPage = memo(function RoundsPage({
   const presenterMode = readOnly && searchParams.get('focus') === '1'
   const { notice, matchResetKeys, handleUpdate, handleMatchBlur } = useBlockedMatchUpdates()
   const dialogs = useRoundDialogs(players, rounds)
+  const checkInStart = useCheckInStart()
+  const { requestStart } = checkInStart
   const { keyboardMove, handleKeyboardSwap } = useKeyboardMove(onKeyboardMoveActiveChange)
   const phases = useAppSelector(selectPhases)
   const activePhaseId = useAppSelector(selectActivePhaseId)
@@ -116,7 +120,7 @@ export const RoundsPage = memo(function RoundsPage({
       onCompare: dialogs.handleCompare,
       onUpdate: handleUpdate,
       onSettings: dialogs.handleSettings,
-      onStart: (number) => dispatch(startRound(number)),
+      onStart: (number) => requestStart(startRound(number)),
       onFillUnknown: (number) => dispatch(fillUnknown(number)),
       onReroll: (number) => dispatch(reroll(number)),
       onRerollBye: (number) => dispatch(rerollByeCommand(number)),
@@ -136,6 +140,7 @@ export const RoundsPage = memo(function RoundsPage({
       handleUpdate,
       name,
       record,
+      requestStart,
     ],
   )
   const renderedRounds = useMemo(
@@ -215,7 +220,7 @@ export const RoundsPage = memo(function RoundsPage({
           {canStartFirstPhase && (
             <button
               className={classNames(sharedStyles, styles, 'button primary')}
-              onClick={() => dispatch(startFirstPhase())}
+              onClick={() => requestStart(startFirstPhase())}
             >
               <Plus size={16} aria-hidden="true" /> {t(startView.labelKey)}
             </button>
@@ -237,6 +242,7 @@ export const RoundsPage = memo(function RoundsPage({
       <p className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
         {keyboardMove ? t('moveInstructions') : ''}
       </p>
+      <CheckInStartPrompt checkInStart={checkInStart} />
       <RoundDialogs
         dialogs={dialogs}
         players={players}

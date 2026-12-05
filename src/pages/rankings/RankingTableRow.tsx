@@ -1,6 +1,7 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
+import { CheckInToggle } from './CheckInToggle'
 import { PlayerActionsCell } from './PlayerActionsCell'
 import { PlayerNameEditor } from './PlayerNameEditor'
 import { SeedHandle } from './SeedHandle'
@@ -87,6 +88,7 @@ export function RankingTableRow({
               onActivate={seedMove.activate}
             />
           )}
+          {!readOnly && <CheckInToggle player={player} />}
           {editing ? (
             <PlayerNameEditor player={player} />
           ) : (

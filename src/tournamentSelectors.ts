@@ -17,6 +17,7 @@ import {
   canDeleteParticipantNow,
   hasRandomSeeding,
 } from './domain/phases/firstPhaseSeeding'
+import { getCheckInCounts, isCheckInOpen } from './domain/checkIn'
 import { getSportLock } from './domain/sports/lock'
 import { getMatchParticipantIds } from './domain/participants'
 import { getMatchesPerRound } from './domain/teams/draw'
@@ -42,6 +43,11 @@ export const selectCanAddParticipants = (state: RootState) => canAddParticipants
 export const selectIsSeedingRandom = (state: RootState) => hasRandomSeeding(state.tournament)
 export const selectCanDeleteParticipant = (state: RootState, id: string) =>
   canDeleteParticipantNow(state.tournament, id)
+export const selectIsCheckInOpen = (state: RootState) => isCheckInOpen(state.tournament)
+export const selectCheckedInCount = (state: RootState) =>
+  getCheckInCounts(state.tournament.players).checkedIn
+export const selectCheckInTotal = (state: RootState) =>
+  getCheckInCounts(state.tournament.players).total
 export const selectSportLock = (state: RootState) => getSportLock(state.tournament)
 export const selectPlayers = (state: RootState) => state.tournament.players
 export const selectRounds = (state: RootState) => state.tournament.rounds
