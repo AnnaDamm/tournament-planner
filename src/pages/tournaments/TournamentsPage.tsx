@@ -19,6 +19,7 @@ import {
 } from '../../storage'
 import { downloadTournament } from '../../tournamentExport'
 import { parseTournamentSnapshot } from '../../tournamentSnapshot'
+import type { TournamentSnapshot } from '../../tournamentTypes'
 import { renameActiveTournament } from '../../tournamentCommands'
 import { selectTournamentName } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector, useAppStore } from '../../storeHooks'
@@ -146,16 +147,21 @@ export function TournamentsPage() {
     if (!file) {
       return
     }
+    let snapshot: TournamentSnapshot | null = null
     try {
-      const snapshot = parseTournamentSnapshot(JSON.parse(await file.text()))
-      if (!snapshot || !addTournament(snapshot)) {
-        throw new Error('import')
-      }
-      announce(tf('libraryCreated', { name: snapshot.tournamentName }))
-      setVersion((value) => value + 1)
-    } catch {
-      fail(t('libraryImportError'))
+      snapshot = parseTournamentSnapshot(JSON.parse(await file.text()))
+    } catch (error) {
+      console.error('The import file could not be read:', error)
     }
+    if (!snapshot) {
+      return fail(t('libraryImportError'))
+    }
+    // A valid file that cannot be stored (for example a full browser storage) is a different problem.
+    if (!addTournament(snapshot)) {
+      return fail(t('libraryImportStorageError'))
+    }
+    announce(tf('libraryCreated', { name: snapshot.tournamentName }))
+    setVersion((value) => value + 1)
   }
   const closeRename = (id: string) => {
     focusLater('tournament-rename-' + id)

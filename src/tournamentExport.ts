@@ -7,8 +7,12 @@ const fileSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'tournament'
 
+/** The JSON text of an exported tournament file. */
+export const serializeTournament = (snapshot: TournamentSnapshot) =>
+  JSON.stringify(snapshot, null, 2)
+
 export const downloadTournament = (snapshot: TournamentSnapshot) => {
-  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' })
+  const blob = new Blob([serializeTournament(snapshot)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

@@ -1,0 +1,152 @@
+{
+  "version": 2,
+  "id": "mkzmk9k",
+  "tournamentName": "Tourny",
+  "participantType": "players",
+  "courtCount": 1,
+  "expectedDurationMinutes": 25,
+  "breakBetweenMatchesMinutes": 5,
+  "scheduledStart": "2026-12-05T12:00",
+  "scoring": {
+    "sport": "other",
+    "format": {
+      "winningGames": 1,
+      "gamePoints": 21
+    },
+    "matchPoints": {
+      "win": 1,
+      "draw": 0.5,
+      "loss": 0
+    }
+  },
+  "tieBreakers": ["lastLoss", "gamesWon", "gamesLost", "pointsScored", "pointsConceded"],
+  "teams": {
+    "mode": "fixed",
+    "teamSize": 2
+  },
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "",
+      "mode": "swiss",
+      "config": {
+        "variant": "standard"
+      },
+      "entry": {
+        "kind": "all"
+      }
+    }
+  ],
+  "players": [
+    {
+      "id": "7stqh7y",
+      "name": "Anna"
+    },
+    {
+      "id": "fkzyi66",
+      "name": "Ben"
+    },
+    {
+      "id": "5zgs0u7",
+      "name": "Carl"
+    },
+    {
+      "id": "44wj04l",
+      "name": "Dora"
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "phaseId": "phase-1",
+      "bye": null,
+      "format": {
+        "winningGames": 1,
+        "gamePoints": 21
+      },
+      "matches": [
+        {
+          "id": "1-0-xot001",
+          "a": "7stqh7y",
+          "b": "5zgs0u7",
+          "scoreA": "21",
+          "scoreB": "16",
+          "predictedStart": "2026-12-05T10:34:27.562Z",
+          "sets": [
+            {
+              "a": "21",
+              "b": "16"
+            }
+          ]
+        },
+        {
+          "id": "1-1-d7oq4x",
+          "a": "fkzyi66",
+          "b": "44wj04l",
+          "scoreA": "21",
+          "scoreB": "16",
+          "predictedStart": "2026-12-05T11:04:27.562Z",
+          "sets": [
+            {
+              "a": "21",
+              "b": "16"
+            }
+          ]
+        }
+      ],
+      "courtCount": 1,
+      "predictedStart": "2026-12-05T10:34:27.562Z",
+      "standings": [
+        {
+          "id": "7stqh7y",
+          "name": "Anna",
+          "participantId": "7stqh7y",
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "scored": 0,
+          "conceded": 0,
+          "setsWon": 0,
+          "setsLost": 0
+        },
+        {
+          "id": "fkzyi66",
+          "name": "Ben",
+          "participantId": "fkzyi66",
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "scored": 0,
+          "conceded": 0,
+          "setsWon": 0,
+          "setsLost": 0
+        },
+        {
+          "id": "5zgs0u7",
+          "name": "Carl",
+          "participantId": "5zgs0u7",
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "scored": 0,
+          "conceded": 0,
+          "setsWon": 0,
+          "setsLost": 0
+        },
+        {
+          "id": "44wj04l",
+          "name": "Dora",
+          "participantId": "44wj04l",
+          "wins": 0,
+          "draws": 0,
+          "losses": 0,
+          "scored": 0,
+          "conceded": 0,
+          "setsWon": 0,
+          "setsLost": 0
+        }
+      ],
+      "startedAt": "2026-12-05T10:34:27.562Z"
+    }
+  ]
+}

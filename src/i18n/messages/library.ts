@@ -27,6 +27,8 @@ export const libraryEn = {
   libraryExportTitle: 'Export {name} as JSON',
   libraryImport: 'Import as new',
   libraryImportTitle: 'Import a JSON file as a new tournament',
+  libraryImportStorageError:
+    'The tournament file is valid, but it could not be saved. The browser storage may be full: delete old tournaments and try again.',
   libraryImportError:
     'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
   libraryDelete: 'Delete',
@@ -71,6 +73,8 @@ export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
   libraryExportTitle: '{name} als JSON exportieren',
   libraryImport: 'Als neu importieren',
   libraryImportTitle: 'JSON-Datei als neues Turnier importieren',
+  libraryImportStorageError:
+    'Die Turnierdatei ist gültig, konnte aber nicht gespeichert werden. Möglicherweise ist der Browser-Speicher voll: Lösche alte Turniere und versuche es erneut.',
   libraryImportError:
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
   libraryDelete: 'Löschen',
