@@ -16,7 +16,7 @@ import {
   participantsUpdated,
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
-import { revertWithdrawalWalkovers } from '../domain/walkover'
+import { forgetDismissedWalkovers, revertWithdrawalWalkovers } from '../domain/walkover'
 import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
 import type { TournamentCommand } from './types'
@@ -81,7 +81,8 @@ const getRoundsAfterWithdrawalToggle = (
   const withdrew = players.some((player) => player.id === id && player.withdrawn)
   const next = { ...state, players }
   if (withdrew) {
-    const rounds = finishRoundChange(next, state.rounds)
+    // A fresh withdrawal awards again what was cleared before.
+    const rounds = finishRoundChange(next, forgetDismissedWalkovers(state.rounds, id))
     return rounds.every((round, index) => round === state.rounds[index]) ? state.rounds : rounds
   }
   const reverted = revertWithdrawalWalkovers(state.rounds, id)

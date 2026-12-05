@@ -1,4 +1,5 @@
 import { applyPhaseResolution } from '../domain/phases/phaseState'
+import { getPhaseCapabilities } from '../domain/phases/registry'
 import { applyAutoWalkovers, isAutoWalkoverEnabled } from '../domain/walkover'
 import { createEvaluationContext, startReadyRounds } from '../tournament'
 import type { RootState } from '../store'
@@ -22,6 +23,17 @@ const resolveAndStart = (
   )
 }
 
+/**
+ * Planned rounds of re-pairable phases (Swiss) are not awarded: a walkover would block rerolling
+ * and keep the withdrawn participant paired. Round robin and brackets are fixed, so they are.
+ */
+const canAwardInRound = (state: State, round: Round) => {
+  const phase = state.phases.find((item) => item.id === round.phaseId)
+  const capabilities = phase && getPhaseCapabilities(phase)
+  const isRepairable = Boolean(capabilities?.reroll || capabilities?.manualRounds)
+  return !isRepairable || Boolean(round.startedAt)
+}
+
 const countMatches = (rounds: Round[]) =>
   rounds.reduce((sum, round) => sum + round.matches.length, 0)
 
@@ -41,7 +53,9 @@ export const finishRoundChange = (
     return settled
   }
   for (let pass = 0; pass < countMatches(settled); pass += 1) {
-    const awarded = applyAutoWalkovers(settled, state.players)
+    const awarded = applyAutoWalkovers(settled, state.players, (round) =>
+      canAwardInRound(state, round),
+    )
     if (awarded === settled) {
       break
     }

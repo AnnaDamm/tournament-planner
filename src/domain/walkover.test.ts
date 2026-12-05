@@ -160,10 +160,10 @@ describe('withdrawal walkovers', () => {
     expect(applyAutoWalkovers(open2, bothGone)).toBe(open2)
   })
 
-  it('remembers a cleared automatic walkover but not a manual one', () => {
+  it('remembers a cleared walkover, automatic or manual', () => {
     const cleared = clearWalkover(open({ walkover: 'b', walkoverAuto: true }))
     expect(cleared).toEqual(open({ walkoverDismissed: true }))
-    expect(clearWalkover(open({ walkover: 'b' }))).toEqual(open())
+    expect(clearWalkover(open({ walkover: 'b' }))).toEqual(open({ walkoverDismissed: true }))
     const rounds = [round([cleared], 'now')]
     expect(applyAutoWalkovers(rounds, players)).toBe(rounds)
   })

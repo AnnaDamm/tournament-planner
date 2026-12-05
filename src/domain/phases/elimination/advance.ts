@@ -1,6 +1,7 @@
 import { getMatchFormat } from '../../format'
 import { isUnknownParticipantId, unknownParticipantId } from '../../ids'
 import { hasEnteredScore } from '../../scoring/games'
+import { withoutDismissedWalkover } from '../../walkover'
 import type { ScoringRules } from '../../scoring/types'
 import type { Match, ParticipantId, Round } from '../../types'
 
@@ -52,7 +53,12 @@ const resolve = (rules: ScoringRules, rounds: Round[]) => {
           return
         }
         // The court and the start belong to the old pairing.
-        match = { ...match, [side]: wanted, court: undefined, startedAt: undefined }
+        match = {
+          ...withoutDismissedWalkover(match),
+          [side]: wanted,
+          court: undefined,
+          startedAt: undefined,
+        }
       })
       if (match !== original) {
         changed = true

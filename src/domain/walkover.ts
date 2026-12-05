@@ -17,13 +17,29 @@ export const setWalkover = (match: Match, side: 'a' | 'b' | undefined, auto = fa
 }
 
 /**
- * The match after the organiser took its walkover back. An automatic walkover is remembered as
- * dismissed, so the next change does not award it again while the participant is withdrawn.
+ * The match after the organiser took its walkover back. It is remembered as dismissed (also for a
+ * manual walkover), so the next change does not award it again to a withdrawn side. The mark
+ * ends when a side of the match changes or the participant withdraws or re-enters.
  */
-export const clearWalkover = (match: Match): Match => {
-  const cleared = setWalkover(match, undefined)
-  return match.walkoverAuto ? { ...cleared, walkoverDismissed: true } : cleared
+export const clearWalkover = (match: Match): Match => ({
+  ...setWalkover(match, undefined),
+  walkoverDismissed: true,
+})
+
+/** The match without the "dismissed" mark; used when its sides change. */
+export const withoutDismissedWalkover = (match: Match): Match => {
+  const { walkoverDismissed: _dismissed, ...rest } = match
+  return rest
 }
+
+/** The rounds where the participant's matches are no longer marked as dismissed. */
+export const forgetDismissedWalkovers = (rounds: Round[], id: ParticipantId): Round[] =>
+  rounds.map((round) =>
+    mapRoundMatches(round, (match) => {
+      const isTheirs = match.walkoverDismissed && getWithdrawnSide(match, id)
+      return isTheirs ? withoutDismissedWalkover(match) : match
+    }),
+  )
 
 /** Whether a walkover can be awarded: both sides are known and nothing was entered yet. */
 export const canAwardWalkover = (match: Match) =>
@@ -63,38 +79,38 @@ const mapRoundMatches = (round: Round, change: (match: Match) => Match): Round =
 
 /**
  * The rounds with every open match of a withdrawn participant awarded to the opponent as an
- * automatic walkover, in every round (started or not, so later rounds do not block either). Only
+ * automatic walkover, in every round the caller allows (see canAwardInRound). Only
  * matches with two known sides are awarded; a bracket match gets its sides first and is picked up
  * by the next call. The same array when nothing changes.
  */
-export const applyAutoWalkovers = (rounds: Round[], players: Participant[]): Round[] => {
+export const applyAutoWalkovers = (
+  rounds: Round[],
+  players: Participant[],
+  canAwardInRound: (round: Round) => boolean = () => true,
+): Round[] => {
   const withdrawn = new Set(players.filter((player) => player.withdrawn).map((player) => player.id))
   if (withdrawn.size === 0) {
     return rounds
   }
-  const next = rounds.map((round) =>
-    mapRoundMatches(round, (match) => {
+  const next = rounds.map((round) => {
+    if (!canAwardInRound(round)) {
+      return round
+    }
+    return mapRoundMatches(round, (match) => {
       const side = getAutoWalkoverSide(match, withdrawn)
       return side ? setWalkover(match, side, true) : match
-    }),
-  )
+    })
+  })
   return next.every((round, index) => round === rounds[index]) ? rounds : next
 }
 
-/**
- * The rounds after a participant re-entered: only their automatic walkovers are taken back, and
- * their dismissed ones are forgotten so a later withdrawal awards them again.
- */
+/** The rounds after a participant re-entered: only their automatic walkovers are taken back. */
 export const revertWithdrawalWalkovers = (rounds: Round[], id: ParticipantId): Round[] =>
   rounds.map((round) =>
     mapRoundMatches(round, (match) => {
       const side = getWithdrawnSide(match, id)
       if (!side) {
         return match
-      }
-      if (match.walkoverDismissed) {
-        const { walkoverDismissed: _dismissed, ...rest } = match
-        return rest
       }
       const isAutomaticForThem = match.walkoverAuto && match.walkover !== side
       return isAutomaticForThem ? setWalkover(match, undefined) : match

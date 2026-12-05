@@ -215,3 +215,37 @@ describe('walkover in later rounds and later bracket matches', () => {
     expect(findPairing(store, 'p1', 'p4').match.walkover).toBeUndefined()
   })
 })
+
+describe('walkover in re-pairable phases', () => {
+  it('does not award a planned Swiss round, so rerolling drops the withdrawn participant', () => {
+    const store = createStore('swiss', 4)
+    store.dispatch(createRound())
+    store.dispatch(reroll(1))
+    store.dispatch(startRound(1))
+    getRounds(store)[0].matches.forEach((match) => play(store, match.a, match.b))
+    store.dispatch(createRound())
+    store.dispatch(toggleParticipantWithdrawal('p1'))
+    const planned = getRounds(store).find((round) => round.number === 2)
+    expect(planned?.startedAt).toBeUndefined()
+    expect(planned?.matches.some((match) => match.walkover)).toBe(false)
+    store.dispatch(reroll(2))
+    const rerolled = getRounds(store).find((round) => round.number === 2)
+    const ids = rerolled?.matches.flatMap((match) => [match.a, match.b]) ?? []
+    expect(ids).not.toContain('p1')
+    expect(rerolled?.matches.some((match) => match.walkover)).toBe(false)
+  })
+
+  it('does not re-award a cleared manual walkover of a withdrawn side', () => {
+    const store = createStore('roundRobin', 4, { groupCount: 1 })
+    store.dispatch(startFirstPhase())
+    store.dispatch(startRound(1))
+    store.dispatch(toggleParticipantWithdrawal('p4'))
+    const { roundIndex, match } = findPairing(store, 'p1', 'p4')
+    store.dispatch(
+      updateRoundMatch(roundIndex, clearWalkover({ ...match, walkoverAuto: undefined })),
+    )
+    const other = findPairing(store, 'p2', 'p3')
+    store.dispatch(updateRoundMatch(other.roundIndex, { ...other.match, outcome: 'a' }))
+    expect(findPairing(store, 'p1', 'p4').match.walkover).toBeUndefined()
+  })
+})
