@@ -908,6 +908,13 @@
   }
 
   @media (prefers-color-scheme: dark) {
+    :global(.settings-field) select[aria-disabled='true'] {
+      background: #2a3730;
+      color: #9fb0a5;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
     :global(.settings-field) input[type='datetime-local'] {
       background: #202c25;
       border-color: #3d4b42;

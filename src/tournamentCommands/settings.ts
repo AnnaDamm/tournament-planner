@@ -7,7 +7,7 @@ import { getSportLock } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
 import { settingsSaved } from '../tournamentSlice'
 import type { RootState } from '../store'
-import type { Phase, TournamentSettings } from '../tournamentTypes'
+import type { TournamentSettings } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
 import type { TournamentCommand } from './types'
@@ -26,19 +26,13 @@ const withLockedSport = (settings: TournamentSettings, state: State) => {
 
 /**
  * The scoring and phases to store. Generated rounds keep formats of the sport they were created
- * with, so a locked sport stays; otherwise phase formats of the old sport are dropped so the new
- * sport's defaults apply.
+ * with, so a locked sport stays.
  */
-const resolveScoring = (settings: TournamentSettings, state: State, phases: Phase[]) => {
+const resolveScoring = (settings: TournamentSettings, state: State) => {
   if (getSportLock(state) !== 'unlocked') {
-    return { scoring: withLockedSport(settings, state), phases, sportChanged: false }
+    return { scoring: withLockedSport(settings, state), sportChanged: false }
   }
-  const sportChanged = changesSport(settings, state)
-  return {
-    scoring: settings.scoring,
-    phases: sportChanged ? phases.map(({ format: _format, ...phase }) => phase) : phases,
-    sportChanged,
-  }
+  return { scoring: settings.scoring, sportChanged: changesSport(settings, state) }
 }
 
 export const saveTournamentSettings =
@@ -53,12 +47,11 @@ export const saveTournamentSettings =
     if (started && redrawing && !canRedrawEachRound(phases)) {
       phases = state.phases
     }
-    const resolved = resolveScoring(settings, state, phases)
-    const { sportChanged } = resolved
+    const { scoring, sportChanged } = resolveScoring(settings, state)
     const saved = {
       ...settings,
-      scoring: resolved.scoring,
-      phases: resolved.phases,
+      scoring,
+      phases,
       // The way teams are formed is fixed once a round started; redrawing every round needs
       // Swiss phases only.
       teams: started ? state.teams : normalizeTeamSettings(settings.teams, phases),
