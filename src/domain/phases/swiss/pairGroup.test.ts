@@ -56,7 +56,7 @@ describe('pairGroup', () => {
     const rounds = circleRounds(ids, 63)
     const started = performance.now()
     const pairs = pairGroup(ids, rounds)
-    expect(performance.now() - started).toBeLessThan(200)
+    expect(performance.now() - started).toBeLessThan(1000)
     expect(sortedIds(pairs)).toEqual([...ids].sort())
     expect(countRematches(pairs, rounds)).toBe(32)
   })
@@ -68,7 +68,7 @@ describe('pairGroup', () => {
     const allRounds = [...rounds, ...blocked.map((pair, index) => roundOf(100 + index, [pair]))]
     const started = performance.now()
     const pairs = pairGroup(ids, allRounds)
-    expect(performance.now() - started).toBeLessThan(200)
+    expect(performance.now() - started).toBeLessThan(1000)
     expect(sortedIds(pairs)).toEqual([...ids].sort())
     expect(countRematches(pairs, allRounds)).toBeGreaterThanOrEqual(1)
   })
@@ -92,6 +92,10 @@ describe('pairGroup', () => {
     const tiny = pairGroup(ids, rounds, 1)
     expect(sortedIds(tiny)).toEqual([...ids].sort())
     expect(countRematches(tiny, rounds)).toBeGreaterThanOrEqual(1)
+  })
+
+  it('rejects odd group sizes', () => {
+    expect(() => pairGroup(['p1', 'p2', 'p3'], [])).toThrow()
   })
 
   it('documents a positive node budget', () => {

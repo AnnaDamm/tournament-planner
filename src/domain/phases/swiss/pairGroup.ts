@@ -26,7 +26,7 @@ const collectPlayedPairs = (rounds: Round[]) => {
   return played
 }
 
-const shuffledCopy = <T>(items: T[]) => {
+export const shuffled = <T>(items: T[]) => {
   const result = [...items]
   for (let index = result.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(Math.random() * (index + 1))
@@ -36,19 +36,48 @@ const shuffledCopy = <T>(items: T[]) => {
 }
 
 /**
- * Pairs a group (even size) with as few rematches as possible, preferring none.
- *
- * Depth-first branch and bound: opponents without a rematch are tried first, so a rematch-free
- * pairing is returned as soon as one is found (same behaviour as an exhaustive search). The search
- * visits at most `nodeBudget` nodes; if it runs out, the pairing with the fewest rematches found
- * so far is used. The first descent always completes a pairing, so there is always one.
+ * Phase 1: the original randomised search for a pairing without any rematch. Returns null when
+ * none exists or the node budget runs out first.
  */
-export const pairGroup = (
+const findWithoutRematches = (
   group: string[],
-  rounds: Round[],
-  nodeBudget: number = PAIR_GROUP_NODE_BUDGET,
-): Pair[] => {
-  const played = collectPlayedPairs(rounds)
+  played: Set<string>,
+  nodeBudget: number,
+): Pair[] | null => {
+  let visitedNodes = 0
+
+  const search = (remaining: string[]): Pair[] | null => {
+    visitedNodes += 1
+    if (visitedNodes > nodeBudget) {
+      return null
+    }
+    if (remaining.length === 0) {
+      return []
+    }
+    const first = remaining[0]
+    for (const second of shuffled(remaining.slice(1))) {
+      if (played.has(pairKey(first, second))) {
+        continue
+      }
+      const rest = search(remaining.filter((id) => id !== first && id !== second))
+      if (rest) {
+        return [[first, second], ...rest]
+      }
+      if (visitedNodes > nodeBudget) {
+        return null
+      }
+    }
+    return null
+  }
+
+  return search(shuffled(group))
+}
+
+/**
+ * Phase 2: depth-first branch and bound for the pairing with the fewest rematches. The first
+ * descent always completes a pairing, so a result exists even when the budget is tiny.
+ */
+const findFewestRematches = (group: string[], played: Set<string>, nodeBudget: number): Pair[] => {
   let bestPairs: Pair[] = []
   let bestRematches = Number.POSITIVE_INFINITY
   let visitedNodes = 0
@@ -67,12 +96,14 @@ export const pairGroup = (
     const [first, ...others] = remaining
     const fresh = others.filter((id) => !played.has(pairKey(first, id)))
     const repeated = others.filter((id) => played.has(pairKey(first, id)))
-    const candidates = [...shuffledCopy(fresh), ...shuffledCopy(repeated)]
-    for (const second of candidates) {
+    for (const second of [...shuffled(fresh), ...shuffled(repeated)]) {
       const isRematch = played.has(pairKey(first, second))
-      const next = others.filter((id) => id !== second)
       current.push([first, second])
-      search(next, current, rematches + (isRematch ? 1 : 0))
+      search(
+        others.filter((id) => id !== second),
+        current,
+        rematches + (isRematch ? 1 : 0),
+      )
       current.pop()
       if (bestRematches === 0 || visitedNodes > nodeBudget) {
         return
@@ -80,6 +111,28 @@ export const pairGroup = (
     }
   }
 
-  search(shuffledCopy(group), [], 0)
+  search(shuffled(group), [], 0)
   return bestPairs
+}
+
+/**
+ * Pairs a group (even size) with as few rematches as possible, preferring none.
+ *
+ * Phase 1 searches for a rematch-free pairing (random order, same as before the budget existed).
+ * Only if there is none, or the search exceeds `nodeBudget` nodes, phase 2 minimises the number
+ * of rematches, again within the budget. Both phases are bounded, so the app cannot freeze.
+ */
+export const pairGroup = (
+  group: string[],
+  rounds: Round[],
+  nodeBudget: number = PAIR_GROUP_NODE_BUDGET,
+): Pair[] => {
+  if (group.length % 2 !== 0) {
+    throw new Error('pairGroup needs an even number of participants')
+  }
+  const played = collectPlayedPairs(rounds)
+  return (
+    findWithoutRematches(group, played, nodeBudget) ??
+    findFewestRematches(group, played, nodeBudget)
+  )
 }
