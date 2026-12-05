@@ -369,6 +369,7 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
+              'Unsaved edits in the settings are no longer discarded when the stored settings change in the meantime (for example in another tab, after an import or when the scheduled start passes): your changes are kept, untouched fields take the new values and a notice explains that your changes are applied when you save.',
               'Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.',
               'A Swiss pairing in a late round of a large field no longer risks freezing the app when no rematch-free pairing exists: the search is now limited and falls back to the pairing with the fewest rematches.',
               'Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.',
@@ -969,6 +970,7 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
+              'Ungespeicherte Änderungen in den Einstellungen gehen nicht mehr verloren, wenn sich die gespeicherten Einstellungen zwischenzeitlich ändern (zum Beispiel in einem anderen Tab, nach einem Import oder wenn der geplante Start erreicht ist): Deine Änderungen bleiben erhalten, unberührte Felder übernehmen die neuen Werte und ein Hinweis erklärt, dass deine Änderungen beim Speichern übernommen werden.',
               'Wird eine Datei wie das Web-App-Manifest direkt in einem Browser-Tab geöffnet, ersetzt sie nicht mehr die Offline-Startseite der installierten App: Nur HTML-Seiten der App werden als Offline-Grundgerüst gespeichert.',
               'Eine Swiss-Auslosung in einer späten Runde eines großen Teilnehmerfelds kann die App nicht mehr einfrieren, wenn es keine Paarung ohne Wiederholung gibt: Die Suche ist jetzt begrenzt und weicht auf die Paarung mit den wenigsten Wiederholungen aus.',
               'Das Löschen einer Runde sowie das Ändern von Sportart oder Wertungsregeln werden jetzt auch von der App selbst abgelehnt und nicht nur in der Oberfläche ausgeblendet: Eine Runde mit eingetragenen Ergebnissen (Sätze, Punkte oder Ausgang) sowie die Runden von Turnierbaum oder Gruppen lassen sich nicht mehr löschen, und Sportart und Wertungsregeln sind mit Erklärung gesperrt, sobald Runden existieren, die sich weder neu aufbauen noch löschen lassen; solange Turnierbaum oder Gruppen noch ohne Ergebnis sind, baut eine Änderung sie mit den Formaten der neuen Sportart neu auf.',

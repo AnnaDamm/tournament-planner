@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- Unsaved edits in the settings are no longer discarded when the stored settings change in the meantime (for example in another tab, after an import or when the scheduled start passes): your changes are kept, untouched fields take the new values and a notice explains that your changes are applied when you save.
 - Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.
 - A Swiss pairing in a late round of a large field no longer risks freezing the app when no rematch-free pairing exists: the search is now limited and falls back to the pairing with the fewest rematches.
 - Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.

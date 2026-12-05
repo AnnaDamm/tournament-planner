@@ -8,6 +8,7 @@ import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
+import { mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
 import { selectRounds, selectTournamentSettings } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
@@ -29,14 +30,21 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   const importInputRef = useRef<HTMLInputElement>(null)
   const rounds = useAppSelector(selectRounds)
   const [draft, setDraft] = useState<TournamentSettings>(settings)
+  const [baseline, setBaseline] = useState<TournamentSettings>(settings)
+  const [changedUnderneath, setChangedUnderneath] = useState(false)
   const started = rounds.some((round) => round.startedAt)
   const [importError, setImportError] = useState(false)
 
-  useEffect(() => {
-    // The draft mirrors committed settings after imports and live updates.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setDraft(settings)
-  }, [settings])
+  if (settings !== baseline) {
+    // Stored settings changed (import, another tab, scheduled start). Adjusting state
+    // while rendering avoids a flash of stale values; unsaved edits are kept.
+    const merged = mergeSettingsDraft(draft, baseline, settings)
+    setBaseline(settings)
+    setDraft(merged.draft)
+    if (merged.keptUserEdits) {
+      setChangedUnderneath(true)
+    }
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -114,6 +122,11 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
           className={classNames(sharedStyles, styles, 'round-card settings-card')}
           onSubmit={handleSave}
         >
+          {changedUnderneath && (
+            <output className={classNames(sharedStyles, styles, 'setting-status')}>
+              {t('settingsChangedUnderneath')}
+            </output>
+          )}
           {sections.map(({ id, Component }) => (
             <Component key={id} draft={draft} setDraft={setDraft} started={started} />
           ))}

@@ -54,6 +54,7 @@
   }
 
   .setting-status {
+    display: block;
     font-size: 12px;
     color: #748078;
     margin: 0;

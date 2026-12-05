@@ -55,6 +55,8 @@ export const coreEn = {
   tournamentNameHelp: 'This name is shown in the header and used for exports.',
   exportData: 'Export JSON',
   importData: 'Import JSON',
+  settingsChangedUnderneath:
+    'The settings were changed in the meantime. When you save, your changes are applied on top of them.',
   importError:
     'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
   errorTitle: 'Something went wrong',
@@ -237,6 +239,8 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   tournamentNameHelp: 'Der Name wird im Kopfbereich angezeigt und exportiert.',
   exportData: 'JSON exportieren',
   importData: 'JSON importieren',
+  settingsChangedUnderneath:
+    'Die Einstellungen wurden inzwischen geändert. Beim Speichern werden deine Änderungen übernommen.',
   importError:
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
   errorTitle: 'Etwas ist schiefgelaufen',
