@@ -369,6 +369,7 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
+              'Changing the seeding or adding, deleting or withdrawing participants after the bracket or groups were generated now rebuilds them while no result exists; once a result exists (or the first round started), the seeding and adding participants are locked with an explanation instead of silently having no effect.',
               'Entering scores stays responsive in large tournaments: results are saved and published after a short typing pause (and immediately when leaving the page), and the ranking is no longer recalculated for every round on each keystroke.',
               'A score typed just before reloading or closing the page is no longer lost.',
               'Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.',
@@ -962,6 +963,7 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
+              'Das Ändern der Setzliste sowie das Hinzufügen, Löschen oder Zurückziehen von Teilnehmenden nach dem Erzeugen von Turnierbaum oder Gruppen erzeugt diese neu, solange kein Ergebnis eingetragen ist; danach (oder nach Start der ersten Runde) sind Setzliste und Hinzufügen mit Erklärung gesperrt, statt ohne Wirkung zu bleiben.',
               'Die Eingabe von Ergebnissen bleibt auch in großen Turnieren flüssig: Ergebnisse werden nach einer kurzen Tipppause gespeichert und veröffentlicht (beim Verlassen der Seite sofort), und die Rangfolge wird nicht mehr bei jedem Tastendruck für jede Runde neu berechnet.',
               'Ein Ergebnis, das kurz vor dem Neuladen oder Schließen der Seite eingetippt wurde, geht nicht mehr verloren.',
               'Nur der Computer, auf dem der Host im lokalen Netzwerk läuft, kann das Turnier steuern; andere Geräte im Netzwerk können sich nicht mehr als Turnierleitung ausgeben.',

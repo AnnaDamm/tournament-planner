@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- Changing the seeding or adding, deleting or withdrawing participants after the bracket or groups were generated now rebuilds them while no result exists; once a result exists (or the first round started), the seeding and adding participants are locked with an explanation instead of silently having no effect.
 - Entering scores stays responsive in large tournaments: results are saved and published after a short typing pause (and immediately when leaving the page), and the ranking is no longer recalculated for every round on each keystroke.
 - A score typed just before reloading or closing the page is no longer lost.
 - Only the computer running the local network host can control the tournament; other devices on the network can no longer pretend to be the organiser.
