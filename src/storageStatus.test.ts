@@ -8,6 +8,7 @@ import {
   renameTournament,
   flushPendingPersist,
   hasStorageFailed,
+  hasUnsavedState,
   loadTournamentState,
   persistTournamentState,
   persistTournamentStateSoon,
@@ -103,6 +104,58 @@ describe('storage failure status', () => {
     expect(deleteTournament(otherId ?? '')).toBe(true)
     expect(hasStorageFailed()).toBe(false)
     expect(getStoredName(state.snapshot.id)).toBe('Unsaved')
+  })
+
+  it('retries a remembered failed write when flushing with nothing pending', () => {
+    const state = setup()
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(throwQuotaError)
+    const snapshot = { ...state.snapshot, tournamentName: 'Unsaved' }
+    persistTournamentState(snapshot, createNextRevision(state.revision))
+    expect(hasUnsavedState()).toBe(true)
+    flushPendingPersist()
+    expect(hasStorageFailed()).toBe(true)
+
+    setItem.mockRestore()
+    flushPendingPersist()
+    expect(hasStorageFailed()).toBe(false)
+    expect(hasUnsavedState()).toBe(false)
+    expect(getStoredName(state.snapshot.id)).toBe('Unsaved')
+  })
+
+  it('does not overwrite a newer stored revision when retrying', () => {
+    const state = setup()
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(throwQuotaError)
+    const failedRevision = createNextRevision(state.revision)
+    persistTournamentState({ ...state.snapshot, tournamentName: 'Old' }, failedRevision)
+    setItem.mockRestore()
+
+    const newerRevision = { updatedAt: failedRevision.updatedAt + 10, source: 'other-tab' }
+    persistTournamentState({ ...state.snapshot, tournamentName: 'Newer' }, newerRevision)
+    // The newer write cleared the flag; remember the old failure again by failing once more.
+    vi.spyOn(localStorage, 'setItem').mockImplementation(throwQuotaError)
+    persistTournamentState({ ...state.snapshot, tournamentName: 'Old' }, failedRevision)
+    vi.mocked(localStorage.setItem).mockRestore()
+
+    flushPendingPersist()
+    expect(getStoredName(state.snapshot.id)).toBe('Newer')
+    expect(hasStorageFailed()).toBe(false)
+  })
+
+  it('keeps the warning when the fresh tournament after deleting the last one fails', () => {
+    const state = setup()
+    const realSetItem = localStorage.setItem.bind(localStorage)
+    let indexWrites = 0
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key.includes('tournament:') && indexWrites > 0) {
+        throwQuotaError()
+      }
+      if (key.endsWith(':tournaments')) {
+        indexWrites += 1
+      }
+      realSetItem(key, value)
+    })
+    expect(deleteTournament(state.snapshot.id)).toBe(true)
+    expect(hasStorageFailed()).toBe(true)
   })
 
   it('is raised by a library write that fails', () => {

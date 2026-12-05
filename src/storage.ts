@@ -20,6 +20,7 @@ import { reportStorageFailure } from './storageStatus'
 
 export { createEmptyTournamentSnapshot }
 export { hasStorageFailed, subscribeToStorageStatus } from './storageStatus'
+export { hasUnsavedState } from './storagePersist'
 export type { PersistedTournamentState, StateRevision, TournamentIndex } from './storageCore'
 export { createNextRevision, isNewerRevision } from './storageCore'
 export {

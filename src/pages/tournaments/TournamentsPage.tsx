@@ -11,7 +11,7 @@ import {
   deleteTournament,
   flushPendingPersist,
   getStoredSnapshot,
-  hasStorageFailed,
+  hasUnsavedState,
   listTournaments,
   renameTournament,
   subscribeToLibrary,
@@ -84,7 +84,7 @@ export function TournamentsPage() {
 
   // Leaving the open tournament drops changes that could not be saved; the user must agree.
   const confirmLeaving = () =>
-    !hasStorageFailed() || window.confirm(t('libraryStorageWarningLeaveConfirm'))
+    !hasUnsavedState() || window.confirm(t('libraryStorageWarningLeaveConfirm'))
 
   const create = () => {
     if (!confirmLeaving()) {

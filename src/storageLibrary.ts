@@ -166,7 +166,12 @@ export const deleteTournament = (id: string) => {
   localStorage.removeItem(snapshotStorageKey(id))
   forgetUnsavedState(id)
   if (!activeId) {
-    createFreshState(createEmptyTournamentSnapshot(), 'library')
+    const { indexWritten } = createFreshState(createEmptyTournamentSnapshot(), 'library')
+    if (!indexWritten) {
+      // The failed write has raised the warning; a successful delete must not clear it.
+      notifyLibraryChanged()
+      return true
+    }
   }
   settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
