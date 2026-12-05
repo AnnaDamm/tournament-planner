@@ -47,6 +47,10 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
     if (merged.keptUserEdits) {
       setChangedUnderneath(true)
     }
+  } else if (shownDraft !== draft) {
+    // The lock appeared without a settings change: keep the stored sport in the draft itself,
+    // so later scoring edits apply to what is shown and saved.
+    setDraft(shownDraft)
   }
 
   useEffect(() => {
