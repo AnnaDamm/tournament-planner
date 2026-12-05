@@ -1,9 +1,9 @@
 import type { RootState } from '../store'
 import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
-import { canDeleteParticipant } from '../domain/participants'
 import {
   canAddParticipants,
   canChangeFirstPhaseSeeding,
+  canDeleteParticipantNow,
   regenerateFirstPhaseRounds,
   regeneratesFirstPhase,
   withParticipantChange,
@@ -48,14 +48,13 @@ export const deleteParticipant =
   (id: string): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
+    if (!canDeleteParticipantNow(state, id)) {
+      return
+    }
     if (regeneratesFirstPhase(state)) {
       // The generated bracket is rebuilt without them.
       const players = state.players.filter((player) => player.id !== id)
       dispatch(participantsUpdated(withParticipantChange(state, players)))
-      return
-    }
-    // Once a round refers to the participant, deleting would corrupt it: they can only withdraw.
-    if (!canDeleteParticipant(state.rounds, id)) {
       return
     }
     dispatch(participantDeleted(id))

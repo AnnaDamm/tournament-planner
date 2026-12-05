@@ -18,7 +18,9 @@ export const eliminationEn = {
   eliminationOwnFormat: '{round}: own format',
   eliminationStartLabel: 'Create bracket',
   eliminationStartHelp:
-    'Create the bracket when all participants are registered. The seeding is fixed afterwards.',
+    'Create the bracket when all participants are registered. Until the first result is entered or the first round starts, changing the seeding or the participants rebuilds it.',
+  eliminationRebuildNote:
+    'The bracket is rebuilt when the seeding or the participants change, until the first result is entered or the first round starts.',
   eliminationBracket: 'Bracket',
   eliminationByes: 'Bye (enter the next round directly): {names}',
   eliminationWinnerMark: 'winner',
@@ -51,7 +53,9 @@ export const eliminationDe: { [Key in keyof typeof eliminationEn]: string } = {
   eliminationOwnFormat: '{round}: eigenes Format',
   eliminationStartLabel: 'Turnierbaum erstellen',
   eliminationStartHelp:
-    'Erstelle den Turnierbaum, sobald alle Teilnehmenden angemeldet sind. Die Setzung steht danach fest.',
+    'Erstelle den Turnierbaum, sobald alle Teilnehmenden angemeldet sind. Bis zum ersten Ergebnis oder Rundenstart wird er bei Änderungen an Setzliste oder Teilnehmenden neu erzeugt.',
+  eliminationRebuildNote:
+    'Der Turnierbaum wird bei Änderungen an Setzliste oder Teilnehmenden neu erzeugt, bis das erste Ergebnis eingetragen wird oder die erste Runde startet.',
   eliminationBracket: 'Turnierbaum',
   eliminationByes: 'Freilos (direkt in der nächsten Runde): {names}',
   eliminationWinnerMark: 'Sieger',

@@ -5,7 +5,7 @@ import { RankingTableRow } from './RankingTableRow'
 import { SortHeaderCell } from './SortHeaderCell'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
-import type { Participant, Round } from '../../tournamentTypes'
+import type { Participant } from '../../tournamentTypes'
 import type { RankingColumn, RankingRow } from './columns'
 import type { useSeedMove } from './useSeedMove'
 
@@ -14,7 +14,6 @@ type SeedMove = ReturnType<typeof useSeedMove>
 type Props = {
   sorted: RankingRow[]
   columns: RankingColumn[]
-  rounds: Round[]
   participantLabel: string
   sort: string
   desc: boolean
@@ -33,7 +32,6 @@ type Props = {
 export function RankingsTable({
   sorted,
   columns,
-  rounds,
   participantLabel,
   sort,
   desc,
@@ -82,7 +80,6 @@ export function RankingsTable({
             key={player.id}
             player={player}
             columns={columns}
-            rounds={rounds}
             mostPlayed={mostPlayed}
             participantLabel={participantLabel}
             canSeed={canSeed}

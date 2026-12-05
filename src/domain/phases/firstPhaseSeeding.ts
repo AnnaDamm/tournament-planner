@@ -1,4 +1,5 @@
 import type { Participant, Round, TournamentSnapshot } from '../types'
+import { canDeleteParticipant } from '../participants'
 import { hasEnteredScore } from '../scoring/games'
 import { applyPhaseResolution, buildPhaseContext } from './phaseState'
 import { getPhaseMode } from './registry'
@@ -35,14 +36,40 @@ export const canChangeFirstPhaseSeeding = (snapshot: SeedingSnapshot): boolean =
 }
 
 /** New participants only join a phase that plans up front while its structure can still change. */
-export const canAddParticipants = (snapshot: SeedingSnapshot): boolean =>
-  !getUpFrontFirstPhase(snapshot) || canChangeFirstPhaseSeeding(snapshot)
+export const canAddParticipants = (snapshot: SeedingSnapshot): boolean => {
+  if (!getUpFrontFirstPhase(snapshot)) {
+    return true
+  }
+  // Teams of a "draw once" tournament are drawn when the bracket is built; a team added later has no members.
+  const isDrawnOnce = snapshot.participantType === 'teams' && snapshot.teams?.mode === 'drawOnce'
+  if (isDrawnOnce && snapshot.rounds.length > 0) {
+    return false
+  }
+  return canChangeFirstPhaseSeeding(snapshot)
+}
 
 /** Whether a participant change must rebuild the generated bracket or groups of the first phase. */
 export const regeneratesFirstPhase = (snapshot: SeedingSnapshot): boolean =>
   Boolean(getUpFrontFirstPhase(snapshot)) &&
   snapshot.rounds.length > 0 &&
   canChangeFirstPhaseSeeding(snapshot)
+
+/**
+ * Whether a participant can be deleted: while the first phase can still be rebuilt they leave the
+ * bracket; afterwards only participants no round refers to.
+ */
+export const canDeleteParticipantNow = (snapshot: SeedingSnapshot, id: string): boolean =>
+  regeneratesFirstPhase(snapshot) || canDeleteParticipant(snapshot.rounds, id)
+
+/** Whether the first phase draws its seeds at random, so a manual order has no effect on them. */
+export const hasRandomSeeding = (snapshot: SeedingSnapshot): boolean => {
+  const upFront = getUpFrontFirstPhase(snapshot)
+  if (!upFront) {
+    return false
+  }
+  const config = upFront.mode.parseConfig(upFront.first.config) as { seeding?: string } | null
+  return config?.seeding === 'random'
+}
 
 /** The rounds of the first phase built again from the current participants (no result exists). */
 export const regenerateFirstPhaseRounds = (snapshot: SeedingSnapshot): Round[] => {

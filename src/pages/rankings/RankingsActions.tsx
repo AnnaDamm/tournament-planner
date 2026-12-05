@@ -41,9 +41,10 @@ export function RankingsActions({
       )}
       <button
         className={classNames(sharedStyles, styles, 'button primary')}
-        onClick={onAdd}
+        type="button"
+        onClick={canAdd ? onAdd : undefined}
         title={canAdd ? addLabel : t('seedingLocked')}
-        disabled={!canAdd}
+        aria-disabled={canAdd ? undefined : true}
         aria-describedby={canAdd ? undefined : 'seeding-locked-note'}
       >
         <Plus size={17} aria-hidden="true" /> {addLabel}

@@ -90,6 +90,37 @@ describe.each(modes)('seeding changes of a generated %s phase', (mode) => {
   })
 })
 
+describe('a started bracket', () => {
+  it('locks seeding and adding when a round started without results', () => {
+    const store = createStore('singleElimination')
+    const { rounds } = store.getState().tournament
+    const started = rounds.map((round, index) =>
+      index === 0 ? { ...round, startedAt: '2026-01-01T10:00:00.000Z' } : round,
+    )
+    const running = createTournamentStore({ ...store.getState().tournament, rounds: started })
+    const before = running.getState().tournament
+    running.dispatch(reorderParticipants('p4', 'p1'))
+    running.dispatch(addParticipants(['Newcomer']))
+    running.dispatch(deleteParticipant('p1'))
+    expect(running.getState().tournament.players).toEqual(before.players)
+    expect(running.getState().tournament.rounds).toEqual(before.rounds)
+  })
+})
+
+describe('draw once teams', () => {
+  it('does not add a team without members to a generated bracket', () => {
+    const store = createStore('singleElimination')
+    const snapshot = store.getState().tournament
+    const teams = createTournamentStore({
+      ...snapshot,
+      participantType: 'teams',
+      teams: { ...snapshot.teams, mode: 'drawOnce' },
+    })
+    teams.dispatch(addParticipants(['Late team']))
+    expect(teams.getState().tournament.players).toHaveLength(4)
+  })
+})
+
 describe('swiss', () => {
   it('still rerolls round one on reseeding and accepts new participants later', () => {
     const store = createStore('swiss')

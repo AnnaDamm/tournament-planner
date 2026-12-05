@@ -25,7 +25,9 @@ export const phasesEn = {
   phasesLocked: 'This phase has already started and can no longer be changed.',
   phasesNotStarted: 'This phase has not started yet.',
   seedingLocked:
-    'The bracket or groups are already running. The seeding can no longer be changed and new participants cannot be added.',
+    'The bracket or groups have started. The seeding can no longer be changed and new participants cannot be added.',
+  seedingRandom:
+    'The seeding of this phase is drawn at random, so the order in the table does not change the bracket.',
   phasesNoRounds: 'This phase has no rounds yet.',
   phasesStartNext: 'Start next phase: {name}',
   phasesSelector: 'Phase',
@@ -68,7 +70,9 @@ export const phasesDe: { [Key in keyof typeof phasesEn]: string } = {
   phasesLocked: 'Diese Phase hat bereits begonnen und kann nicht mehr geändert werden.',
   phasesNotStarted: 'Diese Phase hat noch nicht begonnen.',
   seedingLocked:
-    'Der Turnierbaum bzw. die Gruppen laufen bereits. Die Setzliste kann nicht mehr geändert und es können keine Teilnehmenden mehr hinzugefügt werden.',
+    'Der Turnierbaum bzw. die Gruppen haben begonnen. Die Setzliste kann nicht mehr geändert und es können keine Teilnehmenden mehr hinzugefügt werden.',
+  seedingRandom:
+    'Die Setzung dieser Phase wird ausgelost, deshalb ändert die Reihenfolge in der Tabelle den Turnierbaum nicht.',
   phasesNoRounds: 'Diese Phase hat noch keine Runden.',
   phasesStartNext: 'Nächste Phase starten: {name}',
   phasesSelector: 'Phase',

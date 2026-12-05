@@ -10,6 +10,7 @@ import {
   selectCanAddParticipants,
   selectCanChangeSeeding,
   selectCourtCount,
+  selectIsSeedingRandom,
   selectActivePhaseId,
   selectPhases,
   selectEvaluationContext,
@@ -57,6 +58,7 @@ export function AppRoutes({
   const participantOrderByRound = useAppSelector(selectParticipantOrderByRound)
   const ctx = useAppSelector(selectEvaluationContext)
   const phases = useAppSelector(selectPhases)
+  const isSeedingRandom = useAppSelector(selectIsSeedingRandom)
   const canChangeSeeding = useAppSelector(selectCanChangeSeeding)
   const canAddParticipants = useAppSelector(selectCanAddParticipants)
   const activePhaseId = useAppSelector(selectActivePhaseId)
@@ -146,7 +148,7 @@ export function AppRoutes({
             toggleSort={toggleSort}
             desc={desc}
             onAdd={onAdd}
-            canSeed={!readOnly && phaseId === phases[0]?.id && canChangeSeeding}
+            canSeed={!readOnly && phaseId === phases[0]?.id && canChangeSeeding && !isSeedingRandom}
             canAdd={canAddParticipants}
             readOnly={readOnly}
           />

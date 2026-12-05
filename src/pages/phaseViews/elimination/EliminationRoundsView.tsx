@@ -7,6 +7,7 @@ import { getByeParticipantIds } from '../../../domain/phases/elimination/bracket
 import { getPhaseRounds } from '../../../domain/phases/phaseState'
 import { useAppSelector } from '../../../storeHooks'
 import { selectEvaluationContext, selectTournamentSnapshot } from '../../../tournamentSelectors'
+import { BracketFixedNote } from './BracketFixedNote'
 import { BracketMatch } from './BracketMatch'
 
 /** The bracket as an overview: one list per round with all matches, results and byes. */
@@ -63,7 +64,7 @@ export function EliminationRoundsView({ phaseId }: { phaseId: string }) {
           )
         })}
       </div>
-      <p className={classNames(sharedStyles, styles, 'byes')}>{t('eliminationFixedNote')}</p>
+      <BracketFixedNote phaseId={phaseId} />
     </section>
   )
 }

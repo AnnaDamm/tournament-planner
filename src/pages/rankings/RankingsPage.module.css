@@ -52,6 +52,11 @@
     cursor: not-allowed;
   }
 
+  .button[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   .delete-btn[aria-disabled='true'] svg {
     opacity: 0.4;
   }

@@ -19,6 +19,7 @@ import { rankingColumns, type RankingRow } from './columns'
 import { phaseViews } from '../phaseViews/registry'
 
 export type Stat = RankingRow
+
 type Props = {
   sorted: Stat[]
   players: Participant[]
@@ -134,7 +135,7 @@ export function RankingsPage({
           {sorted.length} {t('registered')}
         </span>
       </div>
-      <SeedingLockedNote visible={!canAdd && !readOnly} />
+      {!readOnly && <SeedingLockedNote />}
       {hasDuplicateNames && (
         <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
           {t('duplicateWarning')}
@@ -160,7 +161,6 @@ export function RankingsPage({
           <RankingsTable
             sorted={sorted}
             columns={columns}
-            rounds={rounds}
             participantLabel={participantLabel}
             sort={sort}
             desc={desc}
