@@ -1,13 +1,20 @@
 import { createTrailingDebouncer } from './debounce'
 import type { TournamentSnapshot } from './domain/types'
 import { notifyLibraryChanged, writeEnvelope, type StateRevision } from './storageCore'
+import { reportStorageFailure } from './storageStatus'
 
 export const persistTournamentState = (
   snapshot: TournamentSnapshot,
   revision: StateRevision,
   broadcast = true,
 ) => {
-  return writeEnvelope({ storageVersion: 2, snapshot, revision }, broadcast, 'update')
+  try {
+    return writeEnvelope({ storageVersion: 2, snapshot, revision }, broadcast, 'update')
+  } catch {
+    // Unavailable or blocked storage can throw anywhere; the state stays in memory.
+    reportStorageFailure()
+    return false
+  }
 }
 
 /** Typing scores changes the state on every keystroke; the full write waits for a pause. */

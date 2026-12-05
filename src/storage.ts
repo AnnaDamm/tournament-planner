@@ -15,8 +15,10 @@ import {
 } from './storageCore'
 import { createLegacySnapshot, removeLegacyKeys } from './storageLegacy'
 import { flushPendingPersist } from './storagePersist'
+import { reportStorageFailure } from './storageStatus'
 
 export { createEmptyTournamentSnapshot }
+export { hasStorageFailed, subscribeToStorageStatus } from './storageStatus'
 export type { PersistedTournamentState, StateRevision, TournamentIndex } from './storageCore'
 export { createNextRevision, isNewerRevision } from './storageCore'
 export {
@@ -74,16 +76,7 @@ const migrateFromV1 = (): PersistedTournamentState => {
   return state
 }
 
-export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
-  flushPendingPersist()
-  if (isViewer) {
-    return {
-      storageVersion: 2,
-      snapshot: createEmptyTournamentSnapshot(true),
-      revision: { updatedAt: 0, source: '' },
-    }
-  }
-
+const readActiveState = (): PersistedTournamentState => {
   const index = readIndex()
   if (!index) {
     return rebuildIndex() ?? migrateFromV1()
@@ -100,6 +93,29 @@ export const loadTournamentState = (isViewer = false): PersistedTournamentState 
     console.error('The stored tournament could not be read; starting a new tournament.')
   }
   return createFreshState(createEmptyTournamentSnapshot(), 'recovery').state
+}
+
+export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
+  flushPendingPersist()
+  if (isViewer) {
+    return {
+      storageVersion: 2,
+      snapshot: createEmptyTournamentSnapshot(true),
+      revision: { updatedAt: 0, source: '' },
+    }
+  }
+
+  try {
+    return readActiveState()
+  } catch {
+    // localStorage is blocked or missing (private mode, disabled cookies): work in memory only.
+    reportStorageFailure()
+    return {
+      storageVersion: 2,
+      snapshot: createEmptyTournamentSnapshot(),
+      revision: { updatedAt: Date.now(), source: 'memory' },
+    }
+  }
 }
 
 /** Notifies about changes of one stored tournament; other tournaments are ignored. */

@@ -2,6 +2,7 @@ import { createEvaluationContext } from './domain/evaluation'
 import { startReadyRounds } from './domain/schedule/courts'
 import { parseTournamentSnapshot } from './domain/snapshot'
 import type { TournamentSnapshot } from './domain/types'
+import { reportStorageFailure, reportStorageSuccess } from './storageStatus'
 
 export type StateRevision = {
   updatedAt: number
@@ -96,6 +97,7 @@ export const writeIndex = (index: TournamentIndex) => {
     return true
   } catch {
     // Storage may be full or unavailable; the in-memory state keeps working.
+    reportStorageFailure()
     return false
   }
 }
@@ -126,6 +128,7 @@ export const writeEnvelope = (
   try {
     localStorage.setItem(snapshotStorageKey(id), JSON.stringify(value))
   } catch {
+    reportStorageFailure()
     return false
   }
   const index = readIndex()
@@ -140,6 +143,7 @@ export const writeEnvelope = (
   if (broadcast) {
     channel?.postMessage({ tournamentId: id, ...value })
   }
+  reportStorageSuccess()
   return true
 }
 

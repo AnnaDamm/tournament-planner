@@ -1,5 +1,10 @@
 // Messages of the library feature. Keys are prefixed with "library"; edit only this file for that feature.
 export const libraryEn = {
+  storageWarningTitle: 'Your changes are not being saved',
+  storageWarningText:
+    'The browser storage is full or unavailable, so changes will be lost when you reload or close this page. Export the tournament now, then delete old tournaments you no longer need.',
+  storageWarningExport: 'Export tournament (JSON)',
+  storageWarningLibrary: 'Delete old tournaments',
   libraryNav: 'Tournaments',
   libraryTitle: 'Tournaments',
   libraryIntro:
@@ -35,6 +40,11 @@ export const libraryEn = {
 } as const
 
 export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
+  storageWarningTitle: 'Ihre Änderungen werden nicht gespeichert',
+  storageWarningText:
+    'Der Browser-Speicher ist voll oder nicht verfügbar. Änderungen gehen beim Neuladen oder Schließen dieser Seite verloren. Exportieren Sie das Turnier jetzt und löschen Sie danach alte Turniere, die Sie nicht mehr brauchen.',
+  storageWarningExport: 'Turnier exportieren (JSON)',
+  storageWarningLibrary: 'Alte Turniere löschen',
   libraryNav: 'Turniere',
   libraryTitle: 'Turniere',
   libraryIntro:
