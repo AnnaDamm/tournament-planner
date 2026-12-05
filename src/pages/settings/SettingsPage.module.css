@@ -1,4 +1,19 @@
 @layer components {
+  /* Three buttons with visible text need more room than the default dialog width. */
+  dialog.import-confirm-dialog {
+    width: min(600px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    overflow: auto;
+  }
+
+  .import-confirm-dialog :global(.dialog-actions) {
+    flex-wrap: wrap;
+  }
+
+  .import-confirm-dialog :global(.dialog-actions) :global(.button) {
+    white-space: nowrap;
+  }
+
   .radio {
     display: block;
     padding: 10px 0;

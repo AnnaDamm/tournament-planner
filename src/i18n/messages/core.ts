@@ -59,6 +59,17 @@ export const coreEn = {
     'The settings were changed in the meantime. When you save, your changes are applied on top of them.',
   importError:
     'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
+  importConfirmTitle: 'Import "{imported}"',
+  importConfirmDescription:
+    'Create "{imported}" as a new tournament, or replace the current tournament "{current}"? Replacing loses the data of "{current}".',
+  importAsNew: 'Import as new tournament',
+  importOpen: 'Open',
+  importReplace: 'Replace',
+  importReplaced: 'Replaced the current tournament with "{name}".',
+  autoStartNotice: 'Round 1 starts automatically at {time}.',
+  autoStartWaiting:
+    'Round 1 starts automatically as soon as at least 2 participants are registered.',
+  autoStartChange: 'Change in the settings',
   errorTitle: 'Something went wrong',
   errorText:
     'This page hit an unexpected error. Your last saved state is kept. Export it as a backup, go to the tournament list or reload the page.',
@@ -243,6 +254,17 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
     'Die Einstellungen wurden inzwischen geändert. Beim Speichern werden deine Änderungen übernommen.',
   importError:
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
+  importConfirmTitle: '„{imported}“ importieren',
+  importConfirmDescription:
+    'Soll „{imported}“ als neues Turnier angelegt werden oder das aktuelle Turnier „{current}“ ersetzen? Beim Ersetzen gehen die Daten von „{current}“ verloren.',
+  importAsNew: 'Als neues Turnier importieren',
+  importOpen: 'Öffnen',
+  importReplace: 'Ersetzen',
+  importReplaced: 'Aktuelles Turnier durch „{name}“ ersetzt.',
+  autoStartNotice: 'Runde 1 startet automatisch um {time}.',
+  autoStartWaiting:
+    'Runde 1 startet automatisch, sobald mindestens 2 Teilnehmende angemeldet sind.',
+  autoStartChange: 'In den Einstellungen ändern',
   errorTitle: 'Etwas ist schiefgelaufen',
   errorText:
     'Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Dein zuletzt gespeicherter Stand bleibt erhalten. Exportiere das Turnier als Sicherung, öffne die Turnierliste oder lade die Seite neu.',

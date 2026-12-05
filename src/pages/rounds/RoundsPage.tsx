@@ -5,6 +5,7 @@ import { Plus, Trophy } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { memo, useMemo } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
+import { AutoStartNotice } from '../../shared/AutoStartNotice'
 import { RoundSection } from './RoundSection'
 import { RoundList } from './RoundList'
 import { RoundListActions } from './RoundListActions'
@@ -201,6 +202,7 @@ export const RoundsPage = memo(function RoundsPage({
       <output className={classNames(sharedStyles, styles, 'setting-status')} aria-live="polite">
         {notice}
       </output>
+      {!readOnly && <AutoStartNotice />}
       {rounds.length === 0 ? (
         <div className={classNames(sharedStyles, styles, 'empty')}>
           <Trophy size={30} aria-hidden="true" />

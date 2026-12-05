@@ -12,17 +12,32 @@ import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
 import { selectRounds, selectSportLock, selectTournamentSettings } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
+import type { TournamentSnapshot } from '../../tournamentTypes'
+import { ImportConfirmDialog } from './ImportConfirmDialog'
+import { useImportFlow } from './useImportFlow'
+import { isOwnCancel } from './isOwnCancel'
 
 type Props = {
   onExport: () => void
-  onImport: (file: File) => Promise<boolean>
+  parseImport: (file: File) => Promise<TournamentSnapshot | null>
+  /** Stores the snapshot as another tournament; returns its id, or null when it was not stored. */
+  importAsNew: (snapshot: TournamentSnapshot) => string | null
+  openTournament: (id: string) => boolean
+  replaceCurrent: (snapshot: TournamentSnapshot) => void
   onDeleteAll: () => void
 }
 
 const sections = [...settingsSections].sort((first, second) => first.order - second.order)
 
 // oxlint-disable-next-line eslint/max-lines-per-function
-export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
+export function SettingsPage({
+  onExport,
+  parseImport,
+  importAsNew,
+  openTournament,
+  replaceCurrent,
+  onDeleteAll,
+}: Props) {
   const dispatch = useAppDispatch()
   const settings = useAppSelector(selectTournamentSettings)
   const navigate = useNavigate()
@@ -36,7 +51,12 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   const started = rounds.some((round) => round.startedAt)
   // The lock can change without the settings changing, so the shown sport follows it.
   const shownDraft = lockSportToStored(draft, settings, sportLocked)
-  const [importError, setImportError] = useState(false)
+  const importFlow = useImportFlow({
+    parseImport,
+    importAsNew,
+    openTournament,
+    replaceCurrent,
+  })
 
   if (settings !== baseline) {
     // Stored settings changed (import, another tab, scheduled start). Adjusting state
@@ -76,6 +96,9 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   }, [navigate])
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!isOwnCancel(event)) {
+      return
+    }
     event.preventDefault()
     navigate(-1)
   }
@@ -93,14 +116,6 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
       }),
     )
     navigate(-1)
-  }
-
-  const handleImport = async (file: File | undefined) => {
-    if (!file) {
-      return
-    }
-    const imported = await onImport(file)
-    setImportError(!imported)
   }
 
   return (
@@ -177,17 +192,41 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
               accept="application/json,.json"
               hidden
               onChange={async (event) => {
-                await handleImport(event.target.files?.[0])
+                await importFlow.chooseFile(event.target.files?.[0])
                 event.target.value = ''
               }}
             />
           </div>
-          {importError && (
+          {importFlow.error && (
             <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
-              {t('importError')}
+              {importFlow.error}
             </p>
           )}
+          {/* Always rendered so screen readers announce the text once it is filled in. */}
+          <output className={classNames(sharedStyles, styles, 'setting-status')}>
+            {importFlow.notice}
+            {importFlow.canOpenImported && (
+              <>
+                {' '}
+                <button
+                  className={classNames(sharedStyles, styles, 'button ghost')}
+                  type="button"
+                  onClick={importFlow.openImported}
+                >
+                  {t('importOpen')}
+                </button>
+              </>
+            )}
+          </output>
         </form>
+        {importFlow.pending && (
+          <ImportConfirmDialog
+            currentName={settings.tournamentName}
+            importedName={importFlow.pending.tournamentName}
+            onChoose={importFlow.choose}
+            onClose={importFlow.cancel}
+          />
+        )}
         <button
           className={classNames(sharedStyles, styles, 'button danger delete-all-button')}
           type="button"
