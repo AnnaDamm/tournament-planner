@@ -20,6 +20,30 @@ type Props = {
   keyboardMoveActive?: boolean
 }
 
+/** Which of the round's action buttons are offered. */
+const getVisibleActions = (
+  round: Round,
+  capabilities: PhaseCapabilities,
+  canCalculatePairings: boolean,
+) => {
+  const needsPairing = round.matches.length === 0
+  const isUnstarted = round.matches.every((match) => !hasEnteredScore(match))
+  // An unpaired round offers "calculate pairings"; a paired, unstarted one a re-roll.
+  const calculatesPairings = needsPairing && canCalculatePairings
+  const hasUnknownSide = round.matches.some(
+    (match) => isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b),
+  )
+  const hasResult = round.matches.some((match) => match.scoreA || match.scoreB || match.outcome)
+  return {
+    rerollKey: calculatesPairings ? ('calculatePairings' as const) : ('reroll' as const),
+    showStart: !round.startedAt && !needsPairing,
+    showFillUnknown: capabilities.fillUnknown && hasUnknownSide,
+    showReroll: capabilities.reroll && (calculatesPairings || isUnstarted),
+    showRerollBye: Boolean(capabilities.rerollBye && round.bye && isUnstarted),
+    showDelete: capabilities.manualRounds && !hasResult,
+  }
+}
+
 export function RoundActions({
   round,
   canCalculatePairings,
@@ -32,12 +56,8 @@ export function RoundActions({
   onDelete,
   keyboardMoveActive = false,
 }: Props) {
-  const needsPairing = round.matches.length === 0
-  const isUnstarted = round.matches.every((match) => !hasEnteredScore(match))
-  // An unpaired round offers "calculate pairings"; a paired, unstarted one a re-roll.
-  const calculatesPairings = needsPairing && canCalculatePairings
-  const rerollKey = calculatesPairings ? 'calculatePairings' : 'reroll'
-  const showReroll = capabilities.reroll && (calculatesPairings || isUnstarted)
+  const visible = getVisibleActions(round, capabilities, canCalculatePairings)
+  const { rerollKey } = visible
   return (
     <div className={classNames(sharedStyles, styles, 'round-actions')} inert={keyboardMoveActive}>
       <button
@@ -49,7 +69,7 @@ export function RoundActions({
       >
         <Settings2 size={16} aria-hidden="true" />
       </button>
-      {!round.startedAt && !needsPairing && (
+      {visible.showStart && (
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
@@ -60,21 +80,18 @@ export function RoundActions({
           <Play size={14} aria-hidden="true" />
         </button>
       )}
-      {capabilities.fillUnknown &&
-        round.matches.some(
-          (match) => isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b),
-        ) && (
-          <button
-            className={classNames(sharedStyles, styles, 'button ghost')}
-            type="button"
-            aria-label={t('fillMore')}
-            title={t('fillMore')}
-            onClick={onFillUnknown}
-          >
-            <ListPlus size={16} aria-hidden="true" />
-          </button>
-        )}
-      {showReroll && (
+      {visible.showFillUnknown && (
+        <button
+          className={classNames(sharedStyles, styles, 'button ghost')}
+          type="button"
+          aria-label={t('fillMore')}
+          title={t('fillMore')}
+          onClick={onFillUnknown}
+        >
+          <ListPlus size={16} aria-hidden="true" />
+        </button>
+      )}
+      {visible.showReroll && (
         <div className={classNames(sharedStyles, styles, 'header-tooltip')}>
           <button
             className={classNames(sharedStyles, styles, 'button ghost')}
@@ -99,7 +116,7 @@ export function RoundActions({
           </div>
         </div>
       )}
-      {capabilities.rerollBye && round.bye && isUnstarted && (
+      {visible.showRerollBye && (
         <div className={classNames(sharedStyles, styles, 'header-tooltip')}>
           <button
             className={classNames(sharedStyles, styles, 'button ghost')}
@@ -115,18 +132,17 @@ export function RoundActions({
           </div>
         </div>
       )}
-      {capabilities.manualRounds &&
-        !round.matches.some((match) => match.scoreA || match.scoreB || match.outcome) && (
-          <button
-            className={classNames(sharedStyles, styles, 'button danger')}
-            type="button"
-            aria-label={t('deleteRound')}
-            title={t('deleteRound')}
-            onClick={onDelete}
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        )}
+      {visible.showDelete && (
+        <button
+          className={classNames(sharedStyles, styles, 'button danger')}
+          type="button"
+          aria-label={t('deleteRound')}
+          title={t('deleteRound')}
+          onClick={onDelete}
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }

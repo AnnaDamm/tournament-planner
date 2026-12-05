@@ -2,24 +2,10 @@ import styles from './AppLayout.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { useRef, type ReactNode } from 'react'
-import {
-  ArrowLeft,
-  BarChart3,
-  BookOpen,
-  Library,
-  LockOpen,
-  Menu,
-  RefreshCw,
-  Settings2,
-  Trophy,
-  X,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react'
+import { BarChart3, Library, Menu, Trophy, X } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
-import { HeaderTooltip } from './HeaderTooltip'
-import { PlayerSearch } from './PlayerSearch'
+import { HeaderActions } from './HeaderActions'
 import { useDisplayModeEffects, useViewRotation } from './useDisplayModeEffects'
 import { t } from '../i18n'
 import type { LocalMasterConfig } from '../liveSharing'
@@ -190,112 +176,22 @@ export function AppLayout({
             </div>
           </div>
           <div className={classNames(sharedStyles, styles, 'header-actions')}>
-            <PlayerSearch
+            <HeaderActions
+              readOnly={readOnly}
+              localMaster={localMaster}
+              isLive={isLive}
               participantNames={participantNames}
               participantTargets={participantTargets}
               nextMatchTargets={nextMatchTargets}
+              isSettingsPage={isSettingsPage}
+              isReadOnlyTab={isReadOnlyTab}
+              readOnlyUrl={readOnlyUrl}
+              focusMode={readonlyFocusMode}
+              rotationMode={readonlyRotationMode}
+              pathWithSearch={pathWithSearch}
+              onToggleViewParam={toggleViewParam}
+              navigate={navigate}
             />
-            {!readOnly && (
-              <button
-                className={classNames(sharedStyles, styles, 'icon-btn')}
-                aria-label={t('documentation')}
-                title={t('documentation')}
-                onClick={() => navigate(pathWithSearch('/docs'))}
-              >
-                <BookOpen size={18} aria-hidden="true" />
-              </button>
-            )}
-            {localMaster && (
-              <>
-                <output
-                  className={classNames(
-                    styles,
-                    `live-indicator ${isLive ? 'is-live' : 'is-offline'}`,
-                  )}
-                  aria-label={isLive ? t('liveConnectionOnline') : t('liveConnectionOffline')}
-                  title={isLive ? t('liveConnectionOnline') : t('liveConnectionOffline')}
-                >
-                  <span aria-hidden="true" />
-                </output>
-              </>
-            )}
-            {readOnly && (
-              <HeaderTooltip label={t(readonlyFocusMode ? 'disableFocusMode' : 'enableFocusMode')}>
-                <button
-                  className={classNames(
-                    sharedStyles,
-                    styles,
-                    `icon-btn ${readonlyFocusMode ? 'active' : ''}`,
-                  )}
-                  type="button"
-                  aria-label={t(readonlyFocusMode ? 'disableFocusMode' : 'enableFocusMode')}
-                  title={t(readonlyFocusMode ? 'disableFocusMode' : 'enableFocusMode')}
-                  aria-pressed={readonlyFocusMode}
-                  onClick={() => toggleViewParam('focus', !readonlyFocusMode)}
-                >
-                  {readonlyFocusMode ? (
-                    <ZoomOut size={18} aria-hidden="true" />
-                  ) : (
-                    <ZoomIn size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </HeaderTooltip>
-            )}
-            {readOnly && (
-              <HeaderTooltip
-                label={t(readonlyRotationMode ? 'disableRotationMode' : 'enableRotationMode')}
-              >
-                <button
-                  className={classNames(
-                    styles,
-                    `icon-btn ${readonlyRotationMode ? 'active view-rotation-active' : ''}`,
-                  )}
-                  type="button"
-                  aria-label={t(
-                    readonlyRotationMode ? 'disableRotationMode' : 'enableRotationMode',
-                  )}
-                  title={t(readonlyRotationMode ? 'disableRotationMode' : 'enableRotationMode')}
-                  aria-pressed={readonlyRotationMode}
-                  onClick={() => toggleViewParam('rotate', !readonlyRotationMode)}
-                >
-                  <RefreshCw size={18} aria-hidden="true" />
-                </button>
-              </HeaderTooltip>
-            )}
-            {!readOnly && (
-              <HeaderTooltip label={t('enableReadOnly')}>
-                <a
-                  className={classNames(
-                    sharedStyles,
-                    styles,
-                    `icon-btn ${isReadOnlyTab ? 'active' : ''}`,
-                  )}
-                  href={readOnlyUrl.toString()}
-                  aria-label={t('enableReadOnly')}
-                  title={t('enableReadOnly')}
-                >
-                  <LockOpen size={18} aria-hidden="true" />
-                </a>
-              </HeaderTooltip>
-            )}
-            {!readOnly && (
-              <HeaderTooltip label={isSettingsPage ? t('back') : t('settings')}>
-                <button
-                  className={classNames(sharedStyles, styles, 'icon-btn settings-trigger')}
-                  aria-label={isSettingsPage ? t('back') : t('settings')}
-                  title={isSettingsPage ? t('back') : t('settings')}
-                  onClick={() =>
-                    isSettingsPage ? navigate(-1) : navigate(pathWithSearch('/settings'))
-                  }
-                >
-                  {isSettingsPage ? (
-                    <ArrowLeft size={18} aria-hidden="true" />
-                  ) : (
-                    <Settings2 size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </HeaderTooltip>
-            )}
           </div>
         </header>
       </div>

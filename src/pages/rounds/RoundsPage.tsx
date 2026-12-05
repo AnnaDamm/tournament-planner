@@ -55,6 +55,17 @@ type Props = {
 
 const emptyRunningMatchIds = new Set<string>()
 
+/** The label of every match by id (the id itself when a match has no label). */
+const getMatchLabels = (rounds: Round[]) => {
+  const labels = new Map<string, string>()
+  for (const round of rounds) {
+    for (const match of round.matches) {
+      labels.set(match.id, match.label ?? match.id)
+    }
+  }
+  return labels
+}
+
 export const RoundsPage = memo(function RoundsPage({
   rounds,
   players,
@@ -82,15 +93,7 @@ export const RoundsPage = memo(function RoundsPage({
   // Resting participants of modes without a bye (odd groups), derived from the rounds.
   const restsByRound = useMemo(() => getRestsByRound(phases, snapshot), [phases, snapshot])
   const activeCapabilities = capabilitiesByPhase.get(activePhaseId) ?? noCapabilities
-  const matchLabels = useMemo(
-    () =>
-      new Map(
-        rounds.flatMap((round) =>
-          round.matches.map((match) => [match.id, match.label ?? match.id]),
-        ),
-      ),
-    [rounds],
-  )
+  const matchLabels = useMemo(() => getMatchLabels(rounds), [rounds])
   const {
     runningMatchIdsByRound,
     currentRoundNumber,

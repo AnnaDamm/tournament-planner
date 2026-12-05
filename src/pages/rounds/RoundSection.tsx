@@ -1,10 +1,10 @@
 import styles from './RoundSection.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { CalendarClock, Clock } from 'lucide-react'
 import { memo, useCallback, useMemo } from 'react'
 import { MatchRow } from './MatchRow'
 import { RoundBye } from './RoundBye'
+import { RoundTitleLine } from './RoundTitleLine'
 import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
 import { useRoundActions } from './RoundActionsContext'
@@ -36,6 +36,41 @@ type Props = {
   /** 2 for a single phase; 3 below a phase heading. */
   headingLevel: 2 | 3
 }
+
+type Rules = ReturnType<typeof selectEvaluationContext>['rules']
+
+/** The score columns to show: the widest match (or only what has been played when read only). */
+const getSetCount = (rules: Rules, round: Round, orderedMatches: Match[], readOnly: boolean) => {
+  if (readOnly) {
+    return Math.max(
+      1,
+      ...orderedMatches.map((match) =>
+        rules.getVisibleGameCount(match, getMatchFormat(round, match)),
+      ),
+    )
+  }
+  return Math.max(
+    rules.getMaxGameCount(round.format),
+    ...round.matches.map((match) => rules.getMaxGameCount(getMatchFormat(round, match))),
+  )
+}
+
+type ByeReorder = {
+  capabilities: PhaseCapabilities
+  readOnly: boolean
+  nextRoundStarted: boolean
+  rules: Rules
+  round: Round
+}
+
+/** The bye can be dragged only while the round is open and the next one has not started. */
+const canReorderByeOf = ({ capabilities, readOnly, nextRoundStarted, rules, round }: ByeReorder) =>
+  capabilities.swapParticipants && !readOnly && !nextRoundStarted && !isRoundComplete(rules, round)
+
+/** Matches of rounds that resolve themselves stay locked until both sides are known. */
+const areScoresLocked = (capabilities: PhaseCapabilities, match: Match) =>
+  Boolean(capabilities.resolvesRounds) &&
+  (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
 
 // oxlint-disable-next-line eslint/max-lines-per-function
 export const RoundSection = memo(function RoundSection({
@@ -70,15 +105,9 @@ export const RoundSection = memo(function RoundSection({
     onMatchSettings,
     onKeyboardSwap,
   } = useRoundActions()
-  const Heading = `h${headingLevel}` as 'h2' | 'h3'
   const { rules } = useAppSelector(selectEvaluationContext)
-  const canReorderBye =
-    capabilities.swapParticipants &&
-    !readOnly &&
-    !nextRoundStarted &&
-    !isRoundComplete(rules, round)
+  const canReorderBye = canReorderByeOf({ capabilities, readOnly, nextRoundStarted, rules, round })
   const isCurrentRound = runningMatchIds.size > 0
-  const startTime = round.startedAt || round.predictedStart
   const keyboardMoveActive = keyboardMove !== null
   const isKeyboardMoveRound = keyboardMove?.roundIndex === roundIndex
   const selectedParticipantId = isKeyboardMoveRound ? keyboardMove.participantId : null
@@ -86,18 +115,7 @@ export const RoundSection = memo(function RoundSection({
     () => sortMatchesByParticipantOrder(round.matches, participantOrder),
     [participantOrder, round.matches],
   )
-  const maxSetCount = Math.max(
-    rules.getMaxGameCount(round.format),
-    ...round.matches.map((match) => rules.getMaxGameCount(getMatchFormat(round, match))),
-  )
-  const setCount = readOnly
-    ? Math.max(
-        1,
-        ...orderedMatches.map((match) =>
-          rules.getVisibleGameCount(match, getMatchFormat(round, match)),
-        ),
-      )
-    : maxSetCount
+  const setCount = getSetCount(rules, round, orderedMatches, readOnly)
   const getRecord = useCallback((id: string) => record(roundIndex, id), [record, roundIndex])
   const handleCompare = useCallback(
     (firstId: string, secondId: string) => onCompare(firstId, secondId, roundIndex),
@@ -162,10 +180,7 @@ export const RoundSection = memo(function RoundSection({
             onKeyboardSwap={handleKeyboardSwap}
             keyboardMoveActive={keyboardMoveActive}
             readOnly={readOnly}
-            scoresLocked={
-              Boolean(capabilities.resolvesRounds) &&
-              (isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
-            }
+            scoresLocked={areScoresLocked(capabilities, match)}
           />
         ))}
       </div>
@@ -189,37 +204,7 @@ export const RoundSection = memo(function RoundSection({
                 {t('currentRound')}
               </div>
             )}
-            <div className={classNames(sharedStyles, styles, 'round-title-line')}>
-              <Heading id={`round-${round.number}-title`}>
-                <span className={classNames(sharedStyles, styles, 'sr-only')}>
-                  {t('round')} {round.number} –
-                </span>
-                {round.title && (
-                  <span className={classNames(sharedStyles, styles, 'round-title')}>
-                    {tf(round.title.key, round.title.params)}
-                  </span>
-                )}
-              </Heading>
-              <span className={classNames(sharedStyles, styles, 'round-kicker')}>
-                <span aria-hidden="true">
-                  {t('round')} {String(round.number).padStart(2, '0')}
-                </span>
-                {!round.notNeeded && startTime && (
-                  <time
-                    className={classNames(sharedStyles, styles, 'round-started')}
-                    dateTime={startTime}
-                    title={t(round.startedAt ? 'startedAt' : 'expectedStart')}
-                  >
-                    {round.startedAt ? (
-                      <Clock size={12} aria-hidden="true" />
-                    ) : (
-                      <CalendarClock size={12} aria-hidden="true" />
-                    )}{' '}
-                    {formatStartTime(startTime)}
-                  </time>
-                )}
-              </span>
-            </div>
+            <RoundTitleLine round={round} headingLevel={headingLevel} />
           </div>
           {round.rest?.length ? (
             <span className={classNames(sharedStyles, styles, 'bye-pill locked')}>
@@ -272,10 +257,3 @@ export const RoundSection = memo(function RoundSection({
     </section>
   )
 })
-
-const formatStartTime = (value: string) => {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
-}
