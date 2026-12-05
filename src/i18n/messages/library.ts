@@ -40,9 +40,9 @@ export const libraryEn = {
 } as const
 
 export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
-  storageWarningTitle: 'Ihre Änderungen werden nicht gespeichert',
+  storageWarningTitle: 'Deine Änderungen werden nicht gespeichert',
   storageWarningText:
-    'Der Browser-Speicher ist voll oder nicht verfügbar. Änderungen gehen beim Neuladen oder Schließen dieser Seite verloren. Exportieren Sie das Turnier jetzt und löschen Sie danach alte Turniere, die Sie nicht mehr brauchen.',
+    'Der Browser-Speicher ist voll oder nicht verfügbar. Änderungen gehen beim Neuladen oder Schließen dieser Seite verloren. Exportiere das Turnier jetzt und lösche danach alte Turniere, die du nicht mehr brauchst.',
   storageWarningExport: 'Turnier exportieren (JSON)',
   storageWarningLibrary: 'Alte Turniere löschen',
   libraryNav: 'Turniere',

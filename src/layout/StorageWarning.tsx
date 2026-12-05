@@ -22,10 +22,16 @@ export function StorageWarning({ onExport }: Props) {
       <p className={classNames(styles, 'storage-warning-title')}>{t('storageWarningTitle')}</p>
       <p>{t('storageWarningText')}</p>
       <div className={classNames(styles, 'storage-warning-actions')}>
-        <button className={classNames(sharedStyles, 'primary')} type="button" onClick={onExport}>
+        <button
+          className={classNames(sharedStyles, styles, 'button ghost')}
+          type="button"
+          onClick={onExport}
+        >
           {t('storageWarningExport')}
         </button>
-        <Link to="/tournaments">{t('storageWarningLibrary')}</Link>
+        <Link className={classNames(sharedStyles, styles, 'button ghost')} to="/tournaments">
+          {t('storageWarningLibrary')}
+        </Link>
       </div>
     </div>
   )
