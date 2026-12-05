@@ -800,8 +800,8 @@ exports[`createRoundPlan > plans five rounds for 4 players 1`] = `
     "number": 5,
     "pairs": [
       [
-        "p2",
         "p3",
+        "p2",
       ],
       [
         "p1",
@@ -2548,8 +2548,8 @@ exports[`createRoundPlan > plans without a withdrawn player 1`] = `
     "number": 4,
     "pairs": [
       [
-        "p8",
         "p2",
+        "p8",
       ],
       [
         "p1",
@@ -3200,21 +3200,31 @@ exports[`standings and ranking > 4 players, bo3 > before rounds 1`] = `
 exports[`standings and ranking > 4 players, bo3 > ranking 1`] = `
 [
   {
-    "conceded": 114,
+    "conceded": 139,
     "id": "p2",
-    "lastLossRound": 3,
-    "losses": 1,
-    "scored": 164,
-    "setsLost": 2,
-    "setsWon": 7,
-    "wins": 3,
+    "lastLossRound": 4,
+    "losses": 2,
+    "scored": 139,
+    "setsLost": 4,
+    "setsWon": 5,
+    "wins": 2,
   },
   {
-    "conceded": 141,
+    "conceded": 160,
     "id": "p1",
     "lastLossRound": 4,
     "losses": 2,
-    "scored": 137,
+    "scored": 160,
+    "setsLost": 5,
+    "setsWon": 5,
+    "wins": 2,
+  },
+  {
+    "conceded": 141,
+    "id": "p4",
+    "lastLossRound": 3,
+    "losses": 2,
+    "scored": 141,
     "setsLost": 5,
     "setsWon": 4,
     "wins": 2,
@@ -3229,40 +3239,30 @@ exports[`standings and ranking > 4 players, bo3 > ranking 1`] = `
     "setsWon": 6,
     "wins": 2,
   },
-  {
-    "conceded": 185,
-    "id": "p4",
-    "lastLossRound": 4,
-    "losses": 3,
-    "scored": 139,
-    "setsLost": 7,
-    "setsWon": 3,
-    "wins": 1,
-  },
 ]
 `;
 
 exports[`standings and ranking > 4 players, bo3 > standings 1`] = `
 [
   {
-    "conceded": 141,
+    "conceded": 160,
     "id": "p1",
     "lastLossRound": 0,
     "losses": 2,
-    "scored": 137,
+    "scored": 160,
     "setsLost": 5,
-    "setsWon": 4,
+    "setsWon": 5,
     "wins": 2,
   },
   {
-    "conceded": 114,
+    "conceded": 139,
     "id": "p2",
     "lastLossRound": 0,
-    "losses": 1,
-    "scored": 164,
-    "setsLost": 2,
-    "setsWon": 7,
-    "wins": 3,
+    "losses": 2,
+    "scored": 139,
+    "setsLost": 4,
+    "setsWon": 5,
+    "wins": 2,
   },
   {
     "conceded": 200,
@@ -3275,14 +3275,14 @@ exports[`standings and ranking > 4 players, bo3 > standings 1`] = `
     "wins": 2,
   },
   {
-    "conceded": 185,
+    "conceded": 141,
     "id": "p4",
     "lastLossRound": 0,
-    "losses": 3,
-    "scored": 139,
-    "setsLost": 7,
-    "setsWon": 3,
-    "wins": 1,
+    "losses": 2,
+    "scored": 141,
+    "setsLost": 5,
+    "setsWon": 4,
+    "wins": 2,
   },
 ]
 `;
