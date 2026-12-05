@@ -1,0 +1,30 @@
+@layer components {
+  .error-screen {
+    max-width: 640px;
+    margin: 32px auto;
+    padding: 16px 20px;
+    border: 2px solid #b91c1c;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #450a0a;
+  }
+
+  .error-screen h2 {
+    margin: 0 0 8px;
+  }
+
+  .error-screen p {
+    margin: 0 0 12px;
+  }
+
+  .error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .error-button {
+    border: 1px solid #b91c1c;
+  }
+}

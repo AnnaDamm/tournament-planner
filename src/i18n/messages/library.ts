@@ -27,7 +27,8 @@ export const libraryEn = {
   libraryExportTitle: 'Export {name} as JSON',
   libraryImport: 'Import as new',
   libraryImportTitle: 'Import a JSON file as a new tournament',
-  libraryImportError: 'This JSON file could not be imported.',
+  libraryImportError:
+    'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
   libraryDelete: 'Delete',
   libraryDeleteTitle: 'Delete {name}',
   libraryDeleteDialogTitle: 'Delete tournament?',
@@ -70,7 +71,8 @@ export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
   libraryExportTitle: '{name} als JSON exportieren',
   libraryImport: 'Als neu importieren',
   libraryImportTitle: 'JSON-Datei als neues Turnier importieren',
-  libraryImportError: 'Diese JSON-Datei konnte nicht importiert werden.',
+  libraryImportError:
+    'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
   libraryDelete: 'Löschen',
   libraryDeleteTitle: '{name} löschen',
   libraryDeleteDialogTitle: 'Turnier löschen?',

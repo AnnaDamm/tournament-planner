@@ -18,7 +18,21 @@ import type {
   TournamentSnapshot,
 } from '../types'
 import { isFiniteNumber, isRecord } from './guards'
-import { isV1Match } from './v1'
+import { parseRoundTitle } from './roundTitle'
+import {
+  areRoundStandings,
+  isMatch,
+  isOptional,
+  isStringArray,
+  isWholeNumberIn,
+  MAX_COURTS,
+  MAX_MATCHES_PER_ROUND,
+  MAX_MEMBERS,
+  MAX_MINUTES,
+  MAX_PARTICIPANTS,
+  MAX_PHASES,
+  MAX_ROUNDS,
+} from './shape'
 
 const sportIds: SportId[] = [
   'other',
@@ -47,8 +61,8 @@ const modeIds: PhaseModeId[] = [
   'placement',
 ]
 
-const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string')
+const hasDuplicateIds = (items: { id: string }[]) =>
+  new Set(items.map((item) => item.id)).size !== items.length
 
 const parseParticipant = (value: unknown): Participant | null => {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string') {
@@ -62,6 +76,7 @@ const parseParticipant = (value: unknown): Participant | null => {
     members !== undefined &&
     !(
       Array.isArray(members) &&
+      members.length <= MAX_MEMBERS &&
       members.every(
         (member) =>
           isRecord(member) && typeof member.id === 'string' && typeof member.name === 'string',
@@ -76,19 +91,6 @@ const parseParticipant = (value: unknown): Participant | null => {
     ...(value.withdrawn === undefined ? {} : { withdrawn: value.withdrawn as boolean }),
     ...(members === undefined ? {} : { members: members as Participant['members'] }),
   }
-}
-
-const isMatch = (value: unknown): value is Match => {
-  if (!isV1Match(value)) {
-    return false
-  }
-  const extra = value as unknown as Record<string, unknown>
-  return (
-    (extra.outcome === undefined || ['a', 'b', 'draw'].includes(extra.outcome as string)) &&
-    (extra.lineupA === undefined || isStringArray(extra.lineupA)) &&
-    (extra.lineupB === undefined || isStringArray(extra.lineupB)) &&
-    (extra.format === undefined || isRecord(extra.format))
-  )
 }
 
 const parseScoring = (raw: unknown): ScoringSettings => {
@@ -115,14 +117,16 @@ const parseEntry = (raw: unknown): PhaseTransition => {
     const count = Math.floor(raw.count)
     // A phase needs at least two entrants to ever complete.
     if (raw.kind === 'topN') {
-      return { kind: 'topN', count: Math.max(2, count) }
+      return { kind: 'topN', count: Math.min(MAX_PARTICIPANTS, Math.max(2, count)) }
     }
     if (raw.kind === 'topNPerGroup') {
       return {
         kind: 'topNPerGroup',
-        count: Math.max(1, count),
+        count: Math.min(MAX_PARTICIPANTS, Math.max(1, count)),
         ...(isFiniteNumber(raw.bestRemaining)
-          ? { bestRemaining: Math.max(0, Math.floor(raw.bestRemaining)) }
+          ? {
+              bestRemaining: Math.min(MAX_PARTICIPANTS, Math.max(0, Math.floor(raw.bestRemaining))),
+            }
           : {}),
       }
     }
@@ -163,31 +167,38 @@ type RoundShape = Record<string, unknown> & { number: number; matches: Match[] }
 /** The required parts of a stored round: its number, valid matches and well-typed numbers. */
 const isRoundShape = (raw: unknown): raw is RoundShape =>
   isRecord(raw) &&
-  isFiniteNumber(raw.number) &&
+  isWholeNumberIn(raw.number, 1, MAX_ROUNDS) &&
   Array.isArray(raw.matches) &&
+  raw.matches.length <= MAX_MATCHES_PER_ROUND &&
   raw.matches.every(isMatch) &&
+  isOptional(raw.standings, areRoundStandings) &&
   (raw.predictedStart === undefined || typeof raw.predictedStart === 'string') &&
   (raw.courtCount === undefined || isFiniteNumber(raw.courtCount))
 
+const titleOf = (raw: RoundShape): Partial<Round> => {
+  const title = parseRoundTitle(raw.title)
+  return title ? { title } : {}
+}
+
 /** The optional title, times and bye of a stored round. */
 const parseRoundHeader = (raw: RoundShape): Partial<Round> => ({
-  ...(isRecord(raw.title) && typeof raw.title.key === 'string'
-    ? { title: raw.title as unknown as Round['title'] }
-    : {}),
+  ...titleOf(raw),
   ...(typeof raw.predictedStart === 'string' ? { predictedStart: raw.predictedStart } : {}),
   ...(typeof raw.startedAt === 'string' ? { startedAt: raw.startedAt } : {}),
   ...(raw.bye === null || typeof raw.bye === 'string' ? { bye: raw.bye as string | null } : {}),
 })
 
+const clampCourtCount = (value: number) => Math.min(MAX_COURTS, Math.max(1, Math.floor(value)))
+
 /** The optional court count and "not needed" flag of a stored round. */
 const parseRoundCourts = (raw: RoundShape): Partial<Round> => ({
-  ...(isFiniteNumber(raw.courtCount) ? { courtCount: raw.courtCount } : {}),
+  ...(isFiniteNumber(raw.courtCount) ? { courtCount: clampCourtCount(raw.courtCount) } : {}),
   ...(raw.notNeeded === true ? { notNeeded: true } : {}),
 })
 
 /** The optional standings and resting participants of a stored round. */
 const parseRoundResults = (raw: RoundShape): Partial<Round> => ({
-  ...(Array.isArray(raw.standings) ? { standings: raw.standings as Round['standings'] } : {}),
+  ...(raw.standings === undefined ? {} : { standings: raw.standings as Round['standings'] }),
   ...(isStringArray(raw.rest) ? { rest: raw.rest } : {}),
 })
 
@@ -230,7 +241,7 @@ const hasV2Core = (value: Record<string, unknown>): value is Record<string, unkn
 
 /** A whole number of at least `min`, or the fallback when the value is no finite number. */
 const wholeNumberOr = (value: unknown, fallback: number, min: number) =>
-  isFiniteNumber(value) ? Math.max(min, Math.floor(value)) : fallback
+  isFiniteNumber(value) ? Math.min(MAX_MINUTES, Math.max(min, Math.floor(value))) : fallback
 
 // A valid empty list is a real configuration (ranking by match points, then name).
 const parseTieBreakers = (raw: unknown): TieBreakerId[] => {
@@ -267,8 +278,11 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     return null
   }
 
+  if (value.players.length > MAX_PARTICIPANTS || value.rounds.length > MAX_ROUNDS) {
+    return null
+  }
   const players = value.players.map(parseParticipant)
-  if (players.some((player) => !player)) {
+  if (players.some((player) => !player) || hasDuplicateIds(players as Participant[])) {
     return null
   }
 
@@ -288,7 +302,7 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     id: typeof value.id === 'string' && value.id ? value.id : createId(),
     tournamentName,
     participantType: value.participantType,
-    courtCount: Math.max(1, Math.floor(value.courtCount)),
+    courtCount: clampCourtCount(value.courtCount),
     expectedDurationMinutes: wholeNumberOr(value.expectedDurationMinutes, 25, 1),
     breakBetweenMatchesMinutes: wholeNumberOr(value.breakBetweenMatchesMinutes, 5, 0),
     scheduledStart: typeof value.scheduledStart === 'string' ? value.scheduledStart : '',
@@ -302,9 +316,11 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
 }
 
 const parsePhases = (raw: unknown): Phase[] | null => {
-  if (!Array.isArray(raw) || raw.length === 0) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_PHASES) {
     return null
   }
   const phases = raw.map(parsePhase)
-  return phases.some((phase) => !phase) ? null : (phases as Phase[])
+  return phases.some((phase) => !phase) || hasDuplicateIds(phases as Phase[])
+    ? null
+    : (phases as Phase[])
 }

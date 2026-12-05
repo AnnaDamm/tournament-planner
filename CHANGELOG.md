@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- Damaged or hand-edited tournament files are now checked when importing or loading: unknown round titles, absurd numbers (for example thousands of courts), duplicate participant or phase IDs and malformed standings, places or bracket links are rejected or corrected instead of freezing the app, and an unexpected error on a page shows a recovery screen with JSON export, the tournament list and reload instead of a blank page.
 - Failed saving (for example a full browser storage, or storage that is blocked or unavailable) is no longer silent: a persistent warning explains that changes are not saved, offers exporting the tournament and links to the tournament list to delete old tournaments, asks for confirmation before you open or create another tournament and lose unsaved changes, and disappears after the next successful save.
 - Changing the seeding or adding, deleting or withdrawing participants after the bracket or groups were generated now rebuilds them while no result exists; once a result exists (or the first round started), the seeding and adding participants are locked with an explanation instead of silently having no effect.
 - Entering scores stays responsive in large tournaments: results are saved and published after a short typing pause (and immediately when leaving the page), and the ranking is no longer recalculated for every round on each keystroke.

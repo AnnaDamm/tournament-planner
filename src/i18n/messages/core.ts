@@ -54,7 +54,14 @@ export const coreEn = {
   tournamentNameHelp: 'This name is shown in the header and used for exports.',
   exportData: 'Export JSON',
   importData: 'Import JSON',
-  importError: 'This JSON file could not be imported.',
+  importError:
+    'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
+  errorTitle: 'Something went wrong',
+  errorText:
+    'This page hit an unexpected error. Your tournament is still saved. Export it as a backup, go to the tournament list or reload the page.',
+  errorExport: 'Export tournament (JSON)',
+  errorLibrary: 'Go to tournament list',
+  errorReload: 'Reload page',
   courts: 'Courts',
   courtsHelp: 'Number of matches that can run in parallel.',
   court: 'Court',
@@ -224,7 +231,14 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   tournamentNameHelp: 'Der Name wird im Kopfbereich angezeigt und exportiert.',
   exportData: 'JSON exportieren',
   importData: 'JSON importieren',
-  importError: 'Diese JSON-Datei konnte nicht importiert werden.',
+  importError:
+    'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
+  errorTitle: 'Etwas ist schiefgelaufen',
+  errorText:
+    'Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Dein Turnier bleibt gespeichert. Exportiere es als Sicherung, öffne die Turnierliste oder lade die Seite neu.',
+  errorExport: 'Turnier exportieren (JSON)',
+  errorLibrary: 'Zur Turnierliste',
+  errorReload: 'Seite neu laden',
   courts: 'Spielfelder',
   courtsHelp: 'Anzahl der Begegnungen, die parallel laufen können.',
   court: 'Feld',
