@@ -2,6 +2,7 @@ import styles from './TournamentsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Plus, Upload } from 'lucide-react'
 import { t, tf } from '../../i18n'
 import { PageTitle } from '../../shared/PageTitle'
@@ -36,6 +37,7 @@ type Target = { id: string; name: string }
 export function TournamentsPage() {
   const dispatch = useAppDispatch()
   const store = useAppStore()
+  const navigate = useNavigate()
   const activeName = useAppSelector(selectTournamentName)
   const [version, setVersion] = useState(0)
   const [newName, setNewName] = useState('')
@@ -135,6 +137,12 @@ export function TournamentsPage() {
     }
     announce(tf('libraryDeleted', { name: deleting.name }), wasActive)
     setVersion((value) => value + 1)
+  }
+  const openSettings = (id: string) => {
+    // The open tournament uses the regular settings; the others are edited where they are stored.
+    navigate(
+      id === library.activeId ? '/settings' : `/tournaments/${encodeURIComponent(id)}/settings`,
+    )
   }
   const exportOne = (id: string) => {
     // The active tournament is exported from the store, which is always the freshest copy.
@@ -250,6 +258,7 @@ export function TournamentsPage() {
               active={item.id === library.activeId}
               onOpen={open}
               onRename={(id) => setRenaming({ id, name: nameOf(id) })}
+              onSettings={openSettings}
               onExport={exportOne}
               onDelete={(id) => setDeleting({ id, name: nameOf(id) })}
             />

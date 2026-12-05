@@ -4,8 +4,6 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { NumberField } from '../../../shared/form/NumberField'
-import { useAppSelector } from '../../../storeHooks'
-import { selectPlayers } from '../../../tournamentSelectors'
 import { hasDrawnTeams } from '../../../domain/teams/draw'
 import { canRedrawEachRound, MAX_TEAM_SIZE, MIN_TEAM_SIZE } from '../../../domain/teams/settings'
 import type { TeamSettings } from '../../../domain/types'
@@ -17,8 +15,8 @@ const helpKeys = {
   drawEachRound: 'teamsModeDrawEachRoundHelp',
 } as const
 
-export function TeamsSection({ draft, setDraft, started }: SettingsSectionProps) {
-  const hasTeams = hasDrawnTeams(useAppSelector(selectPlayers))
+export function TeamsSection({ draft, setDraft, started, players }: SettingsSectionProps) {
+  const hasTeams = hasDrawnTeams(players)
   if (draft.participantType !== 'teams') {
     return null
   }

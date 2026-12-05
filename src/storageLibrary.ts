@@ -118,26 +118,30 @@ export const switchTournament = (id: string) => {
   return true
 }
 
-/** Renames a stored tournament. The active tournament is renamed through the store instead. */
-export const renameTournament = (id: string, name: string) => {
+/**
+ * Replaces a stored tournament, for example after changing its settings. The revision is bumped
+ * and other tabs are told, so a tab that has it open picks the change up. Returns false (and keeps
+ * the previous copy) when the snapshot and its index entry could not both be stored.
+ */
+export const updateStoredTournament = (id: string, snapshot: TournamentSnapshot) => {
   flushPendingPersist()
-  const tournamentName = name.trim()
   const stored = readStoredState(id)
+  const tournamentName = snapshot.tournamentName.trim()
   if (!tournamentName || !stored) {
     return false
   }
-  const renamed = writeEnvelope(
+  const updated = writeEnvelope(
     {
       ...stored,
-      snapshot: { ...stored.snapshot, tournamentName },
+      snapshot: { ...snapshot, id, tournamentName },
       revision: createNextRevision(stored.revision),
     },
     true,
     'update',
   )
-  // Only a rename that reached the index as well counts; otherwise restore the previous copy.
+  // Only an update that reached the index as well counts; otherwise restore the previous copy.
   const indexed = readIndex()?.items.some((item) => item.id === id && item.name === tournamentName)
-  if (!renamed || !indexed) {
+  if (!updated || !indexed) {
     try {
       localStorage.setItem(snapshotStorageKey(id), JSON.stringify(stored))
     } catch {
@@ -148,6 +152,13 @@ export const renameTournament = (id: string, name: string) => {
   settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return true
+}
+
+/** Renames a stored tournament. The active tournament is renamed through the store instead. */
+export const renameTournament = (id: string, name: string) => {
+  flushPendingPersist()
+  const stored = readStoredState(id)
+  return stored ? updateStoredTournament(id, { ...stored.snapshot, tournamentName: name }) : false
 }
 
 /** Deletes a tournament; deleting the active one activates another or a new empty tournament. */

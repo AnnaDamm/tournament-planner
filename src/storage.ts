@@ -41,6 +41,7 @@ export {
   renameTournament,
   subscribeToLibrary,
   switchTournament,
+  updateStoredTournament,
 } from './storageLibrary'
 
 const readV1Backup = (rawV1: string | null) =>

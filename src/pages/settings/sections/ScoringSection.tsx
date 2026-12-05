@@ -5,8 +5,6 @@ import { t } from '../../../i18n'
 import { resolveScoringRules, getSport, sports } from '../../../domain/sports/registry'
 import type { SportId } from '../../../domain/sports/types'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
-import { useAppSelector } from '../../../storeHooks'
-import { selectSportLock } from '../../../tournamentSelectors'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
 import type { SettingsSectionProps } from './types'
 
@@ -15,8 +13,7 @@ const rulesOptionKeys = {
   outcomeOnly: 'sportsRulesOutcome',
 } as const
 
-export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
-  const lock = useAppSelector(selectSportLock)
+export function ScoringSection({ draft, setDraft, sportLock: lock }: SettingsSectionProps) {
   const locked = lock !== 'unlocked'
   const lockedId = useId()
   // The selects stay focusable (aria-disabled) so screen readers announce the explanation.
