@@ -11,6 +11,12 @@ import {
   isUnknownParticipantId,
 } from './tournament'
 import { getActivePhase, getStartablePhase } from './domain/phases/phaseState'
+import {
+  canAddParticipants,
+  canChangeFirstPhaseSeeding,
+  canDeleteParticipantNow,
+  hasRandomSeeding,
+} from './domain/phases/firstPhaseSeeding'
 import { getMatchParticipantIds } from './domain/participants'
 import { getMatchesPerRound } from './domain/teams/draw'
 import { getPhaseScope } from './domain/phases/scope'
@@ -28,6 +34,12 @@ const columnSortValues: Record<string, SortValue> = Object.fromEntries(
 )
 
 export const selectTournamentSnapshot = (state: RootState) => state.tournament
+export const selectCanChangeSeeding = (state: RootState) =>
+  canChangeFirstPhaseSeeding(state.tournament)
+export const selectCanAddParticipants = (state: RootState) => canAddParticipants(state.tournament)
+export const selectIsSeedingRandom = (state: RootState) => hasRandomSeeding(state.tournament)
+export const selectCanDeleteParticipant = (state: RootState, id: string) =>
+  canDeleteParticipantNow(state.tournament, id)
 export const selectPlayers = (state: RootState) => state.tournament.players
 export const selectRounds = (state: RootState) => state.tournament.rounds
 export const selectTournamentName = (state: RootState) => state.tournament.tournamentName

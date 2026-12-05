@@ -5,6 +5,7 @@ import { createElement, useState } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PhaseTabs } from './PhaseTabs'
+import { SeedingLockedNote } from './SeedingLockedNote'
 import { RankingsActions } from './RankingsActions'
 import { RankingsTable } from './RankingsTable'
 import { useSeedMove } from './useSeedMove'
@@ -35,6 +36,8 @@ type Props = {
   toggleSort: (key: string) => void
   onAdd: () => void
   canSeed: boolean
+  /** False while a generated bracket or groups are running: new participants would not play. */
+  canAdd: boolean
   readOnly?: boolean
 }
 
@@ -100,6 +103,7 @@ export function RankingsPage({
   toggleSort,
   onAdd,
   canSeed,
+  canAdd,
   readOnly = false,
 }: Props) {
   const [editing, setEditing] = useState(false)
@@ -117,6 +121,7 @@ export function RankingsPage({
         {!readOnly && (
           <RankingsActions
             canSeed={canSeed}
+            canAdd={canAdd}
             participantLabel={participantLabel}
             editing={editing}
             onEditingChange={setEditing}
@@ -130,6 +135,7 @@ export function RankingsPage({
           {sorted.length} {t('registered')}
         </span>
       </div>
+      {!readOnly && <SeedingLockedNote />}
       {hasDuplicateNames && (
         <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
           {t('duplicateWarning')}
@@ -155,7 +161,6 @@ export function RankingsPage({
           <RankingsTable
             sorted={sorted}
             columns={columns}
-            rounds={rounds}
             participantLabel={participantLabel}
             sort={sort}
             desc={desc}

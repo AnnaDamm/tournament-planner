@@ -11,6 +11,7 @@ import { getPhaseRounds } from '../../../domain/phases/phaseState'
 import type { Round } from '../../../domain/types'
 import { useAppSelector } from '../../../storeHooks'
 import { selectEvaluationContext, selectTournamentSnapshot } from '../../../tournamentSelectors'
+import { BracketFixedNote } from './BracketFixedNote'
 import { BracketMatch } from './BracketMatch'
 
 /** Inside a bracket group the group name is the heading, so rounds only carry their own name. */
@@ -147,7 +148,7 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
             </div>
           )
         })}
-      <p className={classNames(sharedStyles, styles, 'byes')}>{t('eliminationFixedNote')}</p>
+      <BracketFixedNote phaseId={phaseId} />
     </section>
   )
 }

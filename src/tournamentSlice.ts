@@ -54,8 +54,9 @@ const tournamentSlice = createSlice({
         state.players = action.payload.players
       }
     },
-    participantsAdded: (state, action: PayloadAction<Participant[]>) => {
-      state.players = [...state.players, ...action.payload]
+    participantsUpdated: (state, action: PayloadAction<ParticipantsReorderedPayload>) => {
+      state.players = action.payload.players
+      state.rounds = action.payload.rounds
     },
     participantDeleted: (state, action: PayloadAction<string>) => {
       if (!canDeleteParticipant(state.rounds, action.payload)) {
@@ -149,8 +150,8 @@ export const {
   snapshotHydrated,
   snapshotImported,
   settingsSaved,
-  participantsAdded,
   participantDeleted,
+  participantsUpdated,
   participantRenamed,
   participantWithdrawalToggled,
   participantsReordered,

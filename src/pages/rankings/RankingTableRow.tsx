@@ -4,13 +4,13 @@ import { classNames } from '../../styles/classNames'
 import { PlayerActionsCell } from './PlayerActionsCell'
 import { PlayerNameEditor } from './PlayerNameEditor'
 import { SeedHandle } from './SeedHandle'
-import { canDeleteParticipant } from '../../domain/participants'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
-import type { Participant, Round } from '../../tournamentTypes'
+import type { Participant } from '../../tournamentTypes'
 import type { RankingColumn, RankingRow } from './columns'
 import { reorderParticipants } from '../../tournamentCommands'
-import { useAppDispatch } from '../../storeHooks'
+import { useAppDispatch, useAppSelector } from '../../storeHooks'
+import { selectCanDeleteParticipant } from '../../tournamentSelectors'
 import type { useSeedMove } from './useSeedMove'
 
 type SeedMove = ReturnType<typeof useSeedMove>
@@ -18,7 +18,6 @@ type SeedMove = ReturnType<typeof useSeedMove>
 type Props = {
   player: RankingRow
   columns: RankingColumn[]
-  rounds: Round[]
   mostPlayed: number
   participantLabel: string
   canSeed: boolean
@@ -35,7 +34,6 @@ type Props = {
 export function RankingTableRow({
   player,
   columns,
-  rounds,
   mostPlayed,
   participantLabel,
   canSeed,
@@ -49,6 +47,7 @@ export function RankingTableRow({
 }: Props) {
   const dispatch = useAppDispatch()
   const term = useTerm()
+  const canDelete = useAppSelector((state) => selectCanDeleteParticipant(state, player.id))
   const nameButtonClass = player.withdrawn
     ? 'player-name-button table-player-name withdrawn-name'
     : 'player-name-button table-player-name'
@@ -119,7 +118,7 @@ export function RankingTableRow({
       {!readOnly && (
         <PlayerActionsCell
           player={player}
-          canDelete={canDeleteParticipant(rounds, player.id)}
+          canDelete={canDelete}
           blockedHint={blockedHint}
           onOpenMembers={onOpenMembers}
         />

@@ -9,6 +9,7 @@ import { useAppDispatch } from '../../storeHooks'
 
 type Props = {
   canSeed: boolean
+  canAdd: boolean
   participantLabel: string
   editing: boolean
   onEditingChange: (editing: boolean) => void
@@ -18,6 +19,7 @@ type Props = {
 /** The buttons next to the page title: team draw, shuffle, add and edit. */
 export function RankingsActions({
   canSeed,
+  canAdd,
   participantLabel,
   editing,
   onEditingChange,
@@ -39,8 +41,11 @@ export function RankingsActions({
       )}
       <button
         className={classNames(sharedStyles, styles, 'button primary')}
-        onClick={onAdd}
-        title={addLabel}
+        type="button"
+        onClick={canAdd ? onAdd : undefined}
+        title={canAdd ? addLabel : t('seedingLocked')}
+        aria-disabled={canAdd ? undefined : true}
+        aria-describedby={canAdd ? undefined : 'seeding-locked-note'}
       >
         <Plus size={17} aria-hidden="true" /> {addLabel}
       </button>

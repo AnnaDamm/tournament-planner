@@ -4,10 +4,13 @@ import type { LocalMasterConfig } from '../liveSharing'
 import { t } from '../i18n'
 import { downloadTournament } from '../tournamentExport'
 import { parseTournamentSnapshot } from '../tournamentSnapshot'
-import { getRoundMatchResult, hasEnteredScore, isUnknownParticipantId } from '../tournament'
+import { getRoundMatchResult, isUnknownParticipantId } from '../tournament'
 import { getParticipantSide } from '../domain/participants'
 import {
+  selectCanAddParticipants,
+  selectCanChangeSeeding,
   selectCourtCount,
+  selectIsSeedingRandom,
   selectActivePhaseId,
   selectPhases,
   selectEvaluationContext,
@@ -55,6 +58,9 @@ export function AppRoutes({
   const participantOrderByRound = useAppSelector(selectParticipantOrderByRound)
   const ctx = useAppSelector(selectEvaluationContext)
   const phases = useAppSelector(selectPhases)
+  const isSeedingRandom = useAppSelector(selectIsSeedingRandom)
+  const canChangeSeeding = useAppSelector(selectCanChangeSeeding)
+  const canAddParticipants = useAppSelector(selectCanAddParticipants)
   const activePhaseId = useAppSelector(selectActivePhaseId)
   const [chosenPhaseId, setChosenPhaseId] = useState<string | null>(null)
   const chosenPhase = phases.find((phase) => phase.id === chosenPhaseId)
@@ -142,11 +148,8 @@ export function AppRoutes({
             toggleSort={toggleSort}
             desc={desc}
             onAdd={onAdd}
-            canSeed={
-              !readOnly &&
-              phaseId === phases[0]?.id &&
-              !rounds.some((round) => round.matches.some((match) => hasEnteredScore(match)))
-            }
+            canSeed={!readOnly && phaseId === phases[0]?.id && canChangeSeeding && !isSeedingRandom}
+            canAdd={canAddParticipants}
             readOnly={readOnly}
           />
         }
