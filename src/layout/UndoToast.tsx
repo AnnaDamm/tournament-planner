@@ -47,7 +47,7 @@ export function UndoToast() {
     }
     setPaused(false)
   }
-  useUndoShortcut(entries.length > 0, handleUndo)
+  useUndoShortcut(true, handleUndo)
 
   return (
     <output className={classNames(styles, 'undo-toast-region')} aria-live="polite">

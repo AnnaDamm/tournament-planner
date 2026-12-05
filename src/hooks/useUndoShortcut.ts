@@ -11,7 +11,11 @@ const isUndoKey = (event: KeyboardEvent) => {
 const isInTextField = (target: EventTarget | null) =>
   target instanceof Element && target.closest(TEXT_FIELD_SELECTOR) !== null
 
-/** Ctrl+Z (Cmd+Z) undoes the last change, except in text fields where it undoes typing. */
+/**
+ * Ctrl+Z (Cmd+Z) undoes the last change. Text fields keep the native undo of their typing; outside
+ * them the browser's native undo is always blocked, because it would silently revert the text
+ * of a score input that was already committed.
+ */
 export function useUndoShortcut(enabled: boolean, onUndo: () => void) {
   useEffect(() => {
     if (!enabled) {
