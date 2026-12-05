@@ -25,5 +25,7 @@ describe('ImportConfirmDialog', () => {
     expect(html).toContain(t('importAsNew'))
     expect(html).toContain(t('importReplace'))
     expect(html).toContain(t('cancel'))
+    // The labelled buttons need no tooltip, which would be clipped at the dialog edge.
+    expect(html).not.toContain(`title="${t('importAsNew')}"`)
   })
 })

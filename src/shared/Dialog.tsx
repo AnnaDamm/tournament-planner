@@ -8,9 +8,10 @@ type Props = {
   children: ReactNode
   labelledBy: string
   describedBy?: string
+  className?: string
 }
 
-export function Dialog({ dialogRef, children, labelledBy, describedBy }: Props) {
+export function Dialog({ dialogRef, children, labelledBy, describedBy, className }: Props) {
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) {
@@ -28,7 +29,7 @@ export function Dialog({ dialogRef, children, labelledBy, describedBy }: Props) 
   return (
     <dialog
       ref={dialogRef}
-      className={classNames(sharedStyles, styles, 'dialog')}
+      className={classNames(sharedStyles, styles, 'dialog', className)}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
     >

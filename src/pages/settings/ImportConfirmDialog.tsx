@@ -50,10 +50,11 @@ export function ImportConfirmDialog({ currentName, importedName, onChoose, onClo
       dialogRef={dialogRef}
       labelledBy="import-confirm-title"
       describedBy="import-confirm-description"
+      className={classNames(sharedStyles, styles, 'import-confirm-dialog')}
     >
       <div className={classNames(sharedStyles, styles, 'dialog-head')}>
         <div>
-          <h2 id="import-confirm-title">{t('importConfirmTitle')}</h2>
+          <h2 id="import-confirm-title">{tf('importConfirmTitle', { imported: importedName })}</h2>
           <p id="import-confirm-description">
             {tf('importConfirmDescription', { current: currentName, imported: importedName })}
           </p>
@@ -72,7 +73,6 @@ export function ImportConfirmDialog({ currentName, importedName, onChoose, onClo
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
-          title={t('cancel')}
           onClick={() => dialogRef.current?.close()}
         >
           {t('cancel')}
@@ -80,7 +80,6 @@ export function ImportConfirmDialog({ currentName, importedName, onChoose, onClo
         <button
           className={classNames(sharedStyles, styles, 'button danger')}
           type="button"
-          title={t('importReplace')}
           onClick={() => choose('replace')}
         >
           {t('importReplace')}
@@ -89,7 +88,6 @@ export function ImportConfirmDialog({ currentName, importedName, onChoose, onClo
           ref={defaultRef}
           className={classNames(sharedStyles, styles, 'button primary')}
           type="button"
-          title={t('importAsNew')}
           onClick={() => choose('new')}
         >
           {t('importAsNew')}

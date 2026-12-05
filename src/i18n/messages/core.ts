@@ -59,8 +59,9 @@ export const coreEn = {
     'The settings were changed in the meantime. When you save, your changes are applied on top of them.',
   importError:
     'This JSON file could not be imported. It is not valid JSON or not a supported tournament file.',
-  importConfirmTitle: 'Replace the current tournament?',
-  importConfirmDescription: 'Replace the current tournament "{current}" with "{imported}"?',
+  importConfirmTitle: 'Import "{imported}"',
+  importConfirmDescription:
+    'Create "{imported}" as a new tournament, or replace the current tournament "{current}"? Replacing loses the data of "{current}".',
   importAsNew: 'Import as new tournament',
   importReplace: 'Replace',
   importReplaced: 'Replaced the current tournament with "{name}".',
@@ -250,8 +251,9 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
     'Die Einstellungen wurden inzwischen geändert. Beim Speichern werden deine Änderungen übernommen.',
   importError:
     'Diese JSON-Datei konnte nicht importiert werden. Sie ist kein gültiges JSON oder keine unterstützte Turnierdatei.',
-  importConfirmTitle: 'Aktuelles Turnier ersetzen?',
-  importConfirmDescription: 'Aktuelles Turnier „{current}“ durch „{imported}“ ersetzen?',
+  importConfirmTitle: '„{imported}“ importieren',
+  importConfirmDescription:
+    'Soll „{imported}“ als neues Turnier angelegt werden oder das aktuelle Turnier „{current}“ ersetzen? Beim Ersetzen gehen die Daten von „{current}“ verloren.',
   importAsNew: 'Als neues Turnier importieren',
   importReplace: 'Ersetzen',
   importReplaced: 'Aktuelles Turnier durch „{name}“ ersetzt.',
