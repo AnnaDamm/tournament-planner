@@ -253,9 +253,12 @@ describe('service worker request classification', () => {
 const fetchEvent = async (worker: ReturnType<typeof createWorker>, item: FakeRequest) =>
   worker.dispatch('fetch', { request: item })
 
+const htmlHeaders = { 'content-type': 'text/html; charset=utf-8' }
+
 describe('service worker caching', () => {
   it('navigations go to the network without the HTTP cache and refresh the cached shell', async () => {
     const worker = createWorker()
+    worker.setFetch(async () => response('network', { headers: htmlHeaders }))
     const result = await fetchEvent(worker, request('/app/', { mode: 'navigate' }))
     expect(result?.body).toBe('network')
     expect((worker.fetched[0] as unknown as { cache: string }).cache).toBe('no-store')
@@ -288,6 +291,43 @@ describe('service worker caching', () => {
     store.set(`${origin}/app/a`, response('page a'))
     const page = await fetchEvent(worker, request('/app/a', { mode: 'navigate' }))
     expect(page?.body).toBe('page a')
+  })
+
+  it('keeps the cached shell when a non-HTML resource is opened as a navigation', async () => {
+    const worker = createWorker()
+    const store =
+      (await worker.caches.open(worker.cacheName), worker.caches.stores.get(worker.cacheName)!)
+    store.set(`${origin}/app/index.html`, response('shell'))
+    worker.setFetch(async () =>
+      response('{}', { headers: { 'content-type': 'application/manifest+json' } }),
+    )
+    const result = await fetchEvent(
+      worker,
+      request('/app/manifest.webmanifest', { mode: 'navigate' }),
+    )
+    expect(result?.body).toBe('{}')
+    expect(store.get(`${origin}/app/index.html`)?.body).toBe('shell')
+  })
+
+  it('keeps the cached shell for HTML-typed files, cross-origin and non-basic responses', async () => {
+    const worker = createWorker()
+    const store =
+      (await worker.caches.open(worker.cacheName), worker.caches.stores.get(worker.cacheName)!)
+    store.set(`${origin}/app/index.html`, response('shell'))
+    worker.setFetch(async () => response('other', { type: 'cors', headers: htmlHeaders }))
+    await fetchEvent(worker, request('/app/route', { mode: 'navigate' }))
+    worker.setFetch(async () => response('file', { headers: htmlHeaders }))
+    await fetchEvent(worker, request('/app/sw.js', { mode: 'navigate' }))
+    expect(store.get(`${origin}/app/index.html`)?.body).toBe('shell')
+  })
+
+  it('updates the shell with an HTML navigation to an app route', async () => {
+    const worker = createWorker()
+    worker.setFetch(async () => response('fresh', { headers: htmlHeaders }))
+    await fetchEvent(worker, request('/app/tournament/1', { mode: 'navigate' }))
+    expect(worker.caches.stores.get(worker.cacheName)!.get(`${origin}/app/index.html`)?.body).toBe(
+      'fresh',
+    )
   })
 
   it('serves assets from the cache without asking the network', async () => {

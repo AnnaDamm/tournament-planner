@@ -86,11 +86,29 @@ function isLiveRequest(request: Request, url: URL) {
   )
 }
 
+// Only an HTML document of an app route may become the offline shell. Opening a file such as
+// the manifest or the worker script in a tab is a navigation too, but must not replace it.
+function isAppShellResponse(response: Response, url: URL) {
+  const lastSegment = url.pathname.split('/').pop() ?? ''
+  const isFile = lastSegment.includes('.') && lastSegment !== 'index.html'
+  const mediaType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
+  const isHtml = mediaType === 'text/html'
+  return (
+    response.ok &&
+    !response.redirected &&
+    response.type === 'basic' &&
+    isHtml &&
+    url.origin === self.location.origin &&
+    url.pathname.startsWith(baseUrl.pathname) &&
+    !isFile
+  )
+}
+
 async function networkFirst(request: Request) {
   const cache = await caches.open(cacheName)
   try {
     const response = await fetch(new Request(request, { cache: 'no-store' }))
-    if (response.ok) {
+    if (isAppShellResponse(response, new URL(request.url))) {
       await cache.put(`${baseUrl.pathname}index.html`, response.clone())
     }
     return response
