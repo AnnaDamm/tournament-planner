@@ -1,0 +1,14 @@
+@layer components {
+  .auto-start-notice {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: #748078;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .auto-start-notice {
+      color: #b4c5ab;
+    }
+  }
+}

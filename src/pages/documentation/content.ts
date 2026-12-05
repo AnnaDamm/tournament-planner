@@ -370,6 +370,7 @@ const en: DocPage[] = [
             title: 'Bugfixes',
             items: [
               'Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.',
+              'No scrollbar is shown when the page content fits the window.',
               'Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.',
               'A Swiss pairing in a late round of a large field no longer risks freezing the app when no rematch-free pairing exists: the search is now limited and falls back to the pairing with the fewest rematches.',
               'Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.',
@@ -972,6 +973,7 @@ const de: DocPage[] = [
             title: 'Fehlerbehebungen',
             items: [
               'Das Importieren einer Datei in den Einstellungen ersetzt das aktuelle Turnier nicht mehr ohne Rückfrage: Ein Dialog bietet an, sie als neues Turnier zu importieren (Standard), das aktuelle zu ersetzen oder abzubrechen, und die Seiten Tabelle und Runden zeigen einen Hinweis mit Link zu den Einstellungen, solange Runde 1 noch automatisch zum geplanten Zeitpunkt starten wird.',
+              'Es wird kein Scrollbalken angezeigt, wenn der Seiteninhalt ins Fenster passt.',
               'Wird eine Datei wie das Web-App-Manifest direkt in einem Browser-Tab geöffnet, ersetzt sie nicht mehr die Offline-Startseite der installierten App: Nur HTML-Seiten der App werden als Offline-Grundgerüst gespeichert.',
               'Eine Swiss-Auslosung in einer späten Runde eines großen Teilnehmerfelds kann die App nicht mehr einfrieren, wenn es keine Paarung ohne Wiederholung gibt: Die Suche ist jetzt begrenzt und weicht auf die Paarung mit den wenigsten Wiederholungen aus.',
               'Das Löschen einer Runde sowie das Ändern von Sportart oder Wertungsregeln werden jetzt auch von der App selbst abgelehnt und nicht nur in der Oberfläche ausgeblendet: Eine Runde mit eingetragenen Ergebnissen (Sätze, Punkte oder Ausgang) sowie die Runden von Turnierbaum oder Gruppen lassen sich nicht mehr löschen, und Sportart und Wertungsregeln sind mit Erklärung gesperrt, sobald Runden existieren, die sich weder neu aufbauen noch löschen lassen; solange Turnierbaum oder Gruppen noch ohne Ergebnis sind, baut eine Änderung sie mit den Formaten der neuen Sportart neu auf.',
