@@ -8,8 +8,9 @@ import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
+import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
-import { selectRounds, selectTournamentSettings } from '../../tournamentSelectors'
+import { selectRounds, selectSportLock, selectTournamentSettings } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
 
 type Props = {
@@ -28,15 +29,29 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
   const rounds = useAppSelector(selectRounds)
+  const sportLocked = useAppSelector(selectSportLock) !== 'unlocked'
   const [draft, setDraft] = useState<TournamentSettings>(settings)
+  const [baseline, setBaseline] = useState<TournamentSettings>(settings)
+  const [changedUnderneath, setChangedUnderneath] = useState(false)
   const started = rounds.some((round) => round.startedAt)
+  // The lock can change without the settings changing, so the shown sport follows it.
+  const shownDraft = lockSportToStored(draft, settings, sportLocked)
   const [importError, setImportError] = useState(false)
 
-  useEffect(() => {
-    // The draft mirrors committed settings after imports and live updates.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setDraft(settings)
-  }, [settings])
+  if (settings !== baseline) {
+    // Stored settings changed (import, another tab, scheduled start). Adjusting state
+    // while rendering avoids a flash of stale values; unsaved edits are kept.
+    const merged = mergeSettingsDraft(draft, baseline, settings, { sportLocked })
+    setBaseline(settings)
+    setDraft(merged.draft)
+    if (merged.keptUserEdits) {
+      setChangedUnderneath(true)
+    }
+  } else if (shownDraft !== draft) {
+    // The lock appeared without a settings change: keep the stored sport in the draft itself,
+    // so later scoring edits apply to what is shown and saved.
+    setDraft(shownDraft)
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -69,10 +84,10 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
     event.preventDefault()
     dispatch(
       saveTournamentSettings({
-        ...draft,
-        tournamentName: draft.tournamentName.trim() || 'Tourny',
-        scoring: { ...draft.scoring, format: clampFormat(draft.scoring.format) },
-        phases: draft.phases.map((phase) =>
+        ...shownDraft,
+        tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
+        scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
+        phases: shownDraft.phases.map((phase) =>
           phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
         ),
       }),
@@ -114,8 +129,12 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
           className={classNames(sharedStyles, styles, 'round-card settings-card')}
           onSubmit={handleSave}
         >
+          {/* Always rendered so screen readers announce the text once it is filled in. */}
+          <output className={classNames(sharedStyles, styles, 'setting-status')}>
+            {changedUnderneath ? t('settingsChangedUnderneath') : ''}
+          </output>
           {sections.map(({ id, Component }) => (
-            <Component key={id} draft={draft} setDraft={setDraft} started={started} />
+            <Component key={id} draft={shownDraft} setDraft={setDraft} started={started} />
           ))}
           <div className={classNames(sharedStyles, styles, 'dialog-actions settings-form-actions')}>
             <button

@@ -54,9 +54,15 @@
   }
 
   .setting-status {
+    display: block;
     font-size: 12px;
     color: #748078;
     margin: 0;
+  }
+
+  /* The always rendered live region must not add an empty grid row (and gap) to the form. */
+  .setting-status:empty {
+    position: absolute;
   }
 
   .setting-status.error {
