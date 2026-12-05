@@ -52,7 +52,8 @@
     cursor: not-allowed;
   }
 
-  .button[aria-disabled='true'] {
+  /* :global keeps .button the shared button class; a local .button would replace its styles. */
+  :global(.button)[aria-disabled='true'] {
     opacity: 0.55;
     cursor: not-allowed;
   }
