@@ -16,6 +16,12 @@ import {
   participantsUpdated,
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
+import {
+  applyWithdrawalWalkovers,
+  isAutoWalkoverEnabled,
+  revertWithdrawalWalkovers,
+} from '../domain/walkover'
+import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
 import type { TournamentCommand } from './types'
 
@@ -66,18 +72,49 @@ export const renameParticipant =
     dispatch(participantRenamed({ id, name }))
   }
 
+/**
+ * The rounds after the participant withdrew (open matches become walkovers) or came back
+ * (their automatic walkovers are taken back). The same array when nothing changes.
+ */
+const getRoundsAfterWithdrawalToggle = (
+  state: RootState['tournament'],
+  players: Participant[],
+  id: string,
+) => {
+  const withdrew = players.some((player) => player.id === id && player.withdrawn)
+  if (withdrew && !isAutoWalkoverEnabled(state)) {
+    return state.rounds
+  }
+  const changed = withdrew
+    ? applyWithdrawalWalkovers(state.rounds, id, players)
+    : revertWithdrawalWalkovers(state.rounds, id)
+  const unchanged = changed.every((round, index) => round === state.rounds[index])
+  if (unchanged) {
+    return state.rounds
+  }
+  const next = { ...state, players }
+  const rounds = finishRoundChange(next, changed)
+  // Taking a walkover back must not change the sides of a later match that already has scores.
+  return !withdrew && introducesConflict(state, rounds) ? state.rounds : rounds
+}
+
 export const toggleParticipantWithdrawal =
   (id: string): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
-    if (!regeneratesFirstPhase(state)) {
-      dispatch(participantWithdrawalToggled(id))
-      return
-    }
     const players = state.players.map((player) =>
       player.id === id ? { ...player, withdrawn: !player.withdrawn } : player,
     )
-    dispatch(participantsUpdated(withParticipantChange(state, players)))
+    if (regeneratesFirstPhase(state)) {
+      dispatch(participantsUpdated(withParticipantChange(state, players)))
+      return
+    }
+    const rounds = getRoundsAfterWithdrawalToggle(state, players, id)
+    if (rounds === state.rounds) {
+      dispatch(participantWithdrawalToggled(id))
+      return
+    }
+    dispatch(participantsUpdated({ players, rounds }))
   }
 
 export const reorderParticipants =

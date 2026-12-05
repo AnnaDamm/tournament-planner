@@ -24,6 +24,7 @@ export const countdownRules = createGameRules({
     a: getStartScore(format) - Number(game.a),
     b: getStartScore(format) - Number(game.b),
   }),
+  walkoverGame: (format) => ({ a: '0', b: String(getStartScore(format)) }),
   byePointsPerGame: (defaults) => getStartScore(defaults),
   getGameError: (game, format) => {
     if (game.a.trim() === '' || game.b.trim() === '') {

@@ -26,6 +26,33 @@ const parse = (patch: Raw) => parseV2Snapshot({ ...valid(), ...patch })
 type Parsed = ReturnType<typeof parse>
 const swissPhase = (extra: Raw = {}): Raw => ({ id: 'a', mode: 'swiss', config: {}, ...extra })
 
+describe('parseV2Snapshot walkover fields', () => {
+  const parseMatch = (extra: Raw) => {
+    const parsed = parse({ rounds: [round({ matches: [match(extra)] })] })
+    return parsed?.rounds[0].matches[0]
+  }
+
+  it('keeps a valid walkover and its automatic flag', () => {
+    expect(parseMatch({ walkover: 'a', walkoverAuto: true })).toMatchObject({
+      walkover: 'a',
+      walkoverAuto: true,
+    })
+  })
+
+  it('drops invalid walkover values instead of rejecting the file', () => {
+    const dropped = parseMatch({ walkover: 'c', walkoverAuto: true })
+    expect(dropped).toBeDefined()
+    expect(dropped).not.toHaveProperty('walkover')
+    expect(dropped).not.toHaveProperty('walkoverAuto')
+    expect(parseMatch({ walkover: 'b', walkoverAuto: 'yes' })).not.toHaveProperty('walkoverAuto')
+  })
+
+  it('reads the withdrawal setting only as a boolean', () => {
+    expect(parse({ autoWalkoverOnWithdrawal: false })?.autoWalkoverOnWithdrawal).toBe(false)
+    expect(parse({ autoWalkoverOnWithdrawal: 'no' })).not.toHaveProperty('autoWalkoverOnWithdrawal')
+  })
+})
+
 describe('parseV2Snapshot with malformed input', () => {
   it('parses the unmodified empty tournament', () => {
     expect(parseV2Snapshot(valid())).not.toBeNull()

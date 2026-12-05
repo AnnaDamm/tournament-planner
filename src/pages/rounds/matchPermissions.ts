@@ -1,5 +1,6 @@
 import { hasEnteredScore } from '../../tournament'
 import type { Match } from '../../tournamentTypes'
+import { canAwardWalkover } from '../../domain/walkover'
 
 type PermissionInput = {
   match: Match
@@ -26,6 +27,7 @@ export const getMatchPermissions = ({
     entryLocked: readOnly || scoresLocked,
     canReorder: canSwap && !readOnly && unplayed,
     canEditFormat: !readOnly && unplayed,
+    canAwardWalkover: !readOnly && !scoresLocked && canAwardWalkover(match),
     canKeyboardDropA: canDropOn(match.a),
     canKeyboardDropB: canDropOn(match.b),
   }

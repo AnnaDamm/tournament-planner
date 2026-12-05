@@ -13,6 +13,8 @@ import { MatchPlayerSide } from './MatchPlayerSide'
 import { MatchTools } from './MatchTools'
 import { GameWinnerEntry } from './GameWinnerEntry'
 import { OutcomeEntry } from './OutcomeEntry'
+import { WalkoverEntry } from './WalkoverEntry'
+import { setWalkover } from '../../domain/walkover'
 import { SetScores } from './SetScores'
 import { getSideLabel } from './sideLabel'
 import { createTrailingDebouncer } from '../../debounce'
@@ -123,19 +125,28 @@ export const MatchRow = memo(function MatchRow({
     }
   }, [commitDebouncer])
   const matchResult = rules.getResult(match, format)
-  const { entryLocked, canReorder, canEditFormat, canKeyboardDropA, canKeyboardDropB } =
-    getMatchPermissions({
-      match,
-      readOnly,
-      scoresLocked,
-      canSwap,
-      keyboardMoveActive,
-      selectedParticipantId,
-    })
+  const {
+    entryLocked,
+    canReorder,
+    canEditFormat,
+    canAwardWalkover,
+    canKeyboardDropA,
+    canKeyboardDropB,
+  } = getMatchPermissions({
+    match,
+    readOnly,
+    scoresLocked,
+    canSwap,
+    keyboardMoveActive,
+    selectedParticipantId,
+  })
   const matchLabel = (id: string) => matchLabels.get(id) ?? id
   const nameA = getSideLabel(match, 'a', { name, matchLabel })
   const nameB = getSideLabel(match, 'b', { name, matchLabel })
   const draftResult = useMemo(() => {
+    if (match.walkover) {
+      return rules.getResult(match, format)
+    }
     if (rules.entry === 'outcome') {
       return null
     }
@@ -181,7 +192,18 @@ export const MatchRow = memo(function MatchRow({
     }
     commitDebouncer.schedule(commit)
   }
+  const awardWalkover = (side: 'a' | 'b') => onUpdate(setWalkover(match, side))
   const renderEntry = () => {
+    if (match.walkover) {
+      return (
+        <WalkoverEntry
+          winnerName={match.walkover === 'a' ? nameA : nameB}
+          readOnly={readOnly}
+          keyboardMoveActive={keyboardMoveActive}
+          onClear={() => onUpdate(setWalkover(match, undefined))}
+        />
+      )
+    }
     if (rules.entry === 'outcome') {
       return (
         <OutcomeEntry
@@ -244,9 +266,11 @@ export const MatchRow = memo(function MatchRow({
         nameA={nameA}
         nameB={nameB}
         canEditFormat={canEditFormat}
+        canAwardWalkover={canAwardWalkover}
         keyboardMoveActive={keyboardMoveActive}
         onCompare={onCompare}
         onMatchSettings={onMatchSettings}
+        onAwardWalkover={awardWalkover}
       />
       <MatchPlayerSide
         match={match}

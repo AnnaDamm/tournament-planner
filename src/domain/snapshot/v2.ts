@@ -270,6 +270,10 @@ const parseRounds = (
   return rounds as Round[]
 }
 
+/** The withdrawal setting when it is a boolean; anything else falls back to the default (on). */
+const parseAutoWalkoverSetting = (raw: unknown) =>
+  typeof raw === 'boolean' ? { autoWalkoverOnWithdrawal: raw } : {}
+
 export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnapshot | null => {
   if (value.version !== 2) {
     return null
@@ -307,6 +311,7 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     expectedDurationMinutes: wholeNumberOr(value.expectedDurationMinutes, 25, 1),
     breakBetweenMatchesMinutes: wholeNumberOr(value.breakBetweenMatchesMinutes, 5, 0),
     scheduledStart: typeof value.scheduledStart === 'string' ? value.scheduledStart : '',
+    ...parseAutoWalkoverSetting(value.autoWalkoverOnWithdrawal),
     scoring,
     tieBreakers: parseTieBreakers(value.tieBreakers),
     teams: parseTeamSettings(value.teams),

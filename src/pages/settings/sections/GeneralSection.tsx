@@ -1,6 +1,7 @@
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
+import { isAutoWalkoverEnabled } from '../../../domain/walkover'
 import type { SettingsSectionProps } from './types'
 
 export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
@@ -40,6 +41,19 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
           <option value="teams">{t('teams')}</option>
         </select>
       </div>
+      <label htmlFor="walkover-on-withdrawal" className={classNames(sharedStyles, 'check')}>
+        <input
+          id="walkover-on-withdrawal"
+          type="checkbox"
+          checked={isAutoWalkoverEnabled(draft)}
+          onChange={(event) => {
+            const { checked } = event.currentTarget
+            setDraft((current) => ({ ...current, autoWalkoverOnWithdrawal: checked }))
+          }}
+        />{' '}
+        <b>{t('walkoverOnWithdrawal')}</b>
+        <small>{t('walkoverOnWithdrawalHelp')}</small>
+      </label>
     </>
   )
 }

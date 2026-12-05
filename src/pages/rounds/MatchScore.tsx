@@ -20,9 +20,14 @@ export function MatchScore({ result }: Props) {
   return (
     <span
       className={classNames(sharedStyles, styles, 'match-score')}
-      aria-label={`${result.gamesA}:${result.gamesB}${result.outcome === 'draw' ? `, ${t('draw')}` : ''}`}
+      aria-label={`${result.gamesA}:${result.gamesB}${result.outcome === 'draw' ? `, ${t('draw')}` : ''}${result.walkover ? `, ${t('walkoverShort')}` : ''}`}
     >
       {result.gamesA} : {result.gamesB}
+      {result.walkover && (
+        <small className={classNames(sharedStyles, styles, 'match-draw')} aria-hidden="true">
+          {t('walkoverShort')}
+        </small>
+      )}
       {result.outcome === 'draw' && (
         <small className={classNames(sharedStyles, styles, 'match-draw')} aria-hidden="true">
           {t('draw')}

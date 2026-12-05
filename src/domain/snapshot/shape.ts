@@ -95,9 +95,13 @@ const normalizeFormatOverride = (format: Match['format']): Match['format'] => {
 
 /** Clamps or drops values that drive loops and allocations, instead of rejecting the whole file. */
 export const normalizeMatch = (match: Match): Match => {
-  const { court, sets, lineupA, lineupB, format, ...rest } = match
+  const { court, sets, lineupA, lineupB, format, walkover, walkoverAuto, ...rest } = match
+  // Unknown walkover values are dropped; the match then simply counts as not decided by one.
+  const validWalkover = walkover === 'a' || walkover === 'b'
   return {
     ...rest,
+    ...(validWalkover ? { walkover } : {}),
+    ...(validWalkover && walkoverAuto === true ? { walkoverAuto } : {}),
     ...(court === undefined || court > MAX_COURTS ? {} : { court }),
     ...(sets === undefined ? {} : { sets: sets.slice(0, MAX_GAMES_PER_MATCH * 2) }),
     ...(lineupA === undefined ? {} : { lineupA: lineupA.slice(0, MAX_TEAM_SIZE) }),

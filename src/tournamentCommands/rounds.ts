@@ -80,7 +80,7 @@ const getConflictsOf = (state: State) => {
 }
 
 /** True when the new rounds introduce a score conflict that did not exist before. */
-const introducesConflict = (state: State, rounds: Round[]) => {
+export const introducesConflict = (state: State, rounds: Round[]) => {
   const before = getConflictsOf(state)
   return [...getResolutionConflicts({ ...state, rounds })].some((id) => !before.has(id))
 }
