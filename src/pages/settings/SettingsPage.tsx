@@ -1,9 +1,9 @@
 import styles from './SettingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ArrowLeft, Download, Upload } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
@@ -50,6 +50,17 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
   const dispatch = useAppDispatch()
   const { settings, rounds, sportLock, players } = useSettingsSource(stored)
   const navigate = useNavigate()
+  const location = useLocation()
+  const hasStored = Boolean(stored)
+  // A page opened directly (bookmark, shared link) has no earlier app page to go back to.
+  const close = useCallback(() => {
+    if (location.key !== 'default') {
+      navigate(-1)
+      return
+    }
+    const parent = hasStored ? '/tournaments' : '/table'
+    navigate({ pathname: parent, search: location.search, hash: location.hash }, { replace: true })
+  }, [navigate, location.key, location.search, location.hash, hasStored])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
   const sportLocked = sportLock !== 'unlocked'
@@ -87,7 +98,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     }
     const handleBackdropClick = (event: MouseEvent) => {
       if (event.target === dialog) {
-        navigate(-1)
+        close()
       }
     }
     dialog.addEventListener('click', handleBackdropClick)
@@ -97,14 +108,14 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
         dialog.close()
       }
     }
-  }, [navigate])
+  }, [close])
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     if (!isOwnCancel(event)) {
       return
     }
     event.preventDefault()
-    navigate(-1)
+    close()
   }
 
   const handleSave = (event: SyntheticEvent<HTMLFormElement>) => {
@@ -127,7 +138,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     } else {
       dispatch(saveTournamentSettings(toSave))
     }
-    navigate(-1)
+    close()
   }
 
   return (
@@ -152,7 +163,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
             type="button"
             aria-label={t('back')}
             title={t('back')}
-            onClick={() => navigate(-1)}
+            onClick={() => close()}
           >
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
@@ -180,7 +191,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
             <button
               className={classNames(sharedStyles, styles, 'button ghost')}
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={() => close()}
               title={t('cancel')}
             >
               {t('cancel')}

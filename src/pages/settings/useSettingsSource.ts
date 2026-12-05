@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { pickTournamentSettings } from '../../domain/settings'
 import { getSportLock } from '../../domain/sports/lock'
 import type { TournamentSettings, TournamentSnapshot } from '../../tournamentTypes'
 import {
@@ -15,19 +16,6 @@ export type StoredSettingsTarget = {
   /** Stores the saved settings; returns false when they could not be stored. */
   onSave: (settings: TournamentSettings) => boolean
 }
-
-export const pickTournamentSettings = (snapshot: TournamentSnapshot): TournamentSettings => ({
-  tournamentName: snapshot.tournamentName,
-  participantType: snapshot.participantType,
-  courtCount: snapshot.courtCount,
-  expectedDurationMinutes: snapshot.expectedDurationMinutes,
-  breakBetweenMatchesMinutes: snapshot.breakBetweenMatchesMinutes,
-  scheduledStart: snapshot.scheduledStart,
-  scoring: snapshot.scoring,
-  tieBreakers: snapshot.tieBreakers,
-  teams: snapshot.teams,
-  phases: snapshot.phases,
-})
 
 /** The settings and what locks them: from the stored tournament, or else from the open one. */
 export function useSettingsSource(stored: StoredSettingsTarget | undefined) {

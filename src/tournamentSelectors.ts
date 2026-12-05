@@ -28,6 +28,7 @@ import {
 import { rankingColumns } from './pages/rankings/columns'
 import { sortStats, type SortValue } from './tournamentStats'
 import type { TournamentSettings } from './tournamentTypes'
+import { areSettingsEqual, pickTournamentSettings } from './domain/settings'
 
 /** Sort values of the ranking columns that are not fields of the ranking row. */
 const columnSortValues: Record<string, SortValue> = Object.fromEntries(
@@ -69,43 +70,12 @@ export const selectBreakBetweenMatchesMinutes = (state: RootState) =>
   state.tournament.breakBetweenMatchesMinutes
 export const selectScheduledStart = (state: RootState) => state.tournament.scheduledStart
 
-const selectGeneralSettings = createSelector(
-  [
-    selectTournamentName,
-    selectParticipantType,
-    selectCourtCount,
-    selectExpectedDurationMinutes,
-    selectBreakBetweenMatchesMinutes,
-  ],
-  (
-    tournamentName,
-    participantType,
-    courtCount,
-    expectedDurationMinutes,
-    breakBetweenMatchesMinutes,
-  ) => ({
-    tournamentName,
-    participantType,
-    courtCount,
-    expectedDurationMinutes,
-    breakBetweenMatchesMinutes,
-  }),
-)
-
-const selectPlayingSettings = createSelector(
-  [selectScheduledStart, selectScoring, selectTieBreakers, selectTeams, selectPhases],
-  (scheduledStart, scoring, tieBreakers, teams, phases) => ({
-    scheduledStart,
-    scoring,
-    tieBreakers,
-    teams,
-    phases,
-  }),
-)
-
+// Stays the same object while the settings are unchanged, although other parts of the tournament
+// (results) change all the time.
 export const selectTournamentSettings = createSelector(
-  [selectGeneralSettings, selectPlayingSettings],
-  (general, playing): TournamentSettings => ({ ...general, ...playing }),
+  [(state: RootState) => state.tournament],
+  (tournament): TournamentSettings => pickTournamentSettings(tournament),
+  { memoizeOptions: { resultEqualityCheck: areSettingsEqual } },
 )
 
 export const selectActivePhaseId = createSelector(

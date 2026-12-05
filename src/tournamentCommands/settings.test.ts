@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyTournamentSnapshot } from '../domain/snapshot'
 import type { Phase, TournamentSnapshot } from '../domain/types'
 import { createTournamentStore } from '../store'
+import { pickTournamentSettings } from '../domain/settings'
 import { makePlayers } from '../test/fixtures'
 import {
   applySettingsToSnapshot,
@@ -108,6 +109,22 @@ describe('applySettingsToSnapshot on a snapshot that is not in the store', () =>
     const applied = applySettingsToSnapshot(snapshot, { ...snapshot, scoring: badminton })
     expect(applied.scoring.sport).toBe(sport)
     expect(applied.rounds).toEqual(snapshot.rounds)
+  })
+  it('rebuilds a generated bracket for a new sport on an unlocked stored tournament', () => {
+    const snapshot = startedStore(bracketPhase).getState().tournament
+    expect(snapshot.rounds[0].format.winningGames).toBe(1)
+    const settings = pickTournamentSettings(snapshot)
+    const badminton = {
+      sport: 'badminton' as const,
+      format: { winningGames: 2, gamePoints: 21 },
+      matchPoints: { win: 1, draw: 0.5, loss: 0 },
+    }
+    const applied = applySettingsToSnapshot(snapshot, { ...settings, scoring: badminton })
+    expect(applied.scoring.sport).toBe('badminton')
+    expect(applied.rounds).toHaveLength(snapshot.rounds.length)
+    for (const round of applied.rounds) {
+      expect(round.format.winningGames).toBe(2)
+    }
   })
 
   it('does not change the snapshot it was given', () => {
