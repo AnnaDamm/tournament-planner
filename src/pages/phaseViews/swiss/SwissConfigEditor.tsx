@@ -61,6 +61,7 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
           <NumberField
             id={`${id}-rounds`}
             min={1}
+            max={value.plannedRounds}
             disabled={disabled}
             value={value.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS}
             onChange={(acceleratedRounds) => onChange({ ...value, acceleratedRounds })}

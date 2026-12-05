@@ -20,7 +20,7 @@ const createPhase = (): Phase => ({
   entry: { kind: 'all' },
 })
 
-export function PhasesSection({ draft, setDraft, rounds }: SettingsSectionProps) {
+export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSectionProps) {
   const [announcement, setAnnouncement] = useState('')
   const [focusRequest, setFocusRequest] = useState<
     { id: string; direction: -1 | 1 } | { id: string | null; direction: 0 } | null
@@ -105,6 +105,10 @@ export function PhasesSection({ draft, setDraft, rounds }: SettingsSectionProps)
           defaultFormat={draft.scoring.format}
           tieBreakers={draft.tieBreakers}
           locked={locked(phase)}
+          playedRounds={rounds.filter((round) => round.phaseId === phase.id).length}
+          entrantCount={
+            phase.entrants?.length ?? players.filter((player) => !player.withdrawn).length
+          }
           canMoveUp={index > 0 && !locked(phase) && !locked(phases[index - 1])}
           canMoveDown={index < phases.length - 1 && !locked(phase) && !locked(phases[index + 1])}
           canRemove={phases.length > 1 && !locked(phase)}

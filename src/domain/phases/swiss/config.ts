@@ -1,9 +1,27 @@
 export type SwissConfig = {
   variant: 'standard' | 'accelerated' | 'danish'
   acceleratedRounds?: number
+  /** Rounds after which the phase is complete; absent means open-ended (the original behaviour). */
+  plannedRounds?: number
 }
 
 const variants: SwissConfig['variant'][] = ['standard', 'accelerated', 'danish']
+
+export const MAX_SWISS_ROUNDS = 99
+
+const clampRounds = (value: number, max = MAX_SWISS_ROUNDS) =>
+  Math.min(max, Math.max(1, Math.floor(value)))
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+
+/** Never rejects a number: 0, negative or non-numeric planned rounds mean open-ended. */
+const parsePlannedRounds = (raw: unknown): number | undefined => {
+  if (!isNumber(raw) || raw < 1) {
+    return undefined
+  }
+  return clampRounds(raw)
+}
 
 export const parseSwissConfig = (raw: unknown): SwissConfig | null => {
   if (raw === undefined || raw === null) {
@@ -12,13 +30,22 @@ export const parseSwissConfig = (raw: unknown): SwissConfig | null => {
   if (typeof raw !== 'object') {
     return null
   }
-  const { variant = 'standard', acceleratedRounds } = raw as Record<string, unknown>
+  const { variant = 'standard', acceleratedRounds, plannedRounds } = raw as Record<string, unknown>
   if (!variants.includes(variant as SwissConfig['variant'])) {
     return null
   }
   const config: SwissConfig = { variant: variant as SwissConfig['variant'] }
-  if (typeof acceleratedRounds === 'number' && Number.isFinite(acceleratedRounds)) {
-    config.acceleratedRounds = Math.min(99, Math.max(1, Math.floor(acceleratedRounds)))
+  const planned = parsePlannedRounds(plannedRounds)
+  if (planned !== undefined) {
+    config.plannedRounds = planned
+  }
+  if (isNumber(acceleratedRounds)) {
+    // Accelerated rounds beyond the planned rounds would never be played.
+    config.acceleratedRounds = clampRounds(acceleratedRounds, planned)
   }
   return config
 }
+
+/** The usual number of Swiss rounds that separates a winner: ceil(log2 N), at least 1. */
+export const suggestSwissRounds = (participantCount: number): number =>
+  participantCount < 2 ? 1 : Math.ceil(Math.log2(participantCount))

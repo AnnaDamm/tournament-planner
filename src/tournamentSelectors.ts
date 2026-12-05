@@ -10,7 +10,7 @@ import {
   getRunningMatchIdsByRound,
   isUnknownParticipantId,
 } from './tournament'
-import { getActivePhase, getStartablePhase } from './domain/phases/phaseState'
+import { canCreateRound, getActivePhase, getStartablePhase } from './domain/phases/phaseState'
 import {
   canAddParticipants,
   canChangeFirstPhaseSeeding,
@@ -100,6 +100,13 @@ const selectSnapshotParts = createSelector(
 export const selectPhaseScope = createSelector(
   [selectSnapshotParts, (_state: RootState, phaseId: string) => phaseId],
   (parts, phaseId) => getPhaseScope(parts, phaseId),
+)
+
+/** False when the active phase has planned all its rounds. */
+export const selectCanCreateRound = createSelector(
+  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
+  (players, rounds, scoring, tieBreakers, phases) =>
+    canCreateRound({ players, rounds, scoring, tieBreakers, phases }),
 )
 
 /** The next phase when "Start next phase" is possible right now. */

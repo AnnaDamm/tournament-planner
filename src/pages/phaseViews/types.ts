@@ -11,6 +11,19 @@ export type PhaseView = {
     /** Prefix for the element ids of the editor; unique per phase card. */
     idPrefix?: string
   }>
+  /**
+   * Settings that stay editable after the phase started (for example the planned rounds of a Swiss
+   * phase); rendered outside the disabled part of the phase card.
+   */
+  LiveConfigEditor?: ComponentType<{
+    config: unknown
+    onChange: (config: unknown) => void
+    /** Rounds of this phase that exist already. */
+    playedRounds: number
+    /** Participants the phase has (or will have) at its start. */
+    entrantCount: number
+    idPrefix: string
+  }>
   /** Replaces the default ranking table of the phase. */
   StandingsView?: ComponentType<{ phaseId: string }>
   /** Extra view above the round list of the phase (for example a bracket). */

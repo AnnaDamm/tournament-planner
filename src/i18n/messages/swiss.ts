@@ -13,6 +13,13 @@ export const swissEn = {
     'The ranking is paired from the top (1-2, 3-4, ...). Rematches are allowed. The bye goes to the lowest ranked participant without a bye.',
   swissAcceleratedRounds: 'Accelerated rounds',
   swissAcceleratedRoundsHelp: 'Number of rounds in which the virtual win counts for the pairing.',
+  swissPlannedRounds: 'Planned rounds',
+  swissPlannedRoundsHelp:
+    'The phase is complete after this many rounds. Leave empty for an open-ended phase. You can raise the number later, but not below the rounds that exist.',
+  swissPlannedRoundsOpen: 'Open-ended',
+  swissPlannedRoundsSuggestion: 'Suggestion for {players} participants: {rounds} rounds.',
+  swissUseSuggestion: 'Use suggestion ({rounds} rounds)',
+  swissRoundOf: 'of {total}',
 } as const
 
 export const swissDe: { [Key in keyof typeof swissEn]: string } = {
@@ -30,4 +37,11 @@ export const swissDe: { [Key in keyof typeof swissEn]: string } = {
   swissAcceleratedRounds: 'Beschleunigte Runden',
   swissAcceleratedRoundsHelp:
     'Anzahl der Runden, in denen der virtuelle Sieg für die Paarung zählt.',
+  swissPlannedRounds: 'Geplante Runden',
+  swissPlannedRoundsHelp:
+    'Die Phase ist nach dieser Rundenzahl abgeschlossen. Leer lassen für eine offene Phase. Die Zahl lässt sich später erhöhen, aber nicht unter die vorhandenen Runden senken.',
+  swissPlannedRoundsOpen: 'Offen',
+  swissPlannedRoundsSuggestion: 'Vorschlag für {players} Teilnehmende: {rounds} Runden.',
+  swissUseSuggestion: 'Vorschlag übernehmen ({rounds} Runden)',
+  swissRoundOf: 'von {total}',
 }

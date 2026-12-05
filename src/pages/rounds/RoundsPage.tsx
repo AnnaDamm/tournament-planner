@@ -20,6 +20,7 @@ import { useRunningRounds } from './useRunningRounds'
 import { t } from '../../i18n'
 import { getPhaseCapabilities } from '../../domain/phases/registry'
 import { getRestsByRound } from '../../domain/phases/phaseState'
+import { getRoundProgress } from '../../domain/phases/roundProgress'
 import { noCapabilities } from '../../domain/phases/types'
 import { getRoundCapabilities } from '../../domain/teams/lineups'
 import { phaseViews } from '../phaseViews/registry'
@@ -93,6 +94,7 @@ export const RoundsPage = memo(function RoundsPage({
   const snapshot = useAppSelector(selectTournamentSnapshot)
   // Resting participants of modes without a bye (odd groups), derived from the rounds.
   const restsByRound = useMemo(() => getRestsByRound(phases, snapshot), [phases, snapshot])
+  const progressByRound = useMemo(() => getRoundProgress(phases, rounds), [phases, rounds])
   const activeCapabilities = capabilitiesByPhase.get(activePhaseId) ?? noCapabilities
   const matchLabels = useMemo(() => getMatchLabels(rounds), [rounds])
   const {
@@ -160,6 +162,7 @@ export const RoundsPage = memo(function RoundsPage({
           readOnly={readOnly}
           matchResetKeys={matchResetKeys}
           headingLevel={phases.length >= 2 ? 3 : 2}
+          progress={progressByRound.get(round.number)}
         />
       )),
     [
@@ -170,6 +173,7 @@ export const RoundsPage = memo(function RoundsPage({
       matchLabels,
       participantOrderByRound,
       phases,
+      progressByRound,
       readOnly,
       matchResetKeys,
       rounds,

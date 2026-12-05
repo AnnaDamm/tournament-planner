@@ -16,6 +16,13 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
           links: [{ label: 'Open Settings', to: '/settings' }],
         },
         {
+          title: 'Planned rounds',
+          text: [
+            'The phase settings suggest ceil(log2 N) rounds for N participants; "Use suggestion" fills the field in. With a planned number the phase is complete after the last round: there is no further "Create round" button and the next phase or the end of the tournament follows as for other modes. The rounds, presenter and viewer show "Round x of y". Leave the field empty for an open-ended phase as before.',
+            'The number can be raised later, even after the phase started, but not set below the rounds that exist. In accelerated phases the accelerated rounds cannot exceed the planned rounds.',
+          ],
+        },
+        {
           title: 'Standard',
           text: ['Participants are paired by their ranking and rematches are avoided.'],
         },
@@ -46,6 +53,13 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
             'Öffne die Turniereinstellungen, wähle die Schweizer Phase und die Variante. Die Variante lässt sich ändern, bis die Phase gestartet wurde.',
           ],
           links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
+        },
+        {
+          title: 'Geplante Runden',
+          text: [
+            'Die Phaseneinstellungen schlagen für N Teilnehmende ⌈log₂ N⌉ Runden vor; „Vorschlag übernehmen“ trägt den Wert ein. Mit geplanter Rundenzahl ist die Phase nach der letzten Runde abgeschlossen: Es gibt keinen weiteren „Runde erstellen“-Button, und die nächste Phase beziehungsweise das Turnierende folgt wie bei den anderen Modi. Runden, Presenter und Zuschauer-Ansicht zeigen „Runde x von y“. Lass das Feld leer für eine offene Phase wie bisher.',
+            'Die Zahl lässt sich später erhöhen, auch nachdem die Phase gestartet wurde, aber nicht unter die vorhandenen Runden senken. In beschleunigten Phasen dürfen die beschleunigten Runden die geplanten Runden nicht überschreiten.',
+          ],
         },
         {
           title: 'Standard',

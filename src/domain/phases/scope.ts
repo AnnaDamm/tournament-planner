@@ -1,4 +1,5 @@
 import { createEvaluationContext, type EvaluationContext } from '../evaluation'
+import { getPhaseMode } from './registry'
 import type { Participant, Phase, Round, TournamentSnapshot } from '../types'
 
 type ScopeSnapshot = Pick<
@@ -65,6 +66,19 @@ export const getPhaseScope = (snapshot: ScopeSnapshot, phaseId: string): PhaseSc
 export const isPhaseLocked = (phase: Phase, rounds: Pick<Round, 'phaseId'>[]) =>
   Boolean(phase.startedAt) || rounds.some((round) => round.phaseId === phase.id)
 
+/** A locked phase keeps its structure but takes the settings its mode lets you change later. */
+const mergeLockedPhase = (stored: Phase, draft: Phase, rounds: Pick<Round, 'phaseId'>[]): Phase => {
+  const mode = getPhaseMode(stored.mode)
+  if (!mode?.mergeLockedConfig || draft.mode !== stored.mode) {
+    return stored
+  }
+  const storedConfig = mode.parseConfig(stored.config) ?? mode.defaultConfig()
+  const draftConfig = mode.parseConfig(draft.config) ?? storedConfig
+  const playedRounds = rounds.filter((round) => round.phaseId === stored.id).length
+  const config = mode.mergeLockedConfig(storedConfig, draftConfig, playedRounds)
+  return config === storedConfig ? stored : { ...stored, config }
+}
+
 /**
  * Merges edited phases into the stored ones by id: locked phases stay exactly as stored (also
  * when the draft dropped them), unlocked phases take the draft but keep entrants and startedAt.
@@ -81,7 +95,7 @@ export const mergePhasesOnSave = (
       return phase
     }
     if (isPhaseLocked(stored, rounds)) {
-      return stored
+      return mergeLockedPhase(stored, phase, rounds)
     }
     const { entrants: _entrants, startedAt: _startedAt, ...rest } = phase
     return {

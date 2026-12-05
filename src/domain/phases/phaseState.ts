@@ -134,6 +134,17 @@ const getNextPhaseToStart = (snapshot: PhaseSnapshot) => {
   return resolver && mode ? { active, next, resolver, mode } : undefined
 }
 
+/** False when the active phase has planned all its rounds (no "Create round" button then). */
+export const canCreateRound = (snapshot: PhaseSnapshot): boolean => {
+  const active = getActivePhase(snapshot)
+  const p = buildPhaseContext(snapshot, active.id)
+  const mode = getPhaseMode(active.mode)
+  if (!p || !mode) {
+    return false
+  }
+  return mode.canCreateRound?.(p) ?? true
+}
+
 /** The phase that "Start next phase" would start now, if any. */
 export const getStartablePhase = (snapshot: PhaseSnapshot): Phase | undefined =>
   getNextPhaseToStart(snapshot)?.next
