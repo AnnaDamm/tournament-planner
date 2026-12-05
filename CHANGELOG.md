@@ -4,7 +4,6 @@
 
 ### Bugfixes
 
-- With a knock-out, double knock-out, placement or groups phase the ranking page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
 - Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.
 - Damaged or hand-edited tournament files are now checked when importing or loading: unknown round titles, absurd numbers (for example thousands of courts), duplicate participant or phase IDs and malformed standings, places or bracket links are rejected or corrected instead of freezing the app, and an unexpected error on a page shows a recovery screen with JSON export, the tournament list and reload instead of a blank page. Importing a valid file in the tournament list that cannot be stored now says so (full browser storage) instead of reporting a broken file, and exported files of every phase type are covered by import round-trip tests.
 - Failed saving (for example a full browser storage, or storage that is blocked or unavailable) is no longer silent: a persistent warning explains that changes are not saved, offers exporting the tournament and links to the tournament list to delete old tournaments, asks for confirmation before you open or create another tournament and lose unsaved changes, and disappears after the next successful save.
@@ -16,6 +15,7 @@
 - The local network host limits live connections, drops stalled viewers and sends security headers.
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
+- With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
 
 ## v4.0.0

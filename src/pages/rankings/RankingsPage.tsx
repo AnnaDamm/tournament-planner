@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PhaseTabs } from './PhaseTabs'
-import { SeedingLockedNote } from './SeedingLockedNote'
 import { RankingsActions } from './RankingsActions'
 import { RankingsTable } from './RankingsTable'
 import { useSeedMove } from './useSeedMove'
@@ -17,6 +16,7 @@ import { canHaveDraws } from '../../domain/scoring/draws'
 import { rankingColumns, type RankingRow } from './columns'
 import { getPhaseInfo } from './phaseInfo'
 import { PhasePanel } from './PhasePanel'
+import { ParticipantsHeader } from './ParticipantsHeader'
 
 export type Stat = RankingRow
 
@@ -100,6 +100,7 @@ export function RankingsPage({
   const phaseInfo = getPhaseInfo(phases, phaseId)
   const { phase, blockedHint, phaseNotStarted } = phaseInfo
   const columns = getVisibleColumns({ ctx, phase, phases, rounds, sorted })
+  const hasStandings = Boolean(phaseInfo.standingsView && phase)
   const hasDuplicateNames = hasDuplicateParticipantNames(sorted)
   const participantTable = (
     <RankingsTable
@@ -119,6 +120,14 @@ export function RankingsPage({
       onOpenMembers={setMembersTeam}
     />
   )
+  const participantsHeader = (
+    <ParticipantsHeader
+      participantLabel={participantLabel}
+      count={sorted.length}
+      showLockedNote={!readOnly}
+      hasDuplicateNames={hasDuplicateNames}
+    />
+  )
   return (
     <>
       <PageTitle title={t('table')}>
@@ -133,18 +142,7 @@ export function RankingsPage({
           />
         )}
       </PageTitle>
-      <div className={classNames(sharedStyles, styles, 'section-head ranking-participants-head')}>
-        <h2>{participantLabel === t('teams') ? t('allTeams') : t('all')}</h2>
-        <span>
-          {sorted.length} {t('registered')}
-        </span>
-      </div>
-      {!readOnly && <SeedingLockedNote />}
-      {hasDuplicateNames && (
-        <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
-          {t('duplicateWarning')}
-        </p>
-      )}
+      {!hasStandings && participantsHeader}
       {phases.length >= 2 && (
         <PhaseTabs phases={phases} phaseId={phaseId} onPhaseChange={onPhaseChange} />
       )}
@@ -153,7 +151,11 @@ export function RankingsPage({
           {t('phasesNotStarted')}
         </p>
       )}
-      <PhasePanel phaseInfo={phaseInfo} participantTable={participantTable} />
+      <PhasePanel
+        phaseInfo={phaseInfo}
+        participantsHeader={hasStandings ? participantsHeader : null}
+        participantTable={participantTable}
+      />
       <p className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
         {seedMove.announcement}
       </p>

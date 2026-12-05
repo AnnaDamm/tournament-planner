@@ -16,3 +16,5 @@ export const getPhaseInfo = (phases: Phase[], phaseId: string) => {
     panelLabelledBy: phase ? `ranking-phase-tab-${phase.id}` : undefined,
   }
 }
+
+export type PhaseInfo = ReturnType<typeof getPhaseInfo>

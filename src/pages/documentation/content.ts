@@ -369,7 +369,6 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
-              'With a knock-out, double knock-out, placement or groups phase the ranking page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.',
               'Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.',
               'Damaged or hand-edited tournament files are now checked when importing or loading: unknown round titles, absurd numbers (for example thousands of courts), duplicate participant or phase IDs and malformed standings, places or bracket links are rejected or corrected instead of freezing the app, and an unexpected error on a page shows a recovery screen with JSON export, the tournament list and reload instead of a blank page. Importing a valid file in the tournament list that cannot be stored now says so (full browser storage) instead of reporting a broken file, and exported files of every phase type are covered by import round-trip tests.',
               'Failed saving (for example a full browser storage, or storage that is blocked or unavailable) is no longer silent: a persistent warning explains that changes are not saved, offers exporting the tournament and links to the tournament list to delete old tournaments, asks for confirmation before you open or create another tournament and lose unsaved changes, and disappears after the next successful save.',
@@ -381,6 +380,7 @@ const en: DocPage[] = [
               'The local network host limits live connections, drops stalled viewers and sends security headers.',
               'Swiss pairings count results against participants who withdrew later, matching the table.',
               'Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.',
+              'With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.',
               'The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.',
             ],
           },
@@ -967,7 +967,6 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
-              'Bei einer K.-o.-, Doppel-K.-o.-, Platzierungs- oder Gruppenphase listet die Tabellenseite jetzt unter der Phasenwertung auch die Teilnehmenden mit allen Steuerungen (Setzliste, Umbenennen, Löschen, Zurückziehen, Teammitglieder), sodass sich Teilnehmende vor und nach dem Erzeugen des Turnierbaums verwalten lassen.',
               'Das Löschen einer Runde sowie das Ändern von Sportart oder Wertungsregeln werden jetzt auch von der App selbst abgelehnt und nicht nur in der Oberfläche ausgeblendet: Eine Runde mit eingetragenen Ergebnissen (Sätze, Punkte oder Ausgang) sowie die Runden von Turnierbaum oder Gruppen lassen sich nicht mehr löschen, und Sportart und Wertungsregeln sind mit Erklärung gesperrt, sobald Runden existieren, die sich weder neu aufbauen noch löschen lassen; solange Turnierbaum oder Gruppen noch ohne Ergebnis sind, baut eine Änderung sie mit den Formaten der neuen Sportart neu auf.',
               'Beschädigte oder von Hand bearbeitete Turnierdateien werden beim Importieren und Laden jetzt geprüft: unbekannte Rundentitel, unsinnige Zahlen (zum Beispiel tausende Spielfelder), doppelte Teilnehmenden- oder Phasen-IDs sowie fehlerhafte Tabellen, Platzierungen oder Turnierbaum-Verknüpfungen werden abgelehnt oder korrigiert, statt die App einzufrieren, und ein unerwarteter Fehler auf einer Seite zeigt statt einer leeren Seite eine Wiederherstellungsansicht mit JSON-Export, Turnierliste und Neuladen. Das Importieren einer gültigen Datei in der Turnierliste, die nicht gespeichert werden kann, meldet das jetzt (voller Browser-Speicher), statt eine defekte Datei anzuzeigen, und exportierte Dateien aller Phasenarten sind durch Import-Rundlauf-Tests abgedeckt.',
               'Ein fehlgeschlagenes Speichern (zum Beispiel bei vollem, gesperrtem oder nicht verfügbarem Browser-Speicher) bleibt nicht mehr unbemerkt: Ein dauerhafter Hinweis erklärt, dass Änderungen nicht gespeichert werden, bietet den Export des Turniers an, verweist auf die Turnierliste zum Löschen alter Turniere, fragt nach, bevor du ein anderes Turnier öffnest oder anlegst und dabei ungespeicherte Änderungen verlierst, und verschwindet nach dem nächsten erfolgreichen Speichern.',
@@ -979,6 +978,7 @@ const de: DocPage[] = [
               'Der Host im lokalen Netzwerk begrenzt Live-Verbindungen, trennt hängende Zuschauergeräte und sendet Sicherheits-Header.',
               'Die Swiss-Paarung berücksichtigt Ergebnisse gegen später zurückgezogene Teilnehmende, passend zur Tabelle.',
               'Teilnehmende, die schon in einer Runde eingeplant sind, können nicht mehr gelöscht werden (das änderte unbemerkt Ergebnisse und Rangfolge ihrer Gegner); Zurückziehen bleibt möglich.',
+              'Bei einer K.-o.-, Doppel-K.-o.-, Platzierungs- oder Gruppenphase listet die Tabelle jetzt unter der Phasenwertung auch die Teilnehmenden mit allen Steuerungen (Setzliste, Umbenennen, Löschen, Zurückziehen, Teammitglieder), sodass sich Teilnehmende vor und nach dem Erzeugen des Turnierbaums verwalten lassen.',
               'Die Setzliste lässt sich per Tastatur und auf Touch-Geräten umsortieren, und das Lösch-Symbol in der Tabelle hat ausreichend Kontrast.',
             ],
           },

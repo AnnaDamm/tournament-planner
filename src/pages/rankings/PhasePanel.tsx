@@ -3,43 +3,38 @@ import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { t } from '../../i18n'
-import type { getPhaseInfo } from './phaseInfo'
+import type { PhaseInfo } from './phaseInfo'
 
 type Props = {
-  phaseInfo: ReturnType<typeof getPhaseInfo>
+  phaseInfo: PhaseInfo
+  /** Heading with count, locked note and duplicate warning belonging to the participant table. */
+  participantsHeader: ReactNode
   participantTable: ReactNode
 }
 
-/** The phase standings, followed by the participant table with its controls. */
-export function PhasePanel({ phaseInfo, participantTable }: Props) {
+/**
+ * The phase panel. Phases with their own standings show them first and the participant table
+ * with its controls after them, both inside the one tab panel.
+ */
+export function PhasePanel({ phaseInfo, participantsHeader, participantTable }: Props) {
   const { phase, standingsView, panelRole, panelLabelledBy } = phaseInfo
-  const panelContent =
-    standingsView && phase ? createElement(standingsView, { phaseId: phase.id }) : participantTable
-  const showsSecondTable = Boolean(standingsView)
+  const hasStandings = Boolean(standingsView && phase)
+  const standings =
+    standingsView && phase ? createElement(standingsView, { phaseId: phase.id }) : null
   return (
-    <>
-      <div
-        className={classNames(sharedStyles, styles, 'table-wrap')}
-        role={panelRole}
-        id="ranking-phase-panel"
-        aria-labelledby={panelLabelledBy}
-      >
-        {panelContent}
-      </div>
-      {showsSecondTable && (
+    <div role={panelRole} id="ranking-phase-panel" aria-labelledby={panelLabelledBy}>
+      {hasStandings && (
         <>
           <div
-            className={classNames(
-              sharedStyles,
-              styles,
-              'section-head ranking-participants-head ranking-participants-after-standings',
-            )}
+            className={classNames(sharedStyles, styles, 'section-head ranking-participants-head')}
           >
-            <h2>{t('participantList')}</h2>
+            <h2>{t('phaseStandings')}</h2>
           </div>
-          <div className={classNames(sharedStyles, styles, 'table-wrap')}>{participantTable}</div>
+          <div className={classNames(sharedStyles, styles, 'table-wrap')}>{standings}</div>
+          <div className={styles['ranking-participants-after-standings']}>{participantsHeader}</div>
         </>
       )}
-    </>
+      <div className={classNames(sharedStyles, styles, 'table-wrap')}>{participantTable}</div>
+    </div>
   )
 }
