@@ -30,7 +30,7 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
     }
   }, [snapshot, phaseId])
   if (groups.length === 0) {
-    return <p>{t('phasesNoRounds')}</p>
+    return <p className={classNames(sharedStyles, 'empty')}>{t('phasesNoRounds')}</p>
   }
   return (
     <div className={classNames(sharedStyles, styles, 'groups')}>

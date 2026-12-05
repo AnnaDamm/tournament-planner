@@ -15,6 +15,7 @@
 - The local network host limits live connections, drops stalled viewers and sends security headers.
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
+- With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
 
 ## v4.0.0

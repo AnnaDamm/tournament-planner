@@ -1,22 +1,22 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { createElement, useState } from 'react'
+import { useState } from 'react'
 import { PageTitle } from '../../shared/PageTitle'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PhaseTabs } from './PhaseTabs'
-import { SeedingLockedNote } from './SeedingLockedNote'
 import { RankingsActions } from './RankingsActions'
 import { RankingsTable } from './RankingsTable'
 import { useSeedMove } from './useSeedMove'
 import { TeamMembersEditor } from './TeamMembersEditor'
-import { getPhaseCapabilities } from '../../domain/phases/registry'
 import { t } from '../../i18n'
 import type { Participant, Phase, Round } from '../../tournamentTypes'
 import type { EvaluationContext } from '../../tournament'
 import { canHaveDraws } from '../../domain/scoring/draws'
 import { rankingColumns, type RankingRow } from './columns'
-import { phaseViews } from '../phaseViews/registry'
+import { getPhaseInfo } from './phaseInfo'
+import { PhasePanel } from './PhasePanel'
+import { ParticipantsHeader } from './ParticipantsHeader'
 
 export type Stat = RankingRow
 
@@ -69,20 +69,6 @@ const getVisibleColumns = ({ ctx, phase, phases, rounds, sorted }: ColumnInput) 
   )
 }
 
-/** The shown phase and what depends on it: delete hint, standings view and panel attributes. */
-const getPhaseInfo = (phases: Phase[], phaseId: string) => {
-  const phase = phases.find((item) => item.id === phaseId)
-  const manualRounds = phase ? getPhaseCapabilities(phase)?.manualRounds : false
-  return {
-    phase,
-    blockedHint: t(manualRounds ? 'deleteBlockedManualHint' : 'deleteBlockedHint'),
-    standingsView: phase && phaseViews[phase.mode]?.StandingsView,
-    phaseNotStarted: Boolean(phase) && phase !== phases[0] && !phase?.startedAt,
-    panelRole: phases.length >= 2 ? ('tabpanel' as const) : undefined,
-    panelLabelledBy: phase ? `ranking-phase-tab-${phase.id}` : undefined,
-  }
-}
-
 const hasDuplicateParticipantNames = (participants: Participant[]) =>
   new Set(participants.map((participant) => participant.name.trim().toLocaleLowerCase())).size !==
   participants.length
@@ -111,10 +97,37 @@ export function RankingsPage({
   const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const seedMove = useSeedMove(players, canSeed && !readOnly)
   const pickedName = players.find((item) => item.id === seedMove.pickedId)?.name ?? ''
-  const { phase, blockedHint, standingsView, phaseNotStarted, panelRole, panelLabelledBy } =
-    getPhaseInfo(phases, phaseId)
+  const phaseInfo = getPhaseInfo(phases, phaseId)
+  const { phase, blockedHint, phaseNotStarted } = phaseInfo
   const columns = getVisibleColumns({ ctx, phase, phases, rounds, sorted })
+  const hasStandings = Boolean(phaseInfo.standingsView && phase)
   const hasDuplicateNames = hasDuplicateParticipantNames(sorted)
+  const participantTable = (
+    <RankingsTable
+      sorted={sorted}
+      columns={columns}
+      participantLabel={participantLabel}
+      sort={sort}
+      desc={desc}
+      toggleSort={toggleSort}
+      canSeed={canSeed}
+      seedMove={seedMove}
+      pickedName={pickedName}
+      editing={editing}
+      readOnly={readOnly}
+      blockedHint={blockedHint}
+      onShowHistory={setHistoryPlayer}
+      onOpenMembers={setMembersTeam}
+    />
+  )
+  const participantsHeader = (
+    <ParticipantsHeader
+      participantLabel={participantLabel}
+      count={sorted.length}
+      showLockedNote={!readOnly}
+      hasDuplicateNames={hasDuplicateNames}
+    />
+  )
   return (
     <>
       <PageTitle title={t('table')}>
@@ -129,18 +142,7 @@ export function RankingsPage({
           />
         )}
       </PageTitle>
-      <div className={classNames(sharedStyles, styles, 'section-head ranking-participants-head')}>
-        <h2>{participantLabel === t('teams') ? t('allTeams') : t('all')}</h2>
-        <span>
-          {sorted.length} {t('registered')}
-        </span>
-      </div>
-      {!readOnly && <SeedingLockedNote />}
-      {hasDuplicateNames && (
-        <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
-          {t('duplicateWarning')}
-        </p>
-      )}
+      {!hasStandings && participantsHeader}
       {phases.length >= 2 && (
         <PhaseTabs phases={phases} phaseId={phaseId} onPhaseChange={onPhaseChange} />
       )}
@@ -149,33 +151,11 @@ export function RankingsPage({
           {t('phasesNotStarted')}
         </p>
       )}
-      <div
-        className={classNames(sharedStyles, styles, 'table-wrap')}
-        role={panelRole}
-        id="ranking-phase-panel"
-        aria-labelledby={panelLabelledBy}
-      >
-        {standingsView && phase ? (
-          createElement(standingsView, { phaseId: phase.id })
-        ) : (
-          <RankingsTable
-            sorted={sorted}
-            columns={columns}
-            participantLabel={participantLabel}
-            sort={sort}
-            desc={desc}
-            toggleSort={toggleSort}
-            canSeed={canSeed}
-            seedMove={seedMove}
-            pickedName={pickedName}
-            editing={editing}
-            readOnly={readOnly}
-            blockedHint={blockedHint}
-            onShowHistory={setHistoryPlayer}
-            onOpenMembers={setMembersTeam}
-          />
-        )}
-      </div>
+      <PhasePanel
+        phaseInfo={phaseInfo}
+        participantsHeader={hasStandings ? participantsHeader : null}
+        participantTable={participantTable}
+      />
       <p className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
         {seedMove.announcement}
       </p>

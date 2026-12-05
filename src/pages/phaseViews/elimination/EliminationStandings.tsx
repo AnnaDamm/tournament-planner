@@ -18,7 +18,7 @@ export function EliminationStandings({ phaseId }: { phaseId: string }) {
   }, [snapshot, phaseId])
   const names = new Map(snapshot.players.map((player) => [player.id, player.name]))
   if (placements.length === 0) {
-    return <p>{t('phasesNoRounds')}</p>
+    return <p className={classNames(sharedStyles, 'empty')}>{t('phasesNoRounds')}</p>
   }
   return (
     <table className={classNames(sharedStyles, styles, 'standings')}>

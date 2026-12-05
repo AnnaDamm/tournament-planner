@@ -320,6 +320,11 @@
     margin-bottom: 15px;
   }
 
+  /* Separates the participant list from the phase standings above it. */
+  .ranking-participants-after-standings {
+    margin-top: 28px;
+  }
+
   :global(.ranking-table) .player-name-button {
     max-width: 280px;
     overflow: hidden;
