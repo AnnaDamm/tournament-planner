@@ -6,13 +6,13 @@ import { regenerateFirstPhaseRounds } from '../domain/phases/firstPhaseSeeding'
 import { getSportLock } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
 import { settingsSaved } from '../tournamentSlice'
-import type { RootState } from '../store'
-import type { TournamentSettings } from '../tournamentTypes'
+import type { SettingsSavedPayload } from '../tournamentSlice'
+import type { TournamentSettings, TournamentSnapshot } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
 import type { TournamentCommand } from './types'
 
-type State = RootState['tournament']
+type State = TournamentSnapshot
 
 /** True when the sport or the scoring rules of the new settings differ from the stored ones. */
 const changesSport = (settings: TournamentSettings, state: State) =>
@@ -35,46 +35,65 @@ const resolveScoring = (settings: TournamentSettings, state: State) => {
   return { scoring: settings.scoring, sportChanged: changesSport(settings, state) }
 }
 
+/**
+ * What saving the settings changes in a tournament. Pure, so it also works on a tournament that
+ * is only stored (not open in the store).
+ */
+export const computeSettingsSave = (
+  state: TournamentSnapshot,
+  settings: TournamentSettings,
+): SettingsSavedPayload => {
+  const started = state.rounds.some((round) => round.startedAt)
+  const redrawing = state.participantType === 'teams' && state.teams.mode === 'drawEachRound'
+  // Started phases stay as they are; the others keep their entrants and start time.
+  let phases = mergePhasesOnSave(state.phases, settings.phases, state.rounds)
+  // Teams redrawn every round need Swiss phases only; a started tournament keeps them.
+  if (started && redrawing && !canRedrawEachRound(phases)) {
+    phases = state.phases
+  }
+  const { scoring, sportChanged } = resolveScoring(settings, state)
+  const saved = {
+    ...settings,
+    scoring,
+    phases,
+    // The way teams are formed is fixed once a round started; redrawing every round needs
+    // Swiss phases only.
+    teams: started ? state.teams : normalizeTeamSettings(settings.teams, phases),
+  }
+  // Teams drawn every round work on individual people: drawn or fixed teams are dissolved
+  // (members become the people) while no round has started.
+  const dissolve =
+    saved.participantType === 'teams' &&
+    saved.teams.mode === 'drawEachRound' &&
+    hasDrawnTeams(state.players)
+  const players = dissolve ? dissolveTeams(state.players) : state.players
+  const { rules } = createEvaluationContext(saved)
+  // A generated bracket or groups are rebuilt so their formats follow the new sport.
+  const baseRounds = sportChanged
+    ? regenerateFirstPhaseRounds({ ...state, ...saved, players })
+    : state.rounds
+  let rounds = updateRoundsForCourtCount(rules, baseRounds, saved.courtCount)
+  if (dissolve) {
+    const next = { ...state, ...saved, players, rounds }
+    const [first] = rounds
+    if (first && first.matches.length > 0) {
+      rounds = finishRoundChange(next, rerollRoundInSnapshot(next, first.number))
+    }
+  }
+  return { settings: saved, rounds, ...(dissolve ? { players } : {}) }
+}
+
+/** The tournament as it is after saving the settings. */
+export const applySettingsToSnapshot = (
+  snapshot: TournamentSnapshot,
+  settings: TournamentSettings,
+): TournamentSnapshot => {
+  const { settings: saved, rounds, players } = computeSettingsSave(snapshot, settings)
+  return { ...snapshot, ...saved, rounds, players: players ?? snapshot.players }
+}
+
 export const saveTournamentSettings =
   (settings: TournamentSettings): TournamentCommand =>
   (dispatch, getState) => {
-    const state = getState().tournament
-    const started = state.rounds.some((round) => round.startedAt)
-    const redrawing = state.participantType === 'teams' && state.teams.mode === 'drawEachRound'
-    // Started phases stay as they are; the others keep their entrants and start time.
-    let phases = mergePhasesOnSave(state.phases, settings.phases, state.rounds)
-    // Teams redrawn every round need Swiss phases only; a started tournament keeps them.
-    if (started && redrawing && !canRedrawEachRound(phases)) {
-      phases = state.phases
-    }
-    const { scoring, sportChanged } = resolveScoring(settings, state)
-    const saved = {
-      ...settings,
-      scoring,
-      phases,
-      // The way teams are formed is fixed once a round started; redrawing every round needs
-      // Swiss phases only.
-      teams: started ? state.teams : normalizeTeamSettings(settings.teams, phases),
-    }
-    // Teams drawn every round work on individual people: drawn or fixed teams are dissolved
-    // (members become the people) while no round has started.
-    const dissolve =
-      saved.participantType === 'teams' &&
-      saved.teams.mode === 'drawEachRound' &&
-      hasDrawnTeams(state.players)
-    const players = dissolve ? dissolveTeams(state.players) : state.players
-    const { rules } = createEvaluationContext(saved)
-    // A generated bracket or groups are rebuilt so their formats follow the new sport.
-    const baseRounds = sportChanged
-      ? regenerateFirstPhaseRounds({ ...state, ...saved, players })
-      : state.rounds
-    let rounds = updateRoundsForCourtCount(rules, baseRounds, saved.courtCount)
-    if (dissolve) {
-      const next = { ...state, ...saved, players, rounds }
-      const [first] = rounds
-      if (first && first.matches.length > 0) {
-        rounds = finishRoundChange(next, rerollRoundInSnapshot(next, first.number))
-      }
-    }
-    dispatch(settingsSaved({ settings: saved, rounds, ...(dissolve ? { players } : {}) }))
+    dispatch(settingsSaved(computeSettingsSave(getState().tournament, settings)))
   }

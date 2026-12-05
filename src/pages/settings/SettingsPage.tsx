@@ -1,24 +1,24 @@
 import styles from './SettingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ArrowLeft, Download, Upload } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
 import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
-import { selectRounds, selectSportLock, selectTournamentSettings } from '../../tournamentSelectors'
-import { useAppDispatch, useAppSelector } from '../../storeHooks'
+import { useAppDispatch } from '../../storeHooks'
 import type { TournamentSnapshot } from '../../tournamentTypes'
 import { ImportConfirmDialog } from './ImportConfirmDialog'
 import { useImportFlow } from './useImportFlow'
 import { isOwnCancel } from './isOwnCancel'
+import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
-type Props = {
-  onExport: () => void
+/** Only the open tournament can be replaced by an import or deleted with all the others. */
+type OpenTournamentActions = {
   parseImport: (file: File) => Promise<TournamentSnapshot | null>
   /** Stores the snapshot as another tournament; returns its id, or null when it was not stored. */
   importAsNew: (snapshot: TournamentSnapshot) => string | null
@@ -27,36 +27,51 @@ type Props = {
   onDeleteAll: () => void
 }
 
+type Props = {
+  onExport: () => void
+  /** Present for the open tournament. */
+  openActions?: OpenTournamentActions
+  /** Present when the settings of another, only stored tournament are edited. */
+  stored?: StoredSettingsTarget
+}
+
+// Never called: the import UI is not shown without the open tournament's actions.
+const noImport: Omit<OpenTournamentActions, 'onDeleteAll'> = {
+  parseImport: async () => null,
+  importAsNew: () => null,
+  openTournament: () => false,
+  replaceCurrent: () => undefined,
+}
+
 const sections = [...settingsSections].sort((first, second) => first.order - second.order)
 
 // oxlint-disable-next-line eslint/max-lines-per-function
-export function SettingsPage({
-  onExport,
-  parseImport,
-  importAsNew,
-  openTournament,
-  replaceCurrent,
-  onDeleteAll,
-}: Props) {
+export function SettingsPage({ onExport, openActions, stored }: Props) {
   const dispatch = useAppDispatch()
-  const settings = useAppSelector(selectTournamentSettings)
+  const { settings, rounds, sportLock, players } = useSettingsSource(stored)
   const navigate = useNavigate()
+  const location = useLocation()
+  const hasStored = Boolean(stored)
+  // A page opened directly (bookmark, shared link) has no earlier app page to go back to.
+  const close = useCallback(() => {
+    if (location.key !== 'default') {
+      navigate(-1)
+      return
+    }
+    const parent = hasStored ? '/tournaments' : '/table'
+    navigate({ pathname: parent, search: location.search, hash: location.hash }, { replace: true })
+  }, [navigate, location.key, location.search, location.hash, hasStored])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
-  const rounds = useAppSelector(selectRounds)
-  const sportLocked = useAppSelector(selectSportLock) !== 'unlocked'
+  const sportLocked = sportLock !== 'unlocked'
+  const [saveFailed, setSaveFailed] = useState(false)
   const [draft, setDraft] = useState<TournamentSettings>(settings)
   const [baseline, setBaseline] = useState<TournamentSettings>(settings)
   const [changedUnderneath, setChangedUnderneath] = useState(false)
   const started = rounds.some((round) => round.startedAt)
   // The lock can change without the settings changing, so the shown sport follows it.
   const shownDraft = lockSportToStored(draft, settings, sportLocked)
-  const importFlow = useImportFlow({
-    parseImport,
-    importAsNew,
-    openTournament,
-    replaceCurrent,
-  })
+  const importFlow = useImportFlow(openActions ?? noImport)
 
   if (settings !== baseline) {
     // Stored settings changed (import, another tab, scheduled start). Adjusting state
@@ -83,7 +98,7 @@ export function SettingsPage({
     }
     const handleBackdropClick = (event: MouseEvent) => {
       if (event.target === dialog) {
-        navigate(-1)
+        close()
       }
     }
     dialog.addEventListener('click', handleBackdropClick)
@@ -93,29 +108,37 @@ export function SettingsPage({
         dialog.close()
       }
     }
-  }, [navigate])
+  }, [close])
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     if (!isOwnCancel(event)) {
       return
     }
     event.preventDefault()
-    navigate(-1)
+    close()
   }
 
   const handleSave = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    dispatch(
-      saveTournamentSettings({
-        ...shownDraft,
-        tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
-        scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
-        phases: shownDraft.phases.map((phase) =>
-          phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
-        ),
-      }),
-    )
-    navigate(-1)
+    const toSave = {
+      ...shownDraft,
+      tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
+      scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
+      phases: shownDraft.phases.map((phase) =>
+        phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
+      ),
+    }
+    if (stored) {
+      // Stay open when storing failed, so the edits are not lost.
+      const savedToLibrary = stored.onSave(toSave)
+      setSaveFailed(!savedToLibrary)
+      if (!savedToLibrary) {
+        return
+      }
+    } else {
+      dispatch(saveTournamentSettings(toSave))
+    }
+    close()
   }
 
   return (
@@ -129,13 +152,18 @@ export function SettingsPage({
         <div className={classNames(sharedStyles, styles, 'settings-drawer-head')}>
           <div>
             <h1 id="settings-title">{t('settings')}</h1>
+            {stored && (
+              <p className={classNames(sharedStyles, styles, 'settings-target-name')}>
+                {stored.snapshot.tournamentName}
+              </p>
+            )}
           </div>
           <button
             className={classNames(sharedStyles, styles, 'icon-btn settings-drawer-close')}
             type="button"
             aria-label={t('back')}
             title={t('back')}
-            onClick={() => navigate(-1)}
+            onClick={() => close()}
           >
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
@@ -149,13 +177,21 @@ export function SettingsPage({
             {changedUnderneath ? t('settingsChangedUnderneath') : ''}
           </output>
           {sections.map(({ id, Component }) => (
-            <Component key={id} draft={shownDraft} setDraft={setDraft} started={started} />
+            <Component
+              key={id}
+              draft={shownDraft}
+              setDraft={setDraft}
+              started={started}
+              players={players}
+              rounds={rounds}
+              sportLock={sportLock}
+            />
           ))}
           <div className={classNames(sharedStyles, styles, 'dialog-actions settings-form-actions')}>
             <button
               className={classNames(sharedStyles, styles, 'button ghost')}
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={() => close()}
               title={t('cancel')}
             >
               {t('cancel')}
@@ -177,26 +213,35 @@ export function SettingsPage({
             >
               <Download size={16} aria-hidden="true" /> {t('exportData')}
             </button>
-            <button
-              className={classNames(sharedStyles, styles, 'button ghost')}
-              type="button"
-              title={t('importData')}
-              onClick={() => importInputRef.current?.click()}
-            >
-              <Upload size={16} aria-hidden="true" /> {t('importData')}
-            </button>
-            <input
-              ref={importInputRef}
-              aria-label={t('importData')}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={async (event) => {
-                await importFlow.chooseFile(event.target.files?.[0])
-                event.target.value = ''
-              }}
-            />
+            {openActions && (
+              <>
+                <button
+                  className={classNames(sharedStyles, styles, 'button ghost')}
+                  type="button"
+                  title={t('importData')}
+                  onClick={() => importInputRef.current?.click()}
+                >
+                  <Upload size={16} aria-hidden="true" /> {t('importData')}
+                </button>
+                <input
+                  ref={importInputRef}
+                  aria-label={t('importData')}
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  onChange={async (event) => {
+                    await importFlow.chooseFile(event.target.files?.[0])
+                    event.target.value = ''
+                  }}
+                />
+              </>
+            )}
           </div>
+          {saveFailed && (
+            <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
+              {t('settingsStoredSaveError')}
+            </p>
+          )}
           {importFlow.error && (
             <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
               {importFlow.error}
@@ -227,14 +272,16 @@ export function SettingsPage({
             onClose={importFlow.cancel}
           />
         )}
-        <button
-          className={classNames(sharedStyles, styles, 'button danger delete-all-button')}
-          type="button"
-          onClick={onDeleteAll}
-          title={t('deleteAll')}
-        >
-          {t('deleteAll')}
-        </button>
+        {openActions && (
+          <button
+            className={classNames(sharedStyles, styles, 'button danger delete-all-button')}
+            type="button"
+            onClick={openActions.onDeleteAll}
+            title={t('deleteAll')}
+          >
+            {t('deleteAll')}
+          </button>
+        )}
       </section>
     </dialog>
   )

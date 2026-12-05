@@ -25,6 +25,10 @@ export const libraryEn = {
   libraryRenameLabel: 'Tournament name',
   libraryExport: 'Export',
   libraryExportTitle: 'Export {name} as JSON',
+  librarySettings: 'Settings',
+  librarySettingsTitle: 'Open the settings of {name}',
+  settingsStoredSaveError:
+    'The settings could not be saved. The browser storage may be full: delete old tournaments and try again.',
   libraryImport: 'Import as new',
   libraryImportTitle: 'Import a JSON file as a new tournament',
   libraryImportStorageError:
@@ -71,6 +75,10 @@ export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
   libraryRenameLabel: 'Turniername',
   libraryExport: 'Exportieren',
   libraryExportTitle: '{name} als JSON exportieren',
+  librarySettings: 'Einstellungen',
+  librarySettingsTitle: 'Einstellungen von {name} öffnen',
+  settingsStoredSaveError:
+    'Die Einstellungen konnten nicht gespeichert werden. Möglicherweise ist der Browser-Speicher voll: Lösche alte Turniere und versuche es erneut.',
   libraryImport: 'Als neu importieren',
   libraryImportTitle: 'JSON-Datei als neues Turnier importieren',
   libraryImportStorageError:

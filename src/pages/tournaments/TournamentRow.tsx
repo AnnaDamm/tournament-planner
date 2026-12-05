@@ -1,7 +1,7 @@
 import styles from './TournamentsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { Download, FolderOpen, Pencil, Trash2 } from 'lucide-react'
+import { Download, FolderOpen, Pencil, Settings, Trash2 } from 'lucide-react'
 import { locale, t, tf } from '../../i18n'
 
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
   active: boolean
   onOpen: (id: string) => void
   onRename: (id: string) => void
+  onSettings: (id: string) => void
   onExport: (id: string) => void
   onDelete: (id: string) => void
 }
@@ -22,6 +23,7 @@ export function TournamentRow({
   active,
   onOpen,
   onRename,
+  onSettings,
   onExport,
   onDelete,
 }: Props) {
@@ -59,6 +61,16 @@ export function TournamentRow({
           onClick={() => onRename(id)}
         >
           <Pencil size={16} aria-hidden="true" /> {t('libraryRename')}
+        </button>
+        <button
+          className={classNames(sharedStyles, styles, 'button ghost')}
+          type="button"
+          id={`tournament-settings-${id}`}
+          title={tf('librarySettingsTitle', params)}
+          aria-label={tf('librarySettingsTitle', params)}
+          onClick={() => onSettings(id)}
+        >
+          <Settings size={16} aria-hidden="true" /> {t('librarySettings')}
         </button>
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}

@@ -367,6 +367,12 @@ const en: DocPage[] = [
         title: 'Unreleased',
         subsections: [
           {
+            title: 'Features',
+            items: [
+              'The settings of every tournament in the tournament list can now be opened and saved with the new settings button of its row, without making it the open tournament: the sport and phase locks follow that tournament, importing and deleting everything are only offered for the open tournament, and a tab that has the tournament open picks up the saved settings.',
+            ],
+          },
+          {
             title: 'Bugfixes',
             items: [
               'Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.',
@@ -969,6 +975,12 @@ const de: DocPage[] = [
       {
         title: 'Unveröffentlicht',
         subsections: [
+          {
+            title: 'Neue Funktionen',
+            items: [
+              'Die Einstellungen jedes Turniers in der Turnierliste lassen sich jetzt mit dem neuen Einstellungen-Button seiner Zeile öffnen und speichern, ohne das Turnier zu öffnen: Die Sperren von Sportart und Phasen richten sich nach diesem Turnier, Importieren und „Alles löschen“ gibt es nur für das geöffnete Turnier, und ein Tab, in dem das Turnier geöffnet ist, übernimmt die gespeicherten Einstellungen.',
+            ],
+          },
           {
             title: 'Fehlerbehebungen',
             items: [

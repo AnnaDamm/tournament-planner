@@ -8,8 +8,6 @@ import { createId } from '../../../domain/ids'
 import { phaseModes } from '../../../domain/phases/registry'
 import { isPhaseLocked } from '../../../domain/phases/scope'
 import type { Phase } from '../../../domain/types'
-import { useAppSelector } from '../../../storeHooks'
-import { selectRounds } from '../../../tournamentSelectors'
 import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseCard } from './PhaseCard'
 import type { SettingsSectionProps } from './types'
@@ -22,8 +20,7 @@ const createPhase = (): Phase => ({
   entry: { kind: 'all' },
 })
 
-export function PhasesSection({ draft, setDraft }: SettingsSectionProps) {
-  const rounds = useAppSelector(selectRounds)
+export function PhasesSection({ draft, setDraft, rounds }: SettingsSectionProps) {
   const [announcement, setAnnouncement] = useState('')
   const [focusRequest, setFocusRequest] = useState<
     { id: string; direction: -1 | 1 } | { id: string | null; direction: 0 } | null

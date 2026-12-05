@@ -8,11 +8,13 @@ import {
   createTournament,
   deleteTournament,
   getStoredSnapshot,
+  hasStorageFailed,
   listTournaments,
   loadTournamentState,
   persistTournamentState,
   renameTournament,
   subscribeToLibrary,
+  updateStoredTournament,
   switchTournament,
 } from './storage'
 
@@ -304,6 +306,50 @@ describe('tournament library', () => {
     expect(getStoredSnapshot(id)?.tournamentName).toBe('Renamed')
     expect(listTournaments().items.find((item) => item.id === id)?.name).toBe('Renamed')
     expect(renameTournament(id, '   ')).toBe(false)
+  })
+
+  it('updates an inactive stored tournament with a newer revision and notifies the library', () => {
+    stubLocalStorage()
+    const first = loadTournamentState().snapshot.id
+    const id = createTournament('B')!
+    switchTournament(first)
+    const before = JSON.parse(localStorage.getItem(key(id))!)
+    const listener = vi.fn()
+    const unsubscribe = subscribeToLibrary(listener)
+    const snapshot = { ...getStoredSnapshot(id)!, tournamentName: 'B2', courtCount: 3 }
+    expect(updateStoredTournament(id, snapshot)).toBe(true)
+    unsubscribe()
+    const after = JSON.parse(localStorage.getItem(key(id))!)
+    expect(after.snapshot.courtCount).toBe(3)
+    expect(after.revision.updatedAt).toBeGreaterThan(before.revision.updatedAt)
+    expect(listTournaments().items.find((item) => item.id === id)?.name).toBe('B2')
+    expect(listTournaments().activeId).toBe(first)
+    expect(listener).toHaveBeenCalledWith(first)
+  })
+
+  it('does not update a tournament that is not stored', () => {
+    stubLocalStorage()
+    const snapshot = loadTournamentState().snapshot
+    expect(updateStoredTournament('missing', { ...snapshot, id: 'missing' })).toBe(false)
+    expect(getStoredSnapshot('missing')).toBeNull()
+  })
+
+  it('keeps the previous copy and reports the failure when the update cannot be stored', () => {
+    stubLocalStorage()
+    const first = loadTournamentState().snapshot.id
+    const id = createTournament('B')!
+    switchTournament(first)
+    const snapshot = { ...getStoredSnapshot(id)!, courtCount: 4 }
+    const setItem = localStorage.setItem
+    vi.spyOn(localStorage, 'setItem').mockImplementation((storageKey: string, value: string) => {
+      if (storageKey === key(id) && value.includes('"courtCount":4')) {
+        throw new Error('quota')
+      }
+      setItem.call(localStorage, storageKey, value)
+    })
+    expect(updateStoredTournament(id, snapshot)).toBe(false)
+    expect(getStoredSnapshot(id)?.courtCount).not.toBe(4)
+    expect(hasStorageFailed()).toBe(true)
   })
 
   it('deletes an inactive tournament and removes its key', () => {

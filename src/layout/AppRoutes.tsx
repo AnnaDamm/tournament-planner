@@ -31,6 +31,7 @@ import { DocumentationPage } from '../pages/documentation/DocumentationPage'
 import { RankingsPage } from '../pages/rankings/RankingsPage'
 import { RoundsPage } from '../pages/rounds/RoundsPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
+import { StoredSettingsPage } from '../pages/settings/StoredSettingsPage'
 import { SharePage } from '../pages/share/SharePage'
 import { TournamentsPage } from '../pages/tournaments/TournamentsPage'
 
@@ -188,14 +189,20 @@ export function AppRoutes({
           ) : (
             <SettingsPage
               onExport={exportTournament}
-              parseImport={parseImport}
-              importAsNew={importAsNew}
-              openTournament={switchTournament}
-              replaceCurrent={replaceCurrent}
-              onDeleteAll={onDeleteAll}
+              openActions={{
+                parseImport,
+                importAsNew,
+                openTournament: switchTournament,
+                replaceCurrent,
+                onDeleteAll,
+              }}
             />
           )
         }
+      />
+      <Route
+        path="/tournaments/:id/settings"
+        element={readOnly ? <Navigate to="/table" replace /> : <StoredSettingsPage />}
       />
       <Route
         path="/tournaments"

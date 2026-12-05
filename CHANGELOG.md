@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+
+- The settings of every tournament in the tournament list can now be opened and saved with the new settings button of its row, without making it the open tournament: the sport and phase locks follow that tournament, importing and deleting everything are only offered for the open tournament, and a tab that has the tournament open picks up the saved settings.
+
 ### Bugfixes
 
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
