@@ -22,12 +22,12 @@ import { parseRoundTitle } from './roundTitle'
 import {
   areRoundStandings,
   isMatch,
-  isOptional,
   isStringArray,
   isWholeNumberIn,
   MAX_COURTS,
   MAX_MATCHES_PER_ROUND,
   MAX_MEMBERS,
+  normalizeMatch,
   MAX_MINUTES,
   MAX_PARTICIPANTS,
   MAX_PHASES,
@@ -76,7 +76,6 @@ const parseParticipant = (value: unknown): Participant | null => {
     members !== undefined &&
     !(
       Array.isArray(members) &&
-      members.length <= MAX_MEMBERS &&
       members.every(
         (member) =>
           isRecord(member) && typeof member.id === 'string' && typeof member.name === 'string',
@@ -89,7 +88,9 @@ const parseParticipant = (value: unknown): Participant | null => {
     id: value.id,
     name: value.name,
     ...(value.withdrawn === undefined ? {} : { withdrawn: value.withdrawn as boolean }),
-    ...(members === undefined ? {} : { members: members as Participant['members'] }),
+    ...(members === undefined
+      ? {}
+      : { members: (members as NonNullable<Participant['members']>).slice(0, MAX_MEMBERS) }),
   }
 }
 
@@ -171,7 +172,6 @@ const isRoundShape = (raw: unknown): raw is RoundShape =>
   Array.isArray(raw.matches) &&
   raw.matches.length <= MAX_MATCHES_PER_ROUND &&
   raw.matches.every(isMatch) &&
-  isOptional(raw.standings, areRoundStandings) &&
   (raw.predictedStart === undefined || typeof raw.predictedStart === 'string') &&
   (raw.courtCount === undefined || isFiniteNumber(raw.courtCount))
 
@@ -198,7 +198,8 @@ const parseRoundCourts = (raw: RoundShape): Partial<Round> => ({
 
 /** The optional standings and resting participants of a stored round. */
 const parseRoundResults = (raw: RoundShape): Partial<Round> => ({
-  ...(raw.standings === undefined ? {} : { standings: raw.standings as Round['standings'] }),
+  // Standings are only a cache of the round start; unusable ones are dropped, not rejected.
+  ...(areRoundStandings(raw.standings) ? { standings: raw.standings as Round['standings'] } : {}),
   ...(isStringArray(raw.rest) ? { rest: raw.rest } : {}),
 })
 
@@ -221,7 +222,7 @@ const parseRound = (
     ...parseRoundHeader(raw),
     format,
     ...parseRoundCourts(raw),
-    matches: raw.matches,
+    matches: raw.matches.map(normalizeMatch),
     ...parseRoundResults(raw),
   }
 }

@@ -5,12 +5,13 @@ import { isV1Match } from './v1'
 
 /** Upper bounds that keep a hand-edited or corrupt file from driving huge loops or allocations. */
 export const MAX_COURTS = 64
-export const MAX_PARTICIPANTS = 5000
-export const MAX_PHASES = 32
-export const MAX_ROUNDS = 1000
-export const MAX_MATCHES_PER_ROUND = 2500
+export const MAX_PARTICIPANTS = 10_000
+export const MAX_PHASES = 100
+export const MAX_ROUNDS = 10_000
+export const MAX_MATCHES_PER_ROUND = 10_000
 export const MAX_GAMES_PER_MATCH = 99
 export const MAX_MEMBERS = 64
+export const MAX_GAME_POINTS = 1_000_000
 export const MAX_MINUTES = 24 * 60
 
 export const isStringArray = (value: unknown): value is string[] =>
@@ -44,22 +45,21 @@ const isPlaces = (value: unknown) =>
   value.length === 2 &&
   value.every((place) => isWholeNumberIn(place, 1, MAX_PARTICIPANTS))
 
-const isLineup = (value: unknown) => isStringArray(value) && value.length <= MAX_TEAM_SIZE
-
 const matchBrackets = ['winners', 'losers', 'final', 'grandFinalReset', 'thirdPlace', 'placement']
 
+// Out-of-range numbers are corrected by normalizeMatch; only the types are checked here.
 const isFormatOverride = (value: unknown) =>
   isRecord(value) &&
-  isOptional(value.winningGames, (games) => isWholeNumberIn(games, 1, MAX_GAMES_PER_MATCH)) &&
-  isOptional(value.fixedGames, (games) => isWholeNumberIn(games, 1, MAX_GAMES_PER_MATCH)) &&
-  isOptional(value.gamePoints, (points) => isWholeNumberIn(points, 1, 1_000_000)) &&
+  isOptional(value.winningGames, isFiniteNumber) &&
+  isOptional(value.fixedGames, isFiniteNumber) &&
+  isOptional(value.gamePoints, isFiniteNumber) &&
   isOptional(value.noDraws, (flag) => typeof flag === 'boolean')
 
 /** The optional bracket, source, place and lineup fields of a stored match. */
 const hasValidMatchExtras = (match: Record<string, unknown>) =>
   isOptional(match.outcome, (outcome) => ['a', 'b', 'draw'].includes(outcome as string)) &&
-  isOptional(match.lineupA, isLineup) &&
-  isOptional(match.lineupB, isLineup) &&
+  isOptional(match.lineupA, isStringArray) &&
+  isOptional(match.lineupB, isStringArray) &&
   isOptional(match.format, isFormatOverride) &&
   isOptional(match.label, (label) => typeof label === 'string') &&
   isOptional(match.group, (group) => typeof group === 'string') &&
@@ -68,11 +68,43 @@ const hasValidMatchExtras = (match: Record<string, unknown>) =>
   isOptional(match.sourceA, isMatchSource) &&
   isOptional(match.sourceB, isMatchSource)
 
+/** The structure of a stored match; values the app could never produce are fixed by normalizeMatch. */
 export const isMatch = (value: unknown): value is Match =>
-  isV1Match(value) &&
-  isOptional(value.court, (court) => isWholeNumberIn(court, 1, MAX_COURTS)) &&
-  isOptional(value.sets, (sets) => (sets as unknown[]).length <= MAX_GAMES_PER_MATCH * 2) &&
-  hasValidMatchExtras(value as unknown as Record<string, unknown>)
+  isV1Match(value) && hasValidMatchExtras(value as unknown as Record<string, unknown>)
+
+const clampWhole = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.floor(value)))
+
+const normalizeFormatOverride = (format: Match['format']): Match['format'] => {
+  if (!format) {
+    return format
+  }
+  return {
+    ...format,
+    ...(format.winningGames === undefined
+      ? {}
+      : { winningGames: clampWhole(format.winningGames, 1, MAX_GAMES_PER_MATCH) }),
+    ...(format.fixedGames === undefined
+      ? {}
+      : { fixedGames: clampWhole(format.fixedGames, 1, MAX_GAMES_PER_MATCH) }),
+    ...(format.gamePoints === undefined
+      ? {}
+      : { gamePoints: clampWhole(format.gamePoints, 1, MAX_GAME_POINTS) }),
+  }
+}
+
+/** Clamps or drops values that drive loops and allocations, instead of rejecting the whole file. */
+export const normalizeMatch = (match: Match): Match => {
+  const { court, sets, lineupA, lineupB, format, ...rest } = match
+  return {
+    ...rest,
+    ...(court === undefined || court > MAX_COURTS ? {} : { court }),
+    ...(sets === undefined ? {} : { sets: sets.slice(0, MAX_GAMES_PER_MATCH * 2) }),
+    ...(lineupA === undefined ? {} : { lineupA: lineupA.slice(0, MAX_TEAM_SIZE) }),
+    ...(lineupB === undefined ? {} : { lineupB: lineupB.slice(0, MAX_TEAM_SIZE) }),
+    ...(format === undefined ? {} : { format: normalizeFormatOverride(format) }),
+  }
+}
 
 const isRoundStanding = (value: unknown) =>
   isRecord(value) &&

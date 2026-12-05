@@ -119,7 +119,8 @@ export function AppRoutes({
         }
         dispatch(importTournamentSnapshot(imported))
         return true
-      } catch {
+      } catch (error) {
+        console.error('The import file could not be read:', error)
         return false
       }
     },

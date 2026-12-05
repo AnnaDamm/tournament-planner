@@ -13,9 +13,9 @@ export type RecoveryProps = {
 export function RecoveryScreen({ canOpenLibrary, onExport }: RecoveryProps) {
   const buttonClass = classNames(sharedStyles, styles, 'button ghost error-button')
   return (
-    <section className={classNames(styles, 'error-screen')} role="alert">
-      <h2>{t('errorTitle')}</h2>
-      <p>{t('errorText')}</p>
+    <section className={classNames(styles, 'error-screen')} aria-labelledby="error-title">
+      <h2 id="error-title">{t('errorTitle')}</h2>
+      <p role="alert">{t('errorText')}</p>
       <div className={classNames(styles, 'error-actions')}>
         <button className={buttonClass} type="button" onClick={onExport}>
           {t('errorExport')}

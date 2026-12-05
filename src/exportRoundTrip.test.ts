@@ -102,6 +102,34 @@ describe('exporting and importing a tournament again', () => {
     expect(snapshot.phases).toEqual(exported.phases)
   })
 
+  it.each([1, 64])('keeps %s courts, also on a match', (courts) => {
+    stubLocalStorage()
+    const exported = generate('singleElimination')
+    const rounds = exported.rounds.map((round) => ({
+      ...round,
+      courtCount: courts,
+      matches: round.matches.map((item) => ({ ...item, court: courts })),
+    }))
+    const { snapshot } = importText(
+      serializeTournament({ ...exported, courtCount: courts, rounds }),
+    )
+    expect(snapshot.courtCount).toBe(courts)
+    expect(snapshot.rounds[0].courtCount).toBe(courts)
+    expect(snapshot.rounds[0].matches[0].court).toBe(courts)
+  })
+
+  it('keeps edge values of match formats', () => {
+    stubLocalStorage()
+    const exported = generate('singleElimination')
+    const format = { winningGames: 99, fixedGames: 99, gamePoints: 1_000_000 }
+    const rounds = exported.rounds.map((round) => ({
+      ...round,
+      matches: round.matches.map((item) => ({ ...item, format })),
+    }))
+    const { snapshot } = importText(serializeTournament({ ...exported, rounds }))
+    expect(snapshot.rounds[0].matches[0].format).toEqual(format)
+  })
+
   it.each(['v1-small-finished.json', 'v1-mid-unknowns.json', 'v1-teams-courts-bye.json'])(
     'accepts the committed fixture %s',
     (name) => {

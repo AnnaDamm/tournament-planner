@@ -266,8 +266,9 @@ describe('parseV2Snapshot fallbacks and normalisation', () => {
 })
 
 describe('parseV2Snapshot hostile input (#118)', () => {
-  it('rejects malformed round standings', () => {
-    expect(parse({ rounds: [round({ standings: [1, null] })] })).toBeNull()
+  it('drops malformed round standings', () => {
+    const parsed = parse({ rounds: [round({ standings: [1, null] })] })
+    expect(parsed!.rounds[0].standings).toBeUndefined()
   })
 
   it('keeps well-formed round standings', () => {
@@ -340,16 +341,36 @@ describe('parseV2Snapshot hostile input (#118)', () => {
   })
 
   it.each([
-    ['a huge court', { court: 1e9 }],
     ['malformed places', { places: [1, 'x'] }],
     ['a place range with three entries', { places: [1, 2, 3] }],
     ['a source of an unknown kind', { sourceA: { kind: 'magic' } }],
     ['a winner source without a match id', { sourceA: { kind: 'winner' } }],
     ['an unknown bracket', { bracket: 'sideways' }],
-    ['an oversized lineup', { lineupA: Array.from({ length: 99 }, (_, i) => 'p' + i) }],
-    ['an absurd per-match format', { format: { winningGames: 1e9 } }],
   ])('rejects a match with %s', (_name, extra) => {
     expect(parse({ rounds: [round({ matches: [match(extra)] })] })).toBeNull()
+  })
+
+  it('drops an out-of-range court but keeps the match', () => {
+    const parsed = parse({ rounds: [round({ matches: [match({ court: 1e9 })] })] })
+    expect(parsed!.rounds[0].matches[0].court).toBeUndefined()
+  })
+
+  it('keeps the highest allowed court', () => {
+    const parsed = parse({ rounds: [round({ matches: [match({ court: MAX_COURTS })] })] })
+    expect(parsed!.rounds[0].matches[0].court).toBe(MAX_COURTS)
+  })
+
+  it('clamps an absurd match format, lineup and set list', () => {
+    const extra = {
+      format: { winningGames: 1e9, gamePoints: 1e12 },
+      lineupA: Array.from({ length: 99 }, (_, i) => 'p' + i),
+      sets: Array.from({ length: 1000 }, () => ({ a: '1', b: '0' })),
+    }
+    const parsed = parse({ rounds: [round({ matches: [match(extra)] })] })
+    const result = parsed!.rounds[0].matches[0]
+    expect(result.format).toEqual({ winningGames: 99, gamePoints: 1_000_000 })
+    expect(result.lineupA).toHaveLength(16)
+    expect(result.sets).toHaveLength(198)
   })
 
   it('keeps matches with valid bracket data', () => {
@@ -367,6 +388,32 @@ describe('parseV2Snapshot hostile input (#118)', () => {
     const phases = [swissPhase({ config: { variant: 'accelerated', acceleratedRounds: 1e9 } })]
     const parsed = parse({ phases, rounds: [] })
     expect(parsed!.phases[0].config).toEqual({ variant: 'accelerated', acceleratedRounds: 99 })
+  })
+})
+
+describe('parseTournamentSnapshot with a hostile version 1 file', () => {
+  const v1 = (extra: Raw = {}): Raw => ({
+    version: 1,
+    tournamentName: 'Old',
+    participantType: 'players',
+    courtCount: 1,
+    defaultWinningGames: 1,
+    players: [],
+    rounds: [],
+    ...extra,
+  })
+
+  it('bounds the courts, games and durations of the migrated tournament', () => {
+    const parsed = parseTournamentSnapshot(
+      v1({ courtCount: 1e9, defaultWinningGames: 1e9, expectedDurationMinutes: 1e12 }),
+    )
+    expect(parsed!.courtCount).toBe(MAX_COURTS)
+    expect(parsed!.expectedDurationMinutes).toBeLessThanOrEqual(24 * 60)
+  })
+
+  it('rejects duplicate participant ids', () => {
+    const player = { id: 'p', name: 'A', wins: 0, losses: 0, scored: 0, conceded: 0 }
+    expect(parseTournamentSnapshot(v1({ players: [player, player] }))).toBeNull()
   })
 })
 
