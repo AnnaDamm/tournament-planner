@@ -29,6 +29,7 @@
 
   :global(.app-shell) {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
@@ -1879,13 +1880,23 @@
       align-self: flex-start;
       flex: 0 0 clamp(220px, 14vw, 340px);
       width: clamp(220px, 14vw, 340px);
-      min-height: 100vh;
       padding: clamp(28px, 3vw, 72px) clamp(14px, 1.8vw, 40px);
       border-right: 1px solid #e2e8e3;
       background: #fff;
       color: #17201d;
       z-index: 2;
       transition: padding-top 160ms ease;
+    }
+  }
+
+  /* The side nav is only as tall as its links, so its white column and border are painted by the
+     main area instead. A min-height on the nav itself would push the page taller than the window. */
+  @media screen and (min-width: 901px) {
+    :global(.app-shell):not(:global(.readonly-focus-mode)) main {
+      background:
+        linear-gradient(#e2e8e3, #e2e8e3) no-repeat calc(clamp(220px, 14vw, 340px) - 1px) 0 / 1px
+          100%,
+        linear-gradient(#fff, #fff) no-repeat 0 0 / clamp(220px, 14vw, 340px) 100%;
     }
   }
 
