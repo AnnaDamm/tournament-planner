@@ -123,5 +123,6 @@ export const rankingColumns: RankingColumn[] = [
   },
   tieBreakerColumn('buchholz', 'tieBreakersBuchholz', formatDecimal),
   tieBreakerColumn('medianBuchholz', 'tieBreakersMedianBuchholz', formatDecimal),
+  tieBreakerColumn('sonnebornBerger', 'tieBreakersSonnebornBerger', formatDecimal),
   tieBreakerColumn('opponentPerformance', 'tieBreakersOpponentPerformance', formatPercent),
 ]

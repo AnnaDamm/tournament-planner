@@ -18,11 +18,15 @@ export type RankingInput = {
   ctx: EvaluationContext
 }
 
+/** For every participant, everyone tied with them (themselves included) on match points and all earlier tie-breakers. */
+export type TiedGroups = Map<ParticipantId, ParticipantId[]>
+
 export type TieBreaker = {
   id: TieBreakerId
   labelKey: MessageKey
   descriptionKey: MessageKey
-  compute(input: RankingInput): Map<ParticipantId, number> // normalised: HIGHER IS BETTER
+  // Normalised: HIGHER IS BETTER. Most criteria ignore the tied groups; head-to-head needs them.
+  compute(input: RankingInput, tiedGroups: TiedGroups): Map<ParticipantId, number>
 }
 
 export type RankingParticipant = Participant &

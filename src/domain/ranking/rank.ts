@@ -3,6 +3,7 @@ import { calculateStandings, collectResults } from '../standings/standings'
 import type { Participant, Round } from '../types'
 import { getLastLossRounds } from './defaultTieBreakers'
 import { tieBreakers } from './registry'
+import { groupByKey, refineKeys } from './tiedGroups'
 import type { RankingInput, RankingParticipant } from './types'
 
 export const getMatchPoints = (
@@ -10,6 +11,30 @@ export const getMatchPoints = (
   ctx: Pick<EvaluationContext, 'scoring'>,
 ) =>
   standing.wins * ctx.scoring.matchPoints.win + (standing.draws ?? 0) * ctx.scoring.matchPoints.draw
+
+/**
+ * Computes every configured tie-breaker in order. Each one also learns who is still tied with
+ * whom (equal match points and equal values so far), so head-to-head can look at the whole group.
+ */
+const computeTieBreakerValues = (input: RankingInput) => {
+  let keys = new Map(
+    input.participants.map((player) => [
+      player.id,
+      String(input.standings.get(player.id)?.matchPoints ?? 0),
+    ]),
+  )
+  const values: Map<string, number>[] = []
+  input.ctx.tieBreakers.forEach((id) => {
+    const tieBreaker = tieBreakers[id]
+    if (!tieBreaker) {
+      return
+    }
+    const computed = tieBreaker.compute(input, groupByKey(keys))
+    values.push(computed)
+    keys = refineKeys(keys, computed)
+  })
+  return values
+}
 
 export const getRankingParticipants = (
   players: Participant[],
@@ -31,9 +56,7 @@ export const getRankingParticipants = (
     results,
     ctx,
   }
-  const values = ctx.tieBreakers
-    .map((id) => tieBreakers[id]?.compute(input))
-    .filter((map): map is NonNullable<typeof map> => Boolean(map))
+  const values = computeTieBreakerValues(input)
   const lastLossRounds = getLastLossRounds(ids, results)
   return standings.map((player) => ({
     ...player,

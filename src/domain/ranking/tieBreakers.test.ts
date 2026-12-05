@@ -137,4 +137,86 @@ describe('tie-breakers', () => {
     expect(without.A).toBe(3) // B (1) + C (2); the match against E no longer counts
     expect(without.E).toBeUndefined()
   })
+
+  it('computes game difference, point difference and number of wins', () => {
+    // Every match is won 2:0 in games and 42:22 in points, so a net win is worth 2 games / 20 points.
+    expect(values('gameDifference')).toEqual({ A: 6, B: -2, C: 2, D: -2, E: 2, F: -6 })
+    expect(values('pointDifference')).toEqual({ A: 60, B: -20, C: 20, D: -20, E: 20, F: -60 })
+    expect(values('wins')).toEqual({ A: 3, B: 1, C: 2, D: 1, E: 2, F: 0 })
+  })
+
+  it('computes Sonneborn-Berger from the match points of defeated opponents', () => {
+    // Match points: A3 B1 C2 D1 E2 F0. A beat B, C, E (1 + 2 + 2); E beat F and B (0 + 1).
+    expect(values('sonnebornBerger')).toEqual({ A: 5, B: 1, C: 1, D: 0, E: 1, F: 0 })
+  })
+
+  it('adds nothing to Sonneborn-Berger for a bye', () => {
+    const list = [round(1, [['A', 'B']], { bye: 'C' }), round(2, [])]
+    expect(values('sonnebornBerger', list, players.slice(0, 3))).toEqual({ A: 0, B: 0, C: 0 })
+  })
+})
+
+describe('head-to-head', () => {
+  const order = (list: Round[], tieBreakerIds: TieBreakerId[]) =>
+    rankParticipants(players, list, ctxFor(tieBreakerIds)).map((item) => item.id)
+
+  it('separates a two-way tie by the direct match', () => {
+    // A and B both have 2 points; B beat A, although the name would put A first.
+    const list = [
+      round(1, [['B', 'A']]),
+      round(2, [['A', 'C']]),
+      round(3, [
+        ['A', 'D'],
+        ['B', 'C'],
+      ]),
+    ]
+    expect(order(list, []).slice(0, 2)).toEqual(['A', 'B'])
+    expect(order(list, ['headToHead']).slice(0, 2)).toEqual(['B', 'A'])
+  })
+
+  it('ranks a three-way tie by the mini-table of the whole group', () => {
+    // A, B and C have 2 points each. Inside the group C beat A and B, and A beat B.
+    const list = [
+      round(1, [
+        ['C', 'A'],
+        ['B', 'D'],
+      ]),
+      round(2, [
+        ['C', 'B'],
+        ['A', 'D'],
+      ]),
+      round(3, [
+        ['A', 'B'],
+        ['B', 'E'],
+      ]),
+    ]
+    expect(order(list, []).slice(0, 3)).toEqual(['A', 'B', 'C'])
+    expect(order(list, ['headToHead']).slice(0, 3)).toEqual(['C', 'A', 'B'])
+  })
+
+  it('ignores matches against participants outside the tied group', () => {
+    const list = [
+      round(1, [
+        ['C', 'A'],
+        ['B', 'D'],
+      ]),
+      round(2, [
+        ['C', 'B'],
+        ['A', 'D'],
+      ]),
+      round(3, [
+        ['A', 'B'],
+        ['B', 'E'],
+      ]),
+    ]
+    const group = getRankingParticipants(players, list, ctxFor(['headToHead']))
+    const values_ = Object.fromEntries(group.map((item) => [item.id, item.tieBreakValues[0]]))
+    // The mini-table of A, B, C counts 2 wins for C, 1 for A and 0 for B; D, E and F are single.
+    expect(values_).toMatchObject({ A: 1, B: 0, C: 2 })
+  })
+
+  it('leaves a circular tie to the next criterion', () => {
+    const circle = [round(1, [['A', 'B']]), round(2, [['B', 'C']]), round(3, [['C', 'A']])]
+    expect(order(circle, ['headToHead']).slice(0, 3)).toEqual(['A', 'B', 'C'])
+  })
 })

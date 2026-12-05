@@ -12,3 +12,8 @@ export type TieBreakerId =
   | 'buchholz'
   | 'medianBuchholz'
   | 'opponentPerformance'
+  | 'headToHead'
+  | 'gameDifference'
+  | 'pointDifference'
+  | 'wins'
+  | 'sonnebornBerger'

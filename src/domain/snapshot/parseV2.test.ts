@@ -267,6 +267,10 @@ describe('parseV2Snapshot fallbacks and normalisation', () => {
   it('drops unknown tie-breaker ids of a phase', () => {
     const parsed = parse({ phases: [swissPhase({ tieBreakers: ['buchholz', 'nope'] })] })
     expect(parsed!.phases[0].tieBreakers).toEqual(['buchholz'])
+    const withNew = parse({
+      phases: [swissPhase({ tieBreakers: ['headToHead', 'sonnebornBerger', 'wins', 'gone'] })],
+    })
+    expect(withNew!.phases[0].tieBreakers).toEqual(['headToHead', 'sonnebornBerger', 'wins'])
   })
 
   it('falls back to the default tie-breakers when only unknown ids are given', () => {

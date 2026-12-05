@@ -170,7 +170,7 @@ export const compareRankingParticipants = (
     results,
     ctx,
   }
-  const values = ctx.tieBreakers.map((id) => tieBreakers[id]!.compute(input))
+  const values = ctx.tieBreakers.map((id) => tieBreakers[id]!.compute(input, new Map()))
   const lift = (row: RankingParticipant, index: number) => ({
     ...row,
     draws: 0,

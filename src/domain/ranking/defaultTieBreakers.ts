@@ -20,6 +20,7 @@ const fromStandings =
     pick: (standing: {
       setsWon: number
       setsLost: number
+      wins: number
       scored: number
       conceded: number
     }) => number,
@@ -64,6 +65,27 @@ export const pointsScored: TieBreaker = {
   labelKey: 'tieBreakersPointsScored',
   descriptionKey: 'tieBreakersPointsScoredHelp',
   compute: fromStandings((standing) => standing.scored),
+}
+
+export const gameDifference: TieBreaker = {
+  id: 'gameDifference',
+  labelKey: 'tieBreakersGameDifference',
+  descriptionKey: 'tieBreakersGameDifferenceHelp',
+  compute: fromStandings((standing) => standing.setsWon - standing.setsLost),
+}
+
+export const pointDifference: TieBreaker = {
+  id: 'pointDifference',
+  labelKey: 'tieBreakersPointDifference',
+  descriptionKey: 'tieBreakersPointDifferenceHelp',
+  compute: fromStandings((standing) => standing.scored - standing.conceded),
+}
+
+export const wins: TieBreaker = {
+  id: 'wins',
+  labelKey: 'tieBreakersWins',
+  descriptionKey: 'tieBreakersWinsHelp',
+  compute: fromStandings((standing) => standing.wins),
 }
 
 export const pointsConceded: TieBreaker = {
