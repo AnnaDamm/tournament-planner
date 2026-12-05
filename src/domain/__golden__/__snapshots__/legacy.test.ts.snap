@@ -690,14 +690,14 @@ exports[`createRoundPlan > plans five rounds for 4 players > stored standings 1`
   ],
   "5": [
     {
-      "conceded": 160,
+      "conceded": 116,
       "id": "p1",
       "lastLossRound": 0,
-      "losses": 2,
-      "scored": 160,
-      "setsLost": 5,
-      "setsWon": 5,
-      "wins": 2,
+      "losses": 1,
+      "scored": 162,
+      "setsLost": 3,
+      "setsWon": 6,
+      "wins": 3,
     },
     {
       "conceded": 139,
@@ -720,14 +720,14 @@ exports[`createRoundPlan > plans five rounds for 4 players > stored standings 1`
       "wins": 2,
     },
     {
-      "conceded": 141,
+      "conceded": 185,
       "id": "p4",
       "lastLossRound": 0,
-      "losses": 2,
-      "scored": 141,
-      "setsLost": 5,
-      "setsWon": 4,
-      "wins": 2,
+      "losses": 3,
+      "scored": 139,
+      "setsLost": 7,
+      "setsWon": 3,
+      "wins": 1,
     },
   ],
 }
@@ -785,12 +785,12 @@ exports[`createRoundPlan > plans five rounds for 4 players 1`] = `
     "number": 4,
     "pairs": [
       [
-        "p4",
+        "p1",
         "p2",
       ],
       [
         "p3",
-        "p1",
+        "p4",
       ],
     ],
     "unknown": [],
@@ -800,12 +800,12 @@ exports[`createRoundPlan > plans five rounds for 4 players 1`] = `
     "number": 5,
     "pairs": [
       [
-        "p2",
-        "p3",
+        "p4",
+        "p1",
       ],
       [
-        "p1",
-        "p4",
+        "p2",
+        "p3",
       ],
     ],
     "unknown": [],

@@ -9,6 +9,7 @@ import {
   getValidByeIds,
 } from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
+import { pairGroup } from './pairGroup'
 import type { Match, Participant, Round } from '../../types'
 
 export const randomItem = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
@@ -108,45 +109,6 @@ export const finalizedParticipantIds = (
     })
   })
   return finalized
-}
-
-export const shuffled = <T>(items: T[]) => {
-  const result = [...items]
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[result[index], result[swapIndex]] = [result[swapIndex], result[index]]
-  }
-  return result
-}
-
-export const pairGroup = (group: string[], rounds: Round[]): Array<[string, string]> => {
-  const findWithoutRematches = (remaining: string[]): Array<[string, string]> | null => {
-    if (remaining.length === 0) {
-      return []
-    }
-    const first = remaining[0]
-    for (const second of shuffled(remaining.slice(1))) {
-      if (hasPlayed(first, second, rounds)) {
-        continue
-      }
-      const next = remaining.filter((id) => id !== first && id !== second)
-      const result = findWithoutRematches(next)
-      if (result) {
-        return [[first, second], ...result]
-      }
-    }
-    return null
-  }
-
-  const noRematches = findWithoutRematches(shuffled(group))
-  if (noRematches) {
-    return noRematches
-  }
-  const fallback = shuffled(group)
-  return Array.from({ length: fallback.length / 2 }, (_, index) => [
-    fallback[index * 2],
-    fallback[index * 2 + 1],
-  ])
 }
 
 /**
