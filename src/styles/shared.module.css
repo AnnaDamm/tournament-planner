@@ -1936,6 +1936,13 @@
       background: #17201c;
       color: #edf4ef;
     }
+
+    :global(.app-shell):not(:global(.readonly-focus-mode)) main {
+      background:
+        linear-gradient(#2c3931, #2c3931) no-repeat calc(clamp(220px, 14vw, 340px) - 1px) 0 / 1px
+          100%,
+        linear-gradient(#17201c, #17201c) no-repeat 0 0 / clamp(220px, 14vw, 340px) 100%;
+    }
   }
 
   :global(.app-shell):not(:global(.readonly-focus-mode)) :global(.match) {

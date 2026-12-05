@@ -1,4 +1,4 @@
-import sharedStyles from '../styles/shared.module.css'
+import styles from './AutoStartNotice.module.css'
 import { classNames } from '../styles/classNames'
 import { Link, useLocation } from 'react-router-dom'
 import { t, tf } from '../i18n'
@@ -27,7 +27,7 @@ export function AutoStartNotice() {
   }
   const settingsLink = { pathname: '/settings', search: location.search, hash: location.hash }
   return (
-    <output className={classNames(sharedStyles, 'setting-status')}>
+    <output className={classNames(styles, 'auto-start-notice')}>
       {getNoticeText(pendingStart)} <Link to={settingsLink}>{t('autoStartChange')}</Link>
     </output>
   )
