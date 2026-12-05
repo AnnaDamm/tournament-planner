@@ -1,4 +1,9 @@
 @layer layout {
+  .undo-button[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   .brand {
     display: flex;
     align-items: center;

@@ -4,6 +4,7 @@ import { canChangeDrawnTeams } from '../domain/teams/drawPermissions'
 import { participantMembersChanged, teamsDrawn } from '../tournamentSlice'
 import type { Member, Participant } from '../tournamentTypes'
 import type { RootState } from '../store'
+import { undoCheckpointed } from '../undoHistory'
 import { finishRoundChange } from './rounds'
 import type { TournamentCommand } from './types'
 
@@ -26,6 +27,7 @@ export const drawTeams = (): TournamentCommand => (dispatch, getState) => {
   if (state.participantType !== 'teams' || !canChangeDrawnTeams(state)) {
     return
   }
+  dispatch(undoCheckpointed({ kind: 'teamsDrawn' }))
   dispatch(teamsDrawn(replaceTeams(state, drawTeamsOf(state.players, state.teams.teamSize))))
 }
 
@@ -35,6 +37,7 @@ export const undoTeamDraw = (): TournamentCommand => (dispatch, getState) => {
   if (!hasDrawnTeams(state.players) || !canChangeDrawnTeams(state)) {
     return
   }
+  dispatch(undoCheckpointed({ kind: 'teamsDrawn' }))
   dispatch(teamsDrawn(replaceTeams(state, dissolveTeams(state.players))))
 }
 

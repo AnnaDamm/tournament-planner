@@ -16,6 +16,7 @@ import {
   participantsUpdated,
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
+import { undoCheckpointed } from '../undoHistory'
 import { forgetDismissedWalkovers, revertWithdrawalWalkovers } from '../domain/walkover'
 import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
@@ -53,6 +54,8 @@ export const deleteParticipant =
     if (!canDeleteParticipantNow(state, id)) {
       return
     }
+    const name = state.players.find((player) => player.id === id)?.name
+    dispatch(undoCheckpointed({ kind: 'participantDeleted', subject: name }))
     if (regeneratesFirstPhase(state)) {
       // The generated bracket is rebuilt without them.
       const players = state.players.filter((player) => player.id !== id)
@@ -103,6 +106,10 @@ export const toggleParticipantWithdrawal =
     const players = state.players.map((player) =>
       player.id === id ? { ...player, withdrawn: !player.withdrawn } : player,
     )
+    const toggled = players.find((player) => player.id === id)
+    if (toggled?.withdrawn) {
+      dispatch(undoCheckpointed({ kind: 'participantWithdrawn', subject: toggled.name }))
+    }
     if (regeneratesFirstPhase(state)) {
       dispatch(participantsUpdated(withParticipantChange(state, players)))
       return
@@ -130,6 +137,7 @@ export const reorderParticipants =
     }
     const [dragged] = ordered.splice(from, 1)
     ordered.splice(to, 0, dragged)
+    dispatch(undoCheckpointed({ kind: 'participantsReseeded' }))
     dispatch(participantsReordered(updateParticipantOrder(ordered, state)))
   }
 
@@ -143,5 +151,6 @@ export const shuffleParticipants = (): TournamentCommand => (dispatch, getState)
     const swapIndex = Math.floor(Math.random() * (index + 1))
     ;[ordered[index], ordered[swapIndex]] = [ordered[swapIndex], ordered[index]]
   }
+  dispatch(undoCheckpointed({ kind: 'participantsReseeded' }))
   dispatch(participantsReordered(updateParticipantOrder(ordered, state)))
 }

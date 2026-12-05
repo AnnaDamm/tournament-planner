@@ -32,6 +32,7 @@ import {
 import type { RootState } from '../store'
 import type { Match, MatchFormat, Round } from '../tournamentTypes'
 import { swapRoundPlayers } from '../tournamentActions'
+import { undoCheckpointed, undoStepContinued } from '../undoHistory'
 import { finishRoundChange } from './finishRoundChange'
 import type { TournamentCommand } from './types'
 
@@ -256,6 +257,7 @@ export const deleteRound =
     if (!round || !mode || !canDeleteRound(round, mode.capabilities)) {
       return
     }
+    dispatch(undoCheckpointed({ kind: 'roundDeleted', subject: number }))
     dispatch(roundDeleted(deleteRoundAndStartReadyRounds(state, number)))
   }
 
@@ -273,10 +275,12 @@ export const fillUnknown =
 export const reroll =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
-    // "Draw once" teams are drawn when the first round is planned.
+    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
+    // "Draw once" teams are drawn when the first round is planned; one undo step covers both.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {
       dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+      dispatch(undoStepContinued())
     }
     const state = getState().tournament
     dispatch(roundRerolled(finishRoundChange(state, rerollRoundInSnapshot(state, number))))
@@ -286,6 +290,7 @@ export const rerollByeCommand =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
+    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
     dispatch(roundByeRerolled(finishRoundChange(state, rerollByeInSnapshot(state, number))))
   }
 

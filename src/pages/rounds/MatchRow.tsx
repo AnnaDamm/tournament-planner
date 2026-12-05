@@ -18,7 +18,7 @@ import { clearWalkover, setWalkover } from '../../domain/walkover'
 import { SetScores } from './SetScores'
 import { getSideLabel } from './sideLabel'
 import { createTrailingDebouncer } from '../../debounce'
-import { flushPendingPersist } from '../../storage'
+import { useCommitOnLeave } from './useCommitOnLeave'
 
 /** Pause after the last key or blur before a draft score is stored. */
 const commitDelayMs = 200
@@ -105,25 +105,7 @@ export const MatchRow = memo(function MatchRow({
     setDraftSets(initialSets)
     draftSetsRef.current = initialSets
   }, [initialSets])
-  useEffect(() => {
-    // The commit has to reach the store before the persistence writes it.
-    const commitAndPersist = () => {
-      commitDebouncer.flush()
-      flushPendingPersist()
-    }
-    const commitWhenHidden = () => {
-      if (document.visibilityState === 'hidden') {
-        commitAndPersist()
-      }
-    }
-    window.addEventListener('pagehide', commitAndPersist)
-    document.addEventListener('visibilitychange', commitWhenHidden)
-    return () => {
-      window.removeEventListener('pagehide', commitAndPersist)
-      document.removeEventListener('visibilitychange', commitWhenHidden)
-      commitAndPersist()
-    }
-  }, [commitDebouncer])
+  useCommitOnLeave(commitDebouncer)
   const matchResult = rules.getResult(match, format)
   const {
     entryLocked,

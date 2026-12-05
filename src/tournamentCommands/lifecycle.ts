@@ -22,10 +22,12 @@ import {
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
+import { undoCheckpointed } from '../undoHistory'
 import type { RoundPlan } from '../domain/phases/types'
 import type { TournamentCommand } from './types'
 
 export const deleteAllTournamentData = (): TournamentCommand => (dispatch) => {
+  dispatch(undoCheckpointed({ kind: 'tournamentCleared' }))
   dispatch(tournamentCleared())
 }
 
@@ -44,6 +46,14 @@ export const importTournamentSnapshot =
         ),
       }),
     )
+  }
+
+/** The import of a file by the user; live sync uses importTournamentSnapshot without undo. */
+export const replaceTournamentWithImport =
+  (snapshot: TournamentSnapshot): TournamentCommand =>
+  (dispatch) => {
+    dispatch(undoCheckpointed({ kind: 'snapshotImported' }))
+    dispatch(importTournamentSnapshot(snapshot))
   }
 
 /** A round that has matches keeps them with its bye and people sitting out; only the
