@@ -1878,8 +1878,8 @@
       position: sticky;
       top: 0;
       align-self: flex-start;
-      flex: 0 0 clamp(220px, 14vw, 340px);
-      width: clamp(220px, 14vw, 340px);
+      flex: 0 0 var(--side-nav-width);
+      width: var(--side-nav-width);
       padding: clamp(28px, 3vw, 72px) clamp(14px, 1.8vw, 40px);
       border-right: 1px solid #e2e8e3;
       background: #fff;
@@ -1894,9 +1894,9 @@
   @media screen and (min-width: 901px) {
     :global(.app-shell):not(:global(.readonly-focus-mode)) main {
       background:
-        linear-gradient(#e2e8e3, #e2e8e3) no-repeat calc(clamp(220px, 14vw, 340px) - 1px) 0 / 1px
-          100%,
-        linear-gradient(#fff, #fff) no-repeat 0 0 / clamp(220px, 14vw, 340px) 100%;
+        /* 1px border line */
+        linear-gradient(#e2e8e3, #e2e8e3) no-repeat calc(var(--side-nav-width) - 1px) 0 / 1px 100%,
+        /* nav column fill */ linear-gradient(#fff, #fff) no-repeat 0 0 / var(--side-nav-width) 100%;
     }
   }
 
@@ -1936,12 +1936,15 @@
       background: #17201c;
       color: #edf4ef;
     }
+  }
 
+  @media screen and (prefers-color-scheme: dark) and (min-width: 901px) {
     :global(.app-shell):not(:global(.readonly-focus-mode)) main {
       background:
-        linear-gradient(#2c3931, #2c3931) no-repeat calc(clamp(220px, 14vw, 340px) - 1px) 0 / 1px
-          100%,
-        linear-gradient(#17201c, #17201c) no-repeat 0 0 / clamp(220px, 14vw, 340px) 100%;
+        /* 1px border line */
+        linear-gradient(#2c3931, #2c3931) no-repeat calc(var(--side-nav-width) - 1px) 0 / 1px 100%,
+        /* nav column fill */ linear-gradient(#17201c, #17201c) no-repeat 0 0 /
+          var(--side-nav-width) 100%;
     }
   }
 
