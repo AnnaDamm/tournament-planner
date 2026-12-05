@@ -205,7 +205,7 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   startRound: 'Runde starten',
   all: 'Alle Spieler',
   allTeams: 'Alle Teams',
-  phaseStandings: 'Platzierung',
+  phaseStandings: 'Wertung',
   registered: 'registriert',
   ready: 'Bereit für den ersten Aufschlag?',
   intro: 'Füge alle Teilnehmenden hinzu, um dein Turnier zu starten.',
