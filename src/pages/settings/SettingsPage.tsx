@@ -10,7 +10,7 @@ import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
 import { mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
-import { selectRounds, selectTournamentSettings } from '../../tournamentSelectors'
+import { selectRounds, selectSportLock, selectTournamentSettings } from '../../tournamentSelectors'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
 
 type Props = {
@@ -29,6 +29,7 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
   const rounds = useAppSelector(selectRounds)
+  const sportLocked = useAppSelector(selectSportLock) !== 'unlocked'
   const [draft, setDraft] = useState<TournamentSettings>(settings)
   const [baseline, setBaseline] = useState<TournamentSettings>(settings)
   const [changedUnderneath, setChangedUnderneath] = useState(false)
@@ -38,7 +39,7 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
   if (settings !== baseline) {
     // Stored settings changed (import, another tab, scheduled start). Adjusting state
     // while rendering avoids a flash of stale values; unsaved edits are kept.
-    const merged = mergeSettingsDraft(draft, baseline, settings)
+    const merged = mergeSettingsDraft(draft, baseline, settings, { sportLocked })
     setBaseline(settings)
     setDraft(merged.draft)
     if (merged.keptUserEdits) {
@@ -122,11 +123,10 @@ export function SettingsPage({ onExport, onImport, onDeleteAll }: Props) {
           className={classNames(sharedStyles, styles, 'round-card settings-card')}
           onSubmit={handleSave}
         >
-          {changedUnderneath && (
-            <output className={classNames(sharedStyles, styles, 'setting-status')}>
-              {t('settingsChangedUnderneath')}
-            </output>
-          )}
+          {/* Always rendered so screen readers announce the text once it is filled in. */}
+          <output className={classNames(sharedStyles, styles, 'setting-status')}>
+            {changedUnderneath ? t('settingsChangedUnderneath') : ''}
+          </output>
           {sections.map(({ id, Component }) => (
             <Component key={id} draft={draft} setDraft={setDraft} started={started} />
           ))}

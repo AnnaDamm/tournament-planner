@@ -2,8 +2,13 @@ import type { TournamentSettings } from '../../domain/types'
 
 type MergeResult = {
   draft: TournamentSettings
-  // True when the user has unsaved edits that were kept next to the external change.
+  // True when the user's unsaved edits differ from the changed stored settings.
   keptUserEdits: boolean
+}
+
+type MergeOptions = {
+  // The stored sport and rules can no longer change, so an edited sport cannot be saved.
+  sportLocked: boolean
 }
 
 // Settings are plain JSON data, so serialising is a simple and reliable comparison.
@@ -11,28 +16,52 @@ function isSame(first: unknown, second: unknown): boolean {
   return JSON.stringify(first) === JSON.stringify(second)
 }
 
-/**
- * Merges settings that changed outside the form into the draft being edited.
- * Fields the user did not touch (equal to the baseline) follow the stored settings,
- * fields the user edited keep the draft value.
- */
-export function mergeSettingsDraft(
+function hasEditedSport(draft: TournamentSettings, incoming: TournamentSettings): boolean {
+  const { format: _draftFormat, matchPoints: _draftPoints, ...draftSport } = draft.scoring
+  const { format: _storedFormat, matchPoints: _storedPoints, ...storedSport } = incoming.scoring
+  return !isSame(draftSport, storedSport)
+}
+
+function mergeTouchedFields(
   draft: TournamentSettings,
   baseline: TournamentSettings,
   incoming: TournamentSettings,
-): MergeResult {
-  if (isSame(draft, baseline)) {
-    return { draft: incoming, keptUserEdits: false }
-  }
-  const merged: TournamentSettings = { ...incoming }
-  const mergedFields: Record<string, unknown> = merged
+): TournamentSettings {
+  const merged: Record<string, unknown> = { ...incoming }
   const draftFields: Record<string, unknown> = draft
   const baselineFields: Record<string, unknown> = baseline
   for (const key of Object.keys(draftFields)) {
     const touched = !isSame(draftFields[key], baselineFields[key])
     if (touched) {
-      mergedFields[key] = draftFields[key]
+      merged[key] = draftFields[key]
     }
   }
-  return { draft: merged, keptUserEdits: true }
+  return { ...incoming, ...merged }
+}
+
+/**
+ * Merges settings that changed outside the form into the draft being edited.
+ * Fields the user did not touch (equal to the baseline) follow the stored settings,
+ * fields the user edited keep the draft value. A sport edit is dropped once the stored
+ * sport is locked, because saving it would mix the sport with the stored formats.
+ */
+export function mergeSettingsDraft(
+  draft: TournamentSettings,
+  baseline: TournamentSettings,
+  incoming: TournamentSettings,
+  { sportLocked }: MergeOptions,
+): MergeResult {
+  // Live sync replaces objects even when the settings themselves did not change.
+  if (isSame(incoming, baseline)) {
+    return { draft, keptUserEdits: false }
+  }
+  if (isSame(draft, baseline)) {
+    return { draft: incoming, keptUserEdits: false }
+  }
+  const merged = mergeTouchedFields(draft, baseline, incoming)
+  const droppedSport = sportLocked && hasEditedSport(draft, incoming)
+  if (droppedSport) {
+    merged.scoring = incoming.scoring
+  }
+  return { draft: merged, keptUserEdits: droppedSport || !isSame(merged, incoming) }
 }
