@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultPhase, createDefaultScoring } from '../../defaults'
 import { createEvaluationContext } from '../../evaluation'
+import { unknownParticipantId } from '../../ids'
 import { DEFAULT_TIE_BREAKERS } from '../../ranking/registry'
 import type { Round } from '../../types'
 import { makePlayers } from '../../../test/fixtures'
@@ -117,6 +118,23 @@ describe('Danish swiss', () => {
     }
     const filled = fillDanishUnknown(draft, players, rounds, ctx)
     expect(ids(filled)).toEqual(['p1-p3', 'p2-p5'])
+  })
+
+  it('gives an open bye placeholder to the lowest ranked participant without an earlier bye', () => {
+    // Only reachable with a hand-built round: the Danish planner never plans an open bye itself.
+    const threePlayers = makePlayers(3)
+    const rounds: Round[] = [
+      { ...finishedRound(1, [['p1', 'p3']]), bye: 'p2' },
+      { ...finishedRound(2, [['p3', 'p2']]), bye: 'p1' },
+    ]
+    const openRound: Round = {
+      ...finishedRound(3, []),
+      bye: unknownParticipantId(3, 0),
+      matches: [{ id: 'r3-0', a: 'p1', b: unknownParticipantId(3, 1), scoreA: '', scoreB: '' }],
+    }
+    const filled = fillDanishUnknown(openRound, threePlayers, rounds, ctx)
+    expect(filled.bye).toBe('p3')
+    expect(ids(filled)).toEqual(['p1-p2'])
   })
 })
 

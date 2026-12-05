@@ -104,8 +104,9 @@ export const fillDanishUnknown = (
     available.splice(available.indexOf(bye), 1)
   }
   const replace = (id: string) => (isUnknownParticipantId(id) ? (available.shift() ?? id) : id)
-  if (bye && isUnknownParticipantId(bye)) {
-    bye = available.pop() ?? bye
+  if (bye && isUnknownParticipantId(bye) && available.length > 0) {
+    bye = selectLowestBye(available, previousRounds)
+    available.splice(available.indexOf(bye), 1)
   }
   const matches = round.matches.map((match) => ({
     ...match,
