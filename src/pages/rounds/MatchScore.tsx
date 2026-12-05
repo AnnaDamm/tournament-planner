@@ -8,6 +8,17 @@ type Props = {
   result: ReturnType<ScoringRules['getResult']> | null
 }
 
+const getScoreLabel = (result: NonNullable<Props['result']>) => {
+  const parts = [`${result.gamesA}:${result.gamesB}`]
+  if (result.outcome === 'draw') {
+    parts.push(t('draw'))
+  }
+  if (result.walkover) {
+    parts.push(t('walkoverShort'))
+  }
+  return parts.join(', ')
+}
+
 /** The games won by each side, or "VS" while there is no result. */
 export function MatchScore({ result }: Props) {
   if (!result) {
@@ -20,7 +31,7 @@ export function MatchScore({ result }: Props) {
   return (
     <span
       className={classNames(sharedStyles, styles, 'match-score')}
-      aria-label={`${result.gamesA}:${result.gamesB}${result.outcome === 'draw' ? `, ${t('draw')}` : ''}${result.walkover ? `, ${t('walkoverShort')}` : ''}`}
+      aria-label={getScoreLabel(result)}
     >
       {result.gamesA} : {result.gamesB}
       {result.walkover && (

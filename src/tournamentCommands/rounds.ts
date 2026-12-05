@@ -1,5 +1,4 @@
 import {
-  applyPhaseResolution,
   buildPhaseContext,
   fillUnknownInSnapshot,
   getActivePhase,
@@ -16,7 +15,6 @@ import {
   createEvaluationContext,
   getRoundMatchResult,
   hasEnteredScore,
-  startReadyRounds,
   startRoundInRounds,
 } from '../tournament'
 import {
@@ -34,25 +32,12 @@ import {
 import type { RootState } from '../store'
 import type { Match, MatchFormat, Round } from '../tournamentTypes'
 import { swapRoundPlayers } from '../tournamentActions'
+import { finishRoundChange } from './finishRoundChange'
 import type { TournamentCommand } from './types'
 
 type State = RootState['tournament']
 
-/** Lets phases resolve dependent matches (no-op for Swiss), then starts rounds that became ready. */
-export const finishRoundChange = (
-  state: State,
-  rounds: Round[],
-  courtCount = state.courtCount,
-  startedAt?: string,
-) => {
-  const resolved = applyPhaseResolution({ ...state, rounds })
-  return startReadyRounds(
-    createEvaluationContext(state).rules,
-    resolved.rounds,
-    courtCount,
-    startedAt,
-  )
-}
+export { finishRoundChange }
 
 /** Knockout matches need a winner: no draws and no fixed game count (see withoutDraws). */
 const sanitizeFormat = <T extends Partial<MatchFormat>>(

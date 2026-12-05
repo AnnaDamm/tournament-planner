@@ -41,6 +41,7 @@ export type Match = {
   outcome?: MatchOutcome // only for score-less rules
   walkover?: 'a' | 'b' // that side wins without playing; the scoring rules generate the result
   walkoverAuto?: true // the walkover was set when the other side withdrew (undone on re-entry)
+  walkoverDismissed?: true // the organiser took an automatic walkover back: do not award it again
   label?: string // 'M3', 'QF1' (language-neutral)
   group?: string // group label 'A'
   bracket?: 'winners' | 'losers' | 'final' | 'grandFinalReset' | 'thirdPlace' | 'placement'

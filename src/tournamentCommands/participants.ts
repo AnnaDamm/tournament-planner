@@ -16,11 +16,7 @@ import {
   participantsUpdated,
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
-import {
-  applyWithdrawalWalkovers,
-  isAutoWalkoverEnabled,
-  revertWithdrawalWalkovers,
-} from '../domain/walkover'
+import { revertWithdrawalWalkovers } from '../domain/walkover'
 import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
 import type { TournamentCommand } from './types'
@@ -73,8 +69,9 @@ export const renameParticipant =
   }
 
 /**
- * The rounds after the participant withdrew (open matches become walkovers) or came back
- * (their automatic walkovers are taken back). The same array when nothing changes.
+ * The rounds after the participant withdrew (finishRoundChange awards their open matches as
+ * walkovers) or came back (their automatic walkovers are taken back). The same array when
+ * nothing changes.
  */
 const getRoundsAfterWithdrawalToggle = (
   state: RootState['tournament'],
@@ -82,20 +79,20 @@ const getRoundsAfterWithdrawalToggle = (
   id: string,
 ) => {
   const withdrew = players.some((player) => player.id === id && player.withdrawn)
-  if (withdrew && !isAutoWalkoverEnabled(state)) {
-    return state.rounds
-  }
-  const changed = withdrew
-    ? applyWithdrawalWalkovers(state.rounds, id, players)
-    : revertWithdrawalWalkovers(state.rounds, id)
-  const unchanged = changed.every((round, index) => round === state.rounds[index])
-  if (unchanged) {
-    return state.rounds
-  }
   const next = { ...state, players }
-  const rounds = finishRoundChange(next, changed)
+  if (withdrew) {
+    const rounds = finishRoundChange(next, state.rounds)
+    return rounds.every((round, index) => round === state.rounds[index]) ? state.rounds : rounds
+  }
+  const reverted = revertWithdrawalWalkovers(state.rounds, id)
+  if (reverted.every((round, index) => round === state.rounds[index])) {
+    return state.rounds
+  }
+  const rounds = finishRoundChange(next, reverted)
   // Taking a walkover back must not change the sides of a later match that already has scores.
-  return !withdrew && introducesConflict(state, rounds) ? state.rounds : rounds
+  // Then the participant is still reinstated (a plain toggle) and the walkovers stay; the
+  // organiser clears them by hand after clearing the dependent result.
+  return introducesConflict(state, rounds) ? state.rounds : rounds
 }
 
 export const toggleParticipantWithdrawal =

@@ -33,9 +33,7 @@ export function BracketMatch({ round, match, rules, labels }: Props) {
         </span>
         <span className={classNames(sharedStyles, styles, 'side-score')}>
           {games}
-          {isWinner && result?.walkover && (
-            <span aria-label={t('walkoverShort')}> {t('walkoverShort')}</span>
-          )}
+          {isWinner && result?.walkover && <span> {t('walkoverShort')}</span>}
           {isWinner && (
             <span className={classNames(sharedStyles, 'sr-only')}>
               {' '}

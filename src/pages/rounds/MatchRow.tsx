@@ -14,7 +14,7 @@ import { MatchTools } from './MatchTools'
 import { GameWinnerEntry } from './GameWinnerEntry'
 import { OutcomeEntry } from './OutcomeEntry'
 import { WalkoverEntry } from './WalkoverEntry'
-import { setWalkover } from '../../domain/walkover'
+import { clearWalkover, setWalkover } from '../../domain/walkover'
 import { SetScores } from './SetScores'
 import { getSideLabel } from './sideLabel'
 import { createTrailingDebouncer } from '../../debounce'
@@ -200,7 +200,7 @@ export const MatchRow = memo(function MatchRow({
           winnerName={match.walkover === 'a' ? nameA : nameB}
           readOnly={readOnly}
           keyboardMoveActive={keyboardMoveActive}
-          onClear={() => onUpdate(setWalkover(match, undefined))}
+          onClear={() => onUpdate(clearWalkover(match))}
         />
       )
     }

@@ -10,6 +10,16 @@
     box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
   }
 
+  /* Next to the button where anchor positioning exists; otherwise the browser centres the popover. */
+  @supports (position-area: bottom) {
+    .walkover-menu {
+      inset: auto;
+      margin: 4px 0 0;
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+
   .walkover-menu:popover-open {
     display: flex;
     flex-direction: column;

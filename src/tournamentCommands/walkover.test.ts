@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getPhaseMode } from '../domain/phases/registry'
 import { createEmptyTournamentSnapshot } from '../domain/snapshot'
 import type { PhaseModeId } from '../domain/types'
+import { clearWalkover } from '../domain/walkover'
 import { createTournamentStore } from '../store'
 import {
   createRound,
@@ -13,9 +14,20 @@ import {
   updateRoundMatch,
 } from '.'
 
-const createStore = (mode: PhaseModeId, count: number, courtCount = 4) => {
+const createStore = (
+  mode: PhaseModeId,
+  count: number,
+  config: Record<string, unknown> = {},
+  courtCount = 4,
+) => {
   const base = createEmptyTournamentSnapshot()
-  const phase = { ...base.phases[0], mode, config: getPhaseMode(mode)?.defaultConfig() }
+  const defaults = getPhaseMode(mode)?.defaultConfig() as Record<string, unknown>
+  const phase = {
+    ...base.phases[0],
+    mode,
+    config: { ...defaults, ...config },
+    format: { winningGames: 1 },
+  }
   const players = Array.from({ length: count }, (_, index) => ({
     id: `p${index + 1}`,
     name: `Player ${index + 1}`,
@@ -110,5 +122,96 @@ describe('walkover in a bracket', () => {
     store.dispatch(toggleParticipantWithdrawal('p4'))
     const finalists = [getRounds(store)[1].matches[0].a, getRounds(store)[1].matches[0].b]
     expect(finalists.every((id) => id.startsWith('__unknown__'))).toBe(true)
+  })
+})
+
+const findPairing = (store: TestStore, first: string, second: string) => {
+  const rounds = getRounds(store)
+  const roundIndex = rounds.findIndex((round) =>
+    round.matches.some(
+      (match) => [match.a, match.b].sort().join() === [first, second].sort().join(),
+    ),
+  )
+  const match = rounds[roundIndex]?.matches.find(
+    (item) => [item.a, item.b].sort().join() === [first, second].sort().join(),
+  )
+  if (!match) {
+    throw new Error(`no match ${first} vs ${second}`)
+  }
+  return { roundIndex, match }
+}
+
+/** Enters a 21:10 result for the winner. */
+const play = (store: TestStore, winner: string, loser: string) => {
+  const { roundIndex, match } = findPairing(store, winner, loser)
+  const [scoreA, scoreB] = match.a === winner ? ['21', '10'] : ['10', '21']
+  store.dispatch(
+    updateRoundMatch(roundIndex, { ...match, scoreA, scoreB, sets: [{ a: scoreA, b: scoreB }] }),
+  )
+}
+
+const expectWalkoverFor = (match: { a: string; walkover?: string }, winner: string) => {
+  expect(match.walkover).toBe(match.a === winner ? 'a' : 'b')
+}
+
+describe('walkover in later rounds and later bracket matches', () => {
+  it('awards the matches of all round robin rounds, also the ones not started yet', () => {
+    const store = createStore('roundRobin', 4, { groupCount: 1 })
+    store.dispatch(startFirstPhase())
+    store.dispatch(startRound(1))
+    store.dispatch(toggleParticipantWithdrawal('p4'))
+    const matches = getRounds(store).flatMap((round) => round.matches)
+    const ofP4 = matches.filter((match) => match.a === 'p4' || match.b === 'p4')
+    expect(ofP4.length).toBeGreaterThan(1)
+    expect(ofP4.every((match) => match.walkoverAuto === true)).toBe(true)
+    expect(ofP4.every((match) => match.walkover === (match.a === 'p4' ? 'b' : 'a'))).toBe(true)
+  })
+
+  it('awards the losers bracket match once the other side is known', () => {
+    const store = createStore('doubleElimination', 4)
+    store.dispatch(startFirstPhase())
+    store.dispatch(startRound(1))
+    store.dispatch(toggleParticipantWithdrawal('p4'))
+    play(store, 'p2', 'p3')
+    const losersMatch = getRounds(store)
+      .flatMap((round) => round.matches)
+      .find(
+        (match) =>
+          match.bracket === 'losers' &&
+          match.a !== match.b &&
+          !match.a.startsWith('__') &&
+          !match.b.startsWith('__'),
+      )
+    expect(losersMatch).toBeDefined()
+    expectWalkoverFor(losersMatch ?? { a: '' }, 'p3')
+    expect(losersMatch?.walkoverAuto).toBe(true)
+  })
+
+  it('awards the third-place match for the withdrawn semifinal loser', () => {
+    const store = createStore('singleElimination', 4, { thirdPlaceMatch: true })
+    store.dispatch(startFirstPhase())
+    store.dispatch(startRound(1))
+    store.dispatch(toggleParticipantWithdrawal('p4'))
+    play(store, 'p2', 'p3')
+    const third = getRounds(store)
+      .flatMap((round) => round.matches)
+      .find((match) => match.bracket === 'thirdPlace')
+    expect(third).toBeDefined()
+    expectWalkoverFor(third ?? { a: '' }, 'p3')
+  })
+
+  it('does not award a cleared automatic walkover again', () => {
+    const store = createStore('roundRobin', 4, { groupCount: 1 })
+    store.dispatch(startFirstPhase())
+    store.dispatch(startRound(1))
+    store.dispatch(toggleParticipantWithdrawal('p4'))
+    const { roundIndex, match } = findPairing(store, 'p1', 'p4')
+    store.dispatch(updateRoundMatch(roundIndex, clearWalkover(match)))
+    expect(findPairing(store, 'p1', 'p4').match.walkover).toBeUndefined()
+    expect(findPairing(store, 'p1', 'p4').match.walkoverDismissed).toBe(true)
+    // Another change must not bring it back.
+    const other = findPairing(store, 'p2', 'p3')
+    store.dispatch(updateRoundMatch(other.roundIndex, { ...other.match, outcome: 'a' }))
+    expect(findPairing(store, 'p1', 'p4').match.walkover).toBeUndefined()
   })
 })

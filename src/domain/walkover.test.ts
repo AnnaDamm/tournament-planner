@@ -5,7 +5,8 @@ import { createEmptyTournamentSnapshot } from './snapshot'
 import { calculateStandings } from './standings/standings'
 import type { Match, MatchFormat, Participant, Round, ScoringSettings } from './types'
 import {
-  applyWithdrawalWalkovers,
+  applyAutoWalkovers,
+  clearWalkover,
   canAwardWalkover,
   revertWithdrawalWalkovers,
   setWalkover,
@@ -136,17 +137,35 @@ describe('withdrawal walkovers', () => {
     { id: 'B', name: 'B' },
   ]
 
-  it('awards open matches of started rounds to the opponent, flagged as automatic', () => {
-    const [started] = applyWithdrawalWalkovers([round([open()], 'now')], 'A', players)
+  it('awards open matches of every round, started or not, flagged as automatic', () => {
+    const [started, planned] = applyAutoWalkovers(
+      [round([open()], 'now'), round([open({ id: 'n' })])],
+      players,
+    )
     expect(started.matches[0]).toMatchObject({ walkover: 'b', walkoverAuto: true })
+    expect(planned.matches[0]).toMatchObject({ walkover: 'b', walkoverAuto: true })
   })
 
-  it('leaves played, planned and drawn-lineup matches alone', () => {
-    const played = open({ outcome: 'a' })
-    const lineup = open({ id: 'n', lineupA: ['A', 'C'], lineupB: ['B', 'D'] })
-    const planned = round([open()])
-    const rounds = [round([played, lineup], 'now'), planned]
-    expect(applyWithdrawalWalkovers(rounds, 'A', players)).toEqual(rounds)
+  it('leaves played, drawn-lineup, dismissed, unknown-side and both-withdrawn matches alone', () => {
+    const matches = [
+      open({ outcome: 'a' }),
+      open({ id: 'n', lineupA: ['A', 'C'], lineupB: ['B', 'D'] }),
+      open({ id: 'd', walkoverDismissed: true }),
+      open({ id: 'u', a: '__unknown__:1:0' }),
+    ]
+    const rounds = [round(matches, 'now')]
+    expect(applyAutoWalkovers(rounds, players)).toBe(rounds)
+    const bothGone = [{ ...players[0] }, { ...players[1], withdrawn: true }]
+    const open2 = [round([open()], 'now')]
+    expect(applyAutoWalkovers(open2, bothGone)).toBe(open2)
+  })
+
+  it('remembers a cleared automatic walkover but not a manual one', () => {
+    const cleared = clearWalkover(open({ walkover: 'b', walkoverAuto: true }))
+    expect(cleared).toEqual(open({ walkoverDismissed: true }))
+    expect(clearWalkover(open({ walkover: 'b' }))).toEqual(open())
+    const rounds = [round([cleared], 'now')]
+    expect(applyAutoWalkovers(rounds, players)).toBe(rounds)
   })
 
   it('takes back only automatic walkovers for the returning participant', () => {

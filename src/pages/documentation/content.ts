@@ -60,7 +60,7 @@ const en: DocPage[] = [
       {
         title: 'Tournament data and active participants',
         items: [
-          'Withdrawn participants are excluded from new pairings but remain visible in the table. Their open matches in started rounds count as walkovers for the opponents (a win with the minimum winning score, shown as "w.o."); the settings can switch this off.',
+          'Withdrawn participants are excluded from new pairings but remain visible in the table. Their open matches (also in later rounds, as soon as both sides are known) count as walkovers for the opponents (a win with the minimum winning score, shown as "w.o."); the settings can switch this off. Matches of drawn team lineups and matches where both sides withdrew stay open.',
           'A completed match contributes one win and one loss, the won and lost sets, and the points from complete sets.',
           'Open matches, unknown positions, and matches involving deleted or unknown participants do not contribute to the ranking.',
         ],
@@ -369,7 +369,7 @@ const en: DocPage[] = [
           {
             title: 'Features',
             items: [
-              'Walkover ("w.o.") results: the new flag button of an open match awards the match to one side, which counts as a win with the minimum winning score of the sport (all games needed to win, for example 21:0 per game; 3:0 goals in football; only a win for sports without scores) and is marked "w.o." in the rounds, the history, the bracket and the presenter; the undo button next to it takes it back. When a participant withdraws, their open matches in started rounds are awarded to the opponents automatically (switchable in the settings) and taken back when the withdrawal is undone; in brackets the winner advances.',
+              'Walkover ("w.o.") results: the new flag button of an open match awards the match to one side, which counts as a win with the minimum winning score of the sport (all games needed to win, for example 21:0 per game; 3:0 goals in football; only a win for sports without scores) and is marked "w.o." in the rounds, the history, the bracket and the presenter; the undo button next to it takes it back. When a participant withdraws, their open matches, also in later rounds and in bracket matches once both sides are known, are awarded to the opponents automatically (switchable in the settings) and taken back when the withdrawal is undone; the winner advances in brackets. Matches of drawn team lineups and matches where both sides withdrew stay open, and an automatic walkover that you take back is not awarded again.',
               'The settings of every tournament in the tournament list can now be opened and saved with the new settings button of its row, without making it the open tournament: the sport and phase locks follow that tournament, importing and deleting everything are only offered for the open tournament, and a tab that has the tournament open picks up the saved settings.',
             ],
           },
@@ -408,7 +408,7 @@ const en: DocPage[] = [
               'Add the single elimination (knock-out) mode with byes, an optional match for third place, a format per round and placements.',
               'Add the double elimination mode: losers drop into a losers bracket, everybody is out after two losses, and an optional grand final reset is played only when needed.',
               'Add the group phase (round robin) with several groups, one or two meetings, a table per group and the best N of every group advancing to the next phase.',
-              'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with walkovers for odd groups.',
+              'Add the placement bracket mode: every match narrows the final place (1–8 / 9–16, then 1–4, 5–8 …) until every participant has an exact place, with byes for odd groups.',
               'Choose a Swiss variant per phase: accelerated (Baker) or Danish pairing.',
               'Form teams of several players: enter the members of fixed teams, draw teams once, or draw new partners every round (Swiss phases, ranked per person).',
               'Choose a sport (volleyball, badminton, football, eSports, snooker, darts) that sets the scoring rules and terminology (sets, goals, maps, frames, legs).',
@@ -670,7 +670,7 @@ const de: DocPage[] = [
       {
         title: 'Turnierdaten und aktive Teilnehmende',
         items: [
-          'Zurückgezogene Teilnehmende werden bei neuen Paarungen ausgeschlossen, bleiben aber in der Tabelle sichtbar. Ihre offenen Begegnungen in gestarteten Runden werden für die Gegner kampflos gewertet (Sieg mit dem Mindest-Siegergebnis, als „kampflos“ gekennzeichnet); die Einstellungen können das abschalten.',
+          'Zurückgezogene Teilnehmende werden bei neuen Paarungen ausgeschlossen, bleiben aber in der Tabelle sichtbar. Ihre offenen Begegnungen (auch in späteren Runden, sobald beide Seiten feststehen) werden für die Gegner kampflos gewertet (Sieg mit dem Mindest-Siegergebnis, als „kampflos“ gekennzeichnet); die Einstellungen können das abschalten. Begegnungen mit ausgelosten Team-Aufstellungen und Begegnungen, in denen beide Seiten zurückgezogen sind, bleiben offen.',
           'Eine fertige Begegnung erzeugt einen Sieg und eine Niederlage sowie gewonnene/verlorene Sätze und die Punkte aus vollständigen Sätzen.',
           'Offene Begegnungen, unbekannte Plätze und Begegnungen mit gelöschten oder unbekannten Personen zählen nicht für die Rangliste.',
         ],
@@ -979,7 +979,7 @@ const de: DocPage[] = [
           {
             title: 'Neue Funktionen',
             items: [
-              'Kampflose Ergebnisse („kampflos“): Der neue Flaggen-Button einer offenen Begegnung wertet sie für eine Seite. Das zählt als Sieg mit dem Mindest-Siegergebnis der Sportart (alle nötigen Spiele, zum Beispiel 21:0 je Satz; 3:0 Tore im Fußball; bei Sportarten ohne Ergebnis nur ein Sieg) und ist in Runden, Historie, Turnierbaum und Presenter mit „kampflos“ gekennzeichnet; der Zurück-Button daneben nimmt die Wertung zurück. Zieht sich jemand zurück, werden seine offenen Begegnungen in gestarteten Runden automatisch für die Gegner gewertet (in den Einstellungen abschaltbar) und beim Rückgängigmachen des Rückzugs wieder zurückgenommen; in Turnierbäumen kommt der Sieger weiter.',
+              'Kampflose Ergebnisse („kampflos“): Der neue Flaggen-Button einer offenen Begegnung wertet sie für eine Seite. Das zählt als Sieg mit dem Mindest-Siegergebnis der Sportart (alle nötigen Spiele, zum Beispiel 21:0 je Satz; 3:0 Tore im Fußball; bei Sportarten ohne Ergebnis nur ein Sieg) und ist in Runden, Historie, Turnierbaum und Presenter mit „kampflos“ gekennzeichnet; der Zurück-Button daneben nimmt die Wertung zurück. Zieht sich jemand zurück, werden seine offenen Begegnungen, auch in späteren Runden und in Turnierbaum-Spielen sobald beide Seiten feststehen, automatisch für die Gegner gewertet (in den Einstellungen abschaltbar) und beim Rückgängigmachen des Rückzugs wieder zurückgenommen; in Turnierbäumen kommt der Sieger weiter. Begegnungen mit ausgelosten Team-Aufstellungen und Begegnungen, in denen beide Seiten zurückgezogen sind, bleiben offen; eine zurückgenommene automatische Wertung wird nicht erneut vergeben.',
               'Die Einstellungen jedes Turniers in der Turnierliste lassen sich jetzt mit dem neuen Einstellungen-Button seiner Zeile öffnen und speichern, ohne das Turnier zu öffnen: Die Sperren von Sportart und Phasen richten sich nach diesem Turnier, Importieren und „Alles löschen“ gibt es nur für das geöffnete Turnier, und ein Tab, in dem das Turnier geöffnet ist, übernimmt die gespeicherten Einstellungen.',
             ],
           },
