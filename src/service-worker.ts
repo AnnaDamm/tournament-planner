@@ -91,9 +91,11 @@ function isLiveRequest(request: Request, url: URL) {
 function isAppShellResponse(response: Response, url: URL) {
   const lastSegment = url.pathname.split('/').pop() ?? ''
   const isFile = lastSegment.includes('.') && lastSegment !== 'index.html'
-  const isHtml = (response.headers.get('content-type') ?? '').includes('text/html')
+  const mediaType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
+  const isHtml = mediaType === 'text/html'
   return (
     response.ok &&
+    !response.redirected &&
     response.type === 'basic' &&
     isHtml &&
     url.origin === self.location.origin &&
