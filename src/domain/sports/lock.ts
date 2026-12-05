@@ -1,7 +1,32 @@
-import type { Round } from '../types'
+import { getPhaseMode } from '../phases/registry'
+import { canDeleteRound } from '../phases/roundDeletion'
+import { regeneratesFirstPhase } from '../phases/firstPhaseSeeding'
+import type { TournamentSnapshot } from '../types'
+
+type LockSnapshot = Pick<
+  TournamentSnapshot,
+  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
+>
 
 /**
- * The sport and the scoring rules are fixed as soon as any round exists: generated rounds
- * (brackets, groups) store formats of the sport that was set when they were created.
+ * Whether the sport and the scoring rules can still change:
+ * - unlocked: no round exists, or the generated bracket or groups can be rebuilt (no result,
+ *   nothing started), so their formats follow the new sport;
+ * - deletable: only planned rounds without results exist (Swiss); delete them to unlock;
+ * - fixed: rounds exist that cannot be removed (results, started or generated rounds).
  */
-export const isSportLocked = (rounds: Round[]) => rounds.length > 0
+export type SportLock = 'unlocked' | 'deletable' | 'fixed'
+
+const areAllRoundsDeletable = (snapshot: LockSnapshot) =>
+  snapshot.rounds.every((round) => {
+    const phase = snapshot.phases.find((item) => item.id === round.phaseId)
+    const mode = phase && getPhaseMode(phase.mode)
+    return mode ? canDeleteRound(round, mode.capabilities) : false
+  })
+
+export const getSportLock = (snapshot: LockSnapshot): SportLock => {
+  if (snapshot.rounds.length === 0 || regeneratesFirstPhase(snapshot)) {
+    return 'unlocked'
+  }
+  return areAllRoundsDeletable(snapshot) ? 'deletable' : 'fixed'
+}

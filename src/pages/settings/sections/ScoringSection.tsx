@@ -1,14 +1,13 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { resolveScoringRules, getSport, sports } from '../../../domain/sports/registry'
 import type { SportId } from '../../../domain/sports/types'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
-import { canDeleteRound } from '../../../domain/phases/roundDeletion'
-import { getPhaseMode } from '../../../domain/phases/registry'
-import { isSportLocked } from '../../../domain/sports/lock'
+import { getSportLock } from '../../../domain/sports/lock'
 import { useAppSelector } from '../../../storeHooks'
-import { selectRounds } from '../../../tournamentSelectors'
+import { selectTournamentSnapshot } from '../../../tournamentSelectors'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
 import type { SettingsSectionProps } from './types'
 
@@ -18,25 +17,20 @@ const rulesOptionKeys = {
 } as const
 
 export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
-  const rounds = useAppSelector(selectRounds)
-  const locked = isSportLocked(rounds)
-  // Deleting the rounds unlocks the sport, but only manual rounds without results can go.
-  const canUnlock = rounds.every((round) => {
-    const phase = draft.phases.find((item) => item.id === round.phaseId)
-    const mode = phase && getPhaseMode(phase.mode)
-    return mode ? canDeleteRound(round, mode.capabilities) : false
-  })
+  const lock = getSportLock(useAppSelector(selectTournamentSnapshot))
+  const locked = lock !== 'unlocked'
+  const lockedId = useId()
   // The selects stay focusable (aria-disabled) so screen readers announce the explanation.
-  const lockedProps = locked
-    ? { 'aria-disabled': true, 'aria-describedby': 'sport-locked' }
-    : undefined
+  const lockedProps = locked ? { 'aria-disabled': true, 'aria-describedby': lockedId } : undefined
   const sport = getSport(draft.scoring.sport)
   const rules = resolveScoringRules(draft.scoring)
   const rulesChoices = [sport.rules, ...(sport.alternativeRules ?? [])].filter(
     (id): id is keyof typeof rulesOptionKeys => id in rulesOptionKeys,
   )
-  const changeSport = (id: SportId) =>
-    !locked &&
+  const changeSport = (id: SportId) => {
+    if (locked) {
+      return
+    }
     setDraft((current) => {
       const { defaults } = getSport(id)
       return {
@@ -48,12 +42,16 @@ export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
         },
       }
     })
-  const changeRules = (id: ScoringRuleId) =>
-    !locked &&
+  }
+  const changeRules = (id: ScoringRuleId) => {
+    if (locked) {
+      return
+    }
     setDraft((current) => {
       const { rules: _previous, ...scoring } = current.scoring
       return { ...current, scoring: id === sport.rules ? scoring : { ...scoring, rules: id } }
     })
+  }
   const changePoints = (key: 'win' | 'draw', value: string) => {
     const points = Number(value)
     if (value.trim() === '' || !Number.isFinite(points) || points < 0) {
@@ -88,8 +86,8 @@ export function ScoringSection({ draft, setDraft }: SettingsSectionProps) {
           ))}
         </select>
         {locked && (
-          <small id="sport-locked" className={classNames(sharedStyles, 'setting-status')}>
-            {t(canUnlock ? 'sportLockedDeletable' : 'sportLockedFixed')}
+          <small id={lockedId} className={classNames(sharedStyles, 'setting-status')}>
+            {t(lock === 'deletable' ? 'sportLockedDeletable' : 'sportLockedFixed')}
           </small>
         )}
       </div>
