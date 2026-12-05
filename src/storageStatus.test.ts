@@ -4,6 +4,8 @@ import {
   cancelPendingPersist,
   createNextRevision,
   createTournament,
+  deleteTournament,
+  renameTournament,
   flushPendingPersist,
   hasStorageFailed,
   loadTournamentState,
@@ -15,9 +17,16 @@ const throwQuotaError = () => {
   throw new DOMException('full', 'QuotaExceededError')
 }
 
+const getStoredName = (id: string) =>
+  JSON.parse(localStorage.getItem(`${import.meta.env.BASE_URL}:tournament:${id}`) ?? '{}').snapshot
+    .tournamentName as string
+
 const setup = () => {
   stubLocalStorage()
-  return loadTournamentState()
+  const state = loadTournamentState()
+  // Starts every test with a successfully saved tournament and a clear flag.
+  persistTournamentState(state.snapshot, createNextRevision(state.revision))
+  return state
 }
 
 beforeEach(() => vi.useFakeTimers())
@@ -66,6 +75,34 @@ describe('storage failure status', () => {
     expect(hasStorageFailed()).toBe(false)
     flushPendingPersist()
     expect(hasStorageFailed()).toBe(true)
+  })
+
+  it('stays raised after another tournament was changed, and clears once space is freed', () => {
+    const state = setup()
+    const otherId = createTournament('Other')
+    const unsavedState = { ...state, snapshot: { ...state.snapshot, tournamentName: 'Unsaved' } }
+    const realSetItem = localStorage.setItem.bind(localStorage)
+    let full = true
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (full && key.includes('tournament:' + state.snapshot.id)) {
+        throwQuotaError()
+      }
+      realSetItem(key, value)
+    })
+    expect(persistTournamentState(unsavedState.snapshot, createNextRevision(state.revision))).toBe(
+      false,
+    )
+    expect(hasStorageFailed()).toBe(true)
+
+    // A successful write of another tournament does not save the open one.
+    expect(renameTournament(otherId ?? '', 'Renamed')).toBe(true)
+    expect(hasStorageFailed()).toBe(true)
+
+    // Deleting a tournament frees space; the unsaved state is retried.
+    full = false
+    expect(deleteTournament(otherId ?? '')).toBe(true)
+    expect(hasStorageFailed()).toBe(false)
+    expect(getStoredName(state.snapshot.id)).toBe('Unsaved')
   })
 
   it('is raised by a library write that fails', () => {

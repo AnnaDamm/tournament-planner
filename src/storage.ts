@@ -2,6 +2,7 @@ import { createEmptyTournamentSnapshot, parseTournamentSnapshot } from './domain
 import {
   channel,
   createFreshState,
+  indexStorageKey,
   legacySnapshotStorageKey,
   parseEnvelope,
   readIndex,
@@ -95,6 +96,16 @@ const readActiveState = (): PersistedTournamentState => {
   return createFreshState(createEmptyTournamentSnapshot(), 'recovery').state
 }
 
+const isLocalStorageUsable = () => {
+  try {
+    localStorage.getItem(indexStorageKey)
+    return true
+  } catch (error) {
+    console.error('localStorage is not available; changes cannot be saved.', error)
+    return false
+  }
+}
+
 export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
   flushPendingPersist()
   if (isViewer) {
@@ -105,9 +116,7 @@ export const loadTournamentState = (isViewer = false): PersistedTournamentState 
     }
   }
 
-  try {
-    return readActiveState()
-  } catch {
+  if (!isLocalStorageUsable()) {
     // localStorage is blocked or missing (private mode, disabled cookies): work in memory only.
     reportStorageFailure()
     return {
@@ -116,6 +125,8 @@ export const loadTournamentState = (isViewer = false): PersistedTournamentState 
       revision: { updatedAt: Date.now(), source: 'memory' },
     }
   }
+  // Other errors (e.g. in a migration) are real bugs and must not be hidden by the fallback.
+  return readActiveState()
 }
 
 /** Notifies about changes of one stored tournament; other tournaments are ignored. */

@@ -1,10 +1,12 @@
 // Messages of the library feature. Keys are prefixed with "library"; edit only this file for that feature.
 export const libraryEn = {
-  storageWarningTitle: 'Your changes are not being saved',
-  storageWarningText:
+  libraryStorageWarningTitle: 'Your changes are not being saved',
+  libraryStorageWarningText:
     'The browser storage is full or unavailable, so changes will be lost when you reload or close this page. Export the tournament now, then delete old tournaments you no longer need.',
-  storageWarningExport: 'Export tournament (JSON)',
-  storageWarningLibrary: 'Delete old tournaments',
+  libraryStorageWarningExport: 'Export tournament (JSON)',
+  libraryStorageWarningLibrary: 'Delete old tournaments',
+  libraryStorageWarningLeaveConfirm:
+    'Your latest changes could not be saved and will be lost if you continue. Export the tournament first if you need them. Continue anyway?',
   libraryNav: 'Tournaments',
   libraryTitle: 'Tournaments',
   libraryIntro:
@@ -40,11 +42,13 @@ export const libraryEn = {
 } as const
 
 export const libraryDe: { [Key in keyof typeof libraryEn]: string } = {
-  storageWarningTitle: 'Deine Änderungen werden nicht gespeichert',
-  storageWarningText:
+  libraryStorageWarningTitle: 'Deine Änderungen werden nicht gespeichert',
+  libraryStorageWarningText:
     'Der Browser-Speicher ist voll oder nicht verfügbar. Änderungen gehen beim Neuladen oder Schließen dieser Seite verloren. Exportiere das Turnier jetzt und lösche danach alte Turniere, die du nicht mehr brauchst.',
-  storageWarningExport: 'Turnier exportieren (JSON)',
-  storageWarningLibrary: 'Alte Turniere löschen',
+  libraryStorageWarningExport: 'Turnier exportieren (JSON)',
+  libraryStorageWarningLibrary: 'Alte Turniere löschen',
+  libraryStorageWarningLeaveConfirm:
+    'Deine letzten Änderungen konnten nicht gespeichert werden und gehen verloren, wenn du fortfährst. Exportiere das Turnier vorher, wenn du sie brauchst. Trotzdem fortfahren?',
   libraryNav: 'Turniere',
   libraryTitle: 'Turniere',
   libraryIntro:

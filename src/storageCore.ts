@@ -2,7 +2,7 @@ import { createEvaluationContext } from './domain/evaluation'
 import { startReadyRounds } from './domain/schedule/courts'
 import { parseTournamentSnapshot } from './domain/snapshot'
 import type { TournamentSnapshot } from './domain/types'
-import { reportStorageFailure, reportStorageSuccess } from './storageStatus'
+import { reportStorageFailure } from './storageStatus'
 
 export type StateRevision = {
   updatedAt: number
@@ -143,7 +143,6 @@ export const writeEnvelope = (
   if (broadcast) {
     channel?.postMessage({ tournamentId: id, ...value })
   }
-  reportStorageSuccess()
   return true
 }
 

@@ -18,7 +18,11 @@ import {
   type PersistedTournamentState,
   type TournamentIndex,
 } from './storageCore'
-import { flushPendingPersist } from './storagePersist'
+import {
+  flushPendingPersist,
+  forgetUnsavedState,
+  settleStorageStatusAfterLibraryWrite,
+} from './storagePersist'
 
 /** Reads name and revision of a stored tournament without parsing or migrating it. */
 const readStoredHeader = (id: string) => {
@@ -74,6 +78,7 @@ export const createTournament = (name: string) => {
     }
     return null
   }
+  settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return state.snapshot.id
 }
@@ -93,6 +98,7 @@ export const addTournament = (snapshot: TournamentSnapshot) => {
     localStorage.removeItem(snapshotStorageKey(id))
     return null
   }
+  settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return id
 }
@@ -107,6 +113,7 @@ export const switchTournament = (id: string) => {
   if (index.activeId !== id && !writeIndex({ ...index, activeId: id })) {
     return false
   }
+  settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return true
 }
@@ -138,6 +145,7 @@ export const renameTournament = (id: string, name: string) => {
     }
     return false
   }
+  settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return true
 }
@@ -156,9 +164,11 @@ export const deleteTournament = (id: string) => {
     return false
   }
   localStorage.removeItem(snapshotStorageKey(id))
+  forgetUnsavedState(id)
   if (!activeId) {
     createFreshState(createEmptyTournamentSnapshot(), 'library')
   }
+  settleStorageStatusAfterLibraryWrite()
   notifyLibraryChanged()
   return true
 }

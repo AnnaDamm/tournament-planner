@@ -16,6 +16,10 @@
     font-weight: 700;
   }
 
+  .storage-warning-button {
+    border: 1px solid #b45309;
+  }
+
   .storage-warning-actions {
     display: flex;
     flex-wrap: wrap;
