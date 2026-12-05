@@ -41,7 +41,11 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
           <option value="teams">{t('teams')}</option>
         </select>
       </div>
-      <label htmlFor="walkover-on-withdrawal" className={classNames(sharedStyles, 'check')}>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="walkover-on-withdrawal">
+          <b>{t('walkoverOnWithdrawal')}</b>
+          <small>{t('walkoverOnWithdrawalHelp')}</small>
+        </label>
         <input
           id="walkover-on-withdrawal"
           type="checkbox"
@@ -50,10 +54,8 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
             const { checked } = event.currentTarget
             setDraft((current) => ({ ...current, autoWalkoverOnWithdrawal: checked }))
           }}
-        />{' '}
-        <b>{t('walkoverOnWithdrawal')}</b>
-        <small>{t('walkoverOnWithdrawalHelp')}</small>
-      </label>
+        />
+      </div>
     </>
   )
 }
