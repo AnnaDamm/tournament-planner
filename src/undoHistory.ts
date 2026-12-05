@@ -1,5 +1,6 @@
 import { createAction, type Dispatch, type Middleware, type UnknownAction } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
+import { flushPendingCommits } from './pendingCommits'
 import { predictedStartsUpdated, snapshotHydrated } from './tournamentSlice'
 
 export const UNDO_LIMIT = 20
@@ -39,6 +40,14 @@ export type UndoHistory = {
   push: (entry: UndoEntry) => void
   pop: () => UndoEntry | undefined
   clear: () => void
+  /** Drops the latest entry when its action turned out not to change anything. */
+  discardPending: () => void
+  /** The next change belongs to the latest entry as well. */
+  continueStep: () => void
+  /** Ends a continuation that did not get its change. */
+  endContinuation: () => void
+  /** Counts the undos done, so every one can be announced. */
+  getUndoneCount: () => number
   /** Runs an undo without it counting as a foreign change. */
   runUndo: (run: () => void) => void
   /**
@@ -50,12 +59,17 @@ export type UndoHistory = {
   subscribe: (listener: () => void) => () => void
 }
 
+/** Dispatched before a second action of the same command, so both form one undo step. */
+export const undoStepContinued = createAction('undo/stepContinued')
+
 /** Dispatched by commands right before a destructive change; the middleware stores the state. */
 export const undoCheckpointed = createAction<UndoLabel>('undo/checkpointed')
 
 export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
   let entries: readonly UndoEntry[] = []
   let undoing = false
+  let continuing = false
+  let undoneCount = 0
   const listeners = new Set<() => void>()
   const replaceEntries = (next: readonly UndoEntry[]) => {
     entries = next
@@ -82,6 +96,19 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
         replaceEntries([])
       }
     },
+    discardPending: () => {
+      const last = entries.at(-1)
+      if (last && last.post === undefined) {
+        replaceEntries(entries.slice(0, -1))
+      }
+    },
+    continueStep: () => {
+      continuing = entries.length > 0
+    },
+    endContinuation: () => {
+      continuing = false
+    },
+    getUndoneCount: () => undoneCount,
     runUndo: (run) => {
       undoing = true
       try {
@@ -89,6 +116,8 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
       } finally {
         undoing = false
       }
+      undoneCount += 1
+      listeners.forEach((listener) => listener())
     },
     observeChange: (before, after, adopt) => {
       const last = entries.at(-1)
@@ -99,7 +128,7 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
         last.post = after
         return
       }
-      if (adopt && last.post === before) {
+      if ((adopt || continuing) && last.post === before) {
         last.post = after
         return
       }
@@ -125,12 +154,19 @@ export const createUndoMiddleware =
       history.push({ label: action.payload, snapshot: api.getState().tournament })
       return action
     }
+    if (undoStepContinued.match(action)) {
+      history.continueStep()
+      return action
+    }
     const before = api.getState().tournament
     const result = next(action)
     const after = api.getState().tournament
-    if (after !== before) {
+    if (after === before) {
+      history.discardPending()
+    } else {
       history.observeChange(before, after, predictedStartsUpdated.match(action))
     }
+    history.endContinuation()
     return result
   }
 
@@ -143,6 +179,8 @@ export const undoLastChange = (
   dispatch: Dispatch<UnknownAction>,
   getCurrent: () => TournamentSnapshot,
 ) => {
+  // A commit that is still waiting would change the state; then the undo is refused below.
+  flushPendingCommits()
   const entry = history.pop()
   if (!entry) {
     return undefined

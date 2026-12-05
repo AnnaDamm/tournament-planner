@@ -1,7 +1,8 @@
 // Messages of the undo history. Keys are prefixed with "undo"; edit only this file for that feature.
 export const undoEn = {
   undoAction: 'Undo',
-  undoActionTitle: 'Undo the last change (Ctrl+Z)',
+  undoActionTitle: 'Undo the last change ({shortcut})',
+  undoShortcutCtrl: 'Ctrl+Z',
   undoDone: 'Change undone.',
   undoParticipantDeleted: '"{subject}" deleted',
   undoParticipantWithdrawn: '"{subject}" withdrawn',
@@ -16,7 +17,8 @@ export const undoEn = {
 
 export const undoDe: { [Key in keyof typeof undoEn]: string } = {
   undoAction: 'Rückgängig',
-  undoActionTitle: 'Letzte Änderung rückgängig machen (Strg+Z)',
+  undoActionTitle: 'Letzte Änderung rückgängig machen ({shortcut})',
+  undoShortcutCtrl: 'Strg+Z',
   undoDone: 'Änderung rückgängig gemacht.',
   undoParticipantDeleted: '„{subject}“ gelöscht',
   undoParticipantWithdrawn: '„{subject}“ zurückgezogen',

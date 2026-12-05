@@ -1,28 +1,29 @@
 import { useEffect } from 'react'
+import { isTextEntryTarget, isUndoShortcut, type ShortcutTarget } from './undoShortcutRules'
 
-const TEXT_FIELD_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
-
-const isUndoKey = (event: KeyboardEvent) => {
-  const hasModifier = event.ctrlKey || event.metaKey
-  return hasModifier && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z'
+const describeTarget = (target: EventTarget | null): ShortcutTarget | null => {
+  if (!(target instanceof HTMLElement)) {
+    return null
+  }
+  const inputType = target instanceof HTMLInputElement ? target.type : undefined
+  return { tagName: target.tagName, inputType, isContentEditable: target.isContentEditable }
 }
-
-const isInTextField = (target: EventTarget | null) =>
-  target instanceof Element && target.closest(TEXT_FIELD_SELECTOR) !== null
 
 /**
  * Ctrl+Z (Cmd+Z) undoes the last change. Text fields keep the native undo of their typing; outside
  * them the browser's native undo is always blocked, because it would silently revert the text
- * of a score input that was already committed.
+ * of a score input that was already committed. Open dialogs keep the key for themselves.
  */
-export function useUndoShortcut(enabled: boolean, onUndo: () => void) {
+export function useUndoShortcut(onUndo: () => void) {
   useEffect(() => {
-    if (!enabled) {
-      return
-    }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !isUndoKey(event) || isInTextField(event.target)) {
+      if (event.defaultPrevented || !isUndoShortcut(event)) {
+        return
+      }
+      if (isTextEntryTarget(describeTarget(event.target))) {
+        return
+      }
+      if (document.querySelector('dialog[open]')) {
         return
       }
       event.preventDefault()
@@ -30,5 +31,5 @@ export function useUndoShortcut(enabled: boolean, onUndo: () => void) {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [enabled, onUndo])
+  }, [onUndo])
 }

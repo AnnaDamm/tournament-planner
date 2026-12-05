@@ -32,7 +32,7 @@ import {
 import type { RootState } from '../store'
 import type { Match, MatchFormat, Round } from '../tournamentTypes'
 import { swapRoundPlayers } from '../tournamentActions'
-import { undoCheckpointed } from '../undoHistory'
+import { undoCheckpointed, undoStepContinued } from '../undoHistory'
 import { finishRoundChange } from './finishRoundChange'
 import type { TournamentCommand } from './types'
 
@@ -275,14 +275,14 @@ export const fillUnknown =
 export const reroll =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
-    // "Draw once" teams are drawn when the first round is planned.
+    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
+    // "Draw once" teams are drawn when the first round is planned; one undo step covers both.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {
       dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+      dispatch(undoStepContinued())
     }
     const state = getState().tournament
-    // The checkpoint comes right before the single action it belongs to.
-    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
     dispatch(roundRerolled(finishRoundChange(state, rerollRoundInSnapshot(state, number))))
   }
 

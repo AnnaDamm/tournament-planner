@@ -3,13 +3,28 @@ import { createEmptyTournamentSnapshot } from '../domain/snapshot'
 import type { Round } from '../domain/types'
 import { createTournamentStore } from '../store'
 import { makePlayers } from '../test/fixtures'
-import { UNDO_LIMIT, createUndoHistory, undoLastChange } from '../undoHistory'
+import { registerPendingCommit } from '../pendingCommits'
+import {
+  participantsUpdated,
+  predictedStartsUpdated,
+  roundRerolled,
+  snapshotHydrated,
+  teamsDrawn,
+} from '../tournamentSlice'
+import {
+  UNDO_LIMIT,
+  createUndoHistory,
+  undoCheckpointed,
+  undoLastChange,
+  undoStepContinued,
+} from '../undoHistory'
 import {
   deleteAllTournamentData,
   deleteParticipant,
   deleteRound,
   importTournamentSnapshot,
   renameParticipant,
+  saveTournamentSettings,
   replaceTournamentWithImport,
   toggleParticipantWithdrawal,
   updateRoundMatch,
@@ -157,5 +172,65 @@ describe('undo history', () => {
     unsubscribe()
     history.pop()
     expect(calls).toBe(1)
+  })
+
+  it('drops the entry when the action after the checkpoint changes nothing', () => {
+    const store = createStore()
+    store.dispatch(undoCheckpointed({ kind: 'roundDeleted', subject: 1 }))
+    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    store.dispatch(snapshotHydrated(store.getState().tournament))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+  })
+
+  it('makes a continued second action part of the same undo step', () => {
+    const store = createStore([makeRound(1)])
+    const original = store.getState().tournament
+    const { rounds } = original
+    store.dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: 1 }))
+    store.dispatch(teamsDrawn({ players: [...players].reverse(), rounds }))
+    store.dispatch(undoStepContinued())
+    store.dispatch(roundRerolled([{ ...rounds[0] }]))
+    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    expect(undoLast(store)).toBeDefined()
+    expect(store.getState().tournament).toBe(original)
+  })
+
+  it('folds automatic predicted-start updates into the entry', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p4'))
+    store.dispatch(predictedStartsUpdated([]))
+    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    expect(undoLast(store)).toBeDefined()
+    expect(store.getState().tournament.players).toHaveLength(4)
+  })
+
+  it('ends the history when a snapshot is hydrated, for example from another tab', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p1'))
+    store.dispatch(snapshotHydrated({ ...store.getState().tournament, tournamentName: 'Other' }))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+  })
+
+  it('records saved settings only when they change rounds or players', () => {
+    const store = createStore()
+    const settings = store.getState().tournament
+    store.dispatch(saveTournamentSettings({ ...settings, tournamentName: 'Renamed' }))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+    store.dispatch(
+      participantsUpdated({ players: store.getState().tournament.players, rounds: [makeRound(1)] }),
+    )
+    store.dispatch(saveTournamentSettings({ ...store.getState().tournament, courtCount: 2 }))
+    expect(store.getState().tournament.courtCount).toBe(2)
+  })
+
+  it('refuses the undo when a waiting commit changes the state first', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p4'))
+    const unregister = registerPendingCommit(() => {
+      store.dispatch(renameParticipant('p1', 'Late commit'))
+    })
+    expect(undoLast(store)).toBeUndefined()
+    expect(store.getState().tournament.players).toHaveLength(3)
+    unregister()
   })
 })
