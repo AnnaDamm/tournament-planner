@@ -2,6 +2,7 @@ import { createEmptyTournamentSnapshot, parseTournamentSnapshot } from './domain
 import {
   channel,
   createFreshState,
+  indexStorageKey,
   legacySnapshotStorageKey,
   parseEnvelope,
   readIndex,
@@ -15,8 +16,11 @@ import {
 } from './storageCore'
 import { createLegacySnapshot, removeLegacyKeys } from './storageLegacy'
 import { flushPendingPersist } from './storagePersist'
+import { reportStorageFailure } from './storageStatus'
 
 export { createEmptyTournamentSnapshot }
+export { hasStorageFailed, subscribeToStorageStatus } from './storageStatus'
+export { hasUnsavedState } from './storagePersist'
 export type { PersistedTournamentState, StateRevision, TournamentIndex } from './storageCore'
 export { createNextRevision, isNewerRevision } from './storageCore'
 export {
@@ -74,16 +78,7 @@ const migrateFromV1 = (): PersistedTournamentState => {
   return state
 }
 
-export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
-  flushPendingPersist()
-  if (isViewer) {
-    return {
-      storageVersion: 2,
-      snapshot: createEmptyTournamentSnapshot(true),
-      revision: { updatedAt: 0, source: '' },
-    }
-  }
-
+const readActiveState = (): PersistedTournamentState => {
   const index = readIndex()
   if (!index) {
     return rebuildIndex() ?? migrateFromV1()
@@ -100,6 +95,39 @@ export const loadTournamentState = (isViewer = false): PersistedTournamentState 
     console.error('The stored tournament could not be read; starting a new tournament.')
   }
   return createFreshState(createEmptyTournamentSnapshot(), 'recovery').state
+}
+
+const isLocalStorageUsable = () => {
+  try {
+    localStorage.getItem(indexStorageKey)
+    return true
+  } catch (error) {
+    console.error('localStorage is not available; changes cannot be saved.', error)
+    return false
+  }
+}
+
+export const loadTournamentState = (isViewer = false): PersistedTournamentState => {
+  flushPendingPersist()
+  if (isViewer) {
+    return {
+      storageVersion: 2,
+      snapshot: createEmptyTournamentSnapshot(true),
+      revision: { updatedAt: 0, source: '' },
+    }
+  }
+
+  if (!isLocalStorageUsable()) {
+    // localStorage is blocked or missing (private mode, disabled cookies): work in memory only.
+    reportStorageFailure()
+    return {
+      storageVersion: 2,
+      snapshot: createEmptyTournamentSnapshot(),
+      revision: { updatedAt: Date.now(), source: 'memory' },
+    }
+  }
+  // Other errors (e.g. in a migration) are real bugs and must not be hidden by the fallback.
+  return readActiveState()
 }
 
 /** Notifies about changes of one stored tournament; other tournaments are ignored. */

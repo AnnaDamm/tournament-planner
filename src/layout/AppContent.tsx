@@ -2,6 +2,9 @@ import { useCallback } from 'react'
 import { AppDialogs } from './AppDialogs'
 import { AppRoutes } from './AppRoutes'
 import { useTournament, useTournamentDialogRefs } from '../context/TournamentContext'
+import { useAppStore } from '../storeHooks'
+import { downloadTournament } from '../tournamentExport'
+import { StorageWarning } from './StorageWarning'
 
 type Props = {
   onKeyboardMoveActiveChange: (active: boolean) => void
@@ -22,10 +25,16 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
       }
     }, 0)
   }, [bulkInputRef, bulkRef])
+  const store = useAppStore()
+  const exportTournament = useCallback(
+    () => downloadTournament(store.getState().tournament),
+    [store],
+  )
   const onDeleteAll = useCallback(() => confirmRef.current?.showModal(), [confirmRef])
 
   return (
     <>
+      {!readOnly && <StorageWarning onExport={exportTournament} />}
       <AppRoutes
         localMaster={localMaster}
         readOnly={readOnly}

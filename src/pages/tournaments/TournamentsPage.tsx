@@ -11,6 +11,7 @@ import {
   deleteTournament,
   flushPendingPersist,
   getStoredSnapshot,
+  hasUnsavedState,
   listTournaments,
   renameTournament,
   subscribeToLibrary,
@@ -81,7 +82,14 @@ export function TournamentsPage() {
   const focusLater = (id: string) =>
     requestAnimationFrame(() => document.getElementById(id)?.focus())
 
+  // Leaving the open tournament drops changes that could not be saved; the user must agree.
+  const confirmLeaving = () =>
+    !hasUnsavedState() || window.confirm(t('libraryStorageWarningLeaveConfirm'))
+
   const create = () => {
+    if (!confirmLeaving()) {
+      return
+    }
     const id = createTournament(newName)
     if (!id) {
       return fail(t('libraryCreateError'))
@@ -91,6 +99,9 @@ export function TournamentsPage() {
     announce(tf('libraryCreated', { name }), true)
   }
   const open = (id: string) => {
+    if (!confirmLeaving()) {
+      return
+    }
     if (switchTournament(id)) {
       announce(tf('libraryOpened', { name: nameOf(id) }), true)
     }

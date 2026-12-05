@@ -1,0 +1,29 @@
+@layer components {
+  .storage-warning {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 2px solid #b45309;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #451a03;
+  }
+
+  .storage-warning p {
+    margin: 0 0 8px;
+  }
+
+  .storage-warning-title {
+    font-weight: 700;
+  }
+
+  .storage-warning-button {
+    border: 1px solid #b45309;
+  }
+
+  .storage-warning-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+}
