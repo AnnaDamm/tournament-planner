@@ -20,6 +20,20 @@ export const tieBreakersEn = {
   tieBreakersOpponentPerformance: "Opponents' performance",
   tieBreakersOpponentPerformanceHelp:
     'Average match-win percentage of all opponents, each counted with at least 33 %. Byes are ignored. A higher value ranks higher.',
+  tieBreakersHeadToHead: 'Head-to-head',
+  tieBreakersHeadToHeadHelp:
+    'Among exactly the participants still tied, the matches between them are counted like a small table by match points. Matches against anyone else and byes are ignored. If they are still equal, the next tie-breaker decides.',
+  tieBreakersGameDifference: 'Game difference',
+  tieBreakersGameDifferenceHelp:
+    'Games (sets, goals) won minus games lost. A counted bye adds its bye credit. A higher difference ranks higher.',
+  tieBreakersPointDifference: 'Point difference',
+  tieBreakersPointDifferenceHelp:
+    'Points scored minus points conceded. A counted bye adds its bye credit. A higher difference ranks higher.',
+  tieBreakersWins: 'Number of wins',
+  tieBreakersWinsHelp: 'More match wins ranks higher. A counted bye or walkover is a win.',
+  tieBreakersSonnebornBerger: 'Sonneborn-Berger',
+  tieBreakersSonnebornBergerHelp:
+    'Sum of the match points of all defeated opponents plus half of the match points of drawn opponents. A bye adds 0. A higher sum ranks higher.',
   tieBreakersTitle: 'Tie-breakers',
   tieBreakersIntro:
     'Participants with equal match points are ranked by these criteria, from top to bottom. Remaining ties are decided by name.',
@@ -58,6 +72,21 @@ export const tieBreakersDe: { [Key in keyof typeof tieBreakersEn]: string } = {
   tieBreakersOpponentPerformance: 'Gegnerleistung',
   tieBreakersOpponentPerformanceHelp:
     'Durchschnittliche Siegquote aller Gegner, jeder mindestens mit 33 % gezählt. Freilose werden ignoriert. Ein höherer Wert steht weiter oben.',
+  tieBreakersHeadToHead: 'Direkter Vergleich',
+  tieBreakersHeadToHeadHelp:
+    'Unter genau den noch gleichauf liegenden Teilnehmenden zählen die Spiele untereinander wie eine kleine Tabelle nach Matchpunkten. Spiele gegen andere und Freilose werden ignoriert. Bleibt es gleich, entscheidet der nächste Tie-Breaker.',
+  tieBreakersGameDifference: 'Satzdifferenz',
+  tieBreakersGameDifferenceHelp:
+    'Gewonnene minus verlorene Sätze (Tore, Spiele). Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+  tieBreakersPointDifference: 'Punktedifferenz',
+  tieBreakersPointDifferenceHelp:
+    'Erzielte minus kassierte Punkte. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+  tieBreakersWins: 'Anzahl Siege',
+  tieBreakersWinsHelp:
+    'Mehr gewonnene Matches stehen weiter oben. Ein gezähltes Freilos oder eine kampflose Wertung ist ein Sieg.',
+  tieBreakersSonnebornBerger: 'Sonneborn-Berger',
+  tieBreakersSonnebornBergerHelp:
+    'Summe der Matchpunkte aller besiegten Gegner plus die Hälfte der Matchpunkte der Gegner, gegen die unentschieden gespielt wurde. Ein Freilos zählt 0. Eine höhere Summe steht weiter oben.',
   tieBreakersTitle: 'Tie-Breaker',
   tieBreakersIntro:
     'Teilnehmende mit gleichen Matchpunkten werden nach diesen Kriterien von oben nach unten gereiht. Bleibt ein Gleichstand, entscheidet der Name.',

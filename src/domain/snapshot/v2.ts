@@ -2,7 +2,7 @@ import { createDefaultSettingsParts, DEFAULT_PHASE_ID } from '../defaults'
 import { clampFormat } from '../format'
 import { createId } from '../ids'
 import { getPhaseMode } from '../phases/registry'
-import { DEFAULT_TIE_BREAKERS } from '../ranking/registry'
+import { DEFAULT_TIE_BREAKERS, tieBreakers } from '../ranking/registry'
 import type { TieBreakerId } from '../ranking/types'
 import { getSport } from '../sports/registry'
 import type { SportId } from '../sports/types'
@@ -43,16 +43,8 @@ const sportIds: SportId[] = [
   'snooker',
   'darts',
 ]
-const tieBreakerIds: TieBreakerId[] = [
-  'lastLoss',
-  'gamesWon',
-  'gamesLost',
-  'pointsScored',
-  'pointsConceded',
-  'buchholz',
-  'medianBuchholz',
-  'opponentPerformance',
-]
+// Every registered tie-breaker is accepted; unknown ids are dropped when parsing.
+const tieBreakerIds = Object.keys(tieBreakers) as TieBreakerId[]
 const modeIds: PhaseModeId[] = [
   'swiss',
   'roundRobin',
