@@ -120,6 +120,20 @@ describe('getResultsCsvRows', () => {
     expect(rows[2].slice(0, 8)).toEqual([1, 'Main', '', '', '', '', 'Zoë; "Z"', 'Bye'])
   })
 
+  it('converts only plain numbers to numbers', () => {
+    const rows = getRows([
+      round(1, [
+        match({
+          sets: [
+            { a: '-1', b: '1,5' },
+            { a: '1e3', b: 'w.o.' },
+          ],
+        }),
+      ]),
+    ])
+    expect(rows[1].slice(8, 12)).toEqual([-1, 1.5, '1e3', 'w.o.'])
+  })
+
   it('has only the header without matches', () => {
     expect(getRows([])).toHaveLength(1)
   })

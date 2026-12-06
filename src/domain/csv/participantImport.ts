@@ -35,18 +35,6 @@ const nameHeaders = [
 // A team column names the participant only when no other column does.
 const teamHeaders = ['team', 'team name', 'teamname', 'mannschaft']
 const memberHeaders = ['members', 'member', 'mitglieder', 'mitglied', 'teammitglieder']
-const ignoredHeaders = [
-  'club',
-  'verein',
-  'organisation',
-  'organization',
-  'rating',
-  'elo',
-  'dwz',
-  'wertung',
-]
-const knownHeaders = [...nameHeaders, ...teamHeaders, ...memberHeaders, ...ignoredHeaders]
-
 const normalizeHeader = (cell: string) => cell.trim().toLocaleLowerCase()
 
 const isBlankRecord = (record: string[]) => record.every((cell) => cell.trim() === '')
@@ -94,16 +82,12 @@ const getHeaderlessLayout = (records: string[][]): Layout => {
 }
 
 /**
- * A first line is a header only when every filled cell is a known heading. A single cell must
- * be a name heading, so a list that starts with a club or a rating is no header.
+ * A first line is a header when one of its cells is a name or team heading; other cells may be
+ * anything (club exports have columns such as "Nr" or "Jahrgang"). A list whose first entry is
+ * only a club or a rating word is therefore no header.
  */
-const isHeaderRecord = (record: string[] | undefined) => {
-  const cells = (record ?? []).map(normalizeHeader).filter(Boolean)
-  if (cells.length === 0 || !cells.every((cell) => knownHeaders.includes(cell))) {
-    return false
-  }
-  return cells.length > 1 || [...nameHeaders, ...teamHeaders].includes(cells[0])
-}
+const isHeaderRecord = (record: string[] | undefined) =>
+  (record ?? []).some((cell) => [...nameHeaders, ...teamHeaders].includes(normalizeHeader(cell)))
 
 /** Participants from plain text with one name per line. */
 export const parseNameLines = (text: string): ImportedParticipant[] =>

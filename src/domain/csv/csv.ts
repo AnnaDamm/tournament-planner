@@ -111,10 +111,21 @@ export const parseCsv = (text: string, delimiter: CsvDelimiter): string[][] => {
 
 const isBlankRecord = (record: string[]) => record.every((cell) => cell.trim() === '')
 
-/** Several columns need a first line that splits and no later line with more cells. */
-const hasConsistentSplit = (records: string[][]) => {
+const mostLinesSplit = (records: string[][]) =>
+  records.filter((record) => record.length > 1).length * 2 > records.length
+
+/**
+ * Several columns need a first line that splits and no later line with more cells. A
+ * one-cell first line (header "Name" over rows "Anna;TSV") also counts when most other lines
+ * split, but not for a comma: that would break "Müller, Max" lists under a "Name" heading.
+ */
+const hasConsistentSplit = (records: string[][], delimiter: CsvDelimiter) => {
   const firstWidth = records[0]?.length ?? 0
-  return firstWidth > 1 && records.every((record) => record.length <= firstWidth)
+  if (firstWidth > 1) {
+    return records.every((record) => record.length <= firstWidth)
+  }
+  const rest = records.slice(1)
+  return delimiter !== ',' && rest.length > 0 && mostLinesSplit(rest)
 }
 
 /**
@@ -133,7 +144,7 @@ export const detectDelimiter = (text: string): CsvDelimiter => {
     const firstWidth = records[0]?.length ?? 0
     const isBetter =
       splitLines > bestSplitLines || (splitLines === bestSplitLines && firstWidth > bestFirstWidth)
-    if (hasConsistentSplit(records) && isBetter) {
+    if (hasConsistentSplit(records, delimiter) && isBetter) {
       best = delimiter
       bestSplitLines = splitLines
       bestFirstWidth = firstWidth

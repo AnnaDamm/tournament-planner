@@ -83,10 +83,10 @@ describe('parseParticipantCsv', () => {
     expect(preview.skippedLineCount).toBe(2)
   })
 
-  it('reports a header without a name column', () => {
+  it('treats a first line without a name heading as data', () => {
     const preview = parseParticipantCsv('club;rating\nTV;1500')
-    expect(preview.missingNameColumn).toBe(true)
-    expect(preview.entries).toEqual([])
+    expect(preview.hasHeader).toBe(false)
+    expect(preview.entries.map((entry) => entry.name)).toEqual(['club', 'TV'])
   })
 
   it('returns nothing for empty text', () => {
@@ -107,10 +107,19 @@ describe('header detection', () => {
     expect(parseParticipantCsv('Elo\nAnna').hasHeader).toBe(false)
   })
 
-  it('needs every filled cell of the first line to be a known heading', () => {
-    const preview = parseParticipantCsv('Name;Startnummer\nAnna;1')
-    expect(preview.hasHeader).toBe(false)
-    expect(preview.entries.map((entry) => entry.name)).toEqual(['Name', 'Anna'])
+  it('recognises a club export header with unknown columns', () => {
+    const preview = parseParticipantCsv('Nr;Name;Verein\n1;Anna;TV\n2;Ben;SC')
+    expect(preview.hasHeader).toBe(true)
+    expect(preview.entries.map((entry) => entry.name)).toEqual(['Anna', 'Ben'])
+    expect(preview.ignoredColumns).toEqual(['Nr', 'Verein'])
+    expect(names('Name;Verein;E-Mail\nAnna;TV;a@x.de')).toEqual(['Anna'])
+    expect(names('Name;Jahrgang\nAnna;1990')).toEqual(['Anna'])
+  })
+
+  it('reads a ragged file whose header has one cell', () => {
+    const preview = parseParticipantCsv('Name\nAnna;TSV\nBen;SC')
+    expect(preview.hasHeader).toBe(true)
+    expect(preview.entries.map((entry) => entry.name)).toEqual(['Anna', 'Ben'])
   })
 
   it('accepts a single name heading and reports the headings', () => {

@@ -37,8 +37,7 @@ const bracketKeys: Record<NonNullable<Match['bracket']>, MessageKey> = {
 /** A number when the entry is one, so the spreadsheet does not treat it as text. */
 const toCell = (value: string): CsvCell => {
   const trimmed = value.trim()
-  const number = Number(trimmed)
-  return trimmed !== '' && Number.isFinite(number) ? number : trimmed
+  return /^-?\d+([.,]\d+)?$/.test(trimmed) ? Number(trimmed.replace(',', '.')) : trimmed
 }
 
 /** The entered games; a walkover has the generated winning score. */

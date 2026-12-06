@@ -40,9 +40,6 @@ const getSkippedWarnings = (skippedLineCount: number) => {
 const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<Props>) => {
   const names = preview.entries.map((entry) => entry.name)
   const warnings: string[] = []
-  if (preview.hasHeader) {
-    warnings.push(tf('csvHeaderDetected', { columns: preview.headerLabels.join(', ') }))
-  }
   warnings.push(...getSkippedWarnings(preview.skippedLineCount))
   const duplicates = findDuplicateNames(names)
   if (duplicates.length > 0) {
@@ -70,7 +67,18 @@ export function CsvImportPreview({ preview, existingNames, participantsAreTeams 
   return (
     <>
       <output className={classNames(sharedStyles, styles, 'csv-preview')}>
-        {preview && <p>{getCountMessage(preview)}</p>}
+        {preview && (
+          <p
+            className={
+              preview.missingNameColumn ? classNames(sharedStyles, styles, 'csv-error') : undefined
+            }
+          >
+            {getCountMessage(preview)}
+          </p>
+        )}
+        {preview?.hasHeader && (
+          <p>{tf('csvHeaderDetected', { columns: preview.headerLabels.join(', ') })}</p>
+        )}
       </output>
       {warnings.length > 0 && (
         <ul className={classNames(sharedStyles, styles, 'csv-preview csv-warning-list')}>
