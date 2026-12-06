@@ -2,12 +2,15 @@ import { getMatchFormat } from './format'
 import type { ScoringRules } from './scoring/types'
 import { resolveScoringRules } from './sports/registry'
 import type { TieBreakerId } from './idTypes'
+import { getRatingDirection, type RatingDirection } from './rating'
 import type { Match, MatchFormat, Round, TournamentSettings } from './types'
 
 export type EvaluationContext = {
   rules: ScoringRules
   scoring: TournamentSettings['scoring']
   tieBreakers: TieBreakerId[]
+  /** Which end of the ratings is strong; only the rating tie-breaker reads it. */
+  ratingDirection: RatingDirection
   defaultFormat: MatchFormat
   /**
    * The bye of this round counts although no later round of the evaluated phase exists: the
@@ -18,7 +21,7 @@ export type EvaluationContext = {
 
 /** Everything needed to evaluate results and rankings, optionally for one phase. */
 export const createEvaluationContext = (
-  settings: Pick<TournamentSettings, 'scoring' | 'tieBreakers' | 'phases'>,
+  settings: Pick<TournamentSettings, 'scoring' | 'tieBreakers' | 'phases' | 'ratingDirection'>,
   phaseId?: string,
 ): EvaluationContext => {
   const phase = phaseId ? settings.phases.find((item) => item.id === phaseId) : undefined
@@ -26,6 +29,7 @@ export const createEvaluationContext = (
     rules: resolveScoringRules(settings.scoring),
     scoring: settings.scoring,
     tieBreakers: phase?.tieBreakers ?? settings.tieBreakers,
+    ratingDirection: getRatingDirection(settings),
     defaultFormat: settings.scoring.format,
   }
 }

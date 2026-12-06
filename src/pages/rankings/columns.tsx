@@ -2,7 +2,8 @@ import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import type { ReactNode } from 'react'
-import { t } from '../../i18n'
+import { locale, t } from '../../i18n'
+import { formatRating } from '../../domain/rating'
 import type { ScoringRules } from '../../domain/scoring/types'
 import type { TermKey } from '../../domain/sports/types'
 import type { TieBreakerId } from '../../domain/ranking/types'
@@ -22,6 +23,8 @@ export type RankingRow = Participant & {
   setsLost: number
   played: number
   position: number
+  /** The rating with a higher value for a better one in the rating direction; 0 when unrated. */
+  ratingStrength?: number
   /** Value of every configured tie-breaker by id (tie-breakers package). */
   tieBreakerValues?: Record<string, number>
 }
@@ -34,6 +37,10 @@ export type RankingColumnEnv = {
   drawsPossible: boolean
   /** Some participant is a team with named members. */
   hasMembers: boolean
+  /** Some participant has a rating. */
+  hasRatings: boolean
+  /** The table is being edited: the rating column then also shows for entering the first rating. */
+  editing: boolean
 }
 
 /** A sortable statistics column of the ranking table; `id` is the sort key of the row field. */
@@ -78,6 +85,15 @@ export const rankingColumns: RankingColumn[] = [
     value: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
     sortValue: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
     visible: (env) => env.hasMembers,
+  },
+  {
+    id: 'rating',
+    header: () => t('rating'),
+    value: (row) => (row.rating === undefined ? '' : formatRating(row.rating, locale)),
+    exportValue: (row) => row.rating ?? '',
+    // Stronger first for the direction of the settings; unrated rows stay last (see sortStats).
+    sortValue: (row) => row.ratingStrength ?? 0,
+    visible: (env) => env.hasRatings || env.editing,
   },
   { id: 'wins', header: () => t('wins'), value: (row) => row.wins },
   {

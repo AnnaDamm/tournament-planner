@@ -6,7 +6,7 @@ import { getPhaseMode } from './registry'
 
 type SeedingSnapshot = Pick<
   TournamentSnapshot,
-  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
+  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers' | 'ratingDirection'
 > &
   Partial<Pick<TournamentSnapshot, 'participantType' | 'teams'>>
 

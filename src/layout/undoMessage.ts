@@ -5,6 +5,7 @@ const MESSAGE_KEYS: Record<UndoKind, MessageKey> = {
   participantDeleted: 'undoParticipantDeleted',
   participantWithdrawn: 'undoParticipantWithdrawn',
   participantsReseeded: 'undoParticipantsReseeded',
+  participantsSeededByRating: 'undoParticipantsSeededByRating',
   checkInWithdrawn: 'undoCheckInWithdrawn',
   roundDeleted: 'undoRoundDeleted',
   roundRerolled: 'undoRoundRerolled',

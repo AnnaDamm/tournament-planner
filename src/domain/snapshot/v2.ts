@@ -17,6 +17,7 @@ import type {
   ScoringSettings,
   TournamentSnapshot,
 } from '../types'
+import { parseRatingDirectionSetting, parseRatingField } from './ratingFields'
 import { isFiniteNumber, isRecord } from './guards'
 import { parseRoundTitle } from './roundTitle'
 import {
@@ -82,6 +83,8 @@ const parseParticipant = (value: unknown): Participant | null => {
     ...(value.withdrawn === undefined ? {} : { withdrawn: value.withdrawn as boolean }),
     // A damaged flag is dropped, not rejected: the participant is simply not checked in.
     ...(value.checkedIn === true ? { checkedIn: true } : {}),
+    // A damaged rating is dropped, not rejected: the participant is simply unrated.
+    ...parseRatingField(value.rating),
     ...(members === undefined
       ? {}
       : { members: (members as NonNullable<Participant['members']>).slice(0, MAX_MEMBERS) }),
@@ -311,6 +314,7 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     scheduledStart: typeof value.scheduledStart === 'string' ? value.scheduledStart : '',
     ...parseAutoWalkoverSetting(value.autoWalkoverOnWithdrawal),
     ...parseCheckInSetting(value.checkInBeforeStart),
+    ...parseRatingDirectionSetting(value.ratingDirection),
     scoring,
     tieBreakers: parseTieBreakers(value.tieBreakers),
     teams: parseTeamSettings(value.teams),

@@ -68,6 +68,39 @@ const values = (id: TieBreakerId, list: Round[] = rounds, players_ = players) =>
     ]),
   )
 
+describe('rating tie-breaker', () => {
+  const rated = players.map((item, index) => ({
+    ...item,
+    rating: [1500, 1800, 1500, 1200, 1500, 2000][index],
+  }))
+  const orderWith = (direction: 'higherBetter' | 'lowerBetter', list: Participant[]) =>
+    rankParticipants(list, [], {
+      ...createEvaluationContext({ ...base, tieBreakers: ['rating'], ratingDirection: direction }),
+    }).map((item) => item.id)
+
+  it('ranks the higher rating first by default', () => {
+    expect(orderWith('higherBetter', rated)).toEqual(['F', 'B', 'A', 'C', 'E', 'D'])
+  })
+
+  it('ranks the lower rating first when lower is better', () => {
+    expect(orderWith('lowerBetter', rated)).toEqual(['D', 'A', 'C', 'E', 'B', 'F'])
+  })
+
+  it('ranks unrated participants last and then by name', () => {
+    const partly = rated.map((item) =>
+      ['B', 'D'].includes(item.id) ? players[names.indexOf(item.id)] : item,
+    )
+    expect(orderWith('higherBetter', partly)).toEqual(['F', 'A', 'C', 'E', 'B', 'D'])
+    expect(orderWith('lowerBetter', partly)).toEqual(['A', 'C', 'E', 'F', 'B', 'D'])
+  })
+
+  it('only decides between equal match points', () => {
+    const ranking = rankParticipants(rated, rounds, ctxFor(['rating'])).map((item) => item.id)
+    // A has the most match points although F has the best rating.
+    expect(ranking[0]).toBe('A')
+  })
+})
+
 describe('tie-breakers', () => {
   it('computes the Buchholz as the sum of the opponents match points', () => {
     expect(values('buchholz')).toEqual({ A: 5, B: 6, C: 4, D: 3, E: 4, F: 5 })

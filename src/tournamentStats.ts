@@ -5,6 +5,7 @@ export type SortableStat = ReturnType<typeof getRankingParticipants>[number] & {
   diff: number
   points: number
   tieBreakerValues?: Record<string, number>
+  ratingStrength?: number
 }
 
 export type SortValue = (row: SortableStat) => number | string
@@ -12,6 +13,16 @@ export type SortValue = (row: SortableStat) => number | string
 /** The value a column sorts by: its sortValue, otherwise the row field named like the column. */
 const getSortValue = (sort: string, sortValues: Record<string, SortValue>): SortValue =>
   sortValues[sort] ?? ((row) => Number(row[sort as keyof typeof row]))
+
+/** Sorting by rating keeps unrated participants at the end, whichever way it sorts. */
+const compareUnratedLast = (sort: string, a: SortableStat, b: SortableStat) => {
+  const firstUnrated = a.rating === undefined
+  const secondUnrated = b.rating === undefined
+  if (sort !== 'rating' || firstUnrated === secondUnrated) {
+    return 0
+  }
+  return firstUnrated ? 1 : -1
+}
 
 export const sortStats = (
   stats: SortableStat[],
@@ -23,6 +34,10 @@ export const sortStats = (
   return [...stats].sort((a, b) => {
     if (sort === 'position') {
       return compareRankingParticipants(a, b)
+    }
+    const unratedOrder = compareUnratedLast(sort, a, b)
+    if (unratedOrder !== 0) {
+      return unratedOrder
     }
     const first = sort === 'name' ? a.name : value(a)
     const second = sort === 'name' ? b.name : value(b)

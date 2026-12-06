@@ -5,16 +5,20 @@ export const csvEn = {
     'Reads names from a CSV file (UTF-8 or Windows-1252). The text then appears in the field above.',
   csvReadAsCsv: 'Read the text as CSV',
   csvReadAsCsvHelp:
-    'Columns: name (required) and, for teams, members separated by "|". Club and rating columns are ignored. The delimiter (; , or tab) and an optional header row are detected.',
+    'Columns: name (required) and, for teams, members separated by "|". A rating column (Rating, Elo, DWZ, LK or Wertung) is stored as the rating; club columns are ignored. The delimiter (; , or tab) and an optional header row are detected.',
   csvFileError: 'The file could not be read.',
   csvPreviewCount: '{count} entries will be added.',
   csvPreviewOne: '1 entry will be added.',
+  csvRatingsFound: '{count} of them with a rating.',
   csvPreviewNone: 'Nothing to add: no line with a name was found.',
   csvNoNameColumn: 'No name column found. Give the column with the names the heading "name".',
   csvSkippedLines: '{count} lines without a name are skipped.',
   csvSkippedOne: '1 line without a name is skipped.',
   csvDuplicatesInFile: 'Names that appear more than once in the text (still added): {names}.',
   csvDuplicatesExisting: 'Names that already exist in the tournament (still added): {names}.',
+  csvClampedRatings: 'Ratings outside 0 to 10000 are limited to that range: {count}.',
+  csvInvalidRatings:
+    'Cells of the rating column that are no valid number are imported without a rating: {count}.',
   csvIgnoredColumns: 'Ignored columns (not stored): {columns}.',
   csvMembersIgnored: 'Members are ignored because this tournament has individual players.',
   csvExport: 'Export CSV',
@@ -49,10 +53,11 @@ export const csvDe: { [Key in keyof typeof csvEn]: string } = {
     'Liest Namen aus einer CSV-Datei (UTF-8 oder Windows-1252). Der Text erscheint danach im Feld darüber.',
   csvReadAsCsv: 'Text als CSV lesen',
   csvReadAsCsvHelp:
-    'Spalten: Name (Pflicht) und bei Teams Mitglieder, getrennt durch „|“. Spalten für Verein und Rating werden ignoriert. Trennzeichen (; , oder Tab) und eine optionale Kopfzeile werden erkannt.',
+    'Spalten: Name (Pflicht) und bei Teams Mitglieder, getrennt durch „|“. Eine Spalte Rating, Elo, DWZ, LK oder Wertung wird als Rating übernommen; Spalten für den Verein werden ignoriert. Trennzeichen (; , oder Tab) und eine optionale Kopfzeile werden erkannt.',
   csvFileError: 'Die Datei konnte nicht gelesen werden.',
   csvPreviewCount: '{count} Einträge werden hinzugefügt.',
   csvPreviewOne: '1 Eintrag wird hinzugefügt.',
+  csvRatingsFound: 'Davon {count} mit Rating.',
   csvPreviewNone: 'Nichts zu übernehmen: keine Zeile mit einem Namen gefunden.',
   csvNoNameColumn:
     'Keine Namensspalte gefunden. Gib der Spalte mit den Namen die Überschrift „Name“.',
@@ -62,6 +67,10 @@ export const csvDe: { [Key in keyof typeof csvEn]: string } = {
     'Namen, die im Text mehrfach vorkommen (werden trotzdem hinzugefügt): {names}.',
   csvDuplicatesExisting:
     'Namen, die im Turnier bereits vorhanden sind (werden trotzdem hinzugefügt): {names}.',
+  csvClampedRatings:
+    'Ratings außerhalb von 0 bis 10000 werden auf diesen Bereich begrenzt: {count}.',
+  csvInvalidRatings:
+    'Zellen der Rating-Spalte ohne gültige Zahl werden ohne Rating importiert: {count}.',
   csvIgnoredColumns: 'Ignorierte Spalten (werden nicht gespeichert): {columns}.',
   csvMembersIgnored: 'Mitglieder werden ignoriert, weil dieses Turnier Einzelspieler hat.',
   csvExport: 'CSV exportieren',

@@ -34,6 +34,9 @@ export const tieBreakersEn = {
   tieBreakersSonnebornBerger: 'Sonneborn-Berger',
   tieBreakersSonnebornBergerHelp:
     'Sum of the match points of all defeated opponents plus half of the match points of drawn opponents. A bye adds 0. A higher sum ranks higher.',
+  tieBreakersRating: 'Rating',
+  tieBreakersRatingHelp:
+    'The participant with the stronger rating ranks higher (by the rating direction of the settings). Unrated participants rank last.',
   tieBreakersTitle: 'Tie-breakers',
   tieBreakersIntro:
     'Participants with equal match points are ranked by these criteria, from top to bottom. Remaining ties are decided by name.',
@@ -87,6 +90,9 @@ export const tieBreakersDe: { [Key in keyof typeof tieBreakersEn]: string } = {
   tieBreakersSonnebornBerger: 'Sonneborn-Berger',
   tieBreakersSonnebornBergerHelp:
     'Summe der Matchpunkte aller besiegten Gegner plus die Hälfte der Matchpunkte der Gegner, gegen die unentschieden gespielt wurde. Ein Freilos zählt 0. Eine höhere Summe steht weiter oben.',
+  tieBreakersRating: 'Rating',
+  tieBreakersRatingHelp:
+    'Wer das stärkere Rating hat (nach der Rating-Richtung der Einstellungen), steht weiter oben. Teilnehmende ohne Rating stehen zuletzt.',
   tieBreakersTitle: 'Tie-Breaker',
   tieBreakersIntro:
     'Teilnehmende mit gleichen Matchpunkten werden nach diesen Kriterien von oben nach unten gereiht. Bleibt ein Gleichstand, entscheidet der Name.',

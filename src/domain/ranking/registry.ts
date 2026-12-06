@@ -10,6 +10,7 @@ import { wins } from './defaultTieBreakers'
 import { headToHead } from './headToHead'
 import { medianBuchholz } from './medianBuchholz'
 import { opponentPerformance } from './opponentPerformance'
+import { ratingTieBreaker } from './rating'
 import { sonnebornBerger } from './sonnebornBerger'
 import type { TieBreaker, TieBreakerId } from './types'
 
@@ -28,6 +29,7 @@ export const tieBreakers: Partial<Record<TieBreakerId, TieBreaker>> = {
   pointDifference,
   wins,
   sonnebornBerger,
+  rating: ratingTieBreaker,
 }
 
 /** Exactly the ranking order of earlier versions: after the match points. */

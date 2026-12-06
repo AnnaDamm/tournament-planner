@@ -4,7 +4,7 @@ import type { Participant, Phase, Round, TournamentSnapshot } from '../types'
 
 type ScopeSnapshot = Pick<
   TournamentSnapshot,
-  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
+  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers' | 'ratingDirection'
 >
 
 export type PhaseScope = {

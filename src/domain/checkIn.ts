@@ -3,7 +3,13 @@ import { canChangeFirstPhaseSeeding } from './phases/firstPhaseSeeding'
 
 type CheckInSnapshot = Pick<
   TournamentSnapshot,
-  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers' | 'checkInBeforeStart'
+  | 'phases'
+  | 'players'
+  | 'rounds'
+  | 'scoring'
+  | 'tieBreakers'
+  | 'ratingDirection'
+  | 'checkInBeforeStart'
 >
 
 /** The least number of participants a tournament needs to start. */
