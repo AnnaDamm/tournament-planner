@@ -126,6 +126,7 @@ export function RankingsPage({
       participantLabel={participantLabel}
       count={sorted.length}
       showLockedNote={!readOnly}
+      showCheckIn={!readOnly}
       hasDuplicateNames={hasDuplicateNames}
     />
   )

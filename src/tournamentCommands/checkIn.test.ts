@@ -7,6 +7,7 @@ import { undoLastChange } from '../undoHistory'
 import {
   checkInAllParticipants,
   createRound,
+  renameParticipant,
   reroll,
   resetCheckIn,
   startAfterCheckInWithdrawals,
@@ -180,6 +181,60 @@ describe('starting with check-in', () => {
   })
 })
 
+describe('draw-once teams with check-in', () => {
+  const createTeamStore = (bracket: boolean) => {
+    const snapshot = createSnapshot(8, bracket)
+    return createTournamentStore({
+      ...snapshot,
+      participantType: 'teams',
+      teams: { mode: 'drawOnce', teamSize: 2 },
+    })
+  }
+
+  const uncheckTwo = (store: ReturnType<typeof createTeamStore>) => {
+    store.dispatch(checkInAllParticipants())
+    store.dispatch(toggleParticipantCheckIn('p7'))
+    store.dispatch(toggleParticipantCheckIn('p8'))
+    store.undoHistory.clear()
+  }
+
+  it('undoes the withdrawals and a manual start (draw and bracket) in one step', () => {
+    const store = createTeamStore(true)
+    uncheckTwo(store)
+    const checkedIn = store.getState().tournament
+    store.dispatch(startAfterCheckInWithdrawals(startFirstPhase()))
+    const started = store.getState().tournament
+    expect(started.players.filter((player) => !player.withdrawn)).toHaveLength(3)
+    expect(started.rounds.length).toBeGreaterThan(0)
+    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
+    expect(store.getState().tournament).toBe(checkedIn)
+  })
+
+  it('undoes the withdrawals and a scheduled start in one step', () => {
+    const store = createTeamStore(false)
+    uncheckTwo(store)
+    const checkedIn = store.getState().tournament
+    store.dispatch(startScheduledRound(Date.now()))
+    expect(store.getState().tournament.rounds[0].startedAt).toBeDefined()
+    expect(store.getState().tournament.players.filter((player) => !player.withdrawn)).toHaveLength(
+      3,
+    )
+    expect(store.undoHistory.getEntries()).toHaveLength(1)
+    undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
+    expect(store.getState().tournament).toBe(checkedIn)
+  })
+
+  it('does not hold the undo step open for later edits', () => {
+    const store = createTeamStore(true)
+    uncheckTwo(store)
+    store.dispatch(startAfterCheckInWithdrawals(startFirstPhase()))
+    const [team] = store.getState().tournament.players.filter((player) => !player.withdrawn)
+    store.dispatch(renameParticipant(team.id, 'Anna'))
+    expect(store.undoHistory.getEntries()).toHaveLength(0)
+  })
+})
+
 describe('scheduled start with check-in', () => {
   it('withdraws participants who are not checked in without asking', () => {
     const store = createStore(4)
@@ -209,6 +264,15 @@ describe('scheduled start with check-in', () => {
     store.dispatch(startScheduledRound(Date.now()))
     expect(getWithdrawnIds(store)).toEqual([])
     expect(store.getState().tournament.rounds[0].startedAt).toBeDefined()
+  })
+
+  it('withdraws nobody when the start cannot happen', () => {
+    const store = createStore(4)
+    store.dispatch(createRound())
+    store.dispatch(reroll(1))
+    store.dispatch(startRound(1))
+    store.dispatch(startScheduledRound(Date.now()))
+    expect(getWithdrawnIds(store)).toEqual([])
   })
 
   it('withdraws nobody when the setting is off', () => {

@@ -17,5 +17,11 @@ const MESSAGE_KEYS: Record<UndoKind, MessageKey> = {
 /** Id of the header button; the toast hands the focus to it when its own button disappears. */
 export const UNDO_BUTTON_ID = 'undo-button'
 
+/** The message of an action; the check-in withdrawal has a singular form for one person. */
+const getMessageKey = (label: UndoLabel): MessageKey =>
+  label.kind === 'checkInWithdrawn' && label.subject === 1
+    ? 'undoCheckInWithdrawnOne'
+    : MESSAGE_KEYS[label.kind]
+
 export const getUndoMessage = (label: UndoLabel) =>
-  tf(MESSAGE_KEYS[label.kind], { subject: label.subject ?? '' })
+  tf(getMessageKey(label), { subject: label.subject ?? '' })

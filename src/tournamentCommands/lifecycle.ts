@@ -22,7 +22,7 @@ import {
   tournamentCleared,
 } from '../tournamentSlice'
 import type { Round, TournamentSnapshot } from '../tournamentTypes'
-import { undoCheckpointed, undoStepContinued } from '../undoHistory'
+import { runInLatestUndoStep, undoCheckpointed } from '../undoHistory'
 import { withdrawNotCheckedIn } from './checkIn'
 import type { RoundPlan } from '../domain/phases/types'
 import type { TournamentCommand } from './types'
@@ -69,16 +69,29 @@ const planFirstRound = (existing: Round | undefined, base: Round, plan: RoundPla
   return applyRoundPlan(existing, plan)
 }
 
+/** Whether the scheduled start has anything to start: two active participants, nothing started. */
+const canStartScheduledRound = (state: TournamentSnapshot) =>
+  state.players.filter((player) => !player.withdrawn).length >= 2 &&
+  !state.rounds.some((round) => round.startedAt)
+
 export const startScheduledRound =
   (startAt: number): TournamentCommand =>
   (dispatch, getState) => {
-    // Not checked-in participants leave before teams are drawn or a bracket is built, so the
-    // start continues the same undo step. Nobody leaves when fewer than two would stay.
-    if (!getState().tournament.rounds.some((round) => round.startedAt)) {
-      if (withdrawNotCheckedIn(dispatch, getState)) {
-        dispatch(undoStepContinued())
-      }
+    if (!canStartScheduledRound(getState().tournament)) {
+      return
     }
+    // Not checked-in participants leave before teams are drawn or a bracket is built; the start
+    // then belongs to the same undo step. Nobody leaves when fewer than two would stay.
+    if (withdrawNotCheckedIn(dispatch, getState)) {
+      runInLatestUndoStep(dispatch, () => dispatch(startPlannedRound(startAt)))
+      return
+    }
+    dispatch(startPlannedRound(startAt))
+  }
+
+const startPlannedRound =
+  (startAt: number): TournamentCommand =>
+  (dispatch, getState) => {
     // "Draw once" teams are drawn before the first round or a bracket is built.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {

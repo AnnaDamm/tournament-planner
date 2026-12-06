@@ -7,7 +7,7 @@ type Props = {
 
 /** The question before a start while participants are not checked in. */
 export function CheckInStartPrompt({ checkInStart }: Props) {
-  const { pending, confirm, close } = checkInStart
+  const { pending, confirm, startWithEveryone, close } = checkInStart
   if (!pending) {
     return null
   }
@@ -16,6 +16,7 @@ export function CheckInStartPrompt({ checkInStart }: Props) {
       names={pending.names}
       canWithdraw={pending.canWithdraw}
       onConfirm={confirm}
+      onStartWithEveryone={startWithEveryone}
       onClose={close}
     />
   )

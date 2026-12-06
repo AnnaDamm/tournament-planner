@@ -138,16 +138,17 @@ export const coreEn = {
     'When a participant withdraws, their open matches (also in later rounds, with both sides known) are awarded to the opponents as walkovers. Undoing the withdrawal takes these walkovers back. Matches of drawn team lineups and matches where both sides withdrew stay open.',
   checkInBeforeStart: 'Check-in before the start',
   checkInBeforeStartHelp:
-    'Before the start, the table shows who is present. Starting the first round asks whether to withdraw everyone who is not checked in; the scheduled automatic start withdraws them without asking, as long as at least two participants stay.',
+    'Before the start, the table shows who is present. Starting the first round asks whether to withdraw everyone who is not checked in; the scheduled automatic start withdraws them without asking, as long as at least two participants stay. If fewer would stay, nobody is withdrawn and the manual start offers starting with everyone.',
   checkInPresent: 'Present: {name}',
   checkInCount: '{checkedIn} of {total} checked in',
   checkInAll: 'Check in all',
   checkInReset: 'Reset check-in',
   checkInStartTitle: 'Not everyone is checked in',
-  checkInStartDescription:
-    '{count} not checked in: {names}. Withdraw them and start? Withdrawn participants can be reinstated later.',
+  checkInStartNames: '{count} not checked in: {names}.',
+  checkInStartQuestion: 'Withdraw them and start? Withdrawn participants can be reinstated later.',
   checkInStartTooFew:
-    'At least two participants must stay in the tournament. Check in more participants first.',
+    'At least two participants must stay in the tournament, so nobody can be withdrawn. Check in more participants or start with everyone.',
+  checkInStartAll: 'Start with everyone',
   checkInStartConfirm: 'Withdraw and start',
   reroll: 'Recalculate pairings',
   rerollBye: 'Recalculate bye',
@@ -353,16 +354,18 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
     'Zieht sich ein Teilnehmer zurück, werden seine offenen Begegnungen (auch in späteren Runden, sobald beide Seiten feststehen) für die Gegner kampflos gewertet. Wird der Rückzug zurückgenommen, entfallen diese Wertungen wieder. Begegnungen mit ausgelosten Team-Aufstellungen und Begegnungen, in denen beide Seiten zurückgezogen sind, bleiben offen.',
   checkInBeforeStart: 'Check-in vor dem Start',
   checkInBeforeStartHelp:
-    'Vor dem Start zeigt die Tabelle, wer anwesend ist. Beim Start der ersten Runde wird gefragt, ob alle, die nicht eingecheckt sind, zurückgezogen werden sollen; der geplante automatische Start zieht sie ohne Rückfrage zurück, solange mindestens zwei Teilnehmende bleiben.',
+    'Vor dem Start zeigt die Tabelle, wer anwesend ist. Beim Start der ersten Runde wird gefragt, ob alle, die nicht eingecheckt sind, zurückgezogen werden sollen; der geplante automatische Start zieht sie ohne Rückfrage zurück, solange mindestens zwei Teilnehmende bleiben. Blieben weniger, wird niemand zurückgezogen, und der manuelle Start bietet an, mit allen zu starten.',
   checkInPresent: 'Anwesend: {name}',
   checkInCount: '{checkedIn} von {total} eingecheckt',
   checkInAll: 'Alle einchecken',
   checkInReset: 'Check-in zurücksetzen',
   checkInStartTitle: 'Nicht alle sind eingecheckt',
-  checkInStartDescription:
-    '{count} Teilnehmende sind nicht eingecheckt: {names}. Zurückziehen und starten? Zurückgezogene lassen sich später wieder aufnehmen.',
+  checkInStartNames: '{count} Teilnehmende sind nicht eingecheckt: {names}.',
+  checkInStartQuestion:
+    'Zurückziehen und starten? Zurückgezogene lassen sich später wieder aufnehmen.',
   checkInStartTooFew:
-    'Mindestens zwei Teilnehmende müssen im Turnier bleiben. Checke zuerst weitere Teilnehmende ein.',
+    'Mindestens zwei Teilnehmende müssen im Turnier bleiben, daher kann niemand zurückgezogen werden. Checke weitere Teilnehmende ein oder starte mit allen.',
+  checkInStartAll: 'Mit allen starten',
   checkInStartConfirm: 'Zurückziehen und starten',
   reroll: 'Paarungen neu berechnen',
   rerollBye: 'Bye neu berechnen',

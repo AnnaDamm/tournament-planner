@@ -40,6 +40,11 @@ export const useCheckInStart = () => {
       dispatch(startAfterCheckInWithdrawals(pending.start))
     }
   }
+  const startWithEveryone = () => {
+    if (pending) {
+      dispatch(pending.start)
+    }
+  }
   const close = () => setPending(null)
-  return { pending, requestStart, confirm, close }
+  return { pending, requestStart, confirm, startWithEveryone, close }
 }

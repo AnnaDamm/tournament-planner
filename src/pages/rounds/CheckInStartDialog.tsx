@@ -10,12 +10,20 @@ type Props = {
   /** False when withdrawing everyone would leave fewer than two participants. */
   canWithdraw: boolean
   onConfirm: () => void
+  /** Starts without withdrawing anyone; offered when withdrawing would leave fewer than two. */
+  onStartWithEveryone: () => void
   /** Called whenever the dialog closes (cancel, escape, backdrop or after confirming). */
   onClose: () => void
 }
 
 /** Mount it only while asking; it opens itself as a modal and focuses the safe action. */
-export function CheckInStartDialog({ names, canWithdraw, onConfirm, onClose }: Props) {
+export function CheckInStartDialog({
+  names,
+  canWithdraw,
+  onConfirm,
+  onStartWithEveryone,
+  onClose,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -38,7 +46,7 @@ export function CheckInStartDialog({ names, canWithdraw, onConfirm, onClose }: P
     return () => dialog.removeEventListener('close', handleClose)
   }, [])
 
-  const description = tf('checkInStartDescription', {
+  const namesText = tf('checkInStartNames', {
     count: names.length,
     names: names.join(', '),
   })
@@ -52,8 +60,7 @@ export function CheckInStartDialog({ names, canWithdraw, onConfirm, onClose }: P
         <div>
           <h2 id="check-in-start-title">{t('checkInStartTitle')}</h2>
           <p id="check-in-start-description">
-            {description}
-            {!canWithdraw && <> {t('checkInStartTooFew')}</>}
+            {namesText} {canWithdraw ? t('checkInStartQuestion') : t('checkInStartTooFew')}
           </p>
         </div>
         <button
@@ -71,7 +78,6 @@ export function CheckInStartDialog({ names, canWithdraw, onConfirm, onClose }: P
           ref={cancelRef}
           className={classNames(sharedStyles, 'button ghost')}
           type="button"
-          title={t('cancel')}
           onClick={() => dialogRef.current?.close()}
         >
           {t('cancel')}
@@ -79,14 +85,16 @@ export function CheckInStartDialog({ names, canWithdraw, onConfirm, onClose }: P
         <button
           className={classNames(sharedStyles, 'button primary')}
           type="button"
-          disabled={!canWithdraw}
-          title={t('checkInStartConfirm')}
           onClick={() => {
-            onConfirm()
+            if (canWithdraw) {
+              onConfirm()
+            } else {
+              onStartWithEveryone()
+            }
             dialogRef.current?.close()
           }}
         >
-          {t('checkInStartConfirm')}
+          {canWithdraw ? t('checkInStartConfirm') : t('checkInStartAll')}
         </button>
       </div>
     </Dialog>

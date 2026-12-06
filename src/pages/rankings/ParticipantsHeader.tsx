@@ -9,6 +9,8 @@ type Props = {
   participantLabel: string
   count: number
   showLockedNote: boolean
+  /** Organisers only: viewers cannot check anyone in. */
+  showCheckIn: boolean
   hasDuplicateNames: boolean
 }
 
@@ -17,6 +19,7 @@ export function ParticipantsHeader({
   participantLabel,
   count,
   showLockedNote,
+  showCheckIn,
   hasDuplicateNames,
 }: Props) {
   return (
@@ -28,7 +31,7 @@ export function ParticipantsHeader({
         </span>
       </div>
       {showLockedNote && <SeedingLockedNote />}
-      {showLockedNote && <CheckInBar />}
+      {showCheckIn && <CheckInBar />}
       {hasDuplicateNames && (
         <p className={classNames(sharedStyles, styles, 'duplicate-warning')} role="alert">
           {t('duplicateWarning')}

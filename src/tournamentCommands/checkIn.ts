@@ -2,7 +2,7 @@ import type { AppDispatch, RootState } from '../store'
 import { getCheckInStartPlan, isCheckInOpen } from '../domain/checkIn'
 import { regeneratesFirstPhase } from '../domain/phases/firstPhaseSeeding'
 import { participantsCheckedIn, participantsUpdated } from '../tournamentSlice'
-import { undoCheckpointed, undoStepContinued } from '../undoHistory'
+import { runInLatestUndoStep, undoCheckpointed } from '../undoHistory'
 import { getWithdrawalToggleChange, reseedRounds } from './participants'
 import type { TournamentCommand } from './types'
 
@@ -73,7 +73,8 @@ export const startAfterCheckInWithdrawals =
   (start: TournamentCommand): TournamentCommand =>
   (dispatch, getState) => {
     if (withdrawNotCheckedIn(dispatch, getState)) {
-      dispatch(undoStepContinued())
+      runInLatestUndoStep(dispatch, () => dispatch(start))
+      return
     }
     dispatch(start)
   }
