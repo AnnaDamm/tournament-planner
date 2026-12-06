@@ -47,6 +47,31 @@ describe('parseV2Snapshot check-in', () => {
   })
 })
 
+describe('parseV2Snapshot rating', () => {
+  it('keeps ratings and the rating direction', () => {
+    const parsed = parse({
+      ratingDirection: 'lowerBetter',
+      players: [{ id: 'p', name: 'n', rating: 12.5 }],
+    })
+    expect(parsed?.ratingDirection).toBe('lowerBetter')
+    expect(parsed?.players[0].rating).toBe(12.5)
+  })
+
+  it('clamps and drops invalid values instead of rejecting the file', () => {
+    const parsed = parse({
+      ratingDirection: 'sideways',
+      players: [
+        { id: 'p', name: 'n', rating: 1e9 },
+        { id: 'q', name: 'm', rating: 'high' },
+      ],
+    })
+    expect(parsed).not.toBeNull()
+    expect(parsed?.ratingDirection).toBeUndefined()
+    expect(parsed?.players[0].rating).toBe(10000)
+    expect(parsed?.players[1].rating).toBeUndefined()
+  })
+})
+
 describe('parseV2Snapshot walkover fields', () => {
   const parseMatch = (extra: Raw) => {
     const parsed = parse({ rounds: [round({ matches: [match(extra)] })] })

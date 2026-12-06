@@ -10,6 +10,7 @@ import {
 } from '../domain/phases/firstPhaseSeeding'
 import {
   participantDeleted,
+  participantRatingChanged,
   participantRenamed,
   participantWithdrawalToggled,
   participantsReordered,
@@ -19,6 +20,7 @@ import { createParticipant } from '../tournamentActions'
 import { createId } from '../domain/ids'
 import type { ImportedParticipant } from '../domain/csv/participantImport'
 import { undoCheckpointed } from '../undoHistory'
+import { getRatingDirection, normalizeRating, sortByRating } from '../domain/rating'
 import { forgetDismissedWalkovers, revertWithdrawalWalkovers } from '../domain/walkover'
 import { finishRoundChange, introducesConflict } from './rounds'
 import type { Participant } from '../tournamentTypes'
@@ -42,7 +44,8 @@ const createImportedParticipant = (
   entry: ImportedParticipant,
   keepMembers: boolean,
 ): Participant => {
-  const participant = createParticipant(entry.name)
+  const named = createParticipant(entry.name)
+  const participant = entry.rating === undefined ? named : { ...named, rating: entry.rating }
   if (!keepMembers || entry.members.length === 0) {
     return participant
   }
@@ -162,6 +165,28 @@ export const reorderParticipants =
     dispatch(undoCheckpointed({ kind: 'participantsReseeded' }))
     dispatch(participantsReordered(updateParticipantOrder(ordered, state)))
   }
+
+/** Sets or clears (undefined) the rating of a participant; it does not touch the seeding. */
+export const setParticipantRating =
+  (id: string, rating: number | undefined): TournamentCommand =>
+  (dispatch) => {
+    dispatch(participantRatingChanged({ id, rating: normalizeRating(rating) }))
+  }
+
+/** Seeds the table by rating (best first, unrated last); only while the seeding can change. */
+export const seedByRating = (): TournamentCommand => (dispatch, getState) => {
+  const state = getState().tournament
+  if (!canChangeFirstPhaseSeeding(state)) {
+    return
+  }
+  const ordered = sortByRating(state.players, getRatingDirection(state))
+  const unchanged = ordered.every((player, index) => player === state.players[index])
+  if (unchanged) {
+    return
+  }
+  dispatch(undoCheckpointed({ kind: 'participantsReseeded' }))
+  dispatch(participantsReordered(updateParticipantOrder(ordered, state)))
+}
 
 export const shuffleParticipants = (): TournamentCommand => (dispatch, getState) => {
   const state = getState().tournament

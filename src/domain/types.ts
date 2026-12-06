@@ -1,5 +1,5 @@
 import type { MessageKey } from '../i18n'
-import type { ScoringRuleId, SportId, TieBreakerId } from './idTypes'
+import type { RatingDirection, ScoringRuleId, SportId, TieBreakerId } from './idTypes'
 
 export type ParticipantId = string
 export type Member = { id: string; name: string }
@@ -10,6 +10,8 @@ export type Participant = {
   /** Present before the start; only used while the tournament has the check-in setting on. */
   checkedIn?: boolean
   members?: Member[]
+  /** Optional strength (Elo, DWZ, LK, ...) used to seed the table; see TournamentSettings. */
+  rating?: number
 }
 
 export type GameScore = { a: string; b: string }
@@ -122,6 +124,8 @@ export type TournamentSettings = {
   autoWalkoverOnWithdrawal?: boolean
   /** Participants are checked in before the start; those who are not get withdrawn. Unset = off. */
   checkInBeforeStart?: boolean
+  /** Which end of the ratings is the strong one (a German LK is better when lower). Unset = higher. */
+  ratingDirection?: RatingDirection
   scoring: ScoringSettings
   tieBreakers: TieBreakerId[]
   teams: TeamSettings

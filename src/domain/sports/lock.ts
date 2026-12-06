@@ -5,7 +5,7 @@ import type { TournamentSnapshot } from '../types'
 
 type LockSnapshot = Pick<
   TournamentSnapshot,
-  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
+  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers' | 'ratingDirection'
 >
 
 /**

@@ -4,6 +4,7 @@ import { classNames } from '../../styles/classNames'
 import { CheckInToggle } from './CheckInToggle'
 import { PlayerActionsCell } from './PlayerActionsCell'
 import { PlayerNameEditor } from './PlayerNameEditor'
+import { RatingEditor } from './RatingEditor'
 import { SeedHandle } from './SeedHandle'
 import { t } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
@@ -112,7 +113,11 @@ export function RankingTableRow({
         return (
           <td key={column.id} data-label={column.header(term)}>
             <Cell className={classNames(sharedStyles, styles, 'cell-value')}>
-              {column.value(player, { mostPlayed })}
+              {editing && !readOnly && column.id === 'rating' ? (
+                <RatingEditor player={player} />
+              ) : (
+                column.value(player, { mostPlayed })
+              )}
             </Cell>
           </td>
         )

@@ -8,7 +8,7 @@ import type { PhaseContext, PhaseMode, RoundPlan, RoundRest } from './types'
 
 type PhaseSnapshot = Pick<
   TournamentSnapshot,
-  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers'
+  'phases' | 'players' | 'rounds' | 'scoring' | 'tieBreakers' | 'ratingDirection'
 > &
   Partial<Pick<TournamentSnapshot, 'participantType' | 'teams'>>
 

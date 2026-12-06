@@ -53,14 +53,16 @@ type ColumnInput = {
   phases: Phase[]
   rounds: Round[]
   sorted: Stat[]
+  editing: boolean
 }
 
 /** The ranking columns that apply to the shown phase and the scoring rules. */
-const getVisibleColumns = ({ ctx, phase, phases, rounds, sorted }: ColumnInput) => {
+const getVisibleColumns = ({ ctx, phase, phases, rounds, sorted, editing }: ColumnInput) => {
   const drawsPossible =
     canHaveDraws(ctx.rules, { scoring: ctx.scoring, phases }, rounds) ||
     sorted.some((player) => player.draws > 0)
   const hasMembers = sorted.some((player) => player.members?.length)
+  const hasRatings = sorted.some((player) => player.rating !== undefined)
   return rankingColumns.filter(
     (column) =>
       !column.visible ||
@@ -71,6 +73,8 @@ const getVisibleColumns = ({ ctx, phase, phases, rounds, sorted }: ColumnInput) 
           phaseMode: phase.mode,
           drawsPossible,
           hasMembers,
+          hasRatings,
+          editing,
         })),
   )
 }
@@ -107,7 +111,14 @@ export function RankingsPage({
   const pickedName = players.find((item) => item.id === seedMove.pickedId)?.name ?? ''
   const phaseInfo = getPhaseInfo(phases, phaseId)
   const { phase, blockedHint, phaseNotStarted } = phaseInfo
-  const columns = getVisibleColumns({ ctx, phase, phases, rounds, sorted })
+  const columns = getVisibleColumns({
+    ctx,
+    phase,
+    phases,
+    rounds,
+    sorted,
+    editing: editing && !readOnly,
+  })
   const hasStandings = Boolean(phaseInfo.standingsView && phase)
   const hasDuplicateNames = hasDuplicateParticipantNames(sorted)
   const onExport = () =>
@@ -149,6 +160,7 @@ export function RankingsPage({
         {!readOnly && (
           <RankingsActions
             canSeed={canSeed}
+            hasRatings={players.some((player) => player.rating !== undefined)}
             canAdd={canAdd}
             participantLabel={participantLabel}
             editing={editing}

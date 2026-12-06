@@ -1,15 +1,17 @@
 import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { Check, Pencil, Plus, Shuffle } from 'lucide-react'
+import { Check, ListOrdered, Pencil, Plus, Shuffle } from 'lucide-react'
 import { TeamDrawControls } from './TeamDrawControls'
 import { ExportCsvButton } from '../../shared/ExportCsvButton'
 import { t } from '../../i18n'
-import { shuffleParticipants } from '../../tournamentCommands'
+import { seedByRating, shuffleParticipants } from '../../tournamentCommands'
 import { useAppDispatch } from '../../storeHooks'
 
 type Props = {
   canSeed: boolean
+  /** Some participant has a rating, so seeding by rating can have an effect. */
+  hasRatings: boolean
   canAdd: boolean
   participantLabel: string
   editing: boolean
@@ -21,6 +23,7 @@ type Props = {
 /** The buttons next to the page title: team draw, shuffle, add, export and edit. */
 export function RankingsActions({
   canSeed,
+  hasRatings,
   canAdd,
   participantLabel,
   editing,
@@ -40,6 +43,16 @@ export function RankingsActions({
           title={t('shuffle')}
         >
           <Shuffle size={16} aria-hidden="true" /> {t('shuffle')}
+        </button>
+      )}
+      {canSeed && hasRatings && (
+        <button
+          className={classNames(sharedStyles, styles, 'button ghost')}
+          type="button"
+          onClick={() => dispatch(seedByRating())}
+          title={t('ratingSeedTitle')}
+        >
+          <ListOrdered size={16} aria-hidden="true" /> {t('ratingSeed')}
         </button>
       )}
       <button

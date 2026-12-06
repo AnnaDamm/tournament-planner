@@ -9,6 +9,7 @@ type CacheEntry = {
   entrants: Participant[]
   scoring: EvaluationContext['scoring']
   tieBreakers: EvaluationContext['tieBreakers']
+  ratingDirection: EvaluationContext['ratingDirection']
   countedByeRound: EvaluationContext['countedByeRound']
   rounds: Round[]
   orders: string[][]
@@ -59,6 +60,7 @@ export const getParticipantOrdersByRound = (
     sameItems(previous.entrants, entrants) &&
     previous.scoring === ctx.scoring &&
     previous.tieBreakers === ctx.tieBreakers &&
+    previous.ratingDirection === ctx.ratingDirection &&
     previous.countedByeRound === ctx.countedByeRound
   const reusable = rulesUnchanged ? previous : undefined
 
@@ -74,6 +76,7 @@ export const getParticipantOrdersByRound = (
     entrants,
     scoring: ctx.scoring,
     tieBreakers: ctx.tieBreakers,
+    ratingDirection: ctx.ratingDirection,
     countedByeRound: ctx.countedByeRound,
     rounds,
     orders,

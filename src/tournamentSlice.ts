@@ -36,6 +36,11 @@ export type ParticipantRenamedPayload = {
   name: string
 }
 
+export type ParticipantRatingChangedPayload = {
+  id: string
+  rating: number | undefined
+}
+
 export type ParticipantsCheckedInPayload = {
   ids: string[]
   checkedIn: boolean
@@ -79,6 +84,17 @@ const tournamentSlice = createSlice({
       const player = state.players.find((item) => item.id === action.payload)
       if (player) {
         player.withdrawn = !player.withdrawn
+      }
+    },
+    participantRatingChanged: (state, action: PayloadAction<ParticipantRatingChangedPayload>) => {
+      const player = state.players.find((item) => item.id === action.payload.id)
+      if (!player) {
+        return
+      }
+      if (action.payload.rating === undefined) {
+        delete player.rating
+      } else {
+        player.rating = action.payload.rating
       }
     },
     participantsCheckedIn: (state, action: PayloadAction<ParticipantsCheckedInPayload>) => {
@@ -169,6 +185,7 @@ export const {
   participantWithdrawalToggled,
   participantsCheckedIn,
   participantsReordered,
+  participantRatingChanged,
   teamsDrawn,
   participantMembersChanged,
   roundCreated,

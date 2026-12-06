@@ -34,6 +34,10 @@ export type RankingColumnEnv = {
   drawsPossible: boolean
   /** Some participant is a team with named members. */
   hasMembers: boolean
+  /** Some participant has a rating. */
+  hasRatings: boolean
+  /** The table is being edited: the rating column then also shows for entering the first rating. */
+  editing: boolean
 }
 
 /** A sortable statistics column of the ranking table; `id` is the sort key of the row field. */
@@ -78,6 +82,15 @@ export const rankingColumns: RankingColumn[] = [
     value: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
     sortValue: (row) => row.members?.map((member) => member.name).join(', ') ?? '',
     visible: (env) => env.hasMembers,
+  },
+  {
+    id: 'rating',
+    header: () => t('rating'),
+    value: (row) => row.rating ?? '',
+    exportValue: (row) => row.rating ?? '',
+    // Unrated participants sort as the weakest.
+    sortValue: (row) => row.rating ?? Number.NEGATIVE_INFINITY,
+    visible: (env) => env.hasRatings || env.editing,
   },
   { id: 'wins', header: () => t('wins'), value: (row) => row.wins },
   {

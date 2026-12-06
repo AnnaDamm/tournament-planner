@@ -27,6 +27,7 @@ import {
   getParticipantOrdersByRound,
 } from './domain/ranking/participantOrder'
 import { rankingColumns } from './pages/rankings/columns'
+import { selectSnapshotParts } from './tournamentSnapshotParts'
 import { sortStats, type SortValue } from './tournamentStats'
 import type { TournamentSettings } from './tournamentTypes'
 import { areSettingsEqual, pickTournamentSettings } from './domain/settings'
@@ -56,6 +57,7 @@ export const selectParticipantType = (state: RootState) => state.tournament.part
 export const selectCourtCount = (state: RootState) => state.tournament.courtCount
 export const selectScoring = (state: RootState) => state.tournament.scoring
 export const selectTieBreakers = (state: RootState) => state.tournament.tieBreakers
+export const selectRatingDirection = (state: RootState) => state.tournament.ratingDirection
 export const selectTeams = (state: RootState) => state.tournament.teams
 /** Participants are teams; with new teams every round they are people ranked individually. */
 export const selectParticipantsAreTeams = (state: RootState) =>
@@ -67,8 +69,9 @@ export const selectDefaultSetPoints = (state: RootState) =>
   state.tournament.scoring.format.gamePoints ?? 21
 
 export const selectEvaluationContext = createSelector(
-  [selectScoring, selectTieBreakers, selectPhases],
-  (scoring, tieBreakers, phases) => createEvaluationContext({ scoring, tieBreakers, phases }),
+  [selectScoring, selectTieBreakers, selectPhases, selectRatingDirection],
+  (scoring, tieBreakers, phases, ratingDirection) =>
+    createEvaluationContext({ scoring, tieBreakers, phases, ratingDirection }),
 )
 export const selectExpectedDurationMinutes = (state: RootState) =>
   state.tournament.expectedDurationMinutes
@@ -85,21 +88,8 @@ export const selectTournamentSettings = createSelector(
 )
 
 export const selectActivePhaseId = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) =>
-    getActivePhase({ players, rounds, scoring, tieBreakers, phases }).id,
-)
-
-/** The tournament parts the phase computations work on. */
-const selectSnapshotParts = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) => ({
-    players,
-    rounds,
-    scoring,
-    tieBreakers,
-    phases,
-  }),
+  [selectSnapshotParts],
+  (parts) => getActivePhase(parts).id,
 )
 
 /** Entrants, rounds and evaluation context of one phase (the first phase covers everybody). */
@@ -109,17 +99,13 @@ export const selectPhaseScope = createSelector(
 )
 
 /** False when the active phase has planned all its rounds. */
-export const selectCanCreateRound = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) =>
-    canCreateRound({ players, rounds, scoring, tieBreakers, phases }),
+export const selectCanCreateRound = createSelector([selectSnapshotParts], (parts) =>
+  canCreateRound(parts),
 )
 
 /** The next phase when "Start next phase" is possible right now. */
-export const selectStartablePhase = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) =>
-    getStartablePhase({ players, rounds, scoring, tieBreakers, phases }),
+export const selectStartablePhase = createSelector([selectSnapshotParts], (parts) =>
+  getStartablePhase(parts),
 )
 
 type PhaseSnapshotParts = Parameters<typeof getPhaseScope>[0]
@@ -146,12 +132,10 @@ const mapRoundsByPhase = <T>(
   return parts.rounds.map((round) => byNumber.get(round.number) as T)
 }
 
-export const selectStandingsBeforeRounds = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) =>
-    mapRoundsByPhase({ players, rounds, scoring, tieBreakers, phases }, (scope) =>
-      calculateStandingsBeforeRounds(scope.entrants, scope.rounds, scope.ctx),
-    ),
+export const selectStandingsBeforeRounds = createSelector([selectSnapshotParts], (parts) =>
+  mapRoundsByPhase(parts, (scope) =>
+    calculateStandingsBeforeRounds(scope.entrants, scope.rounds, scope.ctx),
+  ),
 )
 
 export const selectRankingStats = createSelector([selectPhaseScope], (scope) =>
@@ -168,12 +152,10 @@ export const selectRankingStats = createSelector([selectPhaseScope], (scope) =>
 
 const participantOrderCache = createParticipantOrderCache()
 
-export const selectParticipantOrderByRound = createSelector(
-  [selectPlayers, selectRounds, selectScoring, selectTieBreakers, selectPhases],
-  (players, rounds, scoring, tieBreakers, phases) =>
-    mapRoundsByPhase({ players, rounds, scoring, tieBreakers, phases }, (scope) =>
-      getParticipantOrdersByRound(scope, participantOrderCache, scope.phase?.id ?? ''),
-    ),
+export const selectParticipantOrderByRound = createSelector([selectSnapshotParts], (parts) =>
+  mapRoundsByPhase(parts, (scope) =>
+    getParticipantOrdersByRound(scope, participantOrderCache, scope.phase?.id ?? ''),
+  ),
 )
 
 export const selectSortedParticipants = createSelector(

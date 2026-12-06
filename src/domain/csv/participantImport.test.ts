@@ -10,19 +10,50 @@ import {
 
 const names = (text: string) => parseParticipantCsv(text).entries.map((entry) => entry.name)
 
+describe('parseParticipantCsv ratings', () => {
+  it.each(['rating', 'Elo', 'DWZ', 'LK', 'Wertung'])(
+    'maps the %s heading to the rating',
+    (heading) => {
+      const preview = parseParticipantCsv(`Name;${heading}\nAnna;18,5`)
+      expect(preview.entries[0].rating).toBe(18.5)
+      expect(preview.ignoredColumns).toEqual([])
+    },
+  )
+
+  it('imports without a rating for empty cells and counts invalid ones', () => {
+    const preview = parseParticipantCsv('Name;Elo\nAnna;\nBen;abc\nCleo;1e3\nDora;99999')
+    expect(preview.entries.map((entry) => entry.rating)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      10000,
+    ])
+    expect(preview.invalidRatingCount).toBe(2)
+  })
+
+  it('has no ratings without a rating column', () => {
+    const preview = parseParticipantCsv('Name;Club\nAnna;TV')
+    expect(preview.hasRatings).toBe(false)
+    expect(preview.invalidRatingCount).toBe(0)
+  })
+})
+
 describe('parseParticipantCsv', () => {
-  it('reads a header with name, club and rating and ignores club and rating', () => {
+  it('reads a header with name, club and rating and ignores only the club', () => {
     const preview = parseParticipantCsv('Name;Club;Rating\nAnna;TV Nord;1800\nBen;SC Süd;1650')
     expect(preview.hasHeader).toBe(true)
     expect(preview.entries.map((entry) => entry.name)).toEqual(['Anna', 'Ben'])
-    expect(preview.ignoredColumns).toEqual(['Club', 'Rating'])
+    expect(preview.entries.map((entry) => entry.rating)).toEqual([1800, 1650])
+    expect(preview.hasRatings).toBe(true)
+    expect(preview.ignoredColumns).toEqual(['Club'])
     expect(preview.delimiter).toBe(';')
   })
 
   it('understands German headers and any column order', () => {
     const preview = parseParticipantCsv('Verein,Wertung,Spieler\nTV,1500,Anna')
     expect(names('Verein,Wertung,Spieler\nTV,1500,Anna')).toEqual(['Anna'])
-    expect(preview.ignoredColumns).toEqual(['Verein', 'Wertung'])
+    expect(preview.entries[0].rating).toBe(1500)
+    expect(preview.ignoredColumns).toEqual(['Verein'])
   })
 
   it('works without a header: the first column is the name', () => {

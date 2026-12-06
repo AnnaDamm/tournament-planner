@@ -26,6 +26,9 @@ const getCountMessage = (preview: ParticipantCsvPreview) => {
   return count === 1 ? t('csvPreviewOne') : tf('csvPreviewCount', { count })
 }
 
+const countRatings = (preview: ParticipantCsvPreview) =>
+  preview.entries.filter((entry) => entry.rating !== undefined).length
+
 const getSkippedWarnings = (skippedLineCount: number) => {
   if (skippedLineCount === 0) {
     return []
@@ -48,6 +51,9 @@ const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<
   const existing = findExistingNames(names, existingNames)
   if (existing.length > 0) {
     warnings.push(tf('csvDuplicatesExisting', { names: existing.join(', ') }))
+  }
+  if (preview.invalidRatingCount > 0) {
+    warnings.push(tf('csvInvalidRatings', { count: preview.invalidRatingCount }))
   }
   if (preview.ignoredColumns.length > 0) {
     warnings.push(tf('csvIgnoredColumns', { columns: preview.ignoredColumns.join(', ') }))
@@ -76,6 +82,7 @@ export function CsvImportPreview({ preview, existingNames, participantsAreTeams 
             {getCountMessage(preview)}
           </p>
         )}
+        {preview?.hasRatings && <p>{tf('csvRatingsFound', { count: countRatings(preview) })}</p>}
         {preview?.hasHeader && (
           <p>{tf('csvHeaderDetected', { columns: preview.headerLabels.join(', ') })}</p>
         )}

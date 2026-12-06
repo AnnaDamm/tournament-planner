@@ -37,6 +37,18 @@ describe('getTableCsvRows', () => {
     expect(rows[2]).toEqual([2, 'Ben', 1, 2, '5:3 (+2)', 4.5])
   })
 
+  it('exports the rating as a number and empty for unrated participants', () => {
+    const rows = getTableCsvRows({
+      sorted: [row({ rating: 1850 }), row({ id: 'p2', name: 'Ben', position: 2 })],
+      columns: pick('rating'),
+      participantLabel: 'Players',
+      term,
+    })
+    expect(rows[0][2]).toBe('Rating')
+    expect(rows[1][2]).toBe(1850)
+    expect(rows[2][2]).toBe('')
+  })
+
   it('has only the header for an empty table', () => {
     expect(
       getTableCsvRows({ sorted: [], columns: [], participantLabel: 'Teams', term }),

@@ -3,6 +3,7 @@ import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { isAutoWalkoverEnabled } from '../../../domain/walkover'
 import { isCheckInEnabled } from '../../../domain/checkIn'
+import { getRatingDirection, type RatingDirection } from '../../../domain/rating'
 import type { SettingsSectionProps } from './types'
 
 export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
@@ -71,6 +72,23 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
             setDraft((current) => ({ ...current, checkInBeforeStart: checked }))
           }}
         />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="rating-direction">
+          <b>{t('ratingDirection')}</b>
+          <small>{t('ratingDirectionHelp')}</small>
+        </label>
+        <select
+          id="rating-direction"
+          value={getRatingDirection(draft)}
+          onChange={(event) => {
+            const ratingDirection = event.target.value as RatingDirection
+            setDraft((current) => ({ ...current, ratingDirection }))
+          }}
+        >
+          <option value="higherBetter">{t('ratingHigherBetter')}</option>
+          <option value="lowerBetter">{t('ratingLowerBetter')}</option>
+        </select>
       </div>
     </>
   )
