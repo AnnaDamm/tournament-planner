@@ -70,9 +70,7 @@ export function PairingList({ printRound, heading, subheading, gameTerms }: Prop
               </th>
             ))}
             <th scope="col">{t('printSideA')}</th>
-            <th scope="col">
-              <span className={hiddenClass}>{t('versus')}</span>
-            </th>
+            <th scope="col" aria-hidden="true" />
             <th scope="col">{t('printSideB')}</th>
             {trailing.map((column) => (
               <th key={column.key} scope="col">

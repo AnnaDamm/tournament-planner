@@ -89,6 +89,13 @@
     vertical-align: middle;
   }
 
+  /* The app stylesheet greys header cells; paper needs full contrast. */
+  .pairings-table th,
+  .sheet-table th {
+    background: none;
+    color: inherit;
+  }
+
   .pairings-table thead th {
     border-bottom: 2px solid #17201d;
     font-size: 14px;
@@ -182,12 +189,15 @@
     text-align: center;
   }
 
-  .sheet-table thead td {
+  .sheet-table thead th:first-child {
     border-color: transparent;
   }
 
-  .sheet-table tbody th {
+  .sheet-label-column {
     width: 28%;
+  }
+
+  .sheet-table tbody th {
     font-weight: 600;
     letter-spacing: normal;
     text-transform: none;

@@ -105,4 +105,18 @@ describe('getPrintRound', () => {
     expect(printed.restNames).toEqual(['Dan', 'Eva'])
     expect(printed.roundNumber).toBe(3)
   })
+
+  it('marks matches that already have a result', () => {
+    const played = match({ id: 'played', sets: [{ a: '21', b: '10' }] })
+    const walkover = match({ id: 'wo', walkover: 'a' })
+    const outcome = match({ id: 'out', outcome: 'draw' })
+    const open = match({ id: 'open' })
+    const printed = getPrintRound(
+      round([played, walkover, outcome, open]),
+      getRules('badminton'),
+      labels,
+    )
+    const resultById = Object.fromEntries(printed.matches.map((item) => [item.id, item.hasResult]))
+    expect(resultById).toEqual({ played: true, wo: true, out: true, open: false })
+  })
 })

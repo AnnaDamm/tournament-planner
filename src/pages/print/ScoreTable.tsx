@@ -34,6 +34,11 @@ export function ScoreTable({ match, gameLabel }: Props) {
       <caption className={classes('sr-only')}>
         {tf('printSheetOf', { a: match.sideA, b: match.sideB })}
       </caption>
+      <colgroup>
+        <col className={classes('sheet-label-column')} />
+        <col />
+        <col />
+      </colgroup>
       <thead>
         <tr>
           <th scope="col">

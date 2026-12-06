@@ -24,15 +24,18 @@ export function PrintRoundPage({ roundNumber }: Props) {
   const { printRound, displayedNumber, phaseName, roundHeading, sheetContext } =
     usePrintRound(roundNumber)
   const matches = printRound?.matches ?? []
-  useAutoPrint(matches.length > 0)
+  // Matches with a result need no sheet to write on.
+  const openMatches = matches.filter((match) => !match.hasResult)
+  const printable = kind === 'sheets' ? openMatches : matches
+  useAutoPrint(printable.length > 0)
 
   let content = (
     <>
-      <h1>{t('printMenuTitle')}</h1>
+      <h1>{roundHeading}</h1>
       <p>{t('printNothing')}</p>
     </>
   )
-  if (printRound && matches.length > 0 && kind === 'pairings') {
+  if (printRound && printable.length > 0 && kind === 'pairings') {
     content = (
       <PairingList
         printRound={printRound}
@@ -42,13 +45,13 @@ export function PrintRoundPage({ roundNumber }: Props) {
       />
     )
   }
-  if (printRound && matches.length > 0 && kind === 'sheets') {
+  if (printable.length > 0 && kind === 'sheets') {
     content = (
       <>
         <h1 className={classNames(sharedStyles, styles, 'print-screen-title')}>
           {tf('printSheetsTitle', { round: displayedNumber })}
         </h1>
-        {matches.map((match) => (
+        {openMatches.map((match) => (
           <ScoreSheet key={match.id} match={match} context={sheetContext} />
         ))}
       </>

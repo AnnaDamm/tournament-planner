@@ -1,4 +1,5 @@
 import { getMatchFormat } from '../../domain/format'
+import { hasEnteredScore } from '../../domain/scoring/games'
 import type { ScoringRules } from '../../domain/scoring/types'
 import type { Match, MatchFormat, Round } from '../../domain/types'
 import { getSideLabel, type SideLabelContext } from '../rounds/sideLabel'
@@ -17,6 +18,8 @@ export type PrintMatch = {
   /** How many empty score boxes per side a score sheet needs; 0 when only a winner is entered. */
   gameCount: number
   allowsDraw: boolean
+  /** Scores, an outcome or a walkover are already entered: a score sheet is no longer needed. */
+  hasResult: boolean
 }
 
 export type PrintRound = {
@@ -81,6 +84,7 @@ const toPrintMatch = (
     entry: rules.entry,
     gameCount: getBoxCount(rules, format),
     allowsDraw: rules.allowsDraw(format),
+    hasResult: hasEnteredScore(match) || Boolean(match.outcome) || Boolean(match.walkover),
   }
 }
 
