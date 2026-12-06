@@ -8,7 +8,7 @@ import { fillUnknownRound, rerollBye } from './pairing'
 import { fillDanishUnknown } from './danish'
 import { getVirtualWins } from './accelerated'
 import { getSwissPlanner } from './variants'
-import type { Round } from '../../types'
+import type { Match, Round } from '../../types'
 import { planTeamRound } from '../../teams/lineups'
 import { balanceSides } from './sideBalance'
 
@@ -22,19 +22,38 @@ const hasAllPlannedRounds = (p: Swiss) => {
 const previousRounds = (p: Swiss, round: Round) =>
   p.rounds.filter((item) => item.number < round.number)
 
-/** Sides are chosen again only for the matches that had a placeholder before filling. */
+/** Chooses the sides again for the selected matches only; the others keep theirs. */
+const rebalanceMatches = (
+  round: Round,
+  shouldRebalance: (match: Match) => boolean,
+  previous: Round[],
+): Round => {
+  const selected = round.matches.filter(shouldRebalance)
+  const balancedById = new Map(balanceSides(selected, previous).map((match) => [match.id, match]))
+  return { ...round, matches: round.matches.map((match) => balancedById.get(match.id) ?? match) }
+}
+
+/** Only the matches that had a placeholder before filling get new sides. */
 const balanceFilledRound = (before: Round, filled: Round, previous: Round[]): Round => {
   const wasPlaceholder = new Set(
     before.matches
       .filter((match) => isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
       .map((match) => match.id),
   )
-  const balanced = balanceSides(
-    filled.matches.filter((match) => wasPlaceholder.has(match.id)),
-    previous,
-  )
-  const balancedById = new Map(balanced.map((match) => [match.id, match]))
-  return { ...filled, matches: filled.matches.map((match) => balancedById.get(match.id) ?? match) }
+  return rebalanceMatches(filled, (match) => wasPlaceholder.has(match.id), previous)
+}
+
+/**
+ * The bye swap puts the new participant into the slot of the old one. Round 1 keeps its
+ * alternation by seed that way; later rounds re-choose the sides of the two changed matches.
+ */
+const balanceRerolledBye = (before: Round, rerolled: Round, previous: Round[]): Round => {
+  if (previous.length === 0) {
+    return rerolled
+  }
+  const changedIds = new Set([before.bye, rerolled.bye])
+  const isChanged = (match: Match) => changedIds.has(match.a) || changedIds.has(match.b)
+  return rebalanceMatches(rerolled, isChanged, previous)
 }
 
 const getPlanner = (p: Swiss) => getSwissPlanner(p.phase.config)
@@ -117,9 +136,7 @@ export const swissMode: PhaseMode<SwissConfig> = {
     if (!p.phase.config.sideBalance) {
       return rerolledRound
     }
-    // The swapped participants may have the wrong side now.
-    const matches = balanceSides(rerolledRound.matches, previousRounds(p, round))
-    return { ...rerolledRound, matches }
+    return balanceRerolledBye(round, rerolledRound, previousRounds(p, round))
   },
   isComplete: (p) =>
     p.rounds.length > 0 &&

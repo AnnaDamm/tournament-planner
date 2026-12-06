@@ -15,9 +15,9 @@ export const swissEn = {
   swissAcceleratedRoundsHelp: 'Number of rounds in which the virtual win counts for the pairing.',
   swissSideBalance: 'Balance sides (e.g. white/black)',
   swissSideBalanceHelp:
-    'After the pairing, side A and B are distributed fairly over the rounds: whoever had fewer A matches gets A, nobody gets the same side three times in a row if avoidable. Who plays whom does not change. Byes do not count.',
-  swissHistorySide: 'Side',
-  swissHistorySideBalance: 'A minus B',
+    'After the pairing, side A and B are distributed fairly over the rounds: whoever had fewer A matches gets A, nobody gets the same side three times in a row if avoidable. Who plays whom does not change. Byes and walkovers do not count. Has no effect when teams are drawn anew every round.',
+  swissHistorySide: 'SIDE',
+  swissHistorySideBalance: 'A − B',
   swissPlannedRounds: 'Planned rounds',
   swissPlannedRoundsHelp:
     'The phase is complete after this many rounds. Leave empty for an open-ended phase. You can raise the number later, but not below the rounds that exist.',
@@ -47,9 +47,9 @@ export const swissDe: { [Key in keyof typeof swissEn]: string } = {
     'Anzahl der Runden, in denen der virtuelle Sieg für die Paarung zählt.',
   swissSideBalance: 'Seiten ausgleichen (z. B. Weiß/Schwarz)',
   swissSideBalanceHelp:
-    'Nach der Paarung werden Seite A und B fair über die Runden verteilt: Wer bisher seltener A hatte, bekommt A, und niemand bekommt dreimal hintereinander dieselbe Seite, wenn es vermeidbar ist. Wer gegen wen spielt, ändert sich nicht. Freilose zählen nicht.',
-  swissHistorySide: 'Seite',
-  swissHistorySideBalance: 'A minus B',
+    'Nach der Paarung werden Seite A und B fair über die Runden verteilt: Wer bisher seltener A hatte, bekommt A, und niemand bekommt dreimal hintereinander dieselbe Seite, wenn es vermeidbar ist. Wer gegen wen spielt, ändert sich nicht. Freilose und kampflose Wertungen zählen nicht. Wirkt nicht, wenn die Teams jede Runde neu gelost werden.',
+  swissHistorySide: 'SEITE',
+  swissHistorySideBalance: 'A − B',
   swissPlannedRounds: 'Geplante Runden',
   swissPlannedRoundsHelp:
     'Die Phase ist nach dieser Rundenzahl abgeschlossen. Leer lassen für eine offene Phase. Die Zahl lässt sich später erhöhen, aber nicht unter die vorhandenen Runden senken.',

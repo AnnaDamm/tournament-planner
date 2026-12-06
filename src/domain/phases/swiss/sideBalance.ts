@@ -17,6 +17,10 @@ export const getSideHistory = (previousRounds: Round[]): SideHistory => {
   }
   previousRounds.forEach((round) => {
     round.matches.forEach((match) => {
+      // Forfeits are not played, so they do not count (as in the FIDE rules).
+      if (match.walkover) {
+        return
+      }
       record(match.a, 'a')
       record(match.b, 'b')
     })
@@ -88,8 +92,8 @@ const isBetterAssignment = (candidate: Assignment, other: Assignment, history: S
 }
 
 /**
- * Chooses who gets side A. `higher` is the better ranked participant of the pair and keeps A
- * when nothing else decides, so the result is deterministic.
+ * Chooses who gets side A. `higher` is the participant the pairing lists first (normally the
+ * better ranked one) and keeps A when nothing else decides, so the result is deterministic.
  */
 const pickSideA = (higher: string, lower: string, history: SideHistory) => {
   const higherFirst: Assignment = { first: higher, second: lower }
@@ -120,10 +124,11 @@ const shouldSwapInFirstRound = (matchIndex: number) => matchIndex % 2 === 1
 /**
  * Assigns side A/B per pair without changing who plays whom. The pairing planners list the
  * better ranked participant as `a`; that participant keeps A when nothing else decides.
+ * Walkovers are not part of the side history.
  */
 export const balanceSides = (matches: Match[], previousRounds: Round[]): Match[] => {
   const history = getSideHistory(previousRounds)
-  const isFirstRound = history.size === 0
+  const isFirstRound = previousRounds.length === 0
   return matches.map((match, index) => {
     if (!canSwapSides(match) || !isKnownPair(match)) {
       return match

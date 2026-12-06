@@ -6,6 +6,8 @@ import { DEFAULT_TIE_BREAKERS } from '../../ranking/registry'
 import type { Match, Round } from '../../types'
 import { makePlayers } from '../../../test/fixtures'
 import { parseSwissConfig } from './config'
+import { swissMode } from './index'
+import { withSeed } from '../../../test/seededRandom'
 import { balanceSides, getSideDifference, getSideInfo } from './sideBalance'
 import { getSwissPlanner } from './variants'
 
@@ -218,5 +220,81 @@ describe('planners with side balance', () => {
       ['p2', 'p5'],
       ['p3', 'p6'],
     ])
+  })
+})
+
+describe('side history details', () => {
+  it('does not count walkovers', () => {
+    const forfeit: Round = {
+      ...round(1, []),
+      matches: [match('p1', 'p2', { walkover: 'a' })],
+    }
+    expect(getSideInfo('p1', [forfeit], 1)).toEqual({ side: 'a', difference: 0 })
+  })
+})
+
+describe('bye reroll with side balance', () => {
+  const players = makePlayers(5)
+  const phase = {
+    ...createDefaultPhase(),
+    mode: 'swiss' as const,
+    config: { variant: 'standard' as const, sideBalance: true },
+  }
+  const reroll = (rounds: Round[], seed: number) => {
+    const target = rounds.at(-1) as Round
+    return withSeed(seed, () =>
+      swissMode.rerollBye?.({ phase, phaseIndex: 0, entrants: players, rounds, ctx }, target),
+    ) as Round
+  }
+  const roundWith = (number: number, bye: string, pairs: Array<[string, string]>): Round => ({
+    number,
+    phaseId: 'phase-1',
+    format: { winningGames: 1 },
+    bye,
+    matches: pairs.map(([a, b]) => match(a, b)),
+  })
+
+  it('keeps the slots of round 1, so the alternation by seed stays', () => {
+    const first = roundWith(1, 'p5', [
+      ['p1', 'p3'],
+      ['p4', 'p2'],
+    ])
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const rerolled = reroll([first], seed)
+      expect(rerolled.bye).not.toBe('p5')
+      const expected = first.matches.map((item) =>
+        [item.a, item.b].map((id) => (id === rerolled.bye ? 'p5' : id)),
+      )
+      expect(sidesOf(rerolled.matches)).toEqual(expected)
+    }
+  })
+
+  it('leaves unaffected matches alone in later rounds', () => {
+    const previous = round(
+      1,
+      [
+        ['p1', 'p2'],
+        ['p3', 'p4'],
+      ],
+      'p5',
+    )
+    const second = roundWith(2, 'p3', [
+      ['p4', 'p1'],
+      ['p5', 'p2'],
+    ])
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const rerolled = reroll([previous, second], seed)
+      const changed = new Set(['p3', rerolled.bye])
+      const untouched = second.matches.filter(
+        (item) => !changed.has(item.a) && !changed.has(item.b),
+      )
+      untouched.forEach((item) => {
+        expect(rerolled.matches.find((other) => other.id === item.id)).toEqual(item)
+      })
+      const everyone = rerolled.matches
+        .flatMap((item) => [item.a, item.b])
+        .concat(rerolled.bye ?? '')
+      expect(everyone.sort()).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
+    }
   })
 })
