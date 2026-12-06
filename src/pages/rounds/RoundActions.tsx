@@ -2,6 +2,7 @@ import styles from './RoundActions.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { ArrowDown, Calculator, ListPlus, Play, RefreshCw, Settings2, X } from 'lucide-react'
+import { RoundPrintMenu } from './RoundPrintMenu'
 import { t } from '../../i18n'
 import { hasEnteredScore, isUnknownParticipantId } from '../../tournament'
 import { canDeleteRound } from '../../domain/phases/roundDeletion'
@@ -40,6 +41,7 @@ const getVisibleActions = (
     showFillUnknown: capabilities.fillUnknown && hasUnknownSide,
     showReroll: capabilities.reroll && (calculatesPairings || isUnstarted),
     showRerollBye: Boolean(capabilities.rerollBye && round.bye && isUnstarted),
+    showPrint: round.matches.length > 0,
     showDelete: canDeleteRound(round, capabilities),
   }
 }
@@ -132,6 +134,7 @@ export function RoundActions({
           </div>
         </div>
       )}
+      {visible.showPrint && <RoundPrintMenu roundNumber={round.number} />}
       {visible.showDelete && (
         <button
           className={classNames(sharedStyles, styles, 'button danger')}

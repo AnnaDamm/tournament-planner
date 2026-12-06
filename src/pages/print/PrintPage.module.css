@@ -1,0 +1,265 @@
+@layer components {
+  /* The print view is always light, also in dark mode, and has no app chrome. */
+  :global(html):has(.print-root),
+  :global(body):has(.print-root) {
+    background: #fff;
+    color-scheme: light;
+  }
+
+  .print-root {
+    min-height: 100vh;
+    padding: 16px;
+    background: #fff;
+    color: #17201d;
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 210mm;
+    margin: 0 auto 16px;
+  }
+
+  .print-kinds {
+    display: flex;
+    gap: 6px;
+  }
+
+  .print-kind {
+    padding: 8px 14px;
+    border: 1px solid #b9c5bc;
+    border-radius: 6px;
+    color: #26331d;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .print-kind[aria-current='page'] {
+    border-color: #26331d;
+    background: #26331d;
+    color: #fff;
+  }
+
+  .print-kind:focus-visible {
+    outline: 2px solid #26331d;
+    outline-offset: 2px;
+  }
+
+  /* The app stylesheet makes every main a flex row, which would put the sheets side by side. */
+  .print-main {
+    display: block;
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+  }
+
+  .print-screen-title {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+
+  .pairings-head h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .pairings-head p {
+    margin: 4px 0 0;
+    font-size: 18px;
+  }
+
+  .pairings-table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    font-size: 20px;
+  }
+
+  .pairings-table th,
+  .pairings-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #8a968e;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  /* The app stylesheet greys header cells; paper needs full contrast. */
+  .pairings-table th,
+  .sheet-table th {
+    background: none;
+    color: inherit;
+  }
+
+  .pairings-table thead th {
+    border-bottom: 2px solid #17201d;
+    font-size: 14px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pairings-table tbody tr {
+    break-inside: avoid;
+  }
+
+  .pairings-table thead {
+    display: table-header-group;
+  }
+
+  .pairings-side {
+    font-weight: 800;
+  }
+
+  .pairings-note {
+    margin: 12px 0 0;
+    font-size: 18px;
+  }
+
+  .sheet {
+    box-sizing: border-box;
+    min-height: 126mm;
+    padding: 6mm 0 8mm;
+    border-bottom: 1px dashed #17201d;
+    break-inside: avoid;
+  }
+
+  .sheet:last-child {
+    border-bottom: 0;
+  }
+
+  .sheet-kicker {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .sheet-title {
+    margin: 2px 0 6px;
+    font-size: 22px;
+  }
+
+  .sheet-versus {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .sheet-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+
+  .sheet-facts div {
+    display: flex;
+    gap: 6px;
+  }
+
+  .sheet-facts dt {
+    font-weight: 400;
+  }
+
+  .sheet-facts dd {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .sheet-table th,
+  .sheet-table td {
+    height: 9mm;
+    padding: 2px 8px;
+    border: 1.5px solid #17201d;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .sheet-table thead th {
+    text-align: center;
+  }
+
+  .sheet-table thead th:first-child {
+    border-color: transparent;
+  }
+
+  .sheet-label-column {
+    width: 28%;
+  }
+
+  .sheet-table tbody th {
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .sheet-winner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 22px;
+    margin: 12px 0 0;
+    font-size: 16px;
+  }
+
+  .sheet-winner-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sheet-box {
+    display: inline-block;
+    width: 6mm;
+    height: 6mm;
+    border: 1.5px solid #17201d;
+  }
+
+  .sheet-signatures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    list-style: none;
+  }
+
+  .sheet-signatures li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-signature-line {
+    display: block;
+    height: 12mm;
+    border-bottom: 1px solid #17201d;
+  }
+
+  @media print {
+    .print-root {
+      min-height: 0;
+      padding: 0;
+    }
+
+    .print-toolbar,
+    .print-screen-title {
+      display: none;
+    }
+
+    .print-main {
+      max-width: none;
+    }
+  }
+}

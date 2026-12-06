@@ -216,6 +216,13 @@ const en: DocPage[] = [
         ],
       },
       {
+        title: 'Printing a round',
+        text: [
+          'The printer button in the actions of a round (not shown to viewers) opens the Print menu with two views. The pairing list shows time, court, match label or group, both sides and the format of every match in large type and fits one page for typical rounds. The score sheets give every match its own sheet with court, time, round, group or bracket label, the games to win and the points per game in the terms of the sport, empty boxes per game for both sides, a winner field and signature lines for both sides and the umpire; two sheets fit on an A4 page, separated by cut lines; matches that already have a result (entered scores, outcome or walkover) get no sheet. Sports with a single score, such as football, get one box for the goals, and rules without scores only the winner field.',
+          'The print view has no app navigation and always uses a light background. It opens the print dialog on its own and can also be used on screen: the Print button prints again, the links switch between both views, and Back returns to the rounds.',
+        ],
+      },
+      {
         title: 'Running matches',
         items: [
           'Global and per-round court limits both apply.',
@@ -379,6 +386,7 @@ const en: DocPage[] = [
           {
             title: 'Features',
             items: [
+              'Printable pairing lists and score sheets: the new Print menu in the actions of a round (organiser only) opens a print view of that round without the app layout, on a light background, and starts the print dialog: the pairing list shows time, court, match label or group, both sides and the format in large type, and the score sheets show one sheet per match with court, time, round, group or bracket label, the format (games to win and points per game in the terms of the sport), empty boxes per game for both sides, a winner field and signature lines for both sides and the umpire, two sheets per A4 page with cut lines, and no sheet for matches that already have a result. The print view also works on screen with a Print button and a switch between both views.',
               'Check-in before the start: the new tournament setting "Check-in before the start" (off by default) shows a check-in toggle per participant on the table page, a counter ("3 of 8 checked in") and buttons to check in everyone or reset, while the tournament has not started. Starting the first round or bracket asks whether to withdraw everyone who is not checked in; the scheduled automatic start withdraws them without asking, unless fewer than two participants would stay (then nobody is withdrawn, and the manual start offers starting with everyone). Brackets are rebuilt and walkovers awarded like for any withdrawal, and the withdrawals and the start can be undone together.',
               'Rating and seeding by rating: every participant can have an optional rating (Elo, DWZ, LK or any number), entered in the table edit mode or imported from a rating, Elo, DWZ, LK or Wertung column of a CSV file. The new "Seed by rating" button sorts the seeding by rating (unrated participants keep their order at the end), respects the seeding lock and can be undone; the new setting "Rating direction" says whether higher (default) or lower ratings, as for the German LK, are strong. The table shows a Rating column as soon as someone has a rating (also in the CSV export), and the new Rating tie-breaker ranks equal match points by rating, unrated last.',
               'Swiss phases can plan their number of rounds: the phase settings suggest ceil(log2 N) rounds with a "Use suggestion" button, and with a planned number the phase is complete after its last round (no further "Create round" button, the next phase can start), the rounds, presenter and viewer show "Round x of y", and the number can be raised later but not set below the existing rounds; phases without a planned number stay open-ended as before.',
@@ -842,6 +850,13 @@ const de: DocPage[] = [
         ],
       },
       {
+        title: 'Runde drucken',
+        text: [
+          'Der Drucker-Button in den Aktionen einer Runde (für Zuschauer nicht sichtbar) öffnet das Menü „Drucken“ mit zwei Ansichten. Die Paarungsliste zeigt Zeit, Feld, Begegnungsnummer oder Gruppe, beide Seiten und das Format jeder Begegnung in großer Schrift und passt bei üblichen Runden auf eine Seite. Die Spielberichtsbögen geben jeder Begegnung einen eigenen Bogen mit Feld, Zeit, Runde, Gruppen- oder Turnierbaum-Kennzeichnung, den Gewinnsätzen und Punkten je Satz in den Begriffen der Sportart, leeren Feldern je Satz für beide Seiten, einem Siegerfeld und Unterschriftszeilen für beide Seiten und die Schiedsrichter; zwei Bögen passen auf eine A4-Seite, getrennt durch Schnittlinien; Begegnungen, die schon ein Ergebnis haben (eingetragene Ergebnisse, Ausgang oder kampflose Wertung), erhalten keinen Bogen. Sportarten mit einem einzigen Ergebnis, etwa Fußball, erhalten ein Feld für die Tore, Regeln ohne Ergebnis nur das Siegerfeld.',
+          'Die Druckansicht hat keine App-Navigation und nutzt immer einen hellen Hintergrund. Sie öffnet den Druckdialog selbst und lässt sich auch am Bildschirm nutzen: Der Button „Drucken“ druckt erneut, die Links wechseln zwischen beiden Ansichten und „Zurück“ führt zu den Runden.',
+        ],
+      },
+      {
         title: 'Laufende Begegnungen',
         items: [
           'Globales und Rundenlimit gelten gemeinsam.',
@@ -1005,6 +1020,7 @@ const de: DocPage[] = [
           {
             title: 'Neue Funktionen',
             items: [
+              'Druckbare Paarungslisten und Spielberichtsbögen: Das neue Menü „Drucken“ in den Aktionen einer Runde (nur für Organisierende) öffnet eine Druckansicht dieser Runde ohne App-Layout auf hellem Hintergrund und startet den Druckdialog: Die Paarungsliste zeigt Zeit, Feld, Begegnungsnummer oder Gruppe, beide Seiten und das Format in großer Schrift, die Spielberichtsbögen je Begegnung einen Bogen mit Feld, Zeit, Runde, Gruppen- oder Turnierbaum-Kennzeichnung, dem Format (Gewinnsätze und Punkte je Satz in den Begriffen der Sportart), leeren Feldern je Satz für beide Seiten, einem Siegerfeld und Unterschriftszeilen für beide Seiten und die Schiedsrichter, zwei Bögen pro A4-Seite mit Schnittlinien, und kein Bogen für Begegnungen, die schon ein Ergebnis haben. Die Druckansicht funktioniert auch am Bildschirm mit einem Druck-Button und einer Umschaltung zwischen beiden Ansichten.',
               'Check-in vor dem Start: Die neue Turniereinstellung „Check-in vor dem Start“ (standardmäßig aus) zeigt vor dem Start auf der Tabellenseite pro Teilnehmenden einen Check-in-Schalter, einen Zähler („3 von 8 eingecheckt“) und Buttons, um alle einzuchecken oder zurückzusetzen. Beim Start der ersten Runde oder des Turnierbaums wird gefragt, ob alle, die nicht eingecheckt sind, zurückgezogen werden sollen; der geplante automatische Start zieht sie ohne Rückfrage zurück, außer es blieben weniger als zwei Teilnehmende (dann wird niemand zurückgezogen, und der manuelle Start bietet an, mit allen zu starten). Turnierbäume werden neu erstellt und kampflose Wertungen wie bei jedem Rückzug vergeben; Rückzüge und Start lassen sich gemeinsam rückgängig machen.',
               'Rating und Setzen nach Rating: Jede Person kann ein optionales Rating haben (Elo, DWZ, LK oder eine beliebige Zahl), im Bearbeitungsmodus der Tabelle eingetragen oder aus einer Spalte Rating, Elo, DWZ, LK oder Wertung einer CSV-Datei importiert. Der neue Button „Nach Rating setzen“ sortiert die Setzliste nach Rating (Teilnehmende ohne Rating bleiben in ihrer Reihenfolge am Ende), beachtet die Sperre der Setzliste und lässt sich rückgängig machen; die neue Einstellung „Rating-Richtung“ legt fest, ob hohe (Standard) oder niedrige Ratings, wie bei der deutschen LK, stark sind. Die Tabelle zeigt eine Spalte Rating, sobald jemand ein Rating hat (auch im CSV-Export), und der neue Tie-Breaker Rating reiht gleiche Matchpunkte nach Rating, ohne Rating zuletzt.',
               'Schweizer Phasen können ihre Rundenzahl planen: Die Phaseneinstellungen schlagen ⌈log₂ N⌉ Runden mit dem Button „Vorschlag übernehmen“ vor, und mit geplanter Rundenzahl ist die Phase nach der letzten Runde abgeschlossen (kein weiterer „Runde erstellen“-Button, die nächste Phase kann starten), Runden, Presenter und Zuschauer-Ansicht zeigen „Runde x von y“, und die Zahl lässt sich später erhöhen, aber nicht unter die vorhandenen Runden senken; Phasen ohne geplante Rundenzahl bleiben wie bisher offen.',

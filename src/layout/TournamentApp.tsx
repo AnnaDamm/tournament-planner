@@ -1,3 +1,4 @@
+import { useMatch } from 'react-router-dom'
 import { useTournament } from '../context/TournamentContext'
 import { useAppSelector } from '../storeHooks'
 import {
@@ -10,6 +11,8 @@ import {
 } from '../tournamentSelectors'
 import { AppContent } from './AppContent'
 import { AppLayout } from './AppLayout'
+import { ErrorBoundary } from './ErrorBoundary'
+import { PrintRoundPage } from '../pages/print/PrintRoundPage'
 import { useState } from 'react'
 
 export function TournamentApp() {
@@ -21,6 +24,17 @@ export function TournamentApp() {
   const nextMatchTargets = useAppSelector(selectNextMatchTargets)
   const roundCount = useAppSelector(selectRoundCount)
   const currentRound = useAppSelector(selectCurrentRoundNumber)
+  const printMatch = useMatch('/print/round/:number')
+  const printRoundNumber = Number(printMatch?.params.number)
+
+  // The print view replaces the whole app layout: no navigation, header or footer on paper.
+  if (printMatch && Number.isInteger(printRoundNumber)) {
+    return (
+      <ErrorBoundary>
+        <PrintRoundPage roundNumber={printRoundNumber} />
+      </ErrorBoundary>
+    )
+  }
 
   return (
     <AppLayout
