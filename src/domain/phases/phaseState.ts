@@ -20,11 +20,9 @@ export const getPhaseRounds = (snapshot: Pick<TournamentSnapshot, 'rounds'>, pha
 
 /** The last phase that has rounds or was started; the first phase otherwise. */
 export const getActivePhase = (snapshot: PhaseSnapshot): Phase =>
-  [...snapshot.phases]
-    .reverse()
-    .find(
-      (phase) => phase.startedAt || snapshot.rounds.some((round) => round.phaseId === phase.id),
-    ) ?? snapshot.phases[0]
+  snapshot.phases.findLast(
+    (phase) => phase.startedAt || snapshot.rounds.some((round) => round.phaseId === phase.id),
+  ) ?? snapshot.phases[0]
 
 export const buildPhaseContext = (
   snapshot: PhaseSnapshot,

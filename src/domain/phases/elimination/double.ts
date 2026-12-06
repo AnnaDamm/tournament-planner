@@ -61,7 +61,7 @@ const getPlacements = (p: DoubleElimination): Placement[] => {
     round.matches.some((match) => match.bracket === 'losers'),
   )
   let first = 3
-  ;[...losersRounds].reverse().forEach((round) => {
+  losersRounds.toReversed().forEach((round) => {
     const last = first + round.matches.length - 1
     round.matches.forEach((match) => {
       const decision = getDecision(p.ctx.rules, round, match)

@@ -15,6 +15,7 @@ import type { TournamentSnapshot } from '../../tournamentTypes'
 import { ImportConfirmDialog } from './ImportConfirmDialog'
 import { useImportFlow } from './useImportFlow'
 import { isOwnCancel } from './isOwnCancel'
+import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
 /** Only the open tournament can be replaced by an import or deleted with all the others. */
@@ -43,7 +44,7 @@ const noImport: Omit<OpenTournamentActions, 'onDeleteAll'> = {
   replaceCurrent: () => undefined,
 }
 
-const sections = [...settingsSections].sort((first, second) => first.order - second.order)
+const sections = settingsSections.toSorted((first, second) => first.order - second.order)
 
 // oxlint-disable-next-line eslint/max-lines-per-function
 export function SettingsPage({ onExport, openActions, stored }: Props) {
@@ -96,19 +97,14 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     if (!dialog.open) {
       dialog.showModal()
     }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        close()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
     return () => {
-      dialog.removeEventListener('click', handleBackdropClick)
       if (dialog.open) {
         dialog.close()
       }
     }
-  }, [close])
+  }, [])
+
+  useBackdropClickFallback(dialogRef, close)
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     if (!isOwnCancel(event)) {
@@ -147,6 +143,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
       className={classNames(sharedStyles, styles, 'settings-modal')}
       aria-labelledby="settings-title"
       onCancel={handleCancel}
+      {...lightDismissProps}
     >
       <section className={classNames(sharedStyles, styles, 'settings-drawer')}>
         <div className={classNames(sharedStyles, styles, 'settings-drawer-head')}>

@@ -1,7 +1,8 @@
 import styles from './Dialog.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
-import { useEffect, type ReactNode, type RefObject } from 'react'
+import { type ReactNode, type RefObject } from 'react'
+import { lightDismissProps, useBackdropClickFallback } from './lightDismiss'
 
 type Props = {
   dialogRef: RefObject<HTMLDialogElement | null>
@@ -12,19 +13,7 @@ type Props = {
 }
 
 export function Dialog({ dialogRef, children, labelledBy, describedBy, className }: Props) {
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) {
-      return
-    }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [dialogRef])
+  useBackdropClickFallback(dialogRef, () => dialogRef.current?.close())
 
   return (
     <dialog
@@ -32,6 +21,7 @@ export function Dialog({ dialogRef, children, labelledBy, describedBy, className
       className={classNames(sharedStyles, styles, 'dialog', className)}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
+      {...lightDismissProps}
     >
       {children}
     </dialog>

@@ -21,7 +21,7 @@ export const selectBye = (candidateIds: string[], previousRounds: Round[]) => {
   }
 
   const lowestCandidate = expectDefined(candidateIds.at(-1), 'a bye candidate')
-  return [...candidateIds].reverse().find((id) => !previousByeIds.has(id)) ?? lowestCandidate
+  return candidateIds.findLast((id) => !previousByeIds.has(id)) ?? lowestCandidate
 }
 
 export const hasPlayed = (firstId: string, secondId: string, rounds: Round[]) =>
@@ -72,7 +72,7 @@ export const sortMatchesByParticipantOrder = (matches: Match[], participantOrder
   const getMatchOrder = (match: Match) =>
     [getOrder(match.a), getOrder(match.b)].sort((first, second) => first - second)
 
-  return [...matches].sort((first, second) => {
+  return matches.toSorted((first, second) => {
     const firstOrder = getMatchOrder(first)
     const secondOrder = getMatchOrder(second)
     return (
@@ -216,7 +216,6 @@ export const chooseCandidate = (
   const withoutRematch = opponentId
     ? possible.filter((player) => !hasPlayed(opponentId, player.id, previousRounds))
     : possible
-  return [...(withoutRematch.length > 0 ? withoutRematch : possible)].sort(
-    sortByParticipantOrder,
-  )[0]
+  const candidates = withoutRematch.length > 0 ? withoutRematch : possible
+  return candidates.toSorted(sortByParticipantOrder)[0]
 }

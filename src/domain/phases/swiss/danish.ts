@@ -15,7 +15,7 @@ import {
 const selectLowestBye = (rankedIds: string[], previousRounds: Round[]) => {
   const byes = new Set(getValidByeIds(previousRounds))
   const lowestRanked = expectDefined(rankedIds.at(-1), 'a ranked candidate')
-  return [...rankedIds].reverse().find((id) => !byes.has(id)) ?? lowestRanked
+  return rankedIds.findLast((id) => !byes.has(id)) ?? lowestRanked
 }
 
 /**

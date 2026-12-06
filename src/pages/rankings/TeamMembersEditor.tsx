@@ -9,6 +9,7 @@ import { setParticipantMembers } from '../../tournamentCommands'
 import type { Participant } from '../../tournamentTypes'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
 import { selectTeams } from '../../tournamentSelectors'
+import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 
 type Props = {
   /** Give the component a key per team so its fields start with the members of that team. */
@@ -55,27 +56,14 @@ export function TeamMembersEditor({ team, onClose }: Props) {
     }
   }, [team])
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) {
-      return
-    }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close()
-        onClose()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [onClose])
-
-  if (!team) {
-    return null
-  }
   const close = () => {
     dialogRef.current?.close()
     onClose()
+  }
+  useBackdropClickFallback(dialogRef, close)
+
+  if (!team) {
+    return null
   }
   const rename = (id: string, name: string) =>
     setRows((current) => current.map((row) => (row.id === id ? { ...row, name } : row)))
@@ -99,6 +87,7 @@ export function TeamMembersEditor({ team, onClose }: Props) {
       aria-labelledby="team-members-title"
       aria-describedby="team-members-hint"
       onCancel={close}
+      {...lightDismissProps}
     >
       <div className={classNames(sharedStyles, styles, 'dialog-head')}>
         <div>

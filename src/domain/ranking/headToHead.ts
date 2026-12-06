@@ -40,7 +40,7 @@ const computeHeadToHead = (input: RankingInput, tiedGroups: TiedGroups) => {
       if (group.length < 2) {
         return [player.id, 0]
       }
-      const groupKey = [...group].sort().join('|')
+      const groupKey = group.toSorted().join('|')
       const table = miniTables.get(groupKey) ?? getMiniTablePoints(input, group)
       miniTables.set(groupKey, table)
       return [player.id, table.get(player.id) ?? 0]

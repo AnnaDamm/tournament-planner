@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
+import { isImeComposing } from '../shared/ime'
 
 type Props = {
   participantNames: string[]
@@ -184,7 +185,7 @@ export function PlayerSearch({ participantNames, participantTargets, nextMatchTa
             aria-label={t('playerSearch')}
             onChange={(event) => updateSearch(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') {
+              if (event.key === 'Enter' && !isImeComposing(event)) {
                 navigateFinding(1)
               }
             }}

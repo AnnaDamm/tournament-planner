@@ -6,7 +6,7 @@ export const trimExtremes = (scores: number[]) => {
   if (scores.length < 3) {
     return scores
   }
-  return [...scores].sort((first, second) => first - second).slice(1, -1)
+  return scores.toSorted((first, second) => first - second).slice(1, -1)
 }
 
 /**

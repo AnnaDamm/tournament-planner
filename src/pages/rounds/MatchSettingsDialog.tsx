@@ -9,6 +9,7 @@ import type { ScoringRuleId } from '../../domain/scoring/types'
 import type { SportId } from '../../domain/sports/types'
 import type { Match, MatchFormat, Round } from '../../tournamentTypes'
 import { MatchFormatFields } from '../../shared/form/MatchFormatFields'
+import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 
 type Props = {
   /** Give the component a key per match so its fields start with the values of that match. */
@@ -53,20 +54,7 @@ export function MatchSettingsDialog({
     }
   }, [open])
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) {
-      return
-    }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close()
-        onClose()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [onClose])
+  useBackdropClickFallback(dialogRef, close)
 
   if (!round || !match) {
     return null
@@ -79,6 +67,7 @@ export function MatchSettingsDialog({
       aria-labelledby="match-settings-title"
       aria-describedby="match-settings-description"
       onCancel={close}
+      {...lightDismissProps}
     >
       <div className={classNames(sharedStyles, styles, 'dialog-head')}>
         <div>
