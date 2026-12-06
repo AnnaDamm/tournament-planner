@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { t, tf } from '../../i18n'
+import { locale, t, tf } from '../../i18n'
 import { useTerm } from '../../i18n/useTerm'
 import { isUnknownParticipantId } from '../../domain/ids'
 import { getRoundProgress } from '../../domain/phases/roundProgress'
@@ -14,6 +14,9 @@ import {
 import { getPhaseName } from '../phaseViews/phaseName'
 import type { SheetContext } from './ScoreSheet'
 import { getPrintRound } from './printSheetData'
+
+// German nouns stay capitalised; English ones are lower case inside a sentence.
+const toSentenceCase = (word: string) => (locale === 'en' ? word.toLowerCase() : word)
 
 /** The printable data and headings of one round (null data when the round does not exist). */
 export const usePrintRound = (roundNumber: number) => {
@@ -53,7 +56,7 @@ export const usePrintRound = (roundNumber: number) => {
     roundHeading,
     phaseName,
     gameLabel: term('gameScore'),
-    gamesTerm: term('gamesPlural'),
+    gameTerms: { games: term('gamesPlural'), game: toSentenceCase(term('gameScore')) },
   }
 
   return { printRound, displayedNumber, phaseName, roundHeading, sheetContext }

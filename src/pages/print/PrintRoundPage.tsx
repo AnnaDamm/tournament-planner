@@ -38,7 +38,7 @@ export function PrintRoundPage({ roundNumber }: Props) {
         printRound={printRound}
         heading={[sheetContext.tournamentName, roundHeading].join(' · ')}
         subheading={phaseName && tf('printPhase', { name: phaseName })}
-        gamesTerm={sheetContext.gamesTerm}
+        gameTerms={sheetContext.gameTerms}
       />
     )
   }

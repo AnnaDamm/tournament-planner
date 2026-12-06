@@ -6,15 +6,16 @@ import { ScoreTable } from './ScoreTable'
 import { SheetFacts } from './SheetFacts'
 import { SheetSignatures } from './SheetSignatures'
 import { WinnerField } from './WinnerField'
+import type { FormatTerms } from './printText'
 import type { PrintMatch } from './printSheetData'
 
 export type SheetContext = {
   tournamentName: string
   roundHeading: string
   phaseName: string
-  /** The sport's word for one game ("Set", "Frame") and its plural. */
+  /** The sport's word for one game ("Set", "Frame"), capitalised, for the score rows. */
   gameLabel: string
-  gamesTerm: string
+  gameTerms: FormatTerms
 }
 
 type Props = {
@@ -34,7 +35,7 @@ export function ScoreSheet({ match, context }: Props) {
       <h2 id={headingId} className={classes('sheet-title')}>
         {match.sideA} <span className={classes('sheet-versus')}>{t('versus')}</span> {match.sideB}
       </h2>
-      <SheetFacts match={match} gamesTerm={context.gamesTerm} />
+      <SheetFacts match={match} gameTerms={context.gameTerms} />
       <ScoreTable match={match} gameLabel={context.gameLabel} />
       <WinnerField match={match} />
       <SheetSignatures match={match} />
