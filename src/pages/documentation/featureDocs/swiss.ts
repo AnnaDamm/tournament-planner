@@ -33,6 +33,13 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
           ],
         },
         {
+          title: 'Balance sides',
+          text: [
+            'With "Balance sides (e.g. white/black)" in the phase settings (off by default; fixed once the phase has rounds) the sides A and B are assigned after the pairing, for example white/black in chess or the left/right side in table tennis. The pairing itself does not change, so the option works in all variants and in round 1, where the better seeded participant of the first pair gets A, of the second pair B, and so on.',
+            'In later rounds the participant who had fewer A matches (difference A minus B) gets A. Nobody gets the same side a third time in a row if that can be avoided; with equal difference the side alternates from the last round, and finally the participant listed first by the pairing (normally the better ranked) gets A. Byes and forfeits (walkovers) do not count. The option has no effect when teams are drawn anew every round. The match history of a participant shows the side and the difference after each round. The optional Dutch/FIDE pairing by score groups is not included.',
+          ],
+        },
+        {
           title: 'Danish',
           text: [
             'The ranking is paired from the top: 1 plays 2, 3 plays 4 and so on. Rematches are allowed. The bye goes to the lowest ranked participant who has not had one yet. Because this rule always gives the same result, "Recalculate bye" is not offered in Danish phases. In standard and accelerated phases the recalculated bye follows the pairing rules of the variant.',
@@ -69,6 +76,13 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Beschleunigt (Baker)',
           text: [
             'In den ersten Runden (Standard: 2) erhält die obere Hälfte der Setzliste, also der Teilnehmerreihenfolge der Phase, einen virtuellen Sieg. Er zählt nur für die Paarung und erscheint nie in der Tabelle. So treffen Starke früher aufeinander und das Feld sortiert sich schneller.',
+          ],
+        },
+        {
+          title: 'Seiten ausgleichen',
+          text: [
+            'Mit „Seiten ausgleichen (z. B. Weiß/Schwarz)“ in den Phaseneinstellungen (standardmäßig aus; festgelegt, sobald die Phase Runden hat) werden die Seiten A und B nach der Paarung vergeben, zum Beispiel Weiß/Schwarz beim Schach oder die linke/rechte Seite beim Tischtennis. Die Paarung selbst ändert sich nicht, die Option wirkt also in allen Varianten und in Runde 1, wo die besser gesetzte Person der ersten Paarung A bekommt, die der zweiten B und so weiter.',
+            'In späteren Runden bekommt A, wer bisher weniger A-Spiele hatte (Differenz A minus B). Niemand bekommt zum dritten Mal hintereinander dieselbe Seite, wenn sich das vermeiden lässt; bei gleicher Differenz wechselt die Seite gegenüber der letzten Runde, zuletzt bekommt die von der Paarung zuerst genannte (in der Regel besser platzierte) Person A. Freilose und kampflose Wertungen zählen nicht. Die Option hat keine Wirkung, wenn die Teams jede Runde neu gelost werden. Die Spielhistorie einer Person zeigt nach jeder Runde die Seite und die Differenz. Die optionale Dutch/FIDE-Paarung nach Punktgruppen ist nicht enthalten.',
           ],
         },
         {

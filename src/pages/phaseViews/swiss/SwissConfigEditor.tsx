@@ -2,6 +2,7 @@ import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t, type MessageKey } from '../../../i18n'
+import { changeSwissVariant } from '../../../domain/phases/swiss/changeVariant'
 import { DEFAULT_ACCELERATED_ROUNDS } from '../../../domain/phases/swiss/accelerated'
 import { parseSwissConfig, type SwissConfig } from '../../../domain/phases/swiss/config'
 import { NumberField } from '../../../shared/form/NumberField'
@@ -32,14 +33,7 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
           aria-describedby={`${id}-variant-help`}
           onChange={(event) => {
             const variant = event.target.value as SwissConfig['variant']
-            onChange(
-              variant === 'accelerated'
-                ? {
-                    variant,
-                    acceleratedRounds: value.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS,
-                  }
-                : { variant },
-            )
+            onChange(changeSwissVariant(value, variant))
           }}
         >
           {variants.map((item) => (
@@ -68,6 +62,22 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
           />
         </div>
       )}
+      <div className={cn('settings-field')}>
+        <label htmlFor={`${id}-side-balance`}>
+          <b>{t('swissSideBalance')}</b>
+          <small>{t('swissSideBalanceHelp')}</small>
+        </label>
+        <input
+          id={`${id}-side-balance`}
+          type="checkbox"
+          checked={value.sideBalance === true}
+          disabled={disabled}
+          onChange={(event) => {
+            const { sideBalance: _previous, ...rest } = value
+            onChange(event.target.checked ? { ...rest, sideBalance: true } : rest)
+          }}
+        />
+      </div>
     </>
   )
 }
