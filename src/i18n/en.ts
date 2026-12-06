@@ -12,6 +12,7 @@ import { libraryEn } from './messages/library'
 import { undoEn } from './messages/undo'
 import { csvEn } from './messages/csv'
 import { ratingEn } from './messages/rating'
+import { printEn } from './messages/print'
 
 export const en = {
   ...coreEn,
@@ -28,4 +29,5 @@ export const en = {
   ...undoEn,
   ...csvEn,
   ...ratingEn,
+  ...printEn,
 } as const

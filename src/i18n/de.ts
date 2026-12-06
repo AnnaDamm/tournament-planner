@@ -13,6 +13,7 @@ import { libraryDe } from './messages/library'
 import { undoDe } from './messages/undo'
 import { csvDe } from './messages/csv'
 import { ratingDe } from './messages/rating'
+import { printDe } from './messages/print'
 
 type Translation = { [Key in keyof typeof en]: string }
 
@@ -31,4 +32,5 @@ export const de: Translation = {
   ...undoDe,
   ...csvDe,
   ...ratingDe,
+  ...printDe,
 }

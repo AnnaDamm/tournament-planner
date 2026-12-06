@@ -1,0 +1,48 @@
+@layer components {
+  .round-print-menu {
+    min-width: 200px;
+    max-width: min(90vw, 320px);
+    padding: 10px;
+    border: 1px solid #dfe7e0;
+    border-radius: 8px;
+    background: #fff;
+    color: #26331d;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  }
+
+  /* Next to the button where anchor positioning exists; otherwise the browser centres the popover. */
+  @supports (position-area: bottom) {
+    .round-print-menu {
+      inset: auto;
+      margin: 4px 0 0;
+      position-area: bottom span-left;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+  }
+
+  .round-print-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .round-print-option {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #dfe7e0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3f4d45;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .round-print-option:hover {
+    background: #f0f3f0;
+  }
+
+  .round-print-option:focus-visible {
+    outline: 2px solid #26331d;
+    outline-offset: 2px;
+  }
+}
