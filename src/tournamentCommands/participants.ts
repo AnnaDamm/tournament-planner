@@ -16,6 +16,8 @@ import {
   participantsUpdated,
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
+import { createId } from '../domain/ids'
+import type { ImportedParticipant } from '../domain/csv/participantImport'
 import { undoCheckpointed } from '../undoHistory'
 import { forgetDismissedWalkovers, revertWithdrawalWalkovers } from '../domain/walkover'
 import { finishRoundChange, introducesConflict } from './rounds'
@@ -35,17 +37,33 @@ const updateParticipantOrder = (ordered: Participant[], state: RootState['tourna
   rounds: reseedRounds(state, ordered),
 })
 
-export const addParticipants =
-  (names: string[]): TournamentCommand =>
+/** The participant of an import; only teams keep the members. */
+const createImportedParticipant = (
+  entry: ImportedParticipant,
+  keepMembers: boolean,
+): Participant => {
+  const participant = createParticipant(entry.name)
+  if (!keepMembers || entry.members.length === 0) {
+    return participant
+  }
+  return { ...participant, members: entry.members.map((name) => ({ id: createId(), name })) }
+}
+
+export const addParticipantEntries =
+  (entries: ImportedParticipant[]): TournamentCommand =>
   (dispatch, getState) => {
     const state = getState().tournament
     // New participants cannot join a bracket or groups that are already running.
-    if (names.length === 0 || !canAddParticipants(state)) {
+    if (entries.length === 0 || !canAddParticipants(state)) {
       return
     }
-    const players = [...state.players, ...names.map(createParticipant)]
-    dispatch(participantsUpdated(withParticipantChange(state, players)))
+    const keepMembers = state.participantType === 'teams'
+    const added = entries.map((entry) => createImportedParticipant(entry, keepMembers))
+    dispatch(participantsUpdated(withParticipantChange(state, [...state.players, ...added])))
   }
+
+export const addParticipants = (names: string[]): TournamentCommand =>
+  addParticipantEntries(names.map((name) => ({ name, members: [] })))
 
 export const deleteParticipant =
   (id: string): TournamentCommand =>

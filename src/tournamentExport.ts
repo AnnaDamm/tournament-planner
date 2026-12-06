@@ -1,6 +1,6 @@
 import type { TournamentSnapshot } from './tournamentTypes'
 
-const fileSlug = (value: string) =>
+export const fileSlug = (value: string) =>
   value
     .trim()
     .toLocaleLowerCase()

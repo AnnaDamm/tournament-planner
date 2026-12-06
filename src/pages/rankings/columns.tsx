@@ -41,6 +41,8 @@ export type RankingColumn = {
   id: string
   header: (term: (key: TermKey) => string) => string
   value: (row: RankingRow, context: { mostPlayed: number }) => ReactNode
+  /** The cell as plain text for the CSV export when `value` is no plain text or number. */
+  text?: (row: RankingRow, context: { mostPlayed: number }) => string
   /** Sort key for columns that are not a field of the row; the id is used as field otherwise. */
   sortValue?: SortValue
   strong?: boolean
@@ -83,6 +85,8 @@ export const rankingColumns: RankingColumn[] = [
   {
     id: 'played',
     header: () => t('games'),
+    text: (row, { mostPlayed }) =>
+      mostPlayed > row.played ? `${row.played} (-${mostPlayed - row.played})` : String(row.played),
     value: (row, { mostPlayed }) => (
       <>
         {row.played}
