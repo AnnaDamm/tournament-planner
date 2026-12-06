@@ -17,6 +17,7 @@ import type {
   ScoringSettings,
   TournamentSnapshot,
 } from '../types'
+import { parseRoundExtraMinutes, parseRoundTimeLimitSetting } from './countdownFields'
 import { parseRatingDirectionSetting, parseRatingField } from './ratingFields'
 import { isFiniteNumber, isRecord } from './guards'
 import { parseRoundTitle } from './roundTitle'
@@ -191,6 +192,7 @@ const clampCourtCount = (value: number) => Math.min(MAX_COURTS, Math.max(1, Math
 const parseRoundCourts = (raw: RoundShape): Partial<Round> => ({
   ...(isFiniteNumber(raw.courtCount) ? { courtCount: clampCourtCount(raw.courtCount) } : {}),
   ...(raw.notNeeded === true ? { notNeeded: true } : {}),
+  ...parseRoundExtraMinutes(raw.extraMinutes),
 })
 
 /** The optional standings and resting participants of a stored round. */
@@ -315,6 +317,7 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     ...parseAutoWalkoverSetting(value.autoWalkoverOnWithdrawal),
     ...parseCheckInSetting(value.checkInBeforeStart),
     ...parseRatingDirectionSetting(value.ratingDirection),
+    ...parseRoundTimeLimitSetting(value.roundTimeLimitMinutes),
     scoring,
     tieBreakers: parseTieBreakers(value.tieBreakers),
     teams: parseTeamSettings(value.teams),

@@ -5,6 +5,7 @@ import { memo, useCallback, useMemo } from 'react'
 import { MatchRow } from './MatchRow'
 import { RoundBye } from './RoundBye'
 import { RoundTitleLine } from './RoundTitleLine'
+import { RoundCountdown } from './RoundCountdown'
 import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
 import { useRoundActions } from './RoundActionsContext'
@@ -209,6 +210,11 @@ export const RoundSection = memo(function RoundSection({
               </div>
             )}
             <RoundTitleLine round={round} headingLevel={headingLevel} progress={progress} />
+            <RoundCountdown
+              round={round}
+              readOnly={readOnly}
+              isCurrent={round.number === currentRoundNumber}
+            />
           </div>
           {round.rest?.length ? (
             <span className={classNames(sharedStyles, styles, 'bye-pill locked')}>
