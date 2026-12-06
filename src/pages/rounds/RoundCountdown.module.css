@@ -1,0 +1,37 @@
+@layer components {
+  .round-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    color: #2f5f23;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .countdown-time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The expired state is a steady colour, never an animation (no flashing). */
+  .round-countdown.expired {
+    color: #9a1c1c;
+  }
+
+  .round-countdown.large {
+    gap: clamp(12px, 1vw, 22px);
+    margin-top: 4px;
+    font-size: clamp(48px, 4.5vw, 110px);
+    line-height: 1.1;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .round-countdown {
+      color: #bfe3a8;
+    }
+
+    .round-countdown.expired {
+      color: #ffb4b4;
+    }
+  }
+}

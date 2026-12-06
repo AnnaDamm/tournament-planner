@@ -5,6 +5,7 @@ import { memo, useCallback, useMemo } from 'react'
 import { MatchRow } from './MatchRow'
 import { RoundBye } from './RoundBye'
 import { RoundTitleLine } from './RoundTitleLine'
+import { RoundCountdown } from './RoundCountdown'
 import { RoundMatchesHeader } from './RoundMatchesHeader'
 import { RoundActions } from './RoundActions'
 import { useRoundActions } from './RoundActionsContext'
@@ -32,6 +33,8 @@ type Props = {
   runningMatchIds: Set<string>
   keyboardMove: KeyboardMove | null
   readOnly: boolean
+  /** The large presenter layout of the read-only view. */
+  presenterMode: boolean
   /** Bumped to rebuild the score inputs of a match from the stored result. */
   matchResetKeys?: Record<string, number>
   /** 2 for a single phase; 3 below a phase heading. */
@@ -89,6 +92,7 @@ export const RoundSection = memo(function RoundSection({
   runningMatchIds,
   keyboardMove,
   readOnly,
+  presenterMode,
   matchResetKeys,
   headingLevel,
   progress,
@@ -209,6 +213,12 @@ export const RoundSection = memo(function RoundSection({
               </div>
             )}
             <RoundTitleLine round={round} headingLevel={headingLevel} progress={progress} />
+            <RoundCountdown
+              round={round}
+              readOnly={readOnly}
+              large={presenterMode}
+              isCurrent={round.number === currentRoundNumber}
+            />
           </div>
           {round.rest?.length ? (
             <span className={classNames(sharedStyles, styles, 'bye-pill locked')}>

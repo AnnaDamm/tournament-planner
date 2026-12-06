@@ -2,7 +2,7 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { NumberField } from '../../../shared/form/NumberField'
-import { MAX_COURTS } from '../../../domain/snapshot/shape'
+import { MAX_COURTS, MAX_MINUTES } from '../../../domain/snapshot/shape'
 import type { SettingsSectionProps } from './types'
 
 export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
@@ -46,6 +46,24 @@ export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
           value={draft.breakBetweenMatchesMinutes}
           onChange={(value) =>
             setDraft((current) => ({ ...current, breakBetweenMatchesMinutes: value }))
+          }
+        />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="round-time-limit">
+          <b>{t('roundTimeLimit')}</b>
+          <small>{t('roundTimeLimitHelp')}</small>
+        </label>
+        <NumberField
+          id="round-time-limit"
+          min={0}
+          max={MAX_MINUTES}
+          value={draft.roundTimeLimitMinutes ?? 0}
+          onChange={(value) =>
+            setDraft((current) => ({
+              ...current,
+              roundTimeLimitMinutes: value > 0 ? value : undefined,
+            }))
           }
         />
       </div>

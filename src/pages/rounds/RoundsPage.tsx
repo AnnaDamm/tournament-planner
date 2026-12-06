@@ -166,6 +166,7 @@ export const RoundsPage = memo(function RoundsPage({
           runningMatchIds={runningMatchIdsByRound.get(round.number) ?? emptyRunningMatchIds}
           keyboardMove={keyboardMove}
           readOnly={readOnly}
+          presenterMode={presenterMode}
           matchResetKeys={matchResetKeys}
           headingLevel={phases.length >= 2 ? 3 : 2}
           progress={progressByRound.get(round.number)}
@@ -179,6 +180,7 @@ export const RoundsPage = memo(function RoundsPage({
       matchLabels,
       participantOrderByRound,
       phases,
+      presenterMode,
       progressByRound,
       readOnly,
       matchResetKeys,

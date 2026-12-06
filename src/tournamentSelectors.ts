@@ -78,6 +78,8 @@ export const selectExpectedDurationMinutes = (state: RootState) =>
   state.tournament.expectedDurationMinutes
 export const selectBreakBetweenMatchesMinutes = (state: RootState) =>
   state.tournament.breakBetweenMatchesMinutes
+export const selectRoundTimeLimitMinutes = (state: RootState) =>
+  state.tournament.roundTimeLimitMinutes
 export const selectScheduledStart = (state: RootState) => state.tournament.scheduledStart
 
 // Stays the same object while the settings are unchanged, although other parts of the tournament

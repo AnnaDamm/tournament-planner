@@ -174,6 +174,13 @@ const en: DocPage[] = [
         note: 'Changing games to win after entering results can reopen a match or ignore games after an earlier deciding game.',
       },
       {
+        title: 'Round time limit',
+        text: [
+          'The optional setting "Round time limit (minutes)" is off by default (0). With a limit, the current round shows a countdown that starts when the round starts and counts down mm:ss. When the time is up it shows "Time is up" and the overtime, in a steady colour without flashing.',
+          'The organiser can add 5 minutes at a time with the button next to the countdown; the extra minutes are stored per round. With overlapping rounds the countdown shows for the current (earliest running) round. Viewers compute the same countdown from the start time of the round with their own device clock, so their clocks should be set correctly; a viewer clock that runs behind never shows more than the limit.',
+        ],
+      },
+      {
         title: 'Language, theme, and data',
         text: [
           'A browser language beginning with de selects German; all others use English. Theme follows the system. Export JSON backs up, Import JSON replaces the tournament, and Delete all removes participants, rounds, and results while preserving general settings.',
@@ -300,6 +307,7 @@ const en: DocPage[] = [
           'The magnifying-glass-plus button enables the large view. It enlarges the typography and controls; on large screens it uses the tablet layout with the navigation drawer and no side margin. The mode is encoded as focus=1 in the URL.',
           'The update spinner enables automatic rotation between the table and rounds every 30 seconds. The mode is encoded as rotate=1 in the URL and can be combined with focus=1.',
           'After 10 seconds without interaction, the read-only rounds view centers the first currently running match. Interacting with the page starts the idle timer again.',
+          'With a round time limit, the large view shows the countdown of the current round in big type at the top of the round. Screen readers do not announce every second: a polite message is only spoken at 5 minutes left, 1 minute left and when the time is up.',
           'All simultaneously running rounds are grouped in one highlighted card in the read-only rounds view.',
           'In browser fullscreen, the cursor hides after 5 seconds of inactivity. The header is overlaid without taking screen space and appears when the pointer reaches the top edge; it retracts shortly after the pointer leaves it.',
           'Toolbar icon tooltips appear on hover and keyboard focus. Read-only display URLs can be shared directly, for example ?readonly=1&focus=1&rotate=1.',
@@ -386,6 +394,7 @@ const en: DocPage[] = [
           {
             title: 'Features',
             items: [
+              'Round time limit: the new optional setting "Round time limit (minutes)" shows a countdown (mm:ss) for the current round, counted from the start of the round, in large type in the presenter and compact in the rounds page of the organiser; when the time is up it shows "Time is up" with the overtime in a steady colour without flashing. Viewers compute the same countdown from the start time with their own clock, the organiser can add 5 minutes per press, and screen readers only get a polite announcement at 5 minutes left, 1 minute left and when the time is up.',
               'Printable pairing lists and score sheets: the new Print menu in the actions of a round (organiser only) opens a print view of that round without the app layout, on a light background, and starts the print dialog: the pairing list shows time, court, match label or group, both sides and the format in large type, and the score sheets show one sheet per match with court, time, round, group or bracket label, the format (games to win and points per game in the terms of the sport), empty boxes per game for both sides, a winner field and signature lines for both sides and the umpire, two sheets per A4 page with cut lines, and no sheet for matches that already have a result. The print view also works on screen with a Print button and a switch between both views.',
               'Check-in before the start: the new tournament setting "Check-in before the start" (off by default) shows a check-in toggle per participant on the table page, a counter ("3 of 8 checked in") and buttons to check in everyone or reset, while the tournament has not started. Starting the first round or bracket asks whether to withdraw everyone who is not checked in; the scheduled automatic start withdraws them without asking, unless fewer than two participants would stay (then nobody is withdrawn, and the manual start offers starting with everyone). Brackets are rebuilt and walkovers awarded like for any withdrawal, and the withdrawals and the start can be undone together.',
               'Rating and seeding by rating: every participant can have an optional rating (Elo, DWZ, LK or any number), entered in the table edit mode or imported from a rating, Elo, DWZ, LK or Wertung column of a CSV file. The new "Seed by rating" button sorts the seeding by rating (unrated participants keep their order at the end), respects the seeding lock and can be undone; the new setting "Rating direction" says whether higher (default) or lower ratings, as for the German LK, are strong. The table shows a Rating column as soon as someone has a rating (also in the CSV export), and the new Rating tie-breaker ranks equal match points by rating, unrated last.',
@@ -809,6 +818,13 @@ const de: DocPage[] = [
         note: 'Nachträgliche Änderungen können Begegnungen wieder öffnen oder spätere Sätze ignorieren.',
       },
       {
+        title: 'Zeitlimit pro Runde',
+        text: [
+          'Die optionale Einstellung „Zeitlimit pro Runde (Minuten)“ ist standardmäßig aus (0). Mit Limit zeigt die aktuelle Runde einen Countdown, der beim Rundenstart beginnt und mm:ss herunterzählt. Nach Ablauf erscheint „Zeit abgelaufen“ mit der Überziehung, in einer ruhigen Farbe ohne Blinken.',
+          'Die Organisation kann mit dem Button neben dem Countdown jeweils 5 Minuten hinzufügen; die Zusatzminuten werden je Runde gespeichert. Bei überlappenden Runden erscheint der Countdown an der aktuellen (der frühesten laufenden) Runde. Zuschauende berechnen denselben Countdown aus der Startzeit der Runde mit der Uhr ihres Geräts, die Uhren sollten also richtig gehen; eine nachgehende Zuschauer-Uhr zeigt nie mehr als das Limit.',
+        ],
+      },
+      {
         title: 'Sprache, Design und Daten',
         text: [
           'Browsersprache de wählt Deutsch, sonst Englisch. Das Design folgt dem System. Export sichert, Import ersetzt, Alles löschen entfernt Turnierdaten, behält aber Einstellungen.',
@@ -935,6 +951,7 @@ const de: DocPage[] = [
           'Die Lupe mit Plus aktiviert die große Ansicht. Schrift und Bedienelemente werden größer; auf großen Bildschirmen wird das Tablet-Layout mit ausklappbarer Navigation und ohne seitlichen Rand verwendet. Der Modus steht als focus=1 in der URL.',
           'Der Update-Kreisel aktiviert den automatischen Wechsel zwischen Tabelle und Runden alle 30 Sekunden. Der Modus steht als rotate=1 in der URL und kann mit focus=1 kombiniert werden.',
           'Nach 10 Sekunden ohne Interaktion zentriert die Read-only-Rundenansicht die erste aktuell laufende Begegnung. Jede Interaktion startet den Idle-Timer neu.',
+          'Mit Zeitlimit pro Runde zeigt die große Ansicht den Countdown der aktuellen Runde groß oben in der Runde. Screenreader hören nicht jede Sekunde: Eine höfliche Meldung kommt nur bei 5 Minuten Rest, 1 Minute Rest und bei Zeitablauf.',
           'Alle gleichzeitig laufenden Runden werden in der Read-only-Rundenansicht in einer hervorgehobenen Card gruppiert.',
           'Im Browser-Fullscreen wird der Cursor nach 5 Sekunden Inaktivität ausgeblendet. Die Kopfleiste liegt über dem Inhalt und nimmt keinen Platz weg; sie erscheint am oberen Bildschirmrand und fährt kurz nach dem Verlassen wieder ein.',
           'Tooltips für die Icons erscheinen bei Hover und Tastaturfokus. Read-only-Anzeigen können direkt geteilt werden, zum Beispiel ?readonly=1&focus=1&rotate=1.',
@@ -1021,6 +1038,7 @@ const de: DocPage[] = [
           {
             title: 'Neue Funktionen',
             items: [
+              'Zeitlimit pro Runde: Die neue optionale Einstellung „Zeitlimit pro Runde (Minuten)“ zeigt für die aktuelle Runde einen Countdown (mm:ss) ab Rundenstart, groß im Presenter und kompakt auf der Rundenseite der Organisation; nach Ablauf erscheint „Zeit abgelaufen“ mit der Überziehung in einer ruhigen Farbe ohne Blinken. Zuschauende berechnen denselben Countdown aus der Startzeit mit ihrer eigenen Uhr, die Organisation kann pro Klick 5 Minuten hinzufügen, und Screenreader erhalten nur bei 5 Minuten Rest, 1 Minute Rest und Zeitablauf eine höfliche Ansage.',
               'Druckbare Paarungslisten und Spielberichtsbögen: Das neue Menü „Drucken“ in den Aktionen einer Runde (nur für Organisierende) öffnet eine Druckansicht dieser Runde ohne App-Layout auf hellem Hintergrund und startet den Druckdialog: Die Paarungsliste zeigt Zeit, Feld, Begegnungsnummer oder Gruppe, beide Seiten und das Format in großer Schrift, die Spielberichtsbögen je Begegnung einen Bogen mit Feld, Zeit, Runde, Gruppen- oder Turnierbaum-Kennzeichnung, dem Format (Gewinnsätze und Punkte je Satz in den Begriffen der Sportart), leeren Feldern je Satz für beide Seiten, einem Siegerfeld und Unterschriftszeilen für beide Seiten und die Schiedsrichter, zwei Bögen pro A4-Seite mit Schnittlinien, und kein Bogen für Begegnungen, die schon ein Ergebnis haben. Die Druckansicht funktioniert auch am Bildschirm mit einem Druck-Button und einer Umschaltung zwischen beiden Ansichten.',
               'Check-in vor dem Start: Die neue Turniereinstellung „Check-in vor dem Start“ (standardmäßig aus) zeigt vor dem Start auf der Tabellenseite pro Teilnehmenden einen Check-in-Schalter, einen Zähler („3 von 8 eingecheckt“) und Buttons, um alle einzuchecken oder zurückzusetzen. Beim Start der ersten Runde oder des Turnierbaums wird gefragt, ob alle, die nicht eingecheckt sind, zurückgezogen werden sollen; der geplante automatische Start zieht sie ohne Rückfrage zurück, außer es blieben weniger als zwei Teilnehmende (dann wird niemand zurückgezogen, und der manuelle Start bietet an, mit allen zu starten). Turnierbäume werden neu erstellt und kampflose Wertungen wie bei jedem Rückzug vergeben; Rückzüge und Start lassen sich gemeinsam rückgängig machen.',
               'Rating und Setzen nach Rating: Jede Person kann ein optionales Rating haben (Elo, DWZ, LK oder eine beliebige Zahl), im Bearbeitungsmodus der Tabelle eingetragen oder aus einer Spalte Rating, Elo, DWZ, LK oder Wertung einer CSV-Datei importiert. Der neue Button „Nach Rating setzen“ sortiert die Setzliste nach Rating (Teilnehmende ohne Rating bleiben in ihrer Reihenfolge am Ende), beachtet die Sperre der Setzliste und lässt sich rückgängig machen; die neue Einstellung „Rating-Richtung“ legt fest, ob hohe (Standard) oder niedrige Ratings, wie bei der deutschen LK, stark sind. Die Tabelle zeigt eine Spalte Rating, sobald jemand ein Rating hat (auch im CSV-Export), und der neue Tie-Breaker Rating reiht gleiche Matchpunkte nach Rating, ohne Rating zuletzt.',

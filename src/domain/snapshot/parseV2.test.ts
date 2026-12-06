@@ -47,6 +47,27 @@ describe('parseV2Snapshot check-in', () => {
   })
 })
 
+describe('parseV2Snapshot round time limit', () => {
+  it('keeps the limit and the extra minutes of a round', () => {
+    const parsed = parse({ roundTimeLimitMinutes: 20, rounds: [round({ extraMinutes: 5 })] })
+    expect(parsed?.roundTimeLimitMinutes).toBe(20)
+    expect(parsed?.rounds[0].extraMinutes).toBe(5)
+  })
+
+  it('drops invalid values instead of rejecting the file', () => {
+    const parsed = parse({
+      roundTimeLimitMinutes: 0,
+      rounds: [round({ extraMinutes: -5 })],
+    })
+    expect(parsed).not.toBeNull()
+    expect(parsed?.roundTimeLimitMinutes).toBeUndefined()
+    expect(parsed?.rounds[0].extraMinutes).toBeUndefined()
+    expect(parse({ roundTimeLimitMinutes: 'soon' })?.roundTimeLimitMinutes).toBeUndefined()
+    expect(parse({ roundTimeLimitMinutes: 2.5 })?.roundTimeLimitMinutes).toBeUndefined()
+    expect(parse({ roundTimeLimitMinutes: 100_000 })?.roundTimeLimitMinutes).toBeUndefined()
+  })
+})
+
 describe('parseV2Snapshot rating', () => {
   it('keeps ratings and the rating direction', () => {
     const parsed = parse({

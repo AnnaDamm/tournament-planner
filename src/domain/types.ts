@@ -82,6 +82,8 @@ export type Round = {
   standings?: RoundStanding[]
   rest?: ParticipantId[] // teams: people sitting out when the drawn teams are odd in number
   notNeeded?: boolean // doubleElimination: the grand final reset is decided to be not played
+  /** Minutes the organiser added to the round time limit. */
+  extraMinutes?: number
 }
 
 export type PhaseModeId =
@@ -126,6 +128,8 @@ export type TournamentSettings = {
   checkInBeforeStart?: boolean
   /** Which end of the ratings is the strong one (a German LK is better when lower). Unset = higher. */
   ratingDirection?: RatingDirection
+  /** Minutes per round shown as a countdown from the round start. Unset = no time limit. */
+  roundTimeLimitMinutes?: number
   scoring: ScoringSettings
   tieBreakers: TieBreakerId[]
   teams: TeamSettings
