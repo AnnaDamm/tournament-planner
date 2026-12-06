@@ -9,26 +9,41 @@ import {
 } from '../domain/csv/participantImport'
 
 type Props = {
-  preview: ParticipantCsvPreview
+  /** Null while the text is not read as CSV. */
+  preview: ParticipantCsvPreview | null
   existingNames: string[]
   participantsAreTeams: boolean
 }
 
-const getCountMessage = (count: number) => {
+const getCountMessage = (preview: ParticipantCsvPreview) => {
+  if (preview.missingNameColumn) {
+    return t('csvNoNameColumn')
+  }
+  const count = preview.entries.length
   if (count === 0) {
     return t('csvPreviewNone')
   }
   return count === 1 ? t('csvPreviewOne') : tf('csvPreviewCount', { count })
 }
 
-const getWarnings = ({ preview, existingNames, participantsAreTeams }: Props) => {
+const getSkippedWarnings = (skippedLineCount: number) => {
+  if (skippedLineCount === 0) {
+    return []
+  }
+  return [
+    skippedLineCount === 1
+      ? t('csvSkippedOne')
+      : tf('csvSkippedLines', { count: skippedLineCount }),
+  ]
+}
+
+const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<Props>) => {
   const names = preview.entries.map((entry) => entry.name)
   const warnings: string[] = []
-  if (preview.skippedLineCount === 1) {
-    warnings.push(t('csvSkippedOne'))
-  } else if (preview.skippedLineCount > 1) {
-    warnings.push(tf('csvSkippedLines', { count: preview.skippedLineCount }))
+  if (preview.hasHeader) {
+    warnings.push(tf('csvHeaderDetected', { columns: preview.headerLabels.join(', ') }))
   }
+  warnings.push(...getSkippedWarnings(preview.skippedLineCount))
   const duplicates = findDuplicateNames(names)
   if (duplicates.length > 0) {
     warnings.push(tf('csvDuplicatesInFile', { names: duplicates.join(', ') }))
@@ -46,22 +61,24 @@ const getWarnings = ({ preview, existingNames, participantsAreTeams }: Props) =>
   return warnings
 }
 
-/** What the CSV text would add, with warnings, announced politely while the text changes. */
-export function CsvImportPreview(props: Props) {
-  const { preview } = props
-  const warnings = getWarnings(props)
+/**
+ * What the CSV text would add. The output element stays mounted so that screen readers
+ * announce its changing count; the warnings are read on demand.
+ */
+export function CsvImportPreview({ preview, existingNames, participantsAreTeams }: Props) {
+  const warnings = preview ? getWarnings({ preview, existingNames, participantsAreTeams }) : []
   return (
-    <output className={classNames(sharedStyles, styles, 'csv-preview')} aria-live="polite">
-      {preview.missingNameColumn ? (
-        <p className={classNames(sharedStyles, styles, 'csv-error')}>{t('csvNoNameColumn')}</p>
-      ) : (
-        <p>{getCountMessage(preview.entries.length)}</p>
+    <>
+      <output className={classNames(sharedStyles, styles, 'csv-preview')}>
+        {preview && <p>{getCountMessage(preview)}</p>}
+      </output>
+      {warnings.length > 0 && (
+        <ul className={classNames(sharedStyles, styles, 'csv-preview csv-warning-list')}>
+          {warnings.map((warning) => (
+            <li key={warning}>{warning}</li>
+          ))}
+        </ul>
       )}
-      {warnings.map((warning) => (
-        <p key={warning} className={classNames(sharedStyles, styles, 'csv-warning')}>
-          {warning}
-        </p>
-      ))}
-    </output>
+    </>
   )
 }

@@ -99,7 +99,9 @@ export function AddParticipantsDialog() {
             type="file"
             accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
             disabled={!canAdd}
-            aria-describedby="csv-import-file-help"
+            aria-describedby={
+              canAdd ? 'csv-import-file-help' : 'csv-import-file-help add-participants-locked'
+            }
             onChange={onFileChosen}
           />
         </label>
@@ -117,13 +119,11 @@ export function AddParticipantsDialog() {
         <p id="csv-read-as-csv-help">{t('csvReadAsCsvHelp')}</p>
         {fileFailed && <p role="alert">{t('csvFileError')}</p>}
       </div>
-      {preview && (
-        <CsvImportPreview
-          preview={preview}
-          existingNames={existingNames}
-          participantsAreTeams={participantsAreTeams}
-        />
-      )}
+      <CsvImportPreview
+        preview={preview}
+        existingNames={existingNames}
+        participantsAreTeams={participantsAreTeams}
+      />
       <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}
@@ -138,6 +138,7 @@ export function AddParticipantsDialog() {
           type="button"
           onClick={onAdd}
           disabled={!canAdd}
+          aria-describedby={canAdd ? undefined : 'add-participants-locked'}
           title={canAdd ? t('addButton') : t('seedingLocked')}
         >
           <UserPlus size={16} aria-hidden="true" /> {t('addButton')}

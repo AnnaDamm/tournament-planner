@@ -10,13 +10,11 @@ type TableCsvInput = {
   term: (key: TermKey) => string
 }
 
-const getCellValue = (
-  column: RankingColumn,
-  row: RankingRow,
-  context: { mostPlayed: number },
-): CsvCell => {
-  if (column.text) {
-    return column.text(row, context)
+type ValueContext = { mostPlayed: number }
+
+const getCellValue = (column: RankingColumn, row: RankingRow, context: ValueContext): CsvCell => {
+  if (column.exportValue) {
+    return column.exportValue(row)
   }
   const value = column.value(row, context)
   return typeof value === 'string' || typeof value === 'number' ? value : ''

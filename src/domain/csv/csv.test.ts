@@ -43,6 +43,10 @@ describe('parseCsv', () => {
     expect(parseCsv('5" pipe;x', ';')).toEqual([['5" pipe', 'x']])
   })
 
+  it('ignores spaces before an opening quote', () => {
+    expect(parseCsv('a;  "b;c"', ';')).toEqual([['a', 'b;c']])
+  })
+
   it('reads an unterminated quote up to the end', () => {
     expect(parseCsv('"open;cell', ';')).toEqual([['open;cell']])
   })
@@ -71,8 +75,26 @@ describe('detectDelimiter', () => {
     expect(detectDelimiter('a;b\nc;d\ne;f,g')).toBe(';')
   })
 
-  it('falls back to a semicolon for a single column', () => {
-    expect(detectDelimiter('Anna\nBen')).toBe(';')
+  it('does not split a single column at commas inside names', () => {
+    const text = 'Name\nMüller, Max\nSchmidt, Anna'
+    expect(parseCsv(text, detectDelimiter(text))).toEqual([
+      ['Name'],
+      ['Müller, Max'],
+      ['Schmidt, Anna'],
+    ])
+  })
+
+  it('accepts a delimiter whose first line splits and later lines have fewer cells', () => {
+    expect(detectDelimiter('name;club\nAnna;TV\nBen')).toBe(';')
+  })
+
+  it('rejects a delimiter that gives a later line more cells than the first', () => {
+    expect(detectDelimiter('Anna\nBen, Jr, Sr')).not.toBe(',')
+  })
+
+  it('uses one column when nothing splits', () => {
+    const text = 'Anna\nBen'
+    expect(parseCsv(text, detectDelimiter(text))).toEqual([['Anna'], ['Ben']])
   })
 
   it('works with a byte order mark', () => {
@@ -115,6 +137,17 @@ describe('serializeCsv', () => {
     expect(serializeCsv([['=HYPERLINK("x")', -3, '+5']])).toBe('"\'=HYPERLINK(""x"")";-3;\'+5\r\n')
   })
 
+  it('writes numbers with the chosen decimal separator', () => {
+    expect(serializeCsv([['Anna', 1.5, 2, -0.25]])).toBe('Anna;1.5;2;-0.25\r\n')
+    expect(serializeCsv([['Anna', 1.5, 2, -0.25]], { decimalSeparator: ',' })).toBe(
+      'Anna;1,5;2;-0,25\r\n',
+    )
+  })
+
+  it('does not change a decimal point inside text', () => {
+    expect(serializeCsv([['1.5']], { decimalSeparator: ',' })).toBe('1.5\r\n')
+  })
+
   it('adds the byte order mark on request', () => {
     expect(serializeCsv([['ä']], { bom: true })).toBe(`${CSV_BOM}ä\r\n`)
     expect(serializeCsv([['ä']]).startsWith(CSV_BOM)).toBe(false)
@@ -130,6 +163,19 @@ describe('decodeCsvBytes', () => {
   it('decodes UTF-8', () => {
     const bytes = new TextEncoder().encode('Müller')
     expect(decodeCsvBytes(bytes.buffer as ArrayBuffer)).toBe('Müller')
+  })
+
+  it('decodes UTF-16 with a byte order mark in both byte orders', () => {
+    const text = 'Name;Müller'
+    const little = new Uint8Array([0xff, 0xfe, ...[...text].flatMap((c) => [c.charCodeAt(0), 0])])
+    const big = new Uint8Array([0xfe, 0xff, ...[...text].flatMap((c) => [0, c.charCodeAt(0)])])
+    expect(decodeCsvBytes(little.buffer)).toBe(text)
+    expect(decodeCsvBytes(big.buffer)).toBe(text)
+  })
+
+  it('decodes UTF-8 with a byte order mark', () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x41])
+    expect(parseCsv(decodeCsvBytes(bytes.buffer), ';')).toEqual([['A']])
   })
 
   it('falls back to Windows-1252', () => {

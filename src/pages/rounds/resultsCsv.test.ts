@@ -34,42 +34,90 @@ const getRows = (rounds: Round[]) =>
   getResultsCsvRows({ rounds, phases: [phase], ctx, labels, gameLabel: 'Set' })
 
 describe('getResultsCsvRows', () => {
-  it('lists round, phase, court, sides, games, result and walkover', () => {
+  it('lists sides, numeric game points and numeric results', () => {
     const played = match({
       id: 'm1',
       label: 'M1',
       court: 2,
+      group: 'A',
       sets: [
         { a: '21', b: '15' },
         { a: '18', b: '21' },
         { a: '15', b: '10' },
       ],
     })
-    const open = match({ id: 'm2', label: 'M2', a: 'c', b: 'a' })
+    const open = match({ id: 'm2', label: 'M2', a: 'c', b: 'a', bracket: 'thirdPlace' })
     const rows = getRows([round(1, [played, open])])
-    expect(rows[0].slice(0, 6)).toEqual(['Round', 'Phase', 'Match', 'Court', 'Side A', 'Side B'])
-    expect(rows[0].slice(6)).toEqual(['Set 1', 'Set 2', 'Set 3', 'Result', 'Walkover'])
+    expect(rows[0]).toEqual([
+      'Round',
+      'Phase',
+      'Group',
+      'Bracket',
+      'Match',
+      'Court',
+      'Side A',
+      'Side B',
+      'Set 1 A',
+      'Set 1 B',
+      'Set 2 A',
+      'Set 2 B',
+      'Set 3 A',
+      'Set 3 B',
+      'Result A',
+      'Result B',
+      'Walkover',
+      'Walkover winner',
+    ])
     expect(rows[1]).toEqual([
       1,
       'Main',
+      'A',
+      '',
       'M1',
       2,
       'Anna',
       '=Ben',
-      '21:15',
-      '18:21',
-      '15:10',
-      '2:1',
+      21,
+      15,
+      18,
+      21,
+      15,
+      10,
+      2,
+      1,
+      '',
       '',
     ])
-    expect(rows[2]).toEqual([1, 'Main', 'M2', '', 'Zoë; "Z"', 'Anna', '', '', '', '', ''])
+    expect(rows[2].slice(0, 8)).toEqual([
+      1,
+      'Main',
+      '',
+      'Third place',
+      'M2',
+      '',
+      'Zoë; "Z"',
+      'Anna',
+    ])
+    expect(rows[2].slice(8)).toEqual(['', '', '', '', '', '', '', '', '', ''])
   })
 
-  it('marks a walkover with the generated result', () => {
-    const rows = getRows([round(2, [match({ walkover: 'a' })])])
-    const last = rows[1].length - 1
-    expect(rows[1][last]).toBe('yes')
-    expect(String(rows[1][last - 1])).toMatch(/^\d+:0$/)
+  it('never writes a score or result as an a:b string', () => {
+    const rows = getRows([round(1, [match({ sets: [{ a: '21', b: '15' }] })])])
+    expect(rows[1].some((cell) => typeof cell === 'string' && /^\d+:\d+$/.test(cell))).toBe(false)
+  })
+
+  it('marks a walkover with its winner and the generated result', () => {
+    const rows = getRows([round(2, [match({ walkover: 'b' })])])
+    const row = rows[1]
+    expect(row[row.length - 2]).toBe('yes')
+    expect(row[row.length - 1]).toBe('=Ben')
+    expect(row[row.length - 4]).toBe(0)
+  })
+
+  it('lists the bye of a round', () => {
+    const rows = getRows([{ ...round(1, [match({})]), bye: 'c' }])
+    expect(rows).toHaveLength(3)
+    expect(rows[2].slice(0, 8)).toEqual([1, 'Main', '', '', '', '', 'Zoë; "Z"', 'Bye'])
   })
 
   it('has only the header without matches', () => {

@@ -30,11 +30,9 @@
     color: #4b5650;
   }
 
-  .csv-preview .csv-warning {
+  .csv-warning-list {
+    margin-top: 0;
+    padding-left: 45px;
     color: #b45309;
-  }
-
-  .csv-preview .csv-error {
-    color: #b91c1c;
   }
 }

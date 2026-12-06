@@ -10,6 +10,8 @@ export type ParticipantCsvPreview = {
   entries: ImportedParticipant[]
   delimiter: CsvDelimiter
   hasHeader: boolean
+  /** The headings of the detected header row, shown so that a wrong guess is noticed. */
+  headerLabels: string[]
   /** The header row names no column for the participant name, so nothing can be imported. */
   missingNameColumn: boolean
   /** Lines without a name (blank lines included) that were skipped. */
@@ -55,11 +57,14 @@ const findColumn = (headers: string[], candidates: string[]) =>
 const lookupCell = (record: string[], column: number) =>
   column >= 0 ? (record[column] ?? '').trim() : ''
 
+/** Line breaks and runs of spaces inside a name become a single space. */
+const cleanName = (value: string) => value.replace(/\s+/g, ' ').trim()
+
 /** Member names inside one cell are separated by a vertical bar or by line breaks. */
 export const splitMembers = (cell: string) =>
   cell
     .split(/[|\r\n]+/)
-    .map((member) => member.trim())
+    .map(cleanName)
     .filter(Boolean)
 
 type Layout = { nameColumn: number; membersColumn: number; ignoredColumns: string[] }
@@ -88,14 +93,23 @@ const getHeaderlessLayout = (records: string[][]): Layout => {
   return { nameColumn: 0, membersColumn: -1, ignoredColumns }
 }
 
-const isHeaderRecord = (record: string[] | undefined) =>
-  record !== undefined && record.some((cell) => knownHeaders.includes(normalizeHeader(cell)))
+/**
+ * A first line is a header only when every filled cell is a known heading. A single cell must
+ * be a name heading, so a list that starts with a club or a rating is no header.
+ */
+const isHeaderRecord = (record: string[] | undefined) => {
+  const cells = (record ?? []).map(normalizeHeader).filter(Boolean)
+  if (cells.length === 0 || !cells.every((cell) => knownHeaders.includes(cell))) {
+    return false
+  }
+  return cells.length > 1 || [...nameHeaders, ...teamHeaders].includes(cells[0])
+}
 
 /** Participants from plain text with one name per line. */
 export const parseNameLines = (text: string): ImportedParticipant[] =>
   text
     .split('\n')
-    .map((line) => line.trim())
+    .map(cleanName)
     .filter(Boolean)
     .map((name) => ({ name, members: [] }))
 
@@ -118,7 +132,7 @@ export const parseParticipantCsv = (text: string): ParticipantCsvPreview => {
   const entries: ImportedParticipant[] = []
   let skippedLineCount = 0
   for (const record of dataRecords) {
-    const name = lookupCell(record, layout.nameColumn)
+    const name = cleanName(lookupCell(record, layout.nameColumn))
     if (name === '') {
       skippedLineCount += 1
     } else {
@@ -129,6 +143,7 @@ export const parseParticipantCsv = (text: string): ParticipantCsvPreview => {
     entries: missingNameColumn ? [] : entries,
     delimiter,
     hasHeader,
+    headerLabels: hasHeader ? parsed[headerIndex].map((cell) => cell.trim()).filter(Boolean) : [],
     missingNameColumn,
     skippedLineCount: missingNameColumn ? 0 : skippedLineCount,
     ignoredColumns: layout.ignoredColumns,

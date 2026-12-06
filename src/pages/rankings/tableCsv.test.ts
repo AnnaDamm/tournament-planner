@@ -33,8 +33,8 @@ describe('getTableCsvRows', () => {
       term,
     })
     expect(rows[0]).toHaveLength(6)
-    expect(rows[1]).toEqual([1, 'Anna', 2, '3', '5:3 (+2)', '4.5'])
-    expect(rows[2]).toEqual([2, 'Ben', 1, '2 (-1)', '5:3 (+2)', '4.5'])
+    expect(rows[1]).toEqual([1, 'Anna', 2, 3, '5:3 (+2)', 4.5])
+    expect(rows[2]).toEqual([2, 'Ben', 1, 2, '5:3 (+2)', 4.5])
   })
 
   it('has only the header for an empty table', () => {

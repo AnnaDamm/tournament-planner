@@ -43,7 +43,7 @@ describe('parseParticipantCsv', () => {
 
   it('handles quoted names with delimiters, quotes and line breaks', () => {
     const text = 'name;club\n"Smith; John";X\n"The ""Aces""";Y\n"Two\nLines";Z'
-    expect(names(text)).toEqual(['Smith; John', 'The "Aces"', 'Two\nLines'])
+    expect(names(text)).toEqual(['Smith; John', 'The "Aces"', 'Two Lines'])
   })
 
   it('ignores a byte order mark before the header', () => {
@@ -97,6 +97,47 @@ describe('parseParticipantCsv', () => {
 
   it('trims whitespace and handles CRLF files', () => {
     expect(names('name;club\r\n  Anna  ;X\r\nBen;Y\r\n')).toEqual(['Anna', 'Ben'])
+  })
+})
+
+describe('header detection', () => {
+  it('does not treat a first entry such as a club or rating word as a header', () => {
+    expect(names('Elo\nAnna')).toEqual(['Elo', 'Anna'])
+    expect(names('Verein\nAnna')).toEqual(['Verein', 'Anna'])
+    expect(parseParticipantCsv('Elo\nAnna').hasHeader).toBe(false)
+  })
+
+  it('needs every filled cell of the first line to be a known heading', () => {
+    const preview = parseParticipantCsv('Name;Startnummer\nAnna;1')
+    expect(preview.hasHeader).toBe(false)
+    expect(preview.entries.map((entry) => entry.name)).toEqual(['Name', 'Anna'])
+  })
+
+  it('accepts a single name heading and reports the headings', () => {
+    const single = parseParticipantCsv('Name\nAnna')
+    expect(single.hasHeader).toBe(true)
+    expect(single.headerLabels).toEqual(['Name'])
+    expect(parseParticipantCsv('Name;Verein;Elo\nAnna;TV;1').headerLabels).toEqual([
+      'Name',
+      'Verein',
+      'Elo',
+    ])
+  })
+
+  it('keeps comma names in a single column list', () => {
+    expect(names('Name\nMüller, Max\nSchmidt, Anna')).toEqual(['Müller, Max', 'Schmidt, Anna'])
+  })
+})
+
+describe('name cleanup', () => {
+  it('collapses spaces and line breaks inside names and members', () => {
+    const preview = parseParticipantCsv('name;members\n"Anna\n  Maria   Müller";"Ben   X|Cleo"')
+    expect(preview.entries).toEqual([{ name: 'Anna Maria Müller', members: ['Ben X', 'Cleo'] }])
+    expect(parseNameLines('A    B')).toEqual([{ name: 'A B', members: [] }])
+  })
+
+  it('reads a quoted name that follows a space', () => {
+    expect(names('name;club\n "Smith; John";X')).toEqual(['Smith; John'])
   })
 })
 
