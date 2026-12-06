@@ -31,6 +31,11 @@ describe('parseParticipantCsv ratings', () => {
     expect(preview.invalidRatingCount).toBe(2)
   })
 
+  it('counts ratings that are clamped to the sane range', () => {
+    const preview = parseParticipantCsv('Name;Elo\nAnna;99999\nBen;1500')
+    expect(preview.clampedRatingCount).toBe(1)
+  })
+
   it('has no ratings without a rating column', () => {
     const preview = parseParticipantCsv('Name;Club\nAnna;TV')
     expect(preview.hasRatings).toBe(false)

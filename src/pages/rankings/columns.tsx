@@ -2,7 +2,8 @@ import styles from './RankingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import type { ReactNode } from 'react'
-import { t } from '../../i18n'
+import { locale, t } from '../../i18n'
+import { formatRating } from '../../domain/rating'
 import type { ScoringRules } from '../../domain/scoring/types'
 import type { TermKey } from '../../domain/sports/types'
 import type { TieBreakerId } from '../../domain/ranking/types'
@@ -22,6 +23,8 @@ export type RankingRow = Participant & {
   setsLost: number
   played: number
   position: number
+  /** The rating with a higher value for a better one in the rating direction; 0 when unrated. */
+  ratingStrength?: number
   /** Value of every configured tie-breaker by id (tie-breakers package). */
   tieBreakerValues?: Record<string, number>
 }
@@ -86,10 +89,10 @@ export const rankingColumns: RankingColumn[] = [
   {
     id: 'rating',
     header: () => t('rating'),
-    value: (row) => row.rating ?? '',
+    value: (row) => (row.rating === undefined ? '' : formatRating(row.rating, locale)),
     exportValue: (row) => row.rating ?? '',
-    // Unrated participants sort as the weakest.
-    sortValue: (row) => row.rating ?? Number.NEGATIVE_INFINITY,
+    // Stronger first for the direction of the settings; unrated rows stay last (see sortStats).
+    sortValue: (row) => row.ratingStrength ?? 0,
     visible: (env) => env.hasRatings || env.editing,
   },
   { id: 'wins', header: () => t('wins'), value: (row) => row.wins },

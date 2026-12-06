@@ -114,7 +114,7 @@ export function RankingTableRow({
           <td key={column.id} data-label={column.header(term)}>
             <Cell className={classNames(sharedStyles, styles, 'cell-value')}>
               {editing && !readOnly && column.id === 'rating' ? (
-                <RatingEditor player={player} />
+                <RatingEditor key={player.rating ?? 'unrated'} player={player} />
               ) : (
                 column.value(player, { mostPlayed })
               )}

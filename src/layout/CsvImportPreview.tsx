@@ -55,6 +55,9 @@ const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<
   if (preview.invalidRatingCount > 0) {
     warnings.push(tf('csvInvalidRatings', { count: preview.invalidRatingCount }))
   }
+  if (preview.clampedRatingCount > 0) {
+    warnings.push(tf('csvClampedRatings', { count: preview.clampedRatingCount }))
+  }
   if (preview.ignoredColumns.length > 0) {
     warnings.push(tf('csvIgnoredColumns', { columns: preview.ignoredColumns.join(', ') }))
   }

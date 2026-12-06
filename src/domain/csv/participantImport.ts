@@ -1,4 +1,4 @@
-import { parseRatingText } from '../rating'
+import { isRatingClamped, parseRatingText } from '../rating'
 import { detectDelimiter, parseCsv, type CsvDelimiter } from './csv'
 
 export type ImportedParticipant = {
@@ -26,6 +26,8 @@ export type ParticipantCsvPreview = {
   hasRatings: boolean
   /** Entries of a rating column whose cell holds no valid number (empty cells are not counted). */
   invalidRatingCount: number
+  /** Ratings outside the sane range that are imported clamped to it. */
+  clampedRatingCount: number
 }
 
 const nameHeaders = [
@@ -112,6 +114,41 @@ export const parseNameLines = (text: string): ImportedParticipant[] =>
     .filter(Boolean)
     .map((name) => ({ name, members: [] }))
 
+type ReadRecords = {
+  entries: ImportedParticipant[]
+  skippedLineCount: number
+  invalidRatingCount: number
+  clampedRatingCount: number
+}
+
+/** The participants of the data rows, with counts of what was skipped or corrected. */
+const readRecords = (dataRecords: string[][], layout: Layout): ReadRecords => {
+  const result: ReadRecords = {
+    entries: [],
+    skippedLineCount: 0,
+    invalidRatingCount: 0,
+    clampedRatingCount: 0,
+  }
+  for (const record of dataRecords) {
+    const name = cleanName(lookupCell(record, layout.nameColumn))
+    if (name === '') {
+      result.skippedLineCount += 1
+      continue
+    }
+    const ratingCell = lookupCell(record, layout.ratingColumn)
+    const rating = parseRatingText(ratingCell)
+    if (ratingCell !== '' && rating === undefined) {
+      result.invalidRatingCount += 1
+    }
+    if (isRatingClamped(ratingCell)) {
+      result.clampedRatingCount += 1
+    }
+    const members = splitMembers(lookupCell(record, layout.membersColumn))
+    result.entries.push({ name, members, ...(rating === undefined ? {} : { rating }) })
+  }
+  return result
+}
+
 /**
  * Reads participants from CSV text. The delimiter (; , or tab) and an optional header row are
  * detected; without a header the first column is the name. A rating column (Rating, Elo, DWZ,
@@ -128,34 +165,20 @@ export const parseParticipantCsv = (text: string): ParticipantCsvPreview => {
     ? getHeaderLayout(parsed[headerIndex])
     : getHeaderlessLayout(dataRecords.filter((record) => !isBlankRecord(record)))
   const missingNameColumn = hasHeader && layout.nameColumn < 0
-  const entries: ImportedParticipant[] = []
-  let skippedLineCount = 0
-  let invalidRatingCount = 0
-  for (const record of dataRecords) {
-    const name = cleanName(lookupCell(record, layout.nameColumn))
-    if (name === '') {
-      skippedLineCount += 1
-      continue
-    }
-    const ratingCell = lookupCell(record, layout.ratingColumn)
-    const rating = parseRatingText(ratingCell)
-    if (ratingCell !== '' && rating === undefined) {
-      invalidRatingCount += 1
-    }
-    const members = splitMembers(lookupCell(record, layout.membersColumn))
-    entries.push({ name, members, ...(rating === undefined ? {} : { rating }) })
-  }
+  const read = readRecords(dataRecords, layout)
+  const { entries } = read
   return {
     entries: missingNameColumn ? [] : entries,
     delimiter,
     hasHeader,
     headerLabels: hasHeader ? parsed[headerIndex].map((cell) => cell.trim()).filter(Boolean) : [],
     missingNameColumn,
-    skippedLineCount: missingNameColumn ? 0 : skippedLineCount,
+    skippedLineCount: missingNameColumn ? 0 : read.skippedLineCount,
     ignoredColumns: layout.ignoredColumns,
     hasMembers: entries.some((entry) => entry.members.length > 0),
     hasRatings: entries.some((entry) => entry.rating !== undefined),
-    invalidRatingCount: missingNameColumn ? 0 : invalidRatingCount,
+    invalidRatingCount: missingNameColumn ? 0 : read.invalidRatingCount,
+    clampedRatingCount: missingNameColumn ? 0 : read.clampedRatingCount,
   }
 }
 

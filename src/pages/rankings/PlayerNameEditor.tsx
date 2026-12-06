@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Participant } from '../../tournamentTypes'
 import { renameParticipant } from '../../tournamentCommands'
 import { t } from '../../i18n'
@@ -17,7 +17,13 @@ export function PlayerNameEditor({ player }: Props) {
     setDraft(player.name)
   }, [player.name])
 
+  const cancelled = useRef(false)
+
   const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false
+      return
+    }
     if (draft !== player.name) {
       dispatch(renameParticipant(player.id, draft))
     }
@@ -36,6 +42,7 @@ export function PlayerNameEditor({ player }: Props) {
           event.currentTarget.blur()
         }
         if (event.key === 'Escape') {
+          cancelled.current = true
           setDraft(player.name)
           event.currentTarget.blur()
         }

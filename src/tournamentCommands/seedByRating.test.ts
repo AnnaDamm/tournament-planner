@@ -58,6 +58,7 @@ describe('seedByRating', () => {
     const before = store.getState().tournament
     store.dispatch(seedByRating())
     expect(store.undoHistory.getEntries()).toHaveLength(1)
+    expect(store.undoHistory.getEntries()[0].label.kind).toBe('participantsSeededByRating')
     undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
     expect(store.getState().tournament).toBe(before)
   })

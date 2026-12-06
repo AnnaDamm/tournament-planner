@@ -18,16 +18,32 @@ export const normalizeRating = (value: unknown): number | undefined => {
   return Math.round(clamped * 100) / 100
 }
 
+/** The number of rating text before it is clamped; undefined for empty or non-numeric text. */
+export const parseRawRating = (text: string): number | undefined => {
+  const trimmed = text.trim().replace(',', '.')
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+    return undefined
+  }
+  return Number(trimmed)
+}
+
+/** Whether a valid rating text lies outside the sane range and is therefore clamped. */
+export const isRatingClamped = (text: string): boolean => {
+  const raw = parseRawRating(text)
+  return raw !== undefined && (raw < MIN_RATING || raw > MAX_RATING)
+}
+
+/** A rating for display in the language of the page (decimal comma in German). */
+export const formatRating = (rating: number, locale: string): string =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(rating)
+
 /**
  * A rating typed or imported as text. Both "1850.5" and "1850,5" are accepted; empty or
  * non-numeric text is no rating.
  */
 export const parseRatingText = (text: string): number | undefined => {
-  const trimmed = text.trim().replace(',', '.')
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) {
-    return undefined
-  }
-  return normalizeRating(Number(trimmed))
+  const raw = parseRawRating(text)
+  return raw === undefined ? undefined : normalizeRating(raw)
 }
 
 /** The direction of the settings; unset means that a higher rating is better. */

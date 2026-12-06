@@ -16,6 +16,7 @@ export const csvEn = {
   csvSkippedOne: '1 line without a name is skipped.',
   csvDuplicatesInFile: 'Names that appear more than once in the text (still added): {names}.',
   csvDuplicatesExisting: 'Names that already exist in the tournament (still added): {names}.',
+  csvClampedRatings: 'Ratings outside 0 to 10000 are limited to that range: {count}.',
   csvInvalidRatings:
     'Cells of the rating column that are no valid number are imported without a rating: {count}.',
   csvIgnoredColumns: 'Ignored columns (not stored): {columns}.',
@@ -52,7 +53,7 @@ export const csvDe: { [Key in keyof typeof csvEn]: string } = {
     'Liest Namen aus einer CSV-Datei (UTF-8 oder Windows-1252). Der Text erscheint danach im Feld darüber.',
   csvReadAsCsv: 'Text als CSV lesen',
   csvReadAsCsvHelp:
-    'Spalten: Name (Pflicht) und bei Teams Mitglieder, getrennt durch „|“. eine Spalte Rating, Elo, DWZ, LK oder Wertung wird als Rating übernommen; Spalten für den Verein werden ignoriert. Trennzeichen (; , oder Tab) und eine optionale Kopfzeile werden erkannt.',
+    'Spalten: Name (Pflicht) und bei Teams Mitglieder, getrennt durch „|“. Eine Spalte Rating, Elo, DWZ, LK oder Wertung wird als Rating übernommen; Spalten für den Verein werden ignoriert. Trennzeichen (; , oder Tab) und eine optionale Kopfzeile werden erkannt.',
   csvFileError: 'Die Datei konnte nicht gelesen werden.',
   csvPreviewCount: '{count} Einträge werden hinzugefügt.',
   csvPreviewOne: '1 Eintrag wird hinzugefügt.',
@@ -66,6 +67,8 @@ export const csvDe: { [Key in keyof typeof csvEn]: string } = {
     'Namen, die im Text mehrfach vorkommen (werden trotzdem hinzugefügt): {names}.',
   csvDuplicatesExisting:
     'Namen, die im Turnier bereits vorhanden sind (werden trotzdem hinzugefügt): {names}.',
+  csvClampedRatings:
+    'Ratings außerhalb von 0 bis 10000 werden auf diesen Bereich begrenzt: {count}.',
   csvInvalidRatings:
     'Zellen der Rating-Spalte ohne gültige Zahl werden ohne Rating importiert: {count}.',
   csvIgnoredColumns: 'Ignorierte Spalten (werden nicht gespeichert): {columns}.',

@@ -184,7 +184,7 @@ export const seedByRating = (): TournamentCommand => (dispatch, getState) => {
   if (unchanged) {
     return
   }
-  dispatch(undoCheckpointed({ kind: 'participantsReseeded' }))
+  dispatch(undoCheckpointed({ kind: 'participantsSeededByRating' }))
   dispatch(participantsReordered(updateParticipantOrder(ordered, state)))
 }
 
