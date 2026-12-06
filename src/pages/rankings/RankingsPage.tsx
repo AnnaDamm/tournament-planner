@@ -18,6 +18,11 @@ import { getPhaseInfo } from './phaseInfo'
 import { PhasePanel } from './PhasePanel'
 import { ParticipantsHeader } from './ParticipantsHeader'
 import { AutoStartNotice } from '../../shared/AutoStartNotice'
+import { getTableCsvRows } from './tableCsv'
+import { downloadCsv } from '../../csvDownload'
+import { useTerm } from '../../i18n/useTerm'
+import { useAppSelector } from '../../storeHooks'
+import { selectTournamentName } from '../../tournamentSelectors'
 
 export type Stat = RankingRow
 
@@ -94,6 +99,8 @@ export function RankingsPage({
   readOnly = false,
 }: Props) {
   const [editing, setEditing] = useState(false)
+  const term = useTerm()
+  const tournamentName = useAppSelector(selectTournamentName)
   const [historyPlayer, setHistoryPlayer] = useState<Participant | null>(null)
   const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const seedMove = useSeedMove(players, canSeed && !readOnly)
@@ -103,6 +110,12 @@ export function RankingsPage({
   const columns = getVisibleColumns({ ctx, phase, phases, rounds, sorted })
   const hasStandings = Boolean(phaseInfo.standingsView && phase)
   const hasDuplicateNames = hasDuplicateParticipantNames(sorted)
+  const onExport = () =>
+    downloadCsv(
+      tournamentName,
+      'table',
+      getTableCsvRows({ sorted, columns, participantLabel, term }),
+    )
   const participantTable = (
     <RankingsTable
       sorted={sorted}
@@ -141,6 +154,7 @@ export function RankingsPage({
             editing={editing}
             onEditingChange={setEditing}
             onAdd={onAdd}
+            onExport={onExport}
           />
         )}
       </PageTitle>

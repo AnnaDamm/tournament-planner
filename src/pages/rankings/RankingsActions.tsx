@@ -3,6 +3,7 @@ import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { Check, Pencil, Plus, Shuffle } from 'lucide-react'
 import { TeamDrawControls } from './TeamDrawControls'
+import { ExportCsvButton } from '../../shared/ExportCsvButton'
 import { t } from '../../i18n'
 import { shuffleParticipants } from '../../tournamentCommands'
 import { useAppDispatch } from '../../storeHooks'
@@ -14,9 +15,10 @@ type Props = {
   editing: boolean
   onEditingChange: (editing: boolean) => void
   onAdd: () => void
+  onExport: () => void
 }
 
-/** The buttons next to the page title: team draw, shuffle, add and edit. */
+/** The buttons next to the page title: team draw, shuffle, add, export and edit. */
 export function RankingsActions({
   canSeed,
   canAdd,
@@ -24,6 +26,7 @@ export function RankingsActions({
   editing,
   onEditingChange,
   onAdd,
+  onExport,
 }: Props) {
   const dispatch = useAppDispatch()
   const addLabel = participantLabel === t('teams') ? t('addTeam') : t('add')
@@ -49,6 +52,7 @@ export function RankingsActions({
       >
         <Plus size={17} aria-hidden="true" /> {addLabel}
       </button>
+      <ExportCsvButton title={t('csvExportTableTitle')} onExport={onExport} />
       {!editing ? (
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}

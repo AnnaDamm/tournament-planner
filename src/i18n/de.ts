@@ -11,6 +11,7 @@ import { placementDe } from './messages/placement'
 import { teamsDe } from './messages/teams'
 import { libraryDe } from './messages/library'
 import { undoDe } from './messages/undo'
+import { csvDe } from './messages/csv'
 
 type Translation = { [Key in keyof typeof en]: string }
 
@@ -27,4 +28,5 @@ export const de: Translation = {
   ...teamsDe,
   ...libraryDe,
   ...undoDe,
+  ...csvDe,
 }

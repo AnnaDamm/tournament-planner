@@ -1,6 +1,6 @@
 import type { TournamentSnapshot } from './tournamentTypes'
 
-const fileSlug = (value: string) =>
+export const fileSlug = (value: string) =>
   value
     .trim()
     .toLocaleLowerCase()
@@ -18,5 +18,6 @@ export const downloadTournament = (snapshot: TournamentSnapshot) => {
   link.href = url
   link.download = `${fileSlug(snapshot.tournamentName)}.json`
   link.click()
-  URL.revokeObjectURL(url)
+  // Some browsers start the download asynchronously; revoking at once could cancel it.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

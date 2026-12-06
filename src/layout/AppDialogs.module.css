@@ -1,2 +1,42 @@
 @layer components {
+  .csv-tools {
+    display: grid;
+    gap: 10px;
+    margin: 14px 25px 0;
+    font-size: 13px;
+  }
+
+  .csv-tools label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .csv-tools p {
+    margin: 0;
+    color: #4b5650;
+  }
+
+  .csv-preview {
+    display: grid;
+    gap: 4px;
+    margin: 12px 25px 0;
+    font-size: 13px;
+  }
+
+  .csv-preview p {
+    margin: 0;
+    color: #4b5650;
+  }
+
+  .csv-error {
+    color: #b91c1c;
+  }
+
+  .csv-warning-list {
+    margin-top: 0;
+    padding-left: 45px;
+    color: #b45309;
+  }
 }
