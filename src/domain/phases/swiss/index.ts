@@ -1,4 +1,5 @@
 import { expectDefined } from '../../expectDefined'
+import { isUnknownParticipantId } from '../../ids'
 import { rankParticipants } from '../../ranking/rank'
 import { isRoundComplete } from '../../schedule/courts'
 import type { PhaseContext, PhaseMode, Placement } from '../types'
@@ -9,6 +10,7 @@ import { getVirtualWins } from './accelerated'
 import { getSwissPlanner } from './variants'
 import type { Round } from '../../types'
 import { planTeamRound } from '../../teams/lineups'
+import { balanceSides } from './sideBalance'
 
 type Swiss = PhaseContext<SwissConfig>
 
@@ -19,6 +21,21 @@ const hasAllPlannedRounds = (p: Swiss) => {
 
 const previousRounds = (p: Swiss, round: Round) =>
   p.rounds.filter((item) => item.number < round.number)
+
+/** Sides are chosen again only for the matches that had a placeholder before filling. */
+const balanceFilledRound = (before: Round, filled: Round, previous: Round[]): Round => {
+  const wasPlaceholder = new Set(
+    before.matches
+      .filter((match) => isUnknownParticipantId(match.a) || isUnknownParticipantId(match.b))
+      .map((match) => match.id),
+  )
+  const balanced = balanceSides(
+    filled.matches.filter((match) => wasPlaceholder.has(match.id)),
+    previous,
+  )
+  const balancedById = new Map(balanced.map((match) => [match.id, match]))
+  return { ...filled, matches: filled.matches.map((match) => balancedById.get(match.id) ?? match) }
+}
 
 const getPlanner = (p: Swiss) => getSwissPlanner(p.phase.config)
 
@@ -79,13 +96,12 @@ export const swissMode: PhaseMode<SwissConfig> = {
       p.ctx,
     )
   },
-  fillUnknown: (p, round) =>
-    (p.phase.config.variant === 'danish' ? fillDanishUnknown : fillUnknownRound)(
-      round,
-      p.entrants,
-      previousRounds(p, round),
-      p.ctx,
-    ),
+  fillUnknown: (p, round) => {
+    const fill = p.phase.config.variant === 'danish' ? fillDanishUnknown : fillUnknownRound
+    const previous = previousRounds(p, round)
+    const filled = fill(round, p.entrants, previous, p.ctx)
+    return p.phase.config.sideBalance ? balanceFilledRound(round, filled, previous) : filled
+  },
   rerollBye: (p, round) => {
     const rounds = [...previousRounds(p, round), round]
     // The Danish bye rule is deterministic: there is no other valid candidate to reroll to.
@@ -97,7 +113,13 @@ export const swissMode: PhaseMode<SwissConfig> = {
         ? getVirtualWins(p.entrants, previousRounds(p, round).length, p.phase.config)
         : undefined
     const rerolled = rerollBye(p.entrants, rounds, round.number, p.ctx, { virtualWins })
-    return expectDefined(rerolled.at(-1), 'the rerolled round')
+    const rerolledRound = expectDefined(rerolled.at(-1), 'the rerolled round')
+    if (!p.phase.config.sideBalance) {
+      return rerolledRound
+    }
+    // The swapped participants may have the wrong side now.
+    const matches = balanceSides(rerolledRound.matches, previousRounds(p, round))
+    return { ...rerolledRound, matches }
   },
   isComplete: (p) =>
     p.rounds.length > 0 &&

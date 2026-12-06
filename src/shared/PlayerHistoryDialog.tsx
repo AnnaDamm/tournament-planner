@@ -16,6 +16,8 @@ import {
 import { buildHistoryEntry } from './playerHistory'
 import { getCountedRest } from '../domain/participants'
 import { getParticipantSide } from '../domain/participants'
+import { parseSwissConfig } from '../domain/phases/swiss/config'
+import { getSideInfo, type SideInfo } from '../domain/phases/swiss/sideBalance'
 import type { Participant, Round } from '../tournamentTypes'
 
 type Props = {
@@ -26,6 +28,15 @@ type Props = {
   ctx: EvaluationContext
   name: (id: string) => string
   onClose: () => void
+}
+
+const getSideLabel = (sides: SideInfo | null) => (sides?.side ? sides.side.toUpperCase() : '—')
+
+const getBalanceLabel = (sides: SideInfo | null) => {
+  if (!sides?.side) {
+    return '—'
+  }
+  return sides.difference > 0 ? `+${sides.difference}` : String(sides.difference)
 }
 
 export function PlayerHistoryDialog({
@@ -108,6 +119,12 @@ export function PlayerHistoryDialog({
   const withdrawalRoundIndex = player?.withdrawn
     ? Math.min((playedRoundIndexes.at(-1) ?? -1) + 1, rounds.length - 1)
     : -1
+  const getSides = (round: Round, playerId: string): SideInfo | null => {
+    const scope = scopeFor(round.phaseId)
+    const isBalanced =
+      scope.phase?.mode === 'swiss' && parseSwissConfig(scope.phase.config)?.sideBalance === true
+    return isBalanced ? getSideInfo(playerId, scope.rounds, round.number) : null
+  }
   const entries = player
     ? rounds.flatMap((round, roundIndex) => {
         const entry = buildHistoryEntry({
@@ -120,9 +137,10 @@ export function PlayerHistoryDialog({
           positions: positionsAfterRounds[roundIndex],
           isWithdrawalRound: roundIndex === withdrawalRoundIndex,
         })
-        return entry ? [entry] : []
+        return entry ? [{ ...entry, sides: getSides(round, player.id) }] : []
       })
     : []
+  const hasSides = entries.some((entry) => entry.sides !== null)
 
   return (
     <dialog
@@ -162,6 +180,8 @@ export function PlayerHistoryDialog({
                 <th scope="col">{t('opponent')}</th>
                 {hasGames && <th scope="col">{term('gamesHeader')}</th>}
                 {hasGames && <th scope="col">{t('score')}</th>}
+                {hasSides && <th scope="col">{t('swissHistorySide')}</th>}
+                {hasSides && <th scope="col">{t('swissHistorySideBalance')}</th>}
                 <th scope="col">{t('result')}</th>
               </tr>
             </thead>
@@ -194,6 +214,8 @@ export function PlayerHistoryDialog({
                       </td>
                     </>
                   )}
+                  {hasSides && <td>{getSideLabel(entry.sides)}</td>}
+                  {hasSides && <td>{getBalanceLabel(entry.sides)}</td>}
                   <td className={classNames(sharedStyles, styles, entry.outcomeClass)}>
                     {entry.outcome}
                   </td>

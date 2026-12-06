@@ -19,6 +19,7 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
   const value = parseSwissConfig(config) ?? { variant: 'standard' as const }
   const current = variants.find((item) => item.id === value.variant) ?? variants[0]
   const id = useId()
+  const keepSideBalance = value.sideBalance ? { sideBalance: true } : {}
   return (
     <>
       <div className={cn('settings-field')}>
@@ -37,8 +38,9 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
                 ? {
                     variant,
                     acceleratedRounds: value.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS,
+                    ...keepSideBalance,
                   }
-                : { variant },
+                : { variant, ...keepSideBalance },
             )
           }}
         >
@@ -68,6 +70,22 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
           />
         </div>
       )}
+      <div className={cn('settings-field')}>
+        <label htmlFor={`${id}-side-balance`}>
+          <b>{t('swissSideBalance')}</b>
+          <small>{t('swissSideBalanceHelp')}</small>
+        </label>
+        <input
+          id={`${id}-side-balance`}
+          type="checkbox"
+          checked={value.sideBalance === true}
+          disabled={disabled}
+          onChange={(event) => {
+            const { sideBalance: _previous, ...rest } = value
+            onChange(event.target.checked ? { ...rest, sideBalance: true } : rest)
+          }}
+        />
+      </div>
     </>
   )
 }
