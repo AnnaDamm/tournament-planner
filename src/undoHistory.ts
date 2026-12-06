@@ -9,6 +9,7 @@ export type UndoKind =
   | 'participantDeleted'
   | 'participantWithdrawn'
   | 'participantsReseeded'
+  | 'checkInWithdrawn'
   | 'roundDeleted'
   | 'roundRerolled'
   | 'settingsSaved'
@@ -46,6 +47,9 @@ export type UndoHistory = {
   continueStep: () => void
   /** Ends a continuation that did not get its change. */
   endContinuation: () => void
+  /** Every following change belongs to the latest entry until releaseStep. */
+  holdStep: () => void
+  releaseStep: () => void
   /** Counts the undos done, so every one can be announced. */
   getUndoneCount: () => number
   /** Runs an undo without it counting as a foreign change. */
@@ -62,6 +66,20 @@ export type UndoHistory = {
 /** Dispatched before a second action of the same command, so both form one undo step. */
 export const undoStepContinued = createAction('undo/stepContinued')
 
+/** Dispatched around a command with several actions, so all of them form one undo step. */
+export const undoStepHeld = createAction('undo/stepHeld')
+export const undoStepReleased = createAction('undo/stepReleased')
+
+/** Runs a command whose actions all belong to the latest undo entry, however many there are. */
+export const runInLatestUndoStep = (dispatch: Dispatch<UnknownAction>, run: () => void) => {
+  dispatch(undoStepHeld())
+  try {
+    run()
+  } finally {
+    dispatch(undoStepReleased())
+  }
+}
+
 /** Dispatched by commands right before a destructive change; the middleware stores the state. */
 export const undoCheckpointed = createAction<UndoLabel>('undo/checkpointed')
 
@@ -69,6 +87,7 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
   let entries: readonly UndoEntry[] = []
   let undoing = false
   let continuing = false
+  let holding = false
   let undoneCount = 0
   const listeners = new Set<() => void>()
   const replaceEntries = (next: readonly UndoEntry[]) => {
@@ -106,6 +125,14 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
       continuing = entries.length > 0
     },
     endContinuation: () => {
+      continuing = holding
+    },
+    holdStep: () => {
+      holding = entries.length > 0
+      continuing = holding
+    },
+    releaseStep: () => {
+      holding = false
       continuing = false
     },
     getUndoneCount: () => undoneCount,
@@ -152,6 +179,14 @@ export const createUndoMiddleware =
   (action) => {
     if (undoCheckpointed.match(action)) {
       history.push({ label: action.payload, snapshot: api.getState().tournament })
+      return action
+    }
+    if (undoStepHeld.match(action)) {
+      history.holdStep()
+      return action
+    }
+    if (undoStepReleased.match(action)) {
+      history.releaseStep()
       return action
     }
     if (undoStepContinued.match(action)) {

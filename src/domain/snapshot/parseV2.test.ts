@@ -26,6 +26,27 @@ const parse = (patch: Raw) => parseV2Snapshot({ ...valid(), ...patch })
 type Parsed = ReturnType<typeof parse>
 const swissPhase = (extra: Raw = {}): Raw => ({ id: 'a', mode: 'swiss', config: {}, ...extra })
 
+describe('parseV2Snapshot check-in', () => {
+  it('keeps the setting and the flag of participants', () => {
+    const parsed = parse({
+      checkInBeforeStart: true,
+      players: [{ id: 'p', name: 'n', checkedIn: true }],
+    })
+    expect(parsed?.checkInBeforeStart).toBe(true)
+    expect(parsed?.players[0].checkedIn).toBe(true)
+  })
+
+  it('drops invalid values instead of rejecting the file', () => {
+    const parsed = parse({
+      checkInBeforeStart: 'yes',
+      players: [{ id: 'p', name: 'n', checkedIn: 'yes' }],
+    })
+    expect(parsed).not.toBeNull()
+    expect(parsed?.checkInBeforeStart).toBeUndefined()
+    expect(parsed?.players[0].checkedIn).toBeUndefined()
+  })
+})
+
 describe('parseV2Snapshot walkover fields', () => {
   const parseMatch = (extra: Raw) => {
     const parsed = parse({ rounds: [round({ matches: [match(extra)] })] })

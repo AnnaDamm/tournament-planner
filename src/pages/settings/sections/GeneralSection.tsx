@@ -2,6 +2,7 @@ import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { isAutoWalkoverEnabled } from '../../../domain/walkover'
+import { isCheckInEnabled } from '../../../domain/checkIn'
 import type { SettingsSectionProps } from './types'
 
 export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
@@ -53,6 +54,21 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
           onChange={(event) => {
             const { checked } = event.currentTarget
             setDraft((current) => ({ ...current, autoWalkoverOnWithdrawal: checked }))
+          }}
+        />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="check-in-before-start">
+          <b>{t('checkInBeforeStart')}</b>
+          <small>{t('checkInBeforeStartHelp')}</small>
+        </label>
+        <input
+          id="check-in-before-start"
+          type="checkbox"
+          checked={isCheckInEnabled(draft)}
+          onChange={(event) => {
+            const { checked } = event.currentTarget
+            setDraft((current) => ({ ...current, checkInBeforeStart: checked }))
           }}
         />
       </div>
