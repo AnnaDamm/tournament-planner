@@ -2,6 +2,7 @@ import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t, type MessageKey } from '../../../i18n'
+import { changeSwissVariant } from '../../../domain/phases/swiss/changeVariant'
 import { DEFAULT_ACCELERATED_ROUNDS } from '../../../domain/phases/swiss/accelerated'
 import { parseSwissConfig, type SwissConfig } from '../../../domain/phases/swiss/config'
 import { NumberField } from '../../../shared/form/NumberField'
@@ -19,7 +20,6 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
   const value = parseSwissConfig(config) ?? { variant: 'standard' as const }
   const current = variants.find((item) => item.id === value.variant) ?? variants[0]
   const id = useId()
-  const keepSideBalance = value.sideBalance ? { sideBalance: true } : {}
   return (
     <>
       <div className={cn('settings-field')}>
@@ -33,15 +33,7 @@ export function SwissConfigEditor({ config, onChange, disabled }: Props) {
           aria-describedby={`${id}-variant-help`}
           onChange={(event) => {
             const variant = event.target.value as SwissConfig['variant']
-            onChange(
-              variant === 'accelerated'
-                ? {
-                    variant,
-                    acceleratedRounds: value.acceleratedRounds ?? DEFAULT_ACCELERATED_ROUNDS,
-                    ...keepSideBalance,
-                  }
-                : { variant, ...keepSideBalance },
-            )
+            onChange(changeSwissVariant(value, variant))
           }}
         >
           {variants.map((item) => (
