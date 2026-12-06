@@ -177,7 +177,7 @@ const en: DocPage[] = [
         title: 'Round time limit',
         text: [
           'The optional setting "Round time limit (minutes)" is off by default (0). With a limit, the current round shows a countdown that starts when the round starts and counts down mm:ss. When the time is up it shows "Time is up" and the overtime, in a steady colour without flashing.',
-          'The organiser can add 5 minutes at a time with the button next to the countdown; the extra minutes are stored per round. Viewers compute the same countdown from the start time of the round with their own device clock, so their clocks should be set correctly; a viewer clock that runs behind never shows more than the limit.',
+          'The organiser can add 5 minutes at a time with the button next to the countdown; the extra minutes are stored per round. With overlapping rounds the countdown shows for the current (earliest running) round. Viewers compute the same countdown from the start time of the round with their own device clock, so their clocks should be set correctly; a viewer clock that runs behind never shows more than the limit.',
         ],
       },
       {
@@ -821,7 +821,7 @@ const de: DocPage[] = [
         title: 'Zeitlimit pro Runde',
         text: [
           'Die optionale Einstellung „Zeitlimit pro Runde (Minuten)“ ist standardmäßig aus (0). Mit Limit zeigt die aktuelle Runde einen Countdown, der beim Rundenstart beginnt und mm:ss herunterzählt. Nach Ablauf erscheint „Zeit abgelaufen“ mit der Überziehung, in einer ruhigen Farbe ohne Blinken.',
-          'Die Organisation kann mit dem Button neben dem Countdown jeweils 5 Minuten hinzufügen; die Zusatzminuten werden je Runde gespeichert. Zuschauende berechnen denselben Countdown aus der Startzeit der Runde mit der Uhr ihres Geräts, die Uhren sollten also richtig gehen; eine nachgehende Zuschauer-Uhr zeigt nie mehr als das Limit.',
+          'Die Organisation kann mit dem Button neben dem Countdown jeweils 5 Minuten hinzufügen; die Zusatzminuten werden je Runde gespeichert. Bei überlappenden Runden erscheint der Countdown an der aktuellen (der frühesten laufenden) Runde. Zuschauende berechnen denselben Countdown aus der Startzeit der Runde mit der Uhr ihres Geräts, die Uhren sollten also richtig gehen; eine nachgehende Zuschauer-Uhr zeigt nie mehr als das Limit.',
         ],
       },
       {

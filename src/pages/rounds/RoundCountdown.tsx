@@ -2,7 +2,6 @@ import styles from './RoundCountdown.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { Plus, Timer } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
 import { t, tf } from '../../i18n'
 import { formatCountdown, getRemainingMs } from '../../domain/schedule/roundCountdown'
 import { extendRoundTime } from '../../tournamentCommands'
@@ -22,6 +21,8 @@ const announcementKeys = {
 type Props = {
   round: Round
   readOnly: boolean
+  /** The large presenter layout. */
+  large: boolean
   /** Only the current round shows its countdown. */
   isCurrent: boolean
 }
@@ -31,16 +32,14 @@ type Props = {
  * every second); a separate polite region only speaks at five minutes, one minute and zero.
  * Large in the presenter (focus mode), compact elsewhere.
  */
-export function RoundCountdown({ round, readOnly, isCurrent }: Props) {
+export function RoundCountdown({ round, readOnly, large, isCurrent }: Props) {
   const dispatch = useAppDispatch()
   const limitMinutes = useAppSelector(selectRoundTimeLimitMinutes)
-  const [searchParams] = useSearchParams()
-  const large = readOnly && searchParams.get('focus') === '1'
   const active = isCurrent && limitMinutes !== undefined && Boolean(round.startedAt)
   const now = useNow(active)
-  const remainingMs = getRemainingMs({ round, limitMinutes, now })
+  const remainingMs = now === null ? null : getRemainingMs({ round, limitMinutes, now })
   const announced = useAnnouncedThreshold(remainingMs)
-  if (!active || remainingMs === null) {
+  if (remainingMs === null) {
     return null
   }
   const expired = remainingMs <= 0
