@@ -2,7 +2,7 @@ import styles from './AppLayout.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { useRef, type ReactNode } from 'react'
-import { BarChart3, Library, Menu, Trophy, X } from 'lucide-react'
+import { BarChart3, Library, Menu, Smartphone, Trophy, X } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
 import { HeaderActions } from './HeaderActions'
@@ -78,6 +78,10 @@ export function AppLayout({
   const navigation = [
     { label: t('table'), target: '/table', icon: BarChart3 },
     { label: t('rounds'), target: '/rounds', icon: Trophy },
+    // Phones can only pair with the local network host, and only the organiser hands out codes.
+    ...(localMaster && !readOnly
+      ? [{ label: t('registrationNav'), target: '/registration', icon: Smartphone }]
+      : []),
     ...(readOnly ? [] : [{ label: t('libraryNav'), target: '/tournaments', icon: Library }]),
   ]
 

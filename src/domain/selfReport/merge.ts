@@ -1,5 +1,6 @@
 import type { DeviceRegistration, MatchReport, PlayerMessage, SelfReportState } from '../types'
 import { capLog, collectRevokedIds, enforceRevocations, MAX_MESSAGES, MAX_REPORTS } from './limits'
+import { revokeDevices } from './revoke'
 
 export const emptySelfReport = (): SelfReportState => ({
   devices: {},
@@ -97,13 +98,27 @@ type UndoneSections = {
   /** Right after the undone action, before anything else arrived. */
   applied: SelfReportState | undefined
   current: SelfReportState | undefined
+  /** The time of the undo. */
+  at: string
+}
+
+/** The old section, with the devices the undone action revoked still revoked. */
+const keepRevocationsOfAction = ({ restored, applied, at }: UndoneSections) => {
+  const known = new Set(restored?.revokedDeviceIds)
+  const added = applied?.revokedDeviceIds.filter((id) => !known.has(id)) ?? []
+  if (added.length === 0) {
+    return restored
+  }
+  return revokeDevices(restored ?? emptySelfReport(), added, at)
 }
 
 /**
  * The section after undoing an action that replaced it (import, delete all): the old one, plus
  * everything received since the action. Revocations are never taken back.
  */
-export const mergeAfterUndo = ({ restored, applied, current }: UndoneSections) => {
+export const mergeAfterUndo = (sections: UndoneSections) => {
+  const { applied, current } = sections
+  const restored = keepRevocationsOfAction(sections)
   const received = receivedSince(applied ?? emptySelfReport(), current ?? emptySelfReport())
   if (isEmpty(received)) {
     return restored

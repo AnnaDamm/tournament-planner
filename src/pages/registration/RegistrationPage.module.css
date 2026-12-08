@@ -1,0 +1,136 @@
+@layer components {
+  .registration-intro {
+    max-width: 60ch;
+    color: var(--color-text-intro);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .registration-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--color-border-current-round);
+    border-radius: 10px;
+    background: var(--color-surface-running);
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+
+    p {
+      flex: 1 1 32ch;
+      margin: 0;
+    }
+  }
+
+  .registration-total {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  .registration-list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border-card);
+    border-radius: 10px;
+    background: var(--color-surface);
+    list-style: none;
+  }
+
+  .registration-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+
+    & + & {
+      border-block-start: 1px solid var(--color-border-row);
+    }
+  }
+
+  .registration-who {
+    display: grid;
+    flex: 1 1 22ch;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    small {
+      color: var(--color-text-meta);
+    }
+  }
+
+  .registration-state {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  .registration-state.is-registered {
+    color: var(--color-text-accent);
+    font-weight: 600;
+  }
+
+  .registration-state.is-revoked {
+    color: var(--color-text-warning);
+  }
+
+  .registration-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    [aria-disabled='true'] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .pairing-body {
+    text-align: center;
+  }
+
+  .pairing-success {
+    display: block;
+    color: var(--color-text-accent);
+    font-weight: 600;
+  }
+
+  .pairing-qr {
+    min-height: 120px;
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin-inline: auto;
+      border-radius: 8px;
+    }
+  }
+
+  .pairing-link {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    text-align: start;
+    font-size: 13px;
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid var(--color-border-input);
+      border-radius: 7px;
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      padding: 9px 10px;
+      font: inherit;
+    }
+  }
+
+  .pairing-feedback {
+    min-height: 1lh;
+  }
+}

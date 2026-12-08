@@ -6,6 +6,14 @@ import type { PairingCodes } from './serverPairingCodes.js'
 import type { Publication } from './serverPublication.js'
 
 const maxOrganiserRequestBytes = 4 * 1024
+// The organiser acknowledges in batches; this holds one batch of the longest ids of this server.
+const maxAcknowledgedIds = 500
+const maxAcknowledgementBytes = 20 * 1024
+
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length <= maxAcknowledgedIds &&
+  value.every((id) => isShortString(id))
 
 export type OrganiserOptions = {
   masterToken: string
@@ -42,6 +50,23 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
     }
   }
 
+  /** The participant a pairing-code request is about; answers the request itself when invalid. */
+  const readPairingTarget = async (request: IncomingMessage, response: ServerResponse) => {
+    if (!isAuthorised(request, response)) {
+      return null
+    }
+    const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+    if (body === undefined) {
+      return null
+    }
+    const { tournamentId, participantId } = asRecord(body)
+    if (!isShortString(tournamentId) || !isShortString(participantId)) {
+      writeJson(response, 400, { error: 'tournamentId and participantId are required' })
+      return null
+    }
+    return { tournamentId, participantId }
+  }
+
   return {
     // Lets the organiser's page fetch the current token after a restart of the host. The page
     // itself may come from the service worker cache and carry an outdated token.
@@ -67,20 +92,23 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
     },
 
     createPairingCode: async (request: IncomingMessage, response: ServerResponse) => {
-      if (!isAuthorised(request, response)) {
-        return
-      }
-      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
-      if (body === undefined) {
-        return
-      }
-      const { tournamentId, participantId } = asRecord(body)
-      if (!isShortString(tournamentId) || !isShortString(participantId)) {
-        writeJson(response, 400, { error: 'tournamentId and participantId are required' })
+      const target = await readPairingTarget(request, response)
+      if (!target) {
         return
       }
       response.setHeader('cache-control', 'no-store')
-      writeJson(response, 200, pairingCodes.issue({ tournamentId, participantId }))
+      writeJson(response, 200, pairingCodes.issue(target))
+    },
+
+    // Revoking a participant must also end a code that is still waiting to be scanned.
+    cancelPairingCode: async (request: IncomingMessage, response: ServerResponse) => {
+      const target = await readPairingTarget(request, response)
+      if (!target) {
+        return
+      }
+      pairingCodes.cancel(target)
+      response.writeHead(204)
+      response.end()
     },
 
     events: (request: IncomingMessage, response: ServerResponse) => {
@@ -94,16 +122,16 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
       if (!isAuthorised(request, response)) {
         return
       }
-      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+      const body = await readJsonRequest(request, response, maxAcknowledgementBytes)
       if (body === undefined) {
         return
       }
-      const { upTo } = asRecord(body)
-      if (!isShortString(upTo)) {
-        writeJson(response, 400, { error: 'upTo is required' })
+      const { ids } = asRecord(body)
+      if (!isIdList(ids)) {
+        writeJson(response, 400, { error: 'ids must be a list of event ids' })
         return
       }
-      inbox.acknowledge(upTo)
+      inbox.acknowledge(ids)
       response.writeHead(204)
       response.end()
     },

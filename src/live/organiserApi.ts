@@ -1,0 +1,62 @@
+import type { LocalMasterConfig } from '../liveSharing'
+
+export type PairingTarget = { tournamentId: string; participantId: string }
+export type PairingCode = { token: string; expiresAt: string }
+
+// After a restart of the host the token changes. The page may come from the service worker
+// cache, so the host is asked directly (the service worker never caches /api/).
+export const fetchRelayToken = async () => {
+  const response = await fetch('/api/master-config', { cache: 'no-store' })
+  if (!response.ok) {
+    return undefined
+  }
+  const config: unknown = await response.json()
+  const token = (config as { relayToken?: unknown }).relayToken
+  return typeof token === 'string' ? token : undefined
+}
+
+/** The organiser endpoints of the local network host. */
+export const createOrganiserApi = (session: LocalMasterConfig) => {
+  let relayToken = session.relayToken
+
+  const send = (path: string, init: RequestInit) =>
+    fetch(path, {
+      ...init,
+      cache: 'no-store',
+      headers: {
+        'content-type': 'application/json',
+        ...(relayToken ? { 'x-tourny-master': relayToken } : {}),
+      },
+    })
+
+  const request = async (path: string, init: RequestInit = {}) => {
+    let response = await send(path, init)
+    if (response.status === 401) {
+      relayToken = (await fetchRelayToken()) ?? relayToken
+      response = await send(path, init)
+    }
+    if (!response.ok) {
+      throw new Error(`The host answered ${response.status}`)
+    }
+    return response
+  }
+
+  return {
+    createPairingCode: async (target: PairingTarget) => {
+      const init = { method: 'POST', body: JSON.stringify(target) }
+      const response = await request('/api/master/pairing-codes', init)
+      return (await response.json()) as PairingCode
+    },
+    cancelPairingCode: async (target: PairingTarget) => {
+      const init = { method: 'POST', body: JSON.stringify(target) }
+      await request('/api/master/pairing-codes/cancel', init)
+    },
+    openInbox: (signal: AbortSignal) => request('/api/master/events', { signal }),
+    acknowledgeEvents: async (ids: string[]) => {
+      const init = { method: 'POST', body: JSON.stringify({ ids }) }
+      await request('/api/master/events/ack', init)
+    },
+  }
+}
+
+export type OrganiserApi = ReturnType<typeof createOrganiserApi>

@@ -5,6 +5,7 @@ import { useTournament, useTournamentDialogRefs } from '../context/TournamentCon
 import { useAppStore } from '../storeHooks'
 import { downloadTournament } from '../tournamentExport'
 import { ErrorBoundary } from './ErrorBoundary'
+import { SelfReportInbox } from './SelfReportInbox'
 import { StorageWarning } from './StorageWarning'
 import { UndoShortcut } from './UndoShortcut'
 import { UndoToast } from './UndoToast'
@@ -50,6 +51,7 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
       {!readOnly && <AppDialogs />}
       {!readOnly && <UndoToast />}
       {!readOnly && <UndoShortcut />}
+      {!readOnly && localMaster && <SelfReportInbox session={localMaster} />}
     </>
   )
 }

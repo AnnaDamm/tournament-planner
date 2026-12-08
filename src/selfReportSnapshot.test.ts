@@ -86,10 +86,35 @@ describe('exporting and copying a tournament with self-reporting data', () => {
     expect(stored?.selfReport?.reports).toHaveProperty('m10')
   })
 
-  it('drops the devices when the content of another tournament replaces this one', () => {
+  it('revokes the devices when the content of another tournament replaces this one', () => {
     const store = createStore()
     store.dispatch(replaceTournamentWithImport(createEmptyTournamentSnapshot()))
-    expect(store.getState().tournament).not.toHaveProperty('selfReport')
+    expect(sectionOf(store)).toEqual({ ...emptySelfReport(), revokedDeviceIds: ['d1'] })
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBeDefined()
+  })
+
+  it('revokes the device of a participant that an import of this tournament drops', () => {
+    const store = createStore()
+    const current = store.getState().tournament
+    const players = current.players.filter((player) => player.id !== 'p1')
+    store.dispatch(replaceTournamentWithImport({ ...current, players }))
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d1'])
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBeDefined()
+  })
+
+  it('revokes the device of a participant that an undo takes away again', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p4'))
+    const joined = { ...emptySelfReport(), devices: { p9: [makeDevice('d9')] } }
+    store.dispatch(selfReportUpdated(joined))
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p9[0].revokedAt).toBeDefined()
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d9'])
   })
 
   it('keeps devices and messages when the same tournament is imported again', () => {
@@ -128,12 +153,32 @@ describe('undo and self-reporting data', () => {
     expect(sectionOf(store)).toEqual(revoked)
   })
 
-  it('brings the section back when deleting all data is undone', () => {
+  it('revokes every device when all data is deleted, also after undoing that', () => {
     const store = createStore()
     store.dispatch(deleteAllTournamentData())
-    expect(store.getState().tournament).not.toHaveProperty('selfReport')
+    expect(sectionOf(store)).toEqual({ ...emptySelfReport(), revokedDeviceIds: ['d1'] })
+
     undoLast(store)
-    expect(sectionOf(store)).toEqual(makeSelfReport())
+    const original = makeSelfReport()
+    expect(sectionOf(store)?.reports).toEqual(original.reports)
+    expect(sectionOf(store)?.messages).toEqual(original.messages)
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBeDefined()
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d1'])
+    expect(parseTournamentSnapshot(store.getState().tournament)?.selfReport).toEqual(
+      sectionOf(store),
+    )
+  })
+
+  it('revokes the devices of a deleted participant, also after undoing that', () => {
+    const store = createTournamentStore({
+      ...makeSnapshot(),
+      selfReport: { ...makeSelfReport(), devices: { p4: [makeDevice('d4')] } },
+    })
+    store.dispatch(deleteParticipant('p4'))
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d4'])
+    expect(undoLast(store)).toBeDefined()
+    expect(store.getState().tournament.players).toHaveLength(4)
+    expect(sectionOf(store)?.devices.p4[0].revokedAt).toBeDefined()
   })
 
   it('does not make a device valid again that was revoked after an import', () => {
@@ -169,7 +214,7 @@ describe('undo and self-reporting data', () => {
 
     expect(undoLast(store)).toBeDefined()
     expectArrivals(sectionOf(store))
-    expect(sectionOf(store)?.devices.p1).toEqual(makeSelfReport().devices.p1)
+    expect(sectionOf(store)?.devices.p1[0].deviceId).toBe('d1')
     expect(sectionOf(store)?.reports).toHaveProperty('m10')
   })
 

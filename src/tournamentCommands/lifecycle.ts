@@ -26,6 +26,7 @@ import type { Round, TournamentSnapshot } from '../tournamentTypes'
 import { runInLatestUndoStep, undoCheckpointed } from '../undoHistory'
 import { withdrawNotCheckedIn } from './checkIn'
 import type { RoundPlan } from '../domain/phases/types'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { TournamentCommand } from './types'
 
 export const deleteAllTournamentData = (): TournamentCommand => (dispatch) => {
@@ -49,6 +50,8 @@ export const importTournamentSnapshot =
     }
     const selfReport = selfReportAfterImport(current, snapshot)
     dispatch(snapshotImported(withSelfReport(imported, selfReport)))
+    // The file of this tournament may no longer have a participant with a phone.
+    dispatch(revokeRemovedParticipantDevices())
   }
 
 /** The import of a file by the user; live sync uses importTournamentSnapshot without undo. */
@@ -98,6 +101,7 @@ const startPlannedRound =
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {
       dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+      dispatch(revokeRemovedParticipantDevices())
     }
     const state = getState().tournament
     if (

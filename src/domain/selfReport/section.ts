@@ -1,4 +1,5 @@
 import type { SelfReportState, TournamentSnapshot } from '../types'
+import { collectRevokedIds } from './limits'
 import { emptySelfReport } from './merge'
 import { publicSnapshot } from './publicSnapshot'
 
@@ -27,19 +28,26 @@ const reportHistory = (selfReport: SelfReportState | undefined): SelfReportState
 export const withoutDeviceData = (snapshot: TournamentSnapshot): TournamentSnapshot =>
   withSelfReport(snapshot, reportHistory(snapshot.selfReport))
 
-/** What stays when all data is deleted: only the revocations, which are never forgotten. */
+/**
+ * What stays when all data is deleted: only the revocations, which are never forgotten. Every
+ * device is revoked together with its participant.
+ */
 export const selfReportAfterClear = (
   current: SelfReportState | undefined,
 ): SelfReportState | undefined => {
-  if (!current || current.revokedDeviceIds.length === 0) {
+  if (!current) {
     return undefined
   }
-  return { ...emptySelfReport(), revokedDeviceIds: current.revokedDeviceIds }
+  const registered = Object.values(current.devices).flat()
+  const ids = [...current.revokedDeviceIds, ...registered.map((device) => device.deviceId)]
+  const revokedDeviceIds = collectRevokedIds(ids, [])
+  return revokedDeviceIds.length > 0 ? { ...emptySelfReport(), revokedDeviceIds } : undefined
 }
 
 /**
  * The private section after an import replaced the content of a tournament. Reports and log come
- * with the content; devices and messages stay only when it is the same tournament again.
+ * with the content; devices and messages stay only when it is the same tournament again, otherwise
+ * the phones lose access.
  */
 export const selfReportAfterImport = (
   current: TournamentSnapshot,

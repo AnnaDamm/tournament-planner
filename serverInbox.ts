@@ -93,12 +93,10 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
         hub.send(response, missed.map(({ chunk }) => chunk).join(''))
       }
     },
-    /** Forgets the events up to an id; ids of an earlier server start change nothing. */
-    acknowledge: (upTo: string) => {
-      const sequence = ids.parse(upTo)
-      if (sequence !== null) {
-        buffer = buffer.filter((stored) => stored.sequence > sequence)
-      }
+    /** Forgets exactly these events; ids of an earlier server start change nothing. */
+    acknowledge: (eventIds: string[]) => {
+      const sequences = new Set(eventIds.map((id) => ids.parse(id)))
+      buffer = buffer.filter((stored) => !sequences.has(stored.sequence))
     },
   }
 }

@@ -1,33 +1,15 @@
 import styles from './SharePage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
 import { QrCode } from 'lucide-react'
 import { t } from '../../i18n'
 import { PageTitle } from '../../shared/PageTitle'
+import { useQrCode } from '../../shared/useQrCode'
 
 type Props = { viewerUrl: string }
 
 export function SharePage({ viewerUrl }: Props) {
-  const [qrCode, setQrCode] = useState({
-    viewerUrl: '',
-    dataUrl: '',
-    failed: false,
-  })
-
-  useEffect(() => {
-    void QRCode.toDataURL(viewerUrl, {
-      width: 280,
-      margin: 2,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#17201d', light: '#ffffff' },
-    })
-      .then((dataUrl) => setQrCode({ viewerUrl, dataUrl, failed: false }))
-      .catch(() => setQrCode({ viewerUrl, dataUrl: '', failed: true }))
-  }, [viewerUrl])
-
-  const currentQrCode = qrCode.viewerUrl === viewerUrl ? qrCode : null
+  const currentQrCode = useQrCode(viewerUrl)
   let qrContent = null
   if (currentQrCode?.failed) {
     qrContent = <p role="alert">{t('qrError')}</p>
