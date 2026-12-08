@@ -97,6 +97,11 @@
     gap: 8px;
   }
 
+  /* Narrow windows give buttons a flex basis, which would stretch the height in this column. */
+  .presenter-stage > button {
+    flex: none;
+  }
+
   /*
    * Takes the height the texts and buttons leave over, so name, code and expiry fit the window. The
    * minimum keeps the code scannable in very low windows, which then scroll.
