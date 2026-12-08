@@ -5,8 +5,7 @@ import { tf } from '../../i18n'
 import type { PlayerAction } from '../../domain/selfReport/machineTypes'
 import type { ReportEntry } from '../../domain/types'
 import type { PlayerMatch, PlayerScoring } from '../../live/playerView'
-import { reportBasis } from '../../live/submissionRules'
-import { actionButtons } from './actionButtons'
+import { actionButtons, actionsKey } from './actionButtons'
 import { MatchActions } from './MatchActions'
 import { MatchFacts } from './MatchFacts'
 import { situationOf, toPairing } from './matchModel'
@@ -57,8 +56,7 @@ export function MatchCard({ match, scoring, progress, onSend, onGone }: Props) {
       </div>
       <ReportedValues match={match} pairing={pairing} submission={submission} />
       <MatchActions
-        // News about the report starts over: what was being entered may no longer fit.
-        key={`${situation} ${reportBasis(match)}`}
+        key={actionsKey(match, situation)}
         match={match}
         pairing={pairing}
         scoring={scoring}

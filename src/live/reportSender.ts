@@ -116,8 +116,9 @@ export const createReportSender = (options: SenderOptions) => {
     if (!registration || !view) {
       return []
     }
-    const unsent = outbox.list().filter((item) => !item.isAccepted)
-    return unsent.filter(isOwnedBy(registration))
+    // A repeat that failed is still owed, also for what the host took before.
+    const owed = outbox.list().filter((item) => !item.isAccepted || item.problem)
+    return owed.filter(isOwnedBy(registration))
   }
 
   const planRetry = () => {
@@ -178,6 +179,15 @@ export const createReportSender = (options: SenderOptions) => {
       if (owner && latest && isNews) {
         reconcile(owner, latest)
       }
+      // Another tab may have settled something in the shared outbox.
+      if (isNews) {
+        publish()
+      }
+      planRetry()
+    },
+    /** Reads the outbox again after another tab changed it. */
+    refresh: () => {
+      publish()
       planRetry()
     },
     /** Replaces whatever was waiting for this match. A second tap changes nothing. */

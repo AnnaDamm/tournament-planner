@@ -17,21 +17,23 @@ const setup = (...answers: ReportAnswer['kind'][]) => {
   const storage = makeMemoryStorage()
   let ids = 0
   let time = 0
-  const sender = createReportSender({
-    api: {
-      sendReport: async (_registration, body) => {
-        sent.push(body)
-        return { kind: answers.shift() ?? 'accepted' }
+  const createSender = () =>
+    createReportSender({
+      api: {
+        sendReport: async (_registration, body) => {
+          sent.push(body)
+          return { kind: answers.shift() ?? 'accepted' }
+        },
       },
-    },
-    outbox: createReportOutbox(() => storage),
-    createSubmissionId: () => `id${(ids += 1)}`,
-    now: () => time,
-    schedule: (callback, delayMs) => {
-      timers.push({ callback, delayMs })
-      return () => undefined
-    },
-  })
+      outbox: createReportOutbox(() => storage),
+      createSubmissionId: () => `id${(ids += 1)}`,
+      now: () => time,
+      schedule: (callback, delayMs) => {
+        timers.push({ callback, delayMs })
+        return () => undefined
+      },
+    })
+  const sender = createSender()
   const show = (next: PlayerMatch) => sender.setView(registration, makePlayerView([next]))
   const runTimer = async () => {
     const timer = timers.pop()
@@ -41,7 +43,7 @@ const setup = (...answers: ReportAnswer['kind'][]) => {
   }
   const submit = (kind: 'report' | 'confirm' = 'report', values = entry) =>
     sender.submit(registration, match, { kind, entry: values })
-  return { sender, sent, show, submit, runTimer }
+  return { sender, createSender, sent, timers, show, submit, runTimer }
 }
 
 const idsOf = (sent: ReportBody[]) => sent.map((body) => body.submissionId)
@@ -140,5 +142,55 @@ describe('sending an entry', () => {
     show(match)
 
     expect(idsOf(sent)).toEqual(['id1', 'id1'])
+  })
+})
+
+describe('a repeat that fails after the host took the entry', () => {
+  it.each(['tooMany', 'offline'] as const)('is tried again after %s', async (problem) => {
+    const { sent, timers, show, submit, runTimer, sender } = setup('accepted', problem)
+    show(match)
+    await submit()
+    show({ ...match, court: 3 })
+    await Promise.resolve()
+    expect(sender.getState().submissions[0]).toMatchObject({ isAccepted: true, problem })
+    expect(timers.at(-1)?.delayMs).toBe(2_000)
+
+    await runTimer()
+
+    expect(idsOf(sent)).toEqual(['id1', 'id1', 'id1'])
+    expect(sender.getState().submissions[0].problem).toBeUndefined()
+  })
+})
+
+describe('two tabs sharing one outbox', () => {
+  const delivered: PlayerMatch = {
+    ...match,
+    report: { state: 'reported', first: { side: 'b', entry, at: 'now', submissionId: 'id1' } },
+  }
+
+  const setupTabs = async () => {
+    const { sender, createSender, show, submit } = setup()
+    show(match)
+    await submit()
+    const otherTab = createSender()
+    expect(otherTab.getState().submissions).toHaveLength(1)
+    show(delivered)
+    return { sender, otherTab }
+  }
+
+  it('forgets with its next view what the other one settled', async () => {
+    const { otherTab } = await setupTabs()
+
+    otherTab.setView(registration, makePlayerView([delivered]))
+
+    expect(otherTab.getState().submissions).toEqual([])
+  })
+
+  it('reads the outbox again when told that it changed', async () => {
+    const { otherTab } = await setupTabs()
+
+    otherTab.refresh()
+
+    expect(otherTab.getState().submissions).toEqual([])
   })
 })

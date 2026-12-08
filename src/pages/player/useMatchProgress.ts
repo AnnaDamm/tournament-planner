@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { ConnectionState } from '../../live/playerConnection'
+import { outboxStorageKey } from '../../live/reportOutbox'
 import type { MatchProgress } from './matchTexts'
 import type { PhoneServices } from './phoneServices'
 
@@ -11,6 +12,16 @@ export const useMatchProgress = ({ sender }: PhoneServices, connection: Connecti
   useEffect(() => {
     sender.setView(registration, isViewFresh ? view : null)
   }, [sender, registration, view, isViewFresh])
+
+  useEffect(() => {
+    const refreshAfterOtherTab = (event: StorageEvent) => {
+      if (event.key === outboxStorageKey) {
+        sender.refresh()
+      }
+    }
+    window.addEventListener('storage', refreshAfterOtherTab)
+    return () => window.removeEventListener('storage', refreshAfterOtherTab)
+  }, [sender])
 
   return (matchId: string): MatchProgress => {
     const submission = state.submissions.find(

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { playerMatches } from '../../../serverPlayerMatches'
-import type { PlayerReportView, PlayerSubmissionView } from '../../live/playerView'
+import type { PlayerMatch, PlayerReportView, PlayerSubmissionView } from '../../live/playerView'
 import { parsePlayerView } from '../../live/playerView'
 import { makePlayerMatch, makePlayerView } from '../../test/playerViewFixtures'
-import { actionButtons } from './actionButtons'
+import { actionButtons, actionsKey } from './actionButtons'
 import { groupMatches, situationOf } from './matchModel'
 
 const scoring = { sport: 'badminton' } as const
@@ -39,6 +39,19 @@ describe('what a player can do', () => {
   it('offers nothing for a locked or not yet started match', () => {
     expect(situationOf(makePlayerMatch({ locked: true }), scoring)).toBe('locked')
     expect(situationOf(makePlayerMatch({ isRoundStarted: false }), scoring)).toBe('upcoming')
+  })
+})
+
+describe('an open entry step', () => {
+  const keyOf = (change: Partial<PlayerMatch>) => actionsKey(makePlayerMatch(change), 'enter')
+
+  it('stays while only the court changes', () => {
+    expect(keyOf({ court: 4 })).toBe(keyOf({}))
+  })
+
+  it('is closed by another opponent or swapped sides', () => {
+    expect(keyOf({ names: { a: ['Cem'], b: ['Anna'] } })).not.toBe(keyOf({}))
+    expect(keyOf({ side: 'a' })).not.toBe(keyOf({}))
   })
 })
 
