@@ -17,6 +17,15 @@ const baseline: TournamentSettings = {
 }
 
 describe('mergeSettingsDraft', () => {
+  it('keeps an edited report time limit while the switch changes outside', () => {
+    const stored = { ...baseline, reportOverdueMinutes: 15 }
+    const draft = { ...stored, reportOverdueMinutes: undefined }
+    const incoming = { ...stored, selfReportingEnabled: true }
+    const result = mergeSettingsDraft(draft, stored, incoming, unlocked)
+    expect(result.draft.reportOverdueMinutes).toBeUndefined()
+    expect(result.draft.selfReportingEnabled).toBe(true)
+  })
+
   it('takes the incoming settings when the draft is unmodified', () => {
     const incoming = { ...baseline, scheduledStart: '' }
     const result = mergeSettingsDraft({ ...baseline }, baseline, incoming, unlocked)

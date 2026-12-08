@@ -1,0 +1,59 @@
+@layer components {
+  .report-dialog {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .report-state {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .report-values {
+    display: grid;
+    gap: 8px;
+    margin-block: 0;
+    font-size: 13px;
+  }
+
+  .report-values dt {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+  }
+
+  .report-values dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .report-history {
+    padding-block: 12px 18px;
+    border-top: 1px solid var(--color-border-divider);
+  }
+
+  .report-history h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+
+  .report-history ol {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+
+  .report-history time {
+    display: block;
+    color: var(--color-text-secondary);
+  }
+
+  .report-history p {
+    margin: 0;
+  }
+}

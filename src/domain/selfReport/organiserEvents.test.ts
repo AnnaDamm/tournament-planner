@@ -62,11 +62,12 @@ describe.each(states)('organiser actions on a report in state %s', (state) => {
     ])
   })
 
-  it('discards it', () => {
+  it('discards what players sent', () => {
     const before = reportIn(state)
     const result = apply(before, organiser('discard'))
-    expect(result.report).toBeUndefined()
-    const noticeCount = before ? 1 : 0
+    // A bare lock holds nothing a player sent.
+    expect(result.report).toBe(state === 'open' ? before : undefined)
+    const noticeCount = before?.first ? 1 : 0
     expect(result.effects.filter((effect) => effect.type === 'notifyPlayers')).toHaveLength(
       noticeCount,
     )
@@ -152,6 +153,11 @@ describe('a lock the organiser set', () => {
   it('stays as it is when there is no score to remove', () => {
     const locked = run([organiser('lock')])
     expect(apply(locked, organiser('organiserResult'))).toEqual({ report: locked, effects: [] })
+  })
+
+  it.each(['reported', 'conflict'] as const)('survives discarding the report (%s)', (state) => {
+    const locked = apply(reportIn(state), organiser('lock')).report
+    expect(apply(locked, organiser('discard')).report).toEqual(lockOnly)
   })
 
   it('is gone after unlocking', () => {

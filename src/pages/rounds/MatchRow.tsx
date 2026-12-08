@@ -8,6 +8,7 @@ import { t, tf } from '../../i18n'
 import type { MatchOutcome } from '../../domain/types'
 import { getMatchPermissions } from './matchPermissions'
 import { MatchMeta } from './MatchMeta'
+import { MatchReportBadge } from './MatchReportBadge'
 import { MatchScore } from './MatchScore'
 import { MatchPlayerSide } from './MatchPlayerSide'
 import { MatchTools } from './MatchTools'
@@ -35,6 +36,7 @@ type Props = {
   onUpdate: (match: Match) => void
   onSwap: (draggedId: string, targetId: string) => void
   onMatchSettings: (matchId: string) => void
+  onReport: (matchId: string) => void
   matchLabels: ReadonlyMap<string, string>
   canSwap: boolean
   selectedParticipantId?: string | null
@@ -78,6 +80,7 @@ export const MatchRow = memo(function MatchRow({
   onUpdate,
   onSwap,
   onMatchSettings,
+  onReport,
   matchLabels,
   canSwap,
   selectedParticipantId = null,
@@ -112,6 +115,7 @@ export const MatchRow = memo(function MatchRow({
     canReorder,
     canEditFormat,
     canAwardWalkover,
+    canManageReport,
     canKeyboardDropA,
     canKeyboardDropB,
   } = getMatchPermissions({
@@ -242,7 +246,16 @@ export const MatchRow = memo(function MatchRow({
       <span className={classNames(sharedStyles, styles, 'match-court')} aria-hidden="true">
         {match.court ?? '–'}
       </span>
-      <MatchMeta match={match} />
+      <MatchMeta match={match}>
+        {canManageReport && (
+          <MatchReportBadge
+            matchId={match.id}
+            matchName={`${nameA} ${t('versus')} ${nameB}`}
+            keyboardMoveActive={keyboardMoveActive}
+            onOpen={onReport}
+          />
+        )}
+      </MatchMeta>
       <MatchTools
         match={match}
         nameA={nameA}

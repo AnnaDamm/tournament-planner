@@ -19,6 +19,7 @@ export type RoundActions = {
   onDelete: (roundNumber: number) => void
   onSwapPlayers: (roundIndex: number, draggedId: string, targetId: string) => void
   onMatchSettings: (roundNumber: number, matchId: string) => void
+  onReport: (matchId: string) => void
   onKeyboardSwap: (roundIndex: number, participantId: string) => void
 }
 

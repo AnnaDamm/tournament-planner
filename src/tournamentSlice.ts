@@ -185,6 +185,11 @@ const tournamentSlice = createSlice({
     selfReportUpdated: (state, action: PayloadAction<SelfReportState>) => {
       state.selfReport = action.payload
     },
+    // The organiser locked, unlocked or discarded. Unlike bookkeeping this is an edit of its own,
+    // so it ends the undo history: no earlier step may bring the old lock or report back.
+    reportOverridden: (state, action: PayloadAction<SelfReportState>) => {
+      state.selfReport = action.payload
+    },
   },
 })
 
@@ -216,6 +221,7 @@ export const {
   scheduledRoundStarted,
   predictedStartsUpdated,
   selfReportUpdated,
+  reportOverridden,
 } = tournamentSlice.actions
 
 export const tournamentReducer = tournamentSlice.reducer

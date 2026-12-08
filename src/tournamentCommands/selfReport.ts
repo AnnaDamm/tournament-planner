@@ -2,8 +2,14 @@ import {
   revokeDevicesOfRemovedParticipants,
   revokeParticipantDevices,
 } from '../domain/selfReport/devices'
+import { applyTransition } from '../domain/selfReport/applyTransition'
+import { reduceReport } from '../domain/selfReport/machine'
+import { buildMachineContext } from '../domain/selfReport/machineContext'
+import type { OrganiserEvent } from '../domain/selfReport/machineTypes'
+import { emptySelfReport } from '../domain/selfReport/merge'
 import type { SelfReportState, TournamentSnapshot } from '../domain/types'
-import { selfReportUpdated } from '../tournamentSlice'
+import { flushPendingCommits } from '../pendingCommits'
+import { reportOverridden, selfReportUpdated } from '../tournamentSlice'
 import type { TournamentCommand } from './types'
 
 const updateSelfReport =
@@ -17,6 +23,28 @@ const updateSelfReport =
     const next = change(state.selfReport, state)
     if (next !== state.selfReport) {
       dispatch(selfReportUpdated(next))
+    }
+  }
+
+export type ReportOverride = Exclude<OrganiserEvent['type'], 'organiserResult'>
+
+/** Locks or unlocks a match for players, or discards what they reported about it. */
+export const overrideReport =
+  (matchId: string, type: ReportOverride): TournamentCommand =>
+  (dispatch, getState) => {
+    // A score that is still waiting to be stored was typed before this action.
+    flushPendingCommits()
+    const state = getState().tournament
+    const context = buildMachineContext(state, matchId)
+    if (!context.pairing) {
+      return
+    }
+    const section = state.selfReport ?? emptySelfReport()
+    const event = { type, at: new Date().toISOString() }
+    const transition = reduceReport(section.reports[matchId], event, context)
+    const next = applyTransition(section, matchId, transition)
+    if (next !== section) {
+      dispatch(reportOverridden(next))
     }
   }
 
