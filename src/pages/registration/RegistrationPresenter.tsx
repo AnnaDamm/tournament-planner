@@ -102,8 +102,9 @@ export function RegistrationPresenter({ session, onClose }: Props) {
     >
       {/* Fills the dialog, so no click lands on the dialog itself and closes it. */}
       <div className={classNames(styles, 'presenter-surface')}>
-        <header className={classNames(styles, 'presenter-head')}>
-          <div>
+        {/* Not a header element: that is styled as the top bar of the app. */}
+        <div className={classNames(styles, 'presenter-head')}>
+          <div className={classNames(styles, 'presenter-title')}>
             <h2 id={titleId}>{t('registrationPresenterTitle')}</h2>
             <p>{tf('registrationCount', { registered, total: rows.length })}</p>
           </div>
@@ -114,7 +115,7 @@ export function RegistrationPresenter({ session, onClose }: Props) {
           >
             <X size={18} aria-hidden="true" /> {t('close')}
           </button>
-        </header>
+        </div>
         {blockingNotice ? (
           <p className={classNames(styles, 'presenter-hint')} role="alert">
             {blockingNotice}

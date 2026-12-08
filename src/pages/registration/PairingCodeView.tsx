@@ -1,4 +1,5 @@
 import styles from './RegistrationPage.module.css'
+import presenterStyles from './RegistrationPresenter.module.css'
 import { classNames } from '../../styles/classNames'
 import { t, tf } from '../../i18n'
 import type { PairingCode } from '../../live/organiserApi'
@@ -36,9 +37,12 @@ export function PairingCodeView({ code, viewerUrl, name, isLarge = false }: Prop
     const alt = tf('registrationQrAlt', { name })
     image = <img src={qrCode.dataUrl} alt={alt} width={size} height={size} />
   }
+  const frameClass = isLarge
+    ? classNames(presenterStyles, 'presenter-qr')
+    : classNames(styles, 'pairing-qr')
   return (
     <>
-      <div className={classNames(styles, 'pairing-qr')}>{image}</div>
+      <div className={frameClass}>{image}</div>
       <p>{tf('registrationCodeExpires', { time: formatClockTime(code.expiresAt), remaining })}</p>
       {!isLarge && <PairingLink link={link} />}
     </>
