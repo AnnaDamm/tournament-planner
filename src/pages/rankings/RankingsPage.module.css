@@ -1,7 +1,7 @@
 @layer components {
   .duplicate-warning {
     margin: 0 0 12px;
-    color: #b45309;
+    color: var(--color-text-warning);
     font-size: 13px;
     font-weight: 600;
   }

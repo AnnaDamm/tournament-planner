@@ -16,18 +16,6 @@
     transform: rotate(180deg);
   }
 
-  @keyframes search-target-pulse {
-    0%,
-    35% {
-      background: var(--color-surface-search-pulse);
-      box-shadow: 0 0 0 4px var(--color-ring-search-pulse);
-    }
-    100% {
-      background: transparent;
-      box-shadow: 0 0 0 0 transparent;
-    }
-  }
-
   .withdrawn-row {
     opacity: 0.6;
   }
@@ -35,12 +23,6 @@
   html.fullscreen-cursor-hidden,
   html.fullscreen-cursor-hidden * {
     cursor: none !important;
-  }
-
-  @keyframes view-rotation-spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   @media screen and (min-width: 901px) {

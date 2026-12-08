@@ -47,8 +47,8 @@
   }
 
   .search-trigger:global(.active) {
-    color: #4f7c2e;
-    background: #e7f5d5;
+    color: var(--color-text-compare-hover);
+    background: var(--color-surface-nav-active);
     border-radius: 7px;
   }
 
@@ -56,10 +56,10 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid #b9c7bd;
+    border: 1px solid var(--color-border-input);
     border-radius: 7px;
     padding: 0 9px;
-    color: #76817c;
+    color: var(--color-text-dialog-icon);
   }
 
   .search-input-wrap:focus-within {
@@ -86,7 +86,7 @@
   .next-match-button {
     border: 0;
     background: transparent;
-    color: #76817c;
+    color: var(--color-text-dialog-icon);
     cursor: pointer;
   }
 
@@ -99,7 +99,8 @@
     margin-top: 9px;
     padding: 8px;
     border-radius: 6px;
-    background: #f0f3f0;
+    background: var(--color-surface-control);
+    color: var(--color-text-dialog-icon);
     font: 600 12px inherit;
   }
 
@@ -113,9 +114,9 @@
     grid-template-columns: 36px 1fr 36px;
     align-items: center;
     margin-top: 9px;
-    border: 1px solid #dfe7e0;
+    border: 1px solid var(--color-border-field);
     border-radius: 6px;
-    color: #76817c;
+    color: var(--color-text-dialog-icon);
     text-align: center;
     font-size: 12px;
   }
@@ -131,7 +132,7 @@
   }
 
   .finding-navigation button:hover {
-    background: #f0f3f0;
+    background: var(--color-surface-control);
   }
 
   .nav-item {
@@ -231,6 +232,12 @@
   :global(.readonly-focus-mode) .content {
     padding-block: clamp(8px, 0.8vw, 14px);
     padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  @keyframes view-rotation-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .view-rotation-active svg {

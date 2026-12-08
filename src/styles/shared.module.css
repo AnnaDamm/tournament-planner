@@ -78,7 +78,7 @@
   }
 
   :global(.icon-btn):hover {
-    background: #f1f4f1;
+    background: var(--color-surface-hover);
     border-radius: 7px;
   }
 
@@ -223,6 +223,11 @@
     margin: 5px 0 20px;
   }
 
+  /* The rule above removes the side margins that direct children of a dialog get. */
+  :global(.dialog) > p {
+    margin-inline: 25px;
+  }
+
   :global(.dialog) textarea {
     width: calc(100% - 50px);
     height: 170px;
@@ -247,6 +252,15 @@
     justify-content: flex-end;
     gap: 9px;
     padding: 20px 0 23px;
+  }
+
+  /*
+   * A tooltip below the last row would reach past the dialog, even while hidden, and make it
+   * scroll. Above the button it stays inside.
+   */
+  :global(.dialog) :global(.dialog-actions) button[title]::after {
+    top: auto;
+    bottom: calc(100% + 8px);
   }
 
   :global(.empty) {
@@ -423,6 +437,18 @@
   :global(.match):global(.running) {
     background: var(--color-surface-running);
     box-shadow: inset 4px 0 var(--color-marker-running);
+  }
+
+  @keyframes search-target-pulse {
+    0%,
+    35% {
+      background: var(--color-surface-search-pulse);
+      box-shadow: 0 0 0 4px var(--color-ring-search-pulse);
+    }
+    100% {
+      background: transparent;
+      box-shadow: 0 0 0 0 transparent;
+    }
   }
 
   :global(.match):global(.search-target) {
@@ -828,6 +854,18 @@
     color: var(--color-text-strong);
   }
 
+  /* A check box keeps its own size; its text takes the rest of the row. */
+  :global(.round-settings-fields) label:has(> input[type='checkbox']) {
+    display: flex;
+    gap: 10px;
+  }
+
+  :global(.round-settings-fields) label > input[type='checkbox'] {
+    flex: none;
+    width: auto;
+    margin: 0;
+  }
+
   :global(.tooltip-popover) {
     display: block;
     position: absolute;
@@ -1081,6 +1119,10 @@
     :global(.dialog) > * {
       margin-left: 18px;
       margin-right: 18px;
+    }
+
+    :global(.dialog) > p {
+      margin-inline: 18px;
     }
   }
 
@@ -1567,9 +1609,8 @@
       padding: 18px 14px;
       overflow-y: auto;
       border: 0;
-      border-right: 1px solid var(--line);
       background: var(--color-surface-clear);
-      color: var(--ink);
+      color: var(--color-text);
       box-shadow: var(--shadow-mobile-nav);
       z-index: 1;
     }

@@ -78,6 +78,12 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Mark decorative icons with `aria-hidden="true"` and associate form controls with visible labels.
 - Preserve keyboard access, focus states, semantic HTML, and live-region announcements when changing UI behaviour.
 
+## Browser support
+
+- Target Baseline "widely available" features (the default build target of Vite).
+- Newer features need feature detection and a lean fallback, as done for `closedby` on dialogs and for `light-dark()` in `src/styles/tokens.css`.
+- Known exception: the Popover API is used without a polyfill.
+
 ## Readability
 
 - Always use braces for `if`, `else`, `for` and `while` bodies (`eslint/curly`).
