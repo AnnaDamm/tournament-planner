@@ -16,6 +16,7 @@ import {
 } from '../tournamentSelectors'
 import { decodeCsvBytes } from '../domain/csv/csv'
 import { parseNameLines, parseParticipantCsv } from '../domain/csv/participantImport'
+import { isImeComposing } from '../shared/ime'
 
 /** The dialog that adds participants from lines of names or from CSV text or a CSV file. */
 export function AddParticipantsDialog() {
@@ -84,6 +85,9 @@ export function AddParticipantsDialog() {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
+          if (isImeComposing(event)) {
+            return
+          }
           if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault()
             onAdd()

@@ -19,9 +19,7 @@ export const getCurrentRoundNumber = (
       !round.notNeeded &&
       ((!round.startedAt && !isRoundComplete(rules, round)) || runningMatchIds.has(round.number)),
   )
-  const lastPlannedRound = [...rounds]
-    .reverse()
-    .find((round) => round.matches.length > 0 && !round.notNeeded)
+  const lastPlannedRound = rounds.findLast((round) => round.matches.length > 0 && !round.notNeeded)
   return currentRound?.number ?? lastPlannedRound?.number ?? 0
 }
 

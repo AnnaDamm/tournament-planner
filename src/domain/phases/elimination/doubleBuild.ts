@@ -7,7 +7,7 @@ type Entry = MatchSource | null
 /** The order in which the losers of a winners round meet the losers bracket survivors. */
 const orderDrops = (losers: Entry[], pattern: number): Entry[] => {
   if (pattern === 0) {
-    return [...losers].reverse()
+    return losers.toReversed()
   }
   if (pattern === 1) {
     const half = losers.length / 2

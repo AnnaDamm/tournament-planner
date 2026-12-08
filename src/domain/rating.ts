@@ -66,7 +66,7 @@ export const getStrength = (rating: number | undefined, direction: RatingDirecti
 export const sortByRating = (players: Participant[], direction: RatingDirection) => {
   const rated = players.filter((player) => player.rating !== undefined)
   const unrated = players.filter((player) => player.rating === undefined)
-  const sorted = [...rated].sort(
+  const sorted = rated.toSorted(
     (first, second) => getStrength(second.rating, direction) - getStrength(first.rating, direction),
   )
   return [...sorted, ...unrated]

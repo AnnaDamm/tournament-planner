@@ -18,6 +18,7 @@
 
 ### Bugfixes
 
+- Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
 - No scrollbar is shown when the page content fits the window.
 - Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.

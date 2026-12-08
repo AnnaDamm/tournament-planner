@@ -10,6 +10,7 @@ import type { SportId } from '../../domain/sports/types'
 import { MatchFormatFields } from '../../shared/form/MatchFormatFields'
 import { MAX_COURTS } from '../../domain/snapshot/shape'
 import { NumberField } from '../../shared/form/NumberField'
+import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 
 type Props = {
   /** Give the component a key per round so its fields start with the values of that round. */
@@ -43,20 +44,7 @@ export function RoundSettingsDialog({
     }
   }, [round])
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) {
-      return
-    }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close()
-        onClose()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [onClose])
+  useBackdropClickFallback(dialogRef, close)
 
   if (!round) {
     return null
@@ -73,6 +61,7 @@ export function RoundSettingsDialog({
       aria-labelledby="round-settings-title"
       aria-describedby="round-settings-description"
       onCancel={close}
+      {...lightDismissProps}
     >
       <div className={classNames(sharedStyles, styles, 'dialog-head')}>
         <div>

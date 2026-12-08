@@ -169,7 +169,7 @@ export const deleteTournament = (id: string) => {
     return false
   }
   const items = index.items.filter((item) => item.id !== id)
-  const next = [...items].sort((a, b) => b.updatedAt - a.updatedAt)[0]
+  const next = items.toSorted((a, b) => b.updatedAt - a.updatedAt)[0]
   const activeId = index.activeId === id ? (next?.id ?? '') : index.activeId
   if (!writeIndex({ storageVersion: 2, activeId, items })) {
     return false

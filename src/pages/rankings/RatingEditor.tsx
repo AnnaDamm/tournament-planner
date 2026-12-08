@@ -4,6 +4,7 @@ import { setParticipantRating } from '../../tournamentCommands'
 import { formatRating, parseRatingText } from '../../domain/rating'
 import { locale, t } from '../../i18n'
 import { useAppDispatch } from '../../storeHooks'
+import { isImeComposing } from '../../shared/ime'
 
 type Props = {
   player: Participant
@@ -50,6 +51,9 @@ export function RatingEditor({ player }: Props) {
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
+        if (isImeComposing(event)) {
+          return
+        }
         if (event.key === 'Enter') {
           event.currentTarget.blur()
         }

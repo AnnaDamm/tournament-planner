@@ -41,7 +41,7 @@ const newestFirst = <T extends OrderItem>(items: T[]) => {
       blocks.push({ head: [], rounds: [item] })
     }
   })
-  return blocks.reverse().flatMap((block) => [...block.head, ...block.rounds.reverse()])
+  return blocks.toReversed().flatMap((block) => [...block.head, ...block.rounds.toReversed()])
 }
 
 /**

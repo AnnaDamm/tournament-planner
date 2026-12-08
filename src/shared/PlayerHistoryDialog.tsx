@@ -19,6 +19,7 @@ import { getParticipantSide } from '../domain/participants'
 import { parseSwissConfig } from '../domain/phases/swiss/config'
 import { getSideInfo, type SideInfo } from '../domain/phases/swiss/sideBalance'
 import type { Participant, Round } from '../tournamentTypes'
+import { lightDismissProps, useBackdropClickFallback } from './lightDismiss'
 
 type Props = {
   player: Participant | null
@@ -64,14 +65,9 @@ export function PlayerHistoryDialog({
     if (!player && dialog.open) {
       dialog.close()
     }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        onClose()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [onClose, player])
+  }, [player])
+
+  useBackdropClickFallback(dialogRef, onClose)
 
   const positionsAfterRounds = useMemo(
     () =>
@@ -148,8 +144,8 @@ export function PlayerHistoryDialog({
       className={classNames(sharedStyles, styles, 'dialog history-dialog')}
       aria-labelledby="player-history-title"
       aria-describedby="player-history-description"
-      onCancel={onClose}
       onClose={onClose}
+      {...lightDismissProps}
     >
       <div className={classNames(sharedStyles, styles, 'dialog-head')}>
         <div>

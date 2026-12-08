@@ -31,7 +31,7 @@ export const sortStats = (
   sortValues: Record<string, SortValue> = {},
 ) => {
   const value = getSortValue(sort, sortValues)
-  return [...stats].sort((a, b) => {
+  return stats.toSorted((a, b) => {
     if (sort === 'position') {
       return compareRankingParticipants(a, b)
     }

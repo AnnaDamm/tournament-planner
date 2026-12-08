@@ -3,6 +3,7 @@ import type { Participant } from '../../tournamentTypes'
 import { renameParticipant } from '../../tournamentCommands'
 import { t } from '../../i18n'
 import { useAppDispatch } from '../../storeHooks'
+import { isImeComposing } from '../../shared/ime'
 
 type Props = {
   player: Participant
@@ -38,6 +39,9 @@ export function PlayerNameEditor({ player }: Props) {
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
+        if (isImeComposing(event)) {
+          return
+        }
         if (event.key === 'Enter') {
           event.currentTarget.blur()
         }
