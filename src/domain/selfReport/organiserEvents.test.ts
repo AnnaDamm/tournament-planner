@@ -41,11 +41,21 @@ describe.each(states)('organiser actions on a report in state %s', (state) => {
     expect(reportIn(state)?.state ?? 'none').toBe(state)
   })
 
-  it('closes and unlocks it with an own result', () => {
+  it('closes it with an own result, ending only a lock of the machine', () => {
     const before = reportIn(state)
     const result = apply(before, organiser('organiserResult'), scored)
-    const { state: _state, locked: _locked, closedAt: _closed, ...submissions } = before ?? {}
-    expect(result.report).toEqual({ ...submissions, state: 'closed', closedAt: atMinute(20) })
+    if (!before) {
+      expect(result).toEqual({ report: undefined, effects: [] })
+      return
+    }
+    const { locked, ...rest } = before
+    const keptLock = before.lockedByOrganiser ? { locked } : {}
+    expect(result.report).toEqual({
+      ...rest,
+      ...keptLock,
+      state: 'closed',
+      closedAt: atMinute(20),
+    })
     expect(result.effects).toEqual([
       expect.objectContaining({ type: 'log' }),
       { type: 'notifyPlayers', to: ['p1', 'p2'], notice: 'finalResult' },
@@ -120,7 +130,58 @@ describe('organiser actions', () => {
   })
 })
 
+describe('a lock the organiser set', () => {
+  const enterAndRemove = (before: MatchReport | undefined) => {
+    const closed = apply(before, organiser('organiserResult'), scored).report
+    return apply(closed, organiser('organiserResult')).report
+  }
+  const lockOnly = { state: 'open', locked: true, lockedByOrganiser: true }
+
+  it.each(['open', 'reported', 'conflict'] as const)(
+    'survives entering and removing a score (%s)',
+    (state) => {
+      const locked = apply(reportIn(state), organiser('lock')).report
+      expect(enterAndRemove(locked)).toEqual(lockOnly)
+    },
+  )
+
+  it('is not made up from the lock of a conflict', () => {
+    expect(enterAndRemove(reportIn('conflict'))).toBeUndefined()
+  })
+
+  it('stays as it is when there is no score to remove', () => {
+    const locked = run([organiser('lock')])
+    expect(apply(locked, organiser('organiserResult'))).toEqual({ report: locked, effects: [] })
+  })
+
+  it('is gone after unlocking', () => {
+    const unlocked = apply(apply(run([report]), organiser('lock')).report, organiser('unlock'))
+    expect(unlocked.report).not.toHaveProperty('locked')
+    expect(unlocked.report).not.toHaveProperty('lockedByOrganiser')
+  })
+})
+
+describe('system actions in the log', () => {
+  it.each([
+    ['overdueCheck', 'overdue'],
+    ['pairingChanged', 'pairingChanged'],
+  ] as const)('are not attributed to the organiser (%s)', (type, action) => {
+    const result = apply(run([report]), { type, at: atMinute(30) })
+    expect(result.effects).toContainEqual({
+      type: 'log',
+      entry: { at: atMinute(30), actor: { kind: 'system' }, action, matchId: 'm1' },
+    })
+  })
+})
+
 describe('overdue reports', () => {
+  it('reminds nobody of a pairing that changed', () => {
+    const before = run([report])
+    const swapped = reportSnapshot({ match: { b: 'p3' } })
+    const result = apply(before, { type: 'overdueCheck', at: atMinute(60) }, swapped)
+    expect(result).toEqual({ report: before, effects: [] })
+  })
+
   const check = (minute: number): MachineEvent => ({ type: 'overdueCheck', at: atMinute(minute) })
 
   it.each([

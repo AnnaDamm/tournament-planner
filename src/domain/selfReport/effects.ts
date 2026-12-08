@@ -3,6 +3,9 @@ import type { Effect, OrganiserNotice, PlayerNotice } from './machineTypes'
 
 export const organiser: ReportActor = { kind: 'organiser' }
 
+/** Things that happen by themselves, like a time limit running out. */
+export const system: ReportActor = { kind: 'system' }
+
 export const player = (id: ParticipantId): ReportActor => ({ kind: 'player', id })
 
 type LogDetails = { matchId: string; at: string; actor: ReportActor; action: ReportAction }

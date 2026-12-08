@@ -46,7 +46,8 @@ const reachableReports = (contexts: MachineContext[]) => {
   const shapeOf = (report: MatchReport) => {
     const { state, first, correction, locked, overdueNotifiedAt } = report
     const parts = [state, first?.side, correction?.side, locked, Boolean(overdueNotifiedAt)]
-    return JSON.stringify([...parts, first?.entry, correction?.entry])
+    const bookkeeping = [Boolean(report.superseded), report.lockedByOrganiser]
+    return JSON.stringify([...parts, ...bookkeeping, first?.entry, correction?.entry])
   }
   const found = new Map<string, MatchReport>()
   const queue: (MatchReport | undefined)[] = [undefined]

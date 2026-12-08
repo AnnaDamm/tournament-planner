@@ -46,6 +46,7 @@ describe.each(roles)('double opt-in, $x reports first', ({ x, y, side }) => {
     expect(result.report).toEqual({
       state: 'reported',
       first: { side, by: x, entry: WIN_A, at: atMinute(1), submissionId: 'first' },
+      sides: { a: ['p1'], b: ['p2'] },
     })
     expect(notices(result)).toEqual([`${y}: confirmRequested`])
     expect(logged(result)).toEqual(['report'])
@@ -278,6 +279,70 @@ describe('who may report when', () => {
     expect(confirm.report).toBe(before)
     const fresh = apply(before, playerEvent('report', 'p2', WIN_B), swapped)
     expect(fresh.report).toMatchObject({ state: 'reported', first: { by: 'p2' } })
+  })
+})
+
+describe('reports of another pairing', () => {
+  const before = () => run([playerEvent('report', 'p1', WIN_A)])
+  const lineups = (lineupA: string[], lineupB: string[]) =>
+    reportSnapshot({ match: { a: 'side-a', b: 'side-b', lineupA, lineupB } })
+
+  it('are stale when only the opponent was replaced', () => {
+    const replaced = reportSnapshot({ match: { b: 'p3' } })
+    const old = before()
+    const confirm = apply(old, playerEvent('confirm', 'p3', WIN_A), replaced)
+    expect(confirm).toEqual({ report: old, effects: [], refusal: 'not-allowed' })
+    const fresh = apply(old, playerEvent('report', 'p3', WIN_A), replaced)
+    expect(fresh.report).toMatchObject({ state: 'reported', first: { by: 'p3', side: 'b' } })
+    expect(fresh.report?.sides).toEqual({ a: ['p1'], b: ['p3'] })
+  })
+
+  it('are stale when somebody of a lineup moved to the other side', () => {
+    const drawn = lineups(['p1', 'p3'], ['p2', 'p4'])
+    const old = run([playerEvent('report', 'p1', WIN_A)], drawn)
+    const moved = lineups(['p1', 'p4'], ['p2', 'p3'])
+    const confirm = apply(old, playerEvent('confirm', 'p2', WIN_A), moved)
+    expect(confirm.refusal).toBe('not-allowed')
+  })
+
+  it('are not stale when a lineup is only listed in another order', () => {
+    const old = run([playerEvent('report', 'p1', WIN_A)], lineups(['p1', 'p3'], ['p2', 'p4']))
+    const reordered = lineups(['p3', 'p1'], ['p4', 'p2'])
+    const confirm = apply(old, playerEvent('confirm', 'p2', WIN_A), reordered)
+    expect(confirm.report?.state).toBe('confirmed')
+  })
+
+  it('are recognised by their senders when no sides were stored', () => {
+    const { sides: _sides, ...old } = before() ?? { state: 'reported' as const }
+    expect(apply(old, playerEvent('confirm', 'p2', WIN_A)).report?.state).toBe('confirmed')
+    const swapped = reportSnapshot({ match: { a: 'p3' } })
+    const confirm = apply(old, playerEvent('confirm', 'p2', WIN_A), swapped)
+    expect(confirm.refusal).toBe('not-allowed')
+  })
+})
+
+describe('late copies of replaced submissions', () => {
+  const older = playerEvent('report', 'p1', WIN_A)
+  const newer = playerEvent('report', 'p1', OTHER_WIN_A)
+
+  it.each([
+    ['before the opponent answered', [older, newer]],
+    ['after a correction', [older, newer, playerEvent('report', 'p2', WIN_B)]],
+    ['after the confirmation', [older, newer, playerEvent('confirm', 'p2', OTHER_WIN_A)]],
+  ])('changes nothing %s', (_name, history) => {
+    const before = run(history)
+    expect(apply(before, older)).toEqual({ report: before, effects: [] })
+  })
+
+  it('also covers a replaced correction id', () => {
+    const correction = playerEvent('report', 'p2', WIN_B)
+    const before = run([older, correction, playerEvent('report', 'p2', WIN_B)])
+    expect(apply(before, correction)).toEqual({ report: before, effects: [] })
+  })
+
+  it('remembers only the latest ids', () => {
+    const many = Array.from({ length: 30 }, () => playerEvent('report', 'p1', WIN_A))
+    expect(run(many)?.superseded).toHaveLength(20)
   })
 })
 

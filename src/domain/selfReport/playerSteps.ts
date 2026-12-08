@@ -8,6 +8,7 @@ import type {
 } from '../types'
 import { log, notifyOrganiser, notifyPlayers, player } from './effects'
 import { isSameEntry, isValidEntry, withEntry } from './entry'
+import { MAX_SUPERSEDED_SUBMISSIONS } from './limits'
 import type {
   OrganiserNotice,
   Pairing,
@@ -16,7 +17,7 @@ import type {
   Refusal,
   Transition,
 } from './machineTypes'
-import { getAllPlayers, getSidePlayers, otherSide } from './sides'
+import { getAllPlayers, getLineups, getSidePlayers, otherSide } from './sides'
 
 /** A player action that passed the checks which do not depend on the state of the report. */
 export type Turn = {
@@ -54,10 +55,20 @@ const toSubmission = ({ event, side }: Turn, entry: ReportEntry): ReportSubmissi
  * The same side said the same again, or changed it before it was answered. The id is recorded so
  * that the phone sees its submission arrived; the waiting time keeps running from the first one.
  */
-const replaceSubmission = (turn: Turn, previous: ReportSubmission, entry: ReportEntry) => ({
-  ...toSubmission(turn, entry),
-  at: previous.at,
-})
+const replaceSubmission = (
+  turn: Turn,
+  slot: 'first' | 'correction',
+  entry: ReportEntry,
+): MatchReport => {
+  const { report } = turn
+  const { by, submissionId, at } = report[slot]
+  const superseded = [...(report.superseded ?? []), { by, submissionId }]
+  return {
+    ...report,
+    [slot]: { ...toSubmission(turn, entry), at },
+    superseded: superseded.slice(-MAX_SUPERSEDED_SUBMISSIONS),
+  }
+}
 
 const toConflict = (
   turn: Turn,
@@ -127,7 +138,11 @@ const startReport: Step = (turn) => {
     return refuseTurn(turn, 'invalid-entry')
   }
   return {
-    report: { state: 'reported', first: toSubmission(turn, entry) },
+    report: {
+      state: 'reported',
+      first: toSubmission(turn, entry),
+      sides: getLineups(pairing.match),
+    },
     effects: [
       logTurn(turn, 'report'),
       notifyPlayers(getSidePlayers(pairing.match, otherSide(side)), 'confirmRequested'),
@@ -138,7 +153,7 @@ const startReport: Step = (turn) => {
 /** The reporting side sends values again before the opponent answered. */
 const updateOwnReport = (turn: Turn, report: MatchReport, entry: ReportEntry): Transition => {
   const { first } = report
-  const next = { ...report, first: replaceSubmission(turn, first, entry) }
+  const next = replaceSubmission(turn, 'first', entry)
   if (isSameEntry(first.entry, entry)) {
     return { report: next, effects: [] }
   }
@@ -190,8 +205,7 @@ const confirmWhileReported: Step = (turn) => {
 const correctAgain = (turn: Turn, report: MatchReport, entry: ReportEntry): Transition => {
   const { correction } = report
   if (isSameEntry(correction.entry, entry)) {
-    const repeated = replaceSubmission(turn, correction, entry)
-    return { report: { ...report, correction: repeated }, effects: [] }
+    return { report: replaceSubmission(turn, 'correction', entry), effects: [] }
   }
   return toConflict(turn, report, { action: 'correct', notice: 'conflict' })
 }
@@ -208,7 +222,7 @@ const reportAgainstCorrection = (
   }
   // Their own values again are no news, for example sent before the correction was seen.
   if (isSameEntry(first.entry, entry)) {
-    return { report: { ...report, first: replaceSubmission(turn, first, entry) }, effects: [] }
+    return { report: replaceSubmission(turn, 'first', entry), effects: [] }
   }
   return toConflict(turn, report, { action: 'reject', notice: 'conflict' })
 }

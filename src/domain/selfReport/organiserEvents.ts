@@ -1,6 +1,6 @@
 import { hasEnteredScore } from '../scoring/games'
 import type { MatchReport, ParticipantId, ReportAction } from '../types'
-import { log, notifyOrganiser, notifyPlayers, organiser } from './effects'
+import { log, notifyOrganiser, notifyPlayers, organiser, system } from './effects'
 import type {
   Effect,
   MachineContext,
@@ -10,7 +10,7 @@ import type {
   SystemEvent,
   Transition,
 } from './machineTypes'
-import { getAllPlayers, getSidePlayers, otherSide } from './sides'
+import { getAllPlayers, getSidePlayers, isFromThisPairing, otherSide } from './sides'
 
 type Handler<Event> = (
   report: MatchReport | undefined,
@@ -22,6 +22,9 @@ const unchanged = (report: MatchReport | undefined): Transition => ({ report, ef
 
 const logOrganiser = (context: MachineContext, at: string, action: ReportAction) =>
   log({ matchId: context.matchId, at, actor: organiser, action })
+
+const logSystem = (context: MachineContext, at: string, action: ReportAction) =>
+  log({ matchId: context.matchId, at, actor: system, action })
 
 /** The players of the match, or those who reported when the match is gone. */
 const affectedPlayers = (report: MatchReport | undefined, pairing: Pairing | undefined) => {
@@ -49,30 +52,52 @@ const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
   }
 }
 
-/** The organiser's score wins over everything. Removing it opens the match for players again. */
-const organiserResult: Handler<OrganiserEvent> = (report, event, context) => {
-  const { pairing } = context
-  if (!pairing || !hasEnteredScore(pairing.match)) {
+const organiserLock = { locked: true, lockedByOrganiser: true } as const
+
+/** The values belonged to the removed score; the organiser's own lock stays. */
+const removeResult: Handler<OrganiserEvent> = (report, event, context) => {
+  if (!report.lockedByOrganiser) {
     return discard(report, event, context)
   }
-  const previous: MatchReport = report ?? { state: 'open' }
-  const { locked: _locked, overdueNotifiedAt: _overdue, ...kept } = previous
+  // Nothing but the lock is there.
+  if (report.state === 'open') {
+    return unchanged(report)
+  }
+  const discarded = discard(report, event, context)
+  return { ...discarded, report: { state: 'open', ...organiserLock } }
+}
+
+/**
+ * The organiser's score wins over everything and ends a conflict. Removing it opens the match for
+ * players again. A match without a report needs none.
+ */
+const organiserResult: Handler<OrganiserEvent> = (report, event, context) => {
+  const { pairing } = context
+  if (!report) {
+    return unchanged(report)
+  }
+  if (!pairing || !hasEnteredScore(pairing.match)) {
+    return removeResult(report, event, context)
+  }
+  const { locked: _locked, lockedByOrganiser, overdueNotifiedAt: _overdue, ...kept } = report
+  const keptLock = lockedByOrganiser ? organiserLock : {}
   const finalNotice = hasFinalResult(pairing)
     ? notifyAffected(getAllPlayers(pairing.match), 'finalResult')
     : []
   return {
-    report: { ...kept, state: 'closed', closedAt: event.at },
+    report: { ...kept, ...keptLock, state: 'closed', closedAt: event.at },
     effects: [logOrganiser(context, event.at, 'organiserResult'), ...finalNotice],
   }
 }
 
 const lock: Handler<OrganiserEvent> = (report, { at }, context) => {
-  if (report?.locked) {
+  if (report?.lockedByOrganiser) {
     return unchanged(report)
   }
+  // Also on a conflict, so that the lock outlasts a score that is entered and removed again.
   const current: MatchReport = report ?? { state: 'open' }
   return {
-    report: { ...current, locked: true },
+    report: { ...current, ...organiserLock },
     effects: [logOrganiser(context, at, 'lock')],
   }
 }
@@ -81,7 +106,7 @@ const unlock: Handler<OrganiserEvent> = (report, { at }, context) => {
   if (!report?.locked) {
     return unchanged(report)
   }
-  const { locked: _locked, ...unlocked } = report
+  const { locked: _locked, lockedByOrganiser: _byOrganiser, ...unlocked } = report
   return {
     // An open report only exists to hold the lock.
     report: report.state === 'open' ? undefined : unlocked,
@@ -113,6 +138,10 @@ const overdueCheck: Handler<SystemEvent> = (report, { at }, context) => {
   if (!isWatched || !pairing || !report || report.locked || report.overdueNotifiedAt) {
     return unchanged(report)
   }
+  // Nobody of a changed pairing is to be reminded of the old one's values.
+  if (!isFromThisPairing(report, pairing.match)) {
+    return unchanged(report)
+  }
   const waiting = unanswered(report)
   if (!waiting || hasEnteredScore(pairing.match) || !isOlderThan(waiting.at, at, overdueMinutes)) {
     return unchanged(report)
@@ -121,7 +150,7 @@ const overdueCheck: Handler<SystemEvent> = (report, { at }, context) => {
   return {
     report: { ...report, overdueNotifiedAt: at },
     effects: [
-      logOrganiser(context, at, 'overdue'),
+      logSystem(context, at, 'overdue'),
       notifyOrganiser('overdue'),
       notifyPlayers(silentPlayers, 'reminder'),
     ],
@@ -137,7 +166,7 @@ const pairingChanged: Handler<SystemEvent> = (report, { at }, context) => {
   return {
     report: undefined,
     effects: [
-      logOrganiser(context, at, 'discard'),
+      logSystem(context, at, 'pairingChanged'),
       ...notifyAffected(submitters, 'organiserHandling'),
     ],
   }

@@ -4,13 +4,16 @@ import type { MatchReport } from '../types'
 import { canonicalEntry, isSameEntry, isValidEntry } from './entry'
 import type { MachineContext, Pairing, PlayerEvent, Refusal, Transition } from './machineTypes'
 import { refused, steps, type Turn } from './playerSteps'
-import { getSideOf } from './sides'
+import { getSideOf, isFromThisPairing } from './sides'
 
-const isRecordedSubmission = ({ report, event }: Turn) =>
-  [report?.first, report?.correction].some(
+/** Also true for a submission the same participant has replaced since. */
+const isRecordedSubmission = ({ report, event }: Turn) => {
+  const recorded = [report?.first, report?.correction, ...(report?.superseded ?? [])]
+  return recorded.some(
     (submission) =>
       submission?.by === event.participantId && submission.submissionId === event.submissionId,
   )
+}
 
 /** Agreeing is not recorded with an id, so its repeats are recognised by the state. */
 const isRepeatedAgreement = ({ report, event, side, entry }: Turn) => {
@@ -54,17 +57,8 @@ const matchRefusal = (
   return null
 }
 
-/**
- * Swapped participants keep the match id. Values from somebody who is no longer on that side must
- * not be confirmed by the new opponent, so such a report counts as not there.
- */
-const isFromThisPairing = ({ first, correction }: MatchReport, { match }: Pairing) =>
-  [first, correction].every(
-    (submission) => !submission || getSideOf(match, submission.by) === submission.side,
-  )
-
 const currentReport = (report: MatchReport | undefined, pairing: Pairing) => {
-  if (!report || report.locked || isFromThisPairing(report, pairing)) {
+  if (!report || report.locked || isFromThisPairing(report, pairing.match)) {
     return report
   }
   return undefined

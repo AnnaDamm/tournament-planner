@@ -23,6 +23,7 @@ import {
   MAX_REPORTS,
 } from '../selfReport/limits'
 import { isRecord } from './guards'
+import { parseReportBookkeeping } from './reportBookkeepingFields'
 import {
   isOptional,
   isWholeNumberIn,
@@ -55,6 +56,7 @@ const reportActions: ReportAction[] = [
   'discard',
   'lock',
   'unlock',
+  'pairingChanged',
 ]
 const outcomes: MatchOutcome[] = ['a', 'b', 'draw']
 const sha256Hex = /^[0-9a-f]{64}$/
@@ -200,7 +202,7 @@ const parseReport = (raw: unknown): MatchReport | null => {
     ...pickDefined<MatchReport>(raw, ['state', 'overdueNotifiedAt', 'closedAt']),
     ...(first ? { first } : {}),
     ...(correction ? { correction } : {}),
-    ...(raw.locked === true ? { locked: true } : {}),
+    ...parseReportBookkeeping(raw),
   }
   return isValidCombination(report) ? report : null
 }
@@ -209,8 +211,8 @@ const parseActor = (raw: unknown): ReportActor | null => {
   if (!isRecord(raw)) {
     return null
   }
-  if (raw.kind === 'organiser') {
-    return { kind: 'organiser' }
+  if (raw.kind === 'organiser' || raw.kind === 'system') {
+    return { kind: raw.kind }
   }
   return raw.kind === 'player' && isString(raw.id) ? { kind: 'player', id: raw.id } : null
 }

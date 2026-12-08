@@ -77,6 +77,13 @@ describe('the private self-reporting section', () => {
     expect(parsed?.reports).toEqual({})
   })
 
+  it('leaves out damaged bookkeeping fields but keeps the report', () => {
+    const report = { state: 'open', locked: true }
+    const damaged = { ...report, sides: { a: 'p1', b: [] }, superseded: [null, { by: 'p1' }] }
+    const parsed = parseSection({ ...makeSelfReport(), reports: { m1: damaged } })
+    expect(parsed?.reports.m1).toEqual(report)
+  })
+
   it('remembers a revocation although the registration is trimmed away', () => {
     const revoked = makeDevice('d1', { revokedAt: '2026-01-02T10:00:00.000Z' })
     const p1 = [revoked, ...['d2', 'd3', 'd4'].map((id) => makeDevice(id))]
