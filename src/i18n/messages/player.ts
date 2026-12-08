@@ -120,6 +120,7 @@ export const playerEn = {
   phoneCrashed: 'Something went wrong. Reload this page.',
   phoneAlertConfirm: '{name} reported a result. Please confirm or correct it.',
   phoneAlertCorrection: '{name} corrected the result. Please accept or reject the correction.',
+  phoneAlertReminder: 'Reminder: {name} is still waiting for your answer.',
   phoneAlertDesk: 'Match against {name}: please go to the organiser.',
   phoneAlertShow: 'Go to match',
   phoneAlertShowFor: 'Go to the match against {name}',
@@ -259,6 +260,7 @@ export const playerDe: { [Key in keyof typeof playerEn]: string } = {
   phoneAlertConfirm: '{name} hat ein Ergebnis gemeldet. Bitte bestätige oder korrigiere es.',
   phoneAlertCorrection:
     '{name} hat das Ergebnis korrigiert. Bitte nimm die Korrektur an oder lehne sie ab.',
+  phoneAlertReminder: 'Erinnerung: {name} wartet noch auf deine Antwort.',
   phoneAlertDesk: 'Spiel gegen {name}: Bitte zur Turnierleitung.',
   phoneAlertShow: 'Zum Spiel',
   phoneAlertShowFor: 'Zum Spiel gegen {name}',

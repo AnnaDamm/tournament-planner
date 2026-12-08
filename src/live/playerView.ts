@@ -22,6 +22,8 @@ export type PlayerReportView = {
   /** Past matches only send the state. */
   first?: PlayerSubmissionView
   correction?: PlayerSubmissionView
+  /** Set once the time limit for the unanswered entry ran out. */
+  overdueNotifiedAt?: string
 }
 
 export type PlayerResult = ReportEntry & { walkover?: MatchSide }

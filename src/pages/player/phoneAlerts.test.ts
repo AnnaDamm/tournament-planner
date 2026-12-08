@@ -34,6 +34,40 @@ describe('phone alerts', () => {
     expect(alertsFor(report)).toEqual(['correction'])
   })
 
+  it('turns an overdue request into a reminder, which counts as new', () => {
+    const report: PlayerReportView = { state: 'reported', first: submission('a') }
+    const overdue = { ...report, overdueNotifiedAt: '2026-01-01T10:11:00.000Z' }
+    const keyOf = (shown: PlayerReportView) =>
+      getPhoneAlerts(makePlayerView([makePlayerMatch({ report: shown })]), () => ({}))[0]?.key
+
+    expect(alertsFor(overdue)).toEqual(['reminder'])
+    expect(keyOf(overdue)).not.toBe(keyOf(report))
+  })
+
+  it('signals values that were changed after the reminder', () => {
+    const first = submission('a')
+    const overdue: PlayerReportView = {
+      state: 'reported',
+      first,
+      overdueNotifiedAt: '2026-01-01T10:11:00.000Z',
+    }
+    const changed = { ...overdue, first: { ...first, entry: { sets: [{ a: '3', b: '2' }] } } }
+    const keyOf = (shown: PlayerReportView) =>
+      getPhoneAlerts(makePlayerView([makePlayerMatch({ report: shown })]), () => ({}))[0]?.key
+
+    expect(keyOf(changed)).not.toBe(keyOf(overdue))
+  })
+
+  it('does not remind the side whose entry is waiting', () => {
+    const report: PlayerReportView = {
+      state: 'reported',
+      first: submission('b'),
+      overdueNotifiedAt: '2026-01-01T10:11:00.000Z',
+    }
+
+    expect(alertsFor(report)).toEqual([])
+  })
+
   it('sends both sides to the organiser after a conflict', () => {
     expect(alertsFor({ state: 'conflict', first: submission('b') })).toEqual(['desk'])
   })

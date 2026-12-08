@@ -34,6 +34,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Notifications',
           text: [
             'The bell "Notifications" in the header of the organiser lists conflicts under "To handle"; they stay until you enter the result or discard the report. "News" lists confirmations, accepted corrections and overdue reports. "Go to match" jumps to the match. New notices also appear as popups; closing a popup does not handle a conflict.',
+            'With a "Report time limit (minutes)" in the settings, a report or correction that the other side has not answered in time appears once under "News" as overdue, and the phone of that side shows a reminder. The time counts from when the entry arrived, also across a reload; an open organiser page checks it every few seconds (in a background window up to about a minute later).',
             'On the tournament computer you can choose "Turn on system notifications" in this window. They appear while no tournament tab is in the foreground.',
             'The phone shows a banner at the top when something waits for the player, counts it in the tab title and vibrates on many Android phones after the page was tapped once (not on iPhones). Phones get no system notifications because the connection is not encrypted, so keep the page open and visible.',
           ],
@@ -81,6 +82,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Benachrichtigungen',
           text: [
             'Die Glocke „Benachrichtigungen“ in der Kopfzeile der Turnierleitung zeigt Konflikte unter „Zu klären“; sie bleiben, bis du das Ergebnis einträgst oder die Meldung verwirfst. „Neuigkeiten“ nennt Bestätigungen, angenommene Korrekturen und überfällige Meldungen. „Zur Begegnung“ springt zur Begegnung. Neue Hinweise erscheinen auch als Einblendung; sie auszublenden klärt keinen Konflikt.',
+            'Mit einem „Zeitlimit für Meldungen (Minuten)“ in den Einstellungen erscheint eine Meldung oder Korrektur, die die Gegenseite nicht rechtzeitig beantwortet, einmal unter „Neuigkeiten“ als überfällig, und das Handy dieser Seite zeigt eine Erinnerung. Die Zeit zählt ab Eingang der Eingabe, auch über ein Neuladen hinweg; eine geöffnete Seite der Turnierleitung prüft sie alle paar Sekunden (in einem Fenster im Hintergrund bis zu etwa eine Minute später).',
             'Auf dem Turniercomputer kannst du in diesem Fenster „Systembenachrichtigungen einschalten“ wählen. Sie erscheinen, solange kein Tab des Turniers im Vordergrund ist.',
             'Das Handy zeigt oben einen Hinweis, wenn etwas auf den Spieler wartet, zählt ihn im Tab-Titel und vibriert auf vielen Android-Handys, nachdem die Seite einmal angetippt wurde (nicht auf iPhones). Handys bekommen keine Systembenachrichtigungen, weil die Verbindung nicht verschlüsselt ist; lass die Seite geöffnet und sichtbar.',
           ],
