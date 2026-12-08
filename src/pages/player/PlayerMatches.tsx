@@ -16,13 +16,15 @@ type Props = {
   progressOf: (matchId: string) => MatchProgress
   registration: PlayerRegistration
   view: PlayerView
+  /** Matches whose news the banner announces already. */
+  alertedMatchIds: string[]
   onFocusLost: () => void
 }
 
 /** The matches of the player: running ones first, then the next one and the finished ones. */
 export function PlayerMatches(props: Props) {
   const { services, progressOf, registration, view, onFocusLost } = props
-  const news = useStatusNews(view, progressOf)
+  const news = useStatusNews(view, progressOf, props.alertedMatchIds)
   const { current, next, past } = groupMatches(view)
   const comingByes = view.byes.filter((bye) => !bye.isRoundStarted)
   const pastByes = view.byes.filter((bye) => bye.isRoundStarted).toReversed()

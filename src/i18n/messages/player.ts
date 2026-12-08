@@ -118,6 +118,11 @@ export const playerEn = {
     'The tournament computer did not confirm it. Try again, or remove the registration from this phone only; the organiser then still lists it and can revoke it.',
   phoneForget: 'Remove from this phone only',
   phoneCrashed: 'Something went wrong. Reload this page.',
+  phoneAlertConfirm: '{name} reported a result. Please confirm or correct it.',
+  phoneAlertCorrection: '{name} corrected the result. Please accept or reject the correction.',
+  phoneAlertDesk: 'Match against {name}: please go to the organiser.',
+  phoneAlertShow: 'Go to match',
+  phoneAlertShowFor: 'Go to the match against {name}',
 } as const
 
 export const playerDe: { [Key in keyof typeof playerEn]: string } = {
@@ -251,4 +256,10 @@ export const playerDe: { [Key in keyof typeof playerEn]: string } = {
     'Der Turniercomputer hat das nicht bestätigt. Versuche es erneut, oder entferne die Registrierung nur von diesem Handy; die Turnierleitung sieht sie dann noch und kann sie widerrufen.',
   phoneForget: 'Nur von diesem Handy entfernen',
   phoneCrashed: 'Etwas ist schiefgelaufen. Lade diese Seite neu.',
+  phoneAlertConfirm: '{name} hat ein Ergebnis gemeldet. Bitte bestätige oder korrigiere es.',
+  phoneAlertCorrection:
+    '{name} hat das Ergebnis korrigiert. Bitte nimm die Korrektur an oder lehne sie ab.',
+  phoneAlertDesk: 'Spiel gegen {name}: Bitte zur Turnierleitung.',
+  phoneAlertShow: 'Zum Spiel',
+  phoneAlertShowFor: 'Zum Spiel gegen {name}',
 }

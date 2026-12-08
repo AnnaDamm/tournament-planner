@@ -6,26 +6,12 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
 import { isImeComposing } from '../shared/ime'
+import { scrollToTarget } from '../shared/scrollToTarget'
 
 type Props = {
   participantNames: string[]
   participantTargets: { participantName: string; participantId: string }[]
   nextMatchTargets: { participantName: string; matchId: string }[]
-}
-
-const scrollToTarget = (elementId: string, attemptsLeft = 10) => {
-  window.setTimeout(() => {
-    const targetElement = document.getElementById(elementId)
-    if (!targetElement) {
-      if (attemptsLeft > 1) {
-        scrollToTarget(elementId, attemptsLeft - 1)
-      }
-      return
-    }
-    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    targetElement.classList.add('search-target')
-    window.setTimeout(() => targetElement.classList.remove('search-target'), 1800)
-  }, 25)
 }
 
 const positionPopover = (trigger: HTMLElement | null, popover: HTMLElement | null) => {

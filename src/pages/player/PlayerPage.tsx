@@ -1,16 +1,18 @@
 import styles from './PlayerPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { t } from '../../i18n'
 import { linkStatusMessages } from './phoneMessages'
 import { getPhoneNotices } from './phoneNotices'
 import { PhoneRegistration } from './PhoneRegistration'
+import { PhoneAlerts } from './PhoneAlerts'
 import { PlayerMatches } from './PlayerMatches'
 import type { PhoneServices } from './phoneServices'
 import { UnregisterPhone } from './UnregisterPhone'
 import { useMatchProgress } from './useMatchProgress'
+import { usePhoneAlerts } from './usePhoneAlerts'
 import { usePhoneConnection } from './usePhoneConnection'
 import { usePhonePairing } from './usePhonePairing'
 
@@ -42,9 +44,8 @@ export function PlayerPage({ services, initialToken }: Props) {
   // Here, so that waiting entries are looked after also while no matches are shown.
   const progressOf = useMatchProgress(services, connection)
 
-  useEffect(() => {
-    document.title = tournamentName ? `${tournamentName} — Tourny` : 'Tourny'
-  }, [tournamentName])
+  const shownView = registration && showsMatches ? view : null
+  const alerts = usePhoneAlerts({ view: shownView, progressOf, tournamentName })
 
   const notices = getPhoneNotices({
     isPairing: pairing.isPairing,
@@ -70,6 +71,7 @@ export function PlayerPage({ services, initialToken }: Props) {
       <h1 ref={headingRef} tabIndex={-1}>
         {t('phoneTitle')}
       </h1>
+      <PhoneAlerts alerts={alerts} onFocusLost={focusHeading} />
       {/* Both are always rendered so screen readers announce their changes. */}
       <output className={classNames(styles, 'phone-notices')}>
         {notices.map((notice) => (
@@ -88,13 +90,14 @@ export function PlayerPage({ services, initialToken }: Props) {
       <output className={classNames(styles, `phone-link is-${status}`)}>
         {registration && t(linkStatusMessages[status])}
       </output>
-      {registration && view && showsMatches && (
+      {registration && shownView && (
         <PlayerMatches
           key={registration.deviceId}
           services={services}
           progressOf={progressOf}
           registration={registration}
-          view={view}
+          view={shownView}
+          alertedMatchIds={alerts.map((alert) => alert.matchId)}
           onFocusLost={focusHeading}
         />
       )}

@@ -1,0 +1,84 @@
+import type { MatchReport, ReportAction, ReportLogEntry, SelfReportState } from '../types'
+
+/**
+ * What the organiser is told about. A new occasion needs a kind here and a text for it
+ * (layout/notices/noticeTexts.ts); the inbox, the popups and the system notifications follow.
+ */
+export type NoticeKind = 'confirmed' | 'accepted' | 'overdue' | 'conflict' | 'blocked'
+
+export type OrganiserInboxNotice = {
+  /** The same for the same occasion, also after a reload and in other tabs. */
+  id: string
+  kind: NoticeKind
+  matchId: string
+  at: string
+}
+
+export type OrganiserNotices = {
+  /** Conflicts, derived from the reports: they stay until the organiser has handled them. */
+  open: OrganiserInboxNotice[]
+  /** Information from the log, newest first. */
+  news: OrganiserInboxNotice[]
+}
+
+export const MAX_NEWS = 20
+
+const newsKinds: Partial<Record<ReportAction, NoticeKind>> = {
+  confirm: 'confirmed',
+  accept: 'accepted',
+  overdue: 'overdue',
+}
+
+const toNotice = (kind: NoticeKind, matchId: string, at: string): OrganiserInboxNotice => ({
+  id: `${kind}:${matchId}:${at}`,
+  kind,
+  matchId,
+  at,
+})
+
+const conflictActions: ReportAction[] = ['correct', 'reject', 'blocked']
+
+const toConflictNotice = (matchId: string, report: MatchReport, log: ReportLogEntry[]) => {
+  const cause = log.findLast(
+    (entry) => entry.matchId === matchId && conflictActions.includes(entry.action),
+  )
+  const kind = cause?.action === 'blocked' ? 'blocked' : 'conflict'
+  // The log is capped, so the entry may be gone while the conflict is still open.
+  const at = cause?.at ?? report.correction?.at ?? report.first?.at ?? ''
+  return toNotice(kind, matchId, at)
+}
+
+const newestFirst = (a: OrganiserInboxNotice, b: OrganiserInboxNotice) => b.at.localeCompare(a.at)
+
+const openNotices = ({ reports, log }: SelfReportState) =>
+  Object.entries(reports)
+    .filter(([, report]) => report.state === 'conflict')
+    .map(([matchId, report]) => toConflictNotice(matchId, report, log))
+    .toSorted(newestFirst)
+
+/** An agreement that could not be stored is a conflict, not good news. */
+const wasBlocked = (agreement: ReportLogEntry, log: ReportLogEntry[]) =>
+  log.some(
+    (entry) =>
+      entry.action === 'blocked' &&
+      entry.matchId === agreement.matchId &&
+      entry.at === agreement.at,
+  )
+
+const newsNotices = ({ log }: SelfReportState) => {
+  const notices = log.flatMap((entry) => {
+    const kind = newsKinds[entry.action]
+    if (!kind || wasBlocked(entry, log)) {
+      return []
+    }
+    return [toNotice(kind, entry.matchId, entry.at)]
+  })
+  return notices.toSorted(newestFirst).slice(0, MAX_NEWS)
+}
+
+export const getOrganiserNotices = (section: SelfReportState | undefined): OrganiserNotices => {
+  if (!section) {
+    return { open: [], news: [] }
+  }
+  return { open: openNotices(section), news: newsNotices(section) }
+}

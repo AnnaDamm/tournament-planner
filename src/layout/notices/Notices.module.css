@@ -1,0 +1,120 @@
+@layer components {
+  .notice-trigger {
+    position: relative;
+  }
+
+  .notice-count {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    min-width: 16px;
+    padding-inline: 3px;
+    border-radius: 9px;
+    background: var(--color-text-error);
+    color: var(--color-surface);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  /* Below the header, so they never cover the undo message at the bottom. */
+  .notice-toasts {
+    position: fixed;
+    top: calc(var(--top-menu-height) + 8px);
+    right: 12px;
+    z-index: 30;
+    display: grid;
+    gap: 8px;
+    width: min(22rem, calc(100vw - 24px));
+    pointer-events: none;
+  }
+
+  .notice-toast,
+  .notice-more {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-current-round);
+    border-radius: 8px;
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-tooltip);
+    font-size: 13px;
+    pointer-events: auto;
+  }
+
+  .notice-toast {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .notice-toast p {
+    margin: 0;
+  }
+
+  .notice-toast.notice-conflict,
+  .notice-toast.notice-blocked,
+  .notice-item.notice-conflict,
+  .notice-item.notice-blocked {
+    border-left: 4px solid var(--color-text-error);
+  }
+
+  /* The bell is one more header button; narrow windows need the room between them. */
+  @media screen and (max-width: 600px) {
+    :global(.header-actions):has(.notice-trigger) {
+      gap: 4px;
+    }
+  }
+
+  .notice-dialog {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .notice-section {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    padding-block: 12px;
+    border-top: 1px solid var(--color-border-divider);
+    font-size: 13px;
+  }
+
+  .notice-section h3,
+  .notice-section p {
+    margin: 0;
+  }
+
+  .notice-list {
+    display: grid;
+    justify-self: stretch;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notice-list:empty {
+    display: none;
+  }
+
+  .notice-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-card);
+    border-radius: 8px;
+  }
+
+  .notice-item time {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+  }
+}

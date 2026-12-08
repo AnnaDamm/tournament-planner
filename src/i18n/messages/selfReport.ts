@@ -1,4 +1,5 @@
-// Messages of player self-reporting. Keys are prefixed with "registration", "selfReporting" or "report".
+// Messages of player self-reporting. Keys are prefixed with "registration", "selfReporting", "report"
+// or "notice".
 export const selfReportEn = {
   selfReportingSetting: 'Players can report results',
   selfReportingSettingHelp:
@@ -103,6 +104,32 @@ export const selfReportEn = {
   reportActionLock: 'locked the match',
   reportActionUnlock: 'unlocked the match',
   reportActionPairingChanged: 'pairing changed',
+  noticeInbox: 'Notifications',
+  noticeInboxCount: 'Notifications ({count} new or open)',
+  noticeToHandle: 'To handle',
+  noticeToHandleHelp: 'Enter the result of the match or discard the report.',
+  noticeNothingToHandle: 'Nothing to handle at the moment.',
+  noticeNews: 'News',
+  noticeNoNews: 'No news yet.',
+  noticeNew: 'New:',
+  noticeOpenMatch: 'Go to match',
+  noticeOpenMatchFor: 'Go to match: {match}',
+  noticeHide: 'Hide: {notice}',
+  noticeMore: '{count} more in the notifications.',
+  noticeConfirmed: 'Result confirmed: {match}',
+  noticeAccepted: 'Correction accepted: {match}',
+  noticeOverdue: 'Report overdue: {match}',
+  noticeConflict: 'Conflict: {match}',
+  noticeBlocked: 'Result could not be entered: {match}',
+  noticeMatchGone: 'removed match',
+  noticeSystemTitle: 'Tournament',
+  noticeSystemHelp:
+    'This computer can also show system notifications while you work in another window.',
+  noticeSystemOn: 'System notifications are on.',
+  noticeSystemBlocked:
+    'System notifications are blocked. Allow them for this page in the browser settings.',
+  noticeSystemEnable: 'Turn on system notifications',
+  noticeSystemDisable: 'Turn off system notifications',
 } as const
 
 export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
@@ -212,4 +239,30 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   reportActionLock: 'Begegnung gesperrt',
   reportActionUnlock: 'Begegnung entsperrt',
   reportActionPairingChanged: 'Paarung geändert',
+  noticeInbox: 'Benachrichtigungen',
+  noticeInboxCount: 'Benachrichtigungen ({count} neu oder offen)',
+  noticeToHandle: 'Zu klären',
+  noticeToHandleHelp: 'Trage das Ergebnis der Begegnung ein oder verwirf die Meldung.',
+  noticeNothingToHandle: 'Zurzeit ist nichts zu klären.',
+  noticeNews: 'Neuigkeiten',
+  noticeNoNews: 'Noch keine Neuigkeiten.',
+  noticeNew: 'Neu:',
+  noticeOpenMatch: 'Zur Begegnung',
+  noticeOpenMatchFor: 'Zur Begegnung: {match}',
+  noticeHide: 'Ausblenden: {notice}',
+  noticeMore: '{count} weitere in den Benachrichtigungen.',
+  noticeConfirmed: 'Ergebnis bestätigt: {match}',
+  noticeAccepted: 'Korrektur angenommen: {match}',
+  noticeOverdue: 'Meldung überfällig: {match}',
+  noticeConflict: 'Konflikt: {match}',
+  noticeBlocked: 'Ergebnis konnte nicht eingetragen werden: {match}',
+  noticeMatchGone: 'entfernte Begegnung',
+  noticeSystemTitle: 'Turnier',
+  noticeSystemHelp:
+    'Dieser Computer kann auch Systembenachrichtigungen zeigen, während du in einem anderen Fenster arbeitest.',
+  noticeSystemOn: 'Systembenachrichtigungen sind eingeschaltet.',
+  noticeSystemBlocked:
+    'Systembenachrichtigungen sind blockiert. Erlaube sie für diese Seite in den Browser-Einstellungen.',
+  noticeSystemEnable: 'Systembenachrichtigungen einschalten',
+  noticeSystemDisable: 'Systembenachrichtigungen ausschalten',
 }

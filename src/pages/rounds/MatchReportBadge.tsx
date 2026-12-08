@@ -34,6 +34,7 @@ export function MatchReportBadge({ matchId, matchName, keyboardMoveActive, onOpe
   return (
     <button
       type="button"
+      id={`report-badge-${matchId}`}
       className={classNames(sharedStyles, styles, `report-badge report-${status}`)}
       tabIndex={keyboardMoveActive ? -1 : undefined}
       inert={keyboardMoveActive}

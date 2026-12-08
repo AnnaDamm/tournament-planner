@@ -4,6 +4,7 @@ import { classNames } from '../styles/classNames'
 import { ArrowLeft, BookOpen, LockOpen, Settings2 } from 'lucide-react'
 import { useNavigate, type To } from 'react-router-dom'
 import { HeaderTooltip } from './HeaderTooltip'
+import { OrganiserNoticeCentre } from './notices/OrganiserNoticeCentre'
 import { PlayerSearch } from './PlayerSearch'
 import { UndoButton } from './UndoButton'
 import { ViewModeButtons } from './ViewModeButtons'
@@ -51,6 +52,7 @@ export function HeaderActions({
         nextMatchTargets={nextMatchTargets}
       />
       {!readOnly && <UndoButton />}
+      <OrganiserNoticeCentre readOnly={readOnly} localMaster={localMaster} />
       {!readOnly && (
         <button
           className={classNames(sharedStyles, styles, 'icon-btn')}
