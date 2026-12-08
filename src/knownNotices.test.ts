@@ -6,6 +6,7 @@ import { noticeKey, noticeMemory, type NoticeList } from './live/noticeMemory'
 import { createTournamentStore, type AppStore } from './store'
 import { reportSnapshot, WIN_A } from './test/reportMachine'
 import { deleteAllTournamentData, replaceTournamentWithImport } from './tournamentCommands'
+import { selfReportUpdated } from './tournamentSlice'
 import { undoLastChange } from './undoHistory'
 
 const lists: NoticeList[] = ['read', 'hidden', 'notified']
@@ -57,6 +58,31 @@ describe('content that arrives as a whole', () => {
     undo(store)
 
     expect(knownCounts(store)).toEqual({ all: 2, known: 2 })
+  })
+
+  it('leaves a report that arrived between an import and its undo as news', () => {
+    const store = createTournamentStore(reportSnapshot())
+    store.dispatch(replaceTournamentWithImport(withNotices('between')))
+    const section = store.getState().tournament.selfReport ?? emptySelfReport()
+    const arrived = {
+      at: '2026-01-01T10:20:00.000Z',
+      matchId: 'arrived-m2',
+      action: 'confirm' as const,
+      actor: { kind: 'player' as const, id: 'p2' },
+    }
+
+    store.dispatch(selfReportUpdated({ ...section, log: [...section.log, arrived] }))
+    undo(store)
+
+    expect(knownCounts(store)).toEqual({ all: 1, known: 0 })
+  })
+
+  it('leaves what was still unseen before an import of the same content', () => {
+    const store = createTournamentStore(withNotices('again'))
+
+    store.dispatch(replaceTournamentWithImport(store.getState().tournament))
+
+    expect(knownCounts(store)).toEqual({ all: 2, known: 0 })
   })
 
   it('leaves what a tournament reports itself as news', () => {

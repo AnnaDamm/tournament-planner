@@ -86,6 +86,11 @@ const newsNotices = ({ log }: SelfReportState) => {
   return notices.toSorted(newestFirst).slice(0, MAX_NEWS)
 }
 
+export const getNoticeIds = (section: SelfReportState | undefined) => {
+  const { open, news } = getOrganiserNotices(section)
+  return [...open, ...news].map((notice) => notice.id)
+}
+
 export const getOrganiserNotices = (section: SelfReportState | undefined): OrganiserNotices => {
   if (!section) {
     return { open: [], news: [] }

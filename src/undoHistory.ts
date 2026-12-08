@@ -2,6 +2,7 @@ import { createAction, type Dispatch, type Middleware, type UnknownAction } from
 import type { TournamentSnapshot } from './tournamentTypes'
 import { revokeDevicesOfRemovedParticipants } from './domain/selfReport/devices'
 import { mergeAfterUndo } from './domain/selfReport/merge'
+import { getNoticeIds } from './domain/selfReport/organiserNotices'
 import { withSelfReport } from './domain/selfReport/section'
 import { reportsAfterUndo } from './domain/selfReport/syncReports'
 import { flushPendingCommits } from './pendingCommits'
@@ -273,9 +274,10 @@ export const undoLastChange = (
     return undefined
   }
   const restored = snapshotToRestore(entry, getCurrent())
+  const noticeIdsBefore = getNoticeIds(getCurrent().selfReport)
   history.runUndo(() => dispatch(snapshotHydrated(restored)))
   if (kindsReplacingSelfReport.includes(entry.label.kind)) {
-    dispatch(contentRestored())
+    dispatch(contentRestored(noticeIdsBefore))
   }
   // The entry before must recognise the restored state, or it could not be undone next.
   const previous = history.getEntries().at(-1)

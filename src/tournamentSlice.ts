@@ -53,8 +53,11 @@ export type ScheduledRoundStartedPayload = {
   scheduledStart: string
 }
 
-/** Follows a hydration that brought back replaced content, e.g. the undo of an import. */
-export const contentRestored = createAction('tournament/contentRestored')
+/**
+ * Follows a hydration that brought back replaced content, e.g. the undo of an import. The payload
+ * holds the ids of the notices from just before it.
+ */
+export const contentRestored = createAction<string[]>('tournament/contentRestored')
 
 const tournamentSlice = createSlice({
   name: 'tournament',
