@@ -4,6 +4,7 @@ import { t } from '../../../i18n'
 import { isAutoWalkoverEnabled } from '../../../domain/walkover'
 import { isCheckInEnabled } from '../../../domain/checkIn'
 import { getRatingDirection, type RatingDirection } from '../../../domain/rating'
+import { getLocalMasterConfig } from '../../../liveSharing'
 import type { SettingsSectionProps } from './types'
 
 export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
@@ -73,6 +74,23 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
           }}
         />
       </div>
+      {getLocalMasterConfig() && (
+        <div className={classNames(sharedStyles, 'settings-field')}>
+          <label htmlFor="self-reporting">
+            <b>{t('selfReportingSetting')}</b>
+            <small>{t('selfReportingSettingHelp')}</small>
+          </label>
+          <input
+            id="self-reporting"
+            type="checkbox"
+            checked={draft.selfReportingEnabled === true}
+            onChange={(event) => {
+              const { checked } = event.currentTarget
+              setDraft((current) => ({ ...current, selfReportingEnabled: checked }))
+            }}
+          />
+        </div>
+      )}
       <div className={classNames(sharedStyles, 'settings-field')}>
         <label htmlFor="rating-direction">
           <b>{t('ratingDirection')}</b>

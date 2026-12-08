@@ -229,6 +229,7 @@ const snapshotToRestore = (entry: UndoEntry, current: TournamentSnapshot) => {
         restored: snapshot.selfReport,
         applied: applied?.selfReport,
         current: current.selfReport,
+        at: new Date().toISOString(),
       })
     : current.selfReport
   return selfReport === snapshot.selfReport ? snapshot : withSelfReport(snapshot, selfReport)

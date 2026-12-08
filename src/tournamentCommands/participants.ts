@@ -24,6 +24,7 @@ import { getRatingDirection, normalizeRating, sortByRating } from '../domain/rat
 import { forgetDismissedWalkovers, revertWithdrawalWalkovers } from '../domain/walkover'
 import { introducesConflict } from '../domain/phases/resolutionConflicts'
 import { finishRoundChange } from './rounds'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { Participant } from '../tournamentTypes'
 import type { TournamentCommand } from './types'
 
@@ -82,9 +83,10 @@ export const deleteParticipant =
       // The generated bracket is rebuilt without them.
       const players = state.players.filter((player) => player.id !== id)
       dispatch(participantsUpdated(withParticipantChange(state, players)))
-      return
+    } else {
+      dispatch(participantDeleted(id))
     }
-    dispatch(participantDeleted(id))
+    dispatch(revokeRemovedParticipantDevices())
   }
 
 export const renameParticipant =

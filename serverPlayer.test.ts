@@ -446,3 +446,20 @@ describe('player streams', () => {
     expect(stream.text()).toContain('event: revoked')
   })
 })
+
+describe('cancelling a pairing code', () => {
+  it('refuses the code afterwards, for the organiser only', async () => {
+    const server = await startPublished()
+    const token = await server.pairingToken('anna')
+    const cancel = (headers?: Record<string, string>) =>
+      server.master({
+        method: 'POST',
+        path: '/api/master/pairing-codes/cancel',
+        headers,
+        body: { tournamentId: 't1', participantId: 'anna' },
+      })
+    expect((await cancel({ 'x-tourny-master': 'wrong' })).status).toBe(401)
+    expect((await cancel()).status).toBe(204)
+    expect((await server.redeem(token)).status).toBe(401)
+  })
+})

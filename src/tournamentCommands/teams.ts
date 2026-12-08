@@ -6,6 +6,7 @@ import type { Member, Participant } from '../tournamentTypes'
 import type { RootState } from '../store'
 import { undoCheckpointed } from '../undoHistory'
 import { finishRoundChange } from './rounds'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { TournamentCommand } from './types'
 
 type State = RootState['tournament']
@@ -29,6 +30,7 @@ export const drawTeams = (): TournamentCommand => (dispatch, getState) => {
   }
   dispatch(undoCheckpointed({ kind: 'teamsDrawn' }))
   dispatch(teamsDrawn(replaceTeams(state, drawTeamsOf(state.players, state.teams.teamSize))))
+  dispatch(revokeRemovedParticipantDevices())
 }
 
 /** Dissolves the drawn teams back into the entered people. */
@@ -39,6 +41,7 @@ export const undoTeamDraw = (): TournamentCommand => (dispatch, getState) => {
   }
   dispatch(undoCheckpointed({ kind: 'teamsDrawn' }))
   dispatch(teamsDrawn(replaceTeams(state, dissolveTeams(state.players))))
+  dispatch(revokeRemovedParticipantDevices())
 }
 
 export const setParticipantMembers =

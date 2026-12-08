@@ -1,0 +1,99 @@
+import styles from './RegistrationPage.module.css'
+import sharedStyles from '../../styles/shared.module.css'
+import { classNames } from '../../styles/classNames'
+import { useCallback, useMemo, useState } from 'react'
+import { pickTournamentSettings } from '../../domain/settings'
+import { t, tf } from '../../i18n'
+import { createOrganiserApi } from '../../live/organiserApi'
+import type { LocalMasterConfig } from '../../liveSharing'
+import { PageTitle } from '../../shared/PageTitle'
+import { useAppDispatch, useAppSelector } from '../../storeHooks'
+import { revokeRegistration, saveTournamentSettings } from '../../tournamentCommands'
+import { selectTournamentSnapshot } from '../../tournamentSelectors'
+import { PairingCodeDialog } from './PairingCodeDialog'
+import { getRegistrationRows, getTeamNotice } from './registrationRows'
+import { RegistrationRow } from './RegistrationRow'
+import { useStatusAnnouncement } from './useStatusAnnouncement'
+
+export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
+  const dispatch = useAppDispatch()
+  const snapshot = useAppSelector(selectTournamentSnapshot)
+  const api = useMemo(() => createOrganiserApi(session), [session])
+  const [shownId, setShownId] = useState<string | null>(null)
+  const closeCode = useCallback(() => setShownId(null), [])
+  const rows = getRegistrationRows(snapshot)
+  const announcement = useStatusAnnouncement(rows)
+  const teamNotice = getTeamNotice(snapshot)
+  const isEnabled = snapshot.selfReportingEnabled === true
+  const canShowCode = isEnabled && teamNotice !== 'drawFirst'
+  const shownRow = rows.find((row) => row.id === shownId)
+  const registered = rows.filter((row) => row.status.kind === 'registered').length
+
+  const enable = () => {
+    const settings = pickTournamentSettings(snapshot)
+    dispatch(saveTournamentSettings({ ...settings, selfReportingEnabled: true }))
+  }
+  const revoke = (participantId: string) => {
+    dispatch(revokeRegistration(participantId))
+    // Without the host there is no open code to cancel, and the revocation reaches it later.
+    api.cancelPairingCode({ tournamentId: snapshot.id, participantId }).catch(() => undefined)
+  }
+
+  return (
+    <>
+      <PageTitle title={t('registrationTitle')} />
+      <p className={classNames(styles, 'registration-intro')}>{t('registrationIntro')}</p>
+      {!isEnabled && (
+        <div className={classNames(styles, 'registration-notice')}>
+          <p>{t('registrationDisabled')}</p>
+          <button
+            type="button"
+            className={classNames(sharedStyles, 'button primary')}
+            onClick={enable}
+          >
+            {t('registrationEnable')}
+          </button>
+        </div>
+      )}
+      {teamNotice && (
+        <p className={classNames(styles, 'registration-notice')}>
+          {t(teamNotice === 'drawFirst' ? 'registrationTeamsNotDrawn' : 'registrationTeamsHelp')}
+        </p>
+      )}
+      {/* Always rendered so screen readers announce the text once it is filled in. */}
+      <output className={classNames(sharedStyles, 'sr-only')}>{announcement}</output>
+      {rows.length === 0 ? (
+        <p className={classNames(sharedStyles, 'empty')}>{t('registrationEmpty')}</p>
+      ) : (
+        <>
+          <p className={classNames(styles, 'registration-total')}>
+            {tf('registrationCount', { registered, total: rows.length })}
+          </p>
+          <ul
+            className={classNames(styles, 'registration-list')}
+            aria-label={t('registrationListLabel')}
+          >
+            {rows.map((row) => (
+              <RegistrationRow
+                key={row.id}
+                row={row}
+                canShowCode={canShowCode}
+                onShowCode={setShownId}
+                onRevoke={revoke}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+      {shownRow && (
+        <PairingCodeDialog
+          api={api}
+          tournamentId={snapshot.id}
+          viewerUrl={session.viewerUrl}
+          row={shownRow}
+          onClose={closeCode}
+        />
+      )}
+    </>
+  )
+}

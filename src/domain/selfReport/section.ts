@@ -1,4 +1,5 @@
 import type { SelfReportState, TournamentSnapshot } from '../types'
+import { collectRevokedIds } from './limits'
 import { emptySelfReport } from './merge'
 import { publicSnapshot } from './publicSnapshot'
 
@@ -27,14 +28,24 @@ const reportHistory = (selfReport: SelfReportState | undefined): SelfReportState
 export const withoutDeviceData = (snapshot: TournamentSnapshot): TournamentSnapshot =>
   withSelfReport(snapshot, reportHistory(snapshot.selfReport))
 
-/** What stays when all data is deleted: only the revocations, which are never forgotten. */
+/** Only the revocations, which are never forgotten; undefined when there are none. */
+const onlyRevocations = (revokedDeviceIds: string[]): SelfReportState | undefined => {
+  if (revokedDeviceIds.length === 0) {
+    return undefined
+  }
+  return { ...emptySelfReport(), revokedDeviceIds }
+}
+
+/** What stays when all data is deleted: every device is revoked together with its participant. */
 export const selfReportAfterClear = (
   current: SelfReportState | undefined,
 ): SelfReportState | undefined => {
-  if (!current || current.revokedDeviceIds.length === 0) {
+  if (!current) {
     return undefined
   }
-  return { ...emptySelfReport(), revokedDeviceIds: current.revokedDeviceIds }
+  const registered = Object.values(current.devices).flat()
+  const ids = [...current.revokedDeviceIds, ...registered.map((device) => device.deviceId)]
+  return onlyRevocations(collectRevokedIds(ids, []))
 }
 
 /**
@@ -47,7 +58,8 @@ export const selfReportAfterImport = (
 ): SelfReportState | undefined => {
   const imported = reportHistory(incoming.selfReport)
   const isSameTournament = incoming.id === current.id
-  const kept = isSameTournament ? current.selfReport : selfReportAfterClear(current.selfReport)
+  const revocations = onlyRevocations(current.selfReport?.revokedDeviceIds ?? [])
+  const kept = isSameTournament ? current.selfReport : revocations
   if (!kept) {
     return imported
   }

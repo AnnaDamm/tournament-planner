@@ -29,6 +29,7 @@ import type { TournamentSnapshot } from '../tournamentTypes'
 import { useAppDispatch, useAppSelector, useAppStore } from '../storeHooks'
 import { DocumentationPage } from '../pages/documentation/DocumentationPage'
 import { RankingsPage } from '../pages/rankings/RankingsPage'
+import { RegistrationPage } from '../pages/registration/RegistrationPage'
 import { RoundsPage } from '../pages/rounds/RoundsPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { StoredSettingsPage } from '../pages/settings/StoredSettingsPage'
@@ -160,6 +161,16 @@ export function AppRoutes({
         element={
           localMaster ? (
             <SharePage viewerUrl={localMaster.viewerUrl} />
+          ) : (
+            <Navigate to="/table" replace />
+          )
+        }
+      />
+      <Route
+        path="/registration"
+        element={
+          localMaster && !readOnly ? (
+            <RegistrationPage session={localMaster} />
           ) : (
             <Navigate to="/table" replace />
           )

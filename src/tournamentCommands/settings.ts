@@ -11,6 +11,7 @@ import type { SettingsSavedPayload } from '../tournamentSlice'
 import type { TournamentSettings, TournamentSnapshot } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { TournamentCommand } from './types'
 
 type State = TournamentSnapshot
@@ -103,4 +104,6 @@ export const saveTournamentSettings =
       dispatch(undoCheckpointed({ kind: 'settingsSaved' }))
     }
     dispatch(settingsSaved(saved))
+    // Saving can dissolve teams, whose phones then belong to nobody.
+    dispatch(revokeRemovedParticipantDevices())
   }

@@ -17,14 +17,20 @@ export const createPairingCodes = (now: () => number) => {
     return isSameParticipant || code.expiresAt <= now()
   }
 
+  /** Drops the participant's open code, and every expired one. */
+  const cancel = (target: PairingTarget) => {
+    for (const [hash, code] of codes) {
+      if (isOutdated(code, target)) {
+        codes.delete(hash)
+      }
+    }
+  }
+
   return {
+    cancel,
     /** A new code for a participant; it cancels the previous one of that participant. */
     issue: ({ tournamentId, participantId }: PairingTarget) => {
-      for (const [hash, code] of codes) {
-        if (isOutdated(code, { tournamentId, participantId })) {
-          codes.delete(hash)
-        }
-      }
+      cancel({ tournamentId, participantId })
       const token = randomBytes(16).toString('base64url')
       const expiresAt = now() + pairingCodeLifetimeMs
       codes.set(hashToken(token), { tournamentId, participantId, expiresAt })

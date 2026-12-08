@@ -61,6 +61,12 @@ const createRoutes = ({ publication, organiser, player }: RouterOptions): Route[
     handle: ({ request, response }) => organiser.createPairingCode(request, response),
   },
   {
+    method: 'POST',
+    path: /^\/api\/master\/pairing-codes\/cancel$/,
+    listener: 'master',
+    handle: ({ request, response }) => organiser.cancelPairingCode(request, response),
+  },
+  {
     method: 'GET',
     path: /^\/api\/master\/events$/,
     listener: 'master',
