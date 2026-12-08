@@ -4,6 +4,7 @@ import {
   getActivePhase,
   startFirstPhase,
 } from '../domain/phases/phaseState'
+import { selfReportAfterImport, withSelfReport } from '../domain/selfReport/section'
 import { getMatchesPerRound } from '../domain/teams/draw'
 import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import { getPhaseMode } from '../domain/phases/registry'
@@ -35,18 +36,19 @@ export const deleteAllTournamentData = (): TournamentCommand => (dispatch) => {
 export const importTournamentSnapshot =
   (snapshot: TournamentSnapshot): TournamentCommand =>
   (dispatch, getState) => {
-    dispatch(
-      snapshotImported({
-        ...snapshot,
-        // An import replaces the content of the active tournament, not its identity.
-        id: getState().tournament.id,
-        rounds: startReadyRounds(
-          createEvaluationContext(snapshot).rules,
-          snapshot.rounds,
-          snapshot.courtCount,
-        ),
-      }),
-    )
+    const current = getState().tournament
+    const imported = {
+      ...snapshot,
+      // An import replaces the content of the active tournament, not its identity.
+      id: current.id,
+      rounds: startReadyRounds(
+        createEvaluationContext(snapshot).rules,
+        snapshot.rounds,
+        snapshot.courtCount,
+      ),
+    }
+    const selfReport = selfReportAfterImport(current, snapshot)
+    dispatch(snapshotImported(withSelfReport(imported, selfReport)))
   }
 
 /** The import of a file by the user; live sync uses importTournamentSnapshot without undo. */

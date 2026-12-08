@@ -130,10 +130,88 @@ export type TournamentSettings = {
   ratingDirection?: RatingDirection
   /** Minutes per round shown as a countdown from the round start. Unset = no time limit. */
   roundTimeLimitMinutes?: number
+  /** Players report the results of their own matches from their phones. Unset = off. */
+  selfReportingEnabled?: boolean
+  /** Minutes after which a report only one side acted on counts as overdue. Unset = never. */
+  reportOverdueMinutes?: number
   scoring: ScoringSettings
   tieBreakers: TieBreakerId[]
   teams: TeamSettings
   phases: Phase[]
+}
+
+export type DeviceRegistration = {
+  deviceId: string
+  keyHash: string // sha256 hex of the device key; the key itself is never stored
+  pairedAt: string
+  revokedAt?: string
+  label?: string // short description of the browser
+}
+
+export type MatchSide = 'a' | 'b'
+
+export type ReportState =
+  'reported' | 'corrected' | 'confirmed' | 'accepted' | 'conflict' | 'closed'
+
+export type ReportEntry = {
+  sets?: GameScore[]
+  scoreA?: string
+  scoreB?: string
+  outcome?: MatchOutcome
+}
+
+export type ReportSubmission = {
+  side: MatchSide
+  by: ParticipantId
+  entry: ReportEntry
+  at: string
+  submissionId: string
+}
+
+export type MatchReport = {
+  state: ReportState
+  first: ReportSubmission
+  correction?: ReportSubmission
+  locked?: true
+  overdueNotifiedAt?: string
+  closedAt?: string
+}
+
+export type ReportAction =
+  | 'report'
+  | 'correct'
+  | 'confirm'
+  | 'accept'
+  | 'reject'
+  | 'overdue'
+  | 'blocked'
+  | 'organiserResult'
+  | 'discard'
+  | 'lock'
+  | 'unlock'
+
+export type ReportLogEntry = {
+  at: string
+  actor: ParticipantId // or 'organiser'
+  action: ReportAction
+  matchId: string
+}
+
+export type PlayerMessage = {
+  id: string
+  to: ParticipantId
+  text: string
+  sentAt: string
+  deliveredAt?: string
+  readAt?: string
+}
+
+/** The private part of player self-reporting: never broadcast to viewers. */
+export type SelfReportState = {
+  devices: Record<ParticipantId, DeviceRegistration[]>
+  reports: Record<string, MatchReport> // by match id
+  log: ReportLogEntry[]
+  messages: PlayerMessage[]
 }
 
 export type TournamentSnapshot = TournamentSettings & {
@@ -141,4 +219,5 @@ export type TournamentSnapshot = TournamentSettings & {
   id: string
   players: Participant[]
   rounds: Round[] // flat, ordered, each tagged with phaseId
+  selfReport?: SelfReportState
 }

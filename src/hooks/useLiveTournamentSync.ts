@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createTrailingDebouncer } from '../debounce'
+import { publicSnapshot } from '../domain/selfReport/publicSnapshot'
 import type { LocalSession } from '../liveSharing'
 import { parseTournamentSnapshot } from '../tournamentSnapshot'
 import type { TournamentSnapshot } from '../tournamentTypes'
@@ -166,7 +167,8 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         try {
           const incoming = parseTournamentSnapshot(JSON.parse(event.data))
           if (incoming) {
-            onSnapshotRef.current(incoming)
+            // The host strips the private section; viewers drop it as a second safeguard.
+            onSnapshotRef.current(publicSnapshot(incoming))
           }
         } catch {
           // Invalid broadcasts are ignored; the next complete snapshot will replace them.

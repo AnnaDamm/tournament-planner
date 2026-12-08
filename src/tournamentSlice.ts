@@ -4,6 +4,7 @@ import type {
   Participant,
   Phase,
   Round,
+  SelfReportState,
   TournamentSettings,
   TournamentSnapshot,
 } from './tournamentTypes'
@@ -161,6 +162,8 @@ const tournamentSlice = createSlice({
     tournamentCleared: (state) => {
       state.players = []
       state.rounds = []
+      // Devices, reports and messages all refer to the removed participants and matches.
+      delete state.selfReport
       state.phases = state.phases.map(
         ({ entrants: _entrants, startedAt: _startedAt, ...phase }) => phase,
       )
@@ -171,6 +174,10 @@ const tournamentSlice = createSlice({
     },
     predictedStartsUpdated: (state, action: PayloadAction<Round[]>) => {
       state.rounds = action.payload
+    },
+    // Bookkeeping of self-reporting (devices, reports, messages); it never ends the undo history.
+    selfReportUpdated: (state, action: PayloadAction<SelfReportState>) => {
+      state.selfReport = action.payload
     },
   },
 })
@@ -202,6 +209,7 @@ export const {
   tournamentCleared,
   scheduledRoundStarted,
   predictedStartsUpdated,
+  selfReportUpdated,
 } = tournamentSlice.actions
 
 export const tournamentReducer = tournamentSlice.reducer

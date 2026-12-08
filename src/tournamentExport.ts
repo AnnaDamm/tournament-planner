@@ -1,3 +1,4 @@
+import { withoutDeviceData } from './domain/selfReport/section'
 import type { TournamentSnapshot } from './tournamentTypes'
 
 export const fileSlug = (value: string) =>
@@ -7,9 +8,9 @@ export const fileSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'tournament'
 
-/** The JSON text of an exported tournament file. */
+/** The JSON text of an exported tournament file, without device registrations and messages. */
 export const serializeTournament = (snapshot: TournamentSnapshot) =>
-  JSON.stringify(snapshot, null, 2)
+  JSON.stringify(withoutDeviceData(snapshot), null, 2)
 
 export const downloadTournament = (snapshot: TournamentSnapshot) => {
   const blob = new Blob([serializeTournament(snapshot)], { type: 'application/json' })

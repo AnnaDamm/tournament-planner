@@ -12,6 +12,8 @@ export const pickTournamentSettings = (snapshot: TournamentSettings): Tournament
   checkInBeforeStart: snapshot.checkInBeforeStart,
   ratingDirection: snapshot.ratingDirection,
   roundTimeLimitMinutes: snapshot.roundTimeLimitMinutes,
+  selfReportingEnabled: snapshot.selfReportingEnabled,
+  reportOverdueMinutes: snapshot.reportOverdueMinutes,
   scoring: snapshot.scoring,
   tieBreakers: snapshot.tieBreakers,
   teams: snapshot.teams,

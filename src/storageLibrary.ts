@@ -1,4 +1,5 @@
 import { createId } from './domain/ids'
+import { withoutDeviceData } from './domain/selfReport/section'
 import { createEmptyTournamentSnapshot } from './domain/snapshot'
 import type { TournamentSnapshot } from './domain/types'
 import {
@@ -88,7 +89,8 @@ export const addTournament = (snapshot: TournamentSnapshot) => {
   flushPendingPersist()
   const state: PersistedTournamentState = {
     storageVersion: 2,
-    snapshot: withStartedRounds({ ...snapshot, id: createId() }),
+    // A copy under a new id: devices paired with the original must not gain access to it.
+    snapshot: withStartedRounds({ ...withoutDeviceData(snapshot), id: createId() }),
     revision: { updatedAt: Date.now(), source: tabId },
   }
   const id = state.snapshot.id

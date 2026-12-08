@@ -1,7 +1,8 @@
 import { createAction, type Dispatch, type Middleware, type UnknownAction } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
+import { keepRevocations, withSelfReport } from './domain/selfReport/section'
 import { flushPendingCommits } from './pendingCommits'
-import { predictedStartsUpdated, snapshotHydrated } from './tournamentSlice'
+import { predictedStartsUpdated, selfReportUpdated, snapshotHydrated } from './tournamentSlice'
 
 export const UNDO_LIMIT = 20
 
@@ -173,6 +174,10 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
 
 type StateWithTournament = { tournament: TournamentSnapshot }
 
+/** Changes the app makes on its own; they join the latest entry instead of ending the history. */
+const isAutomaticChange = (action: unknown) =>
+  predictedStartsUpdated.match(action) || selfReportUpdated.match(action)
+
 export const createUndoMiddleware =
   (history: UndoHistory): Middleware<object, StateWithTournament> =>
   (api) =>
@@ -200,11 +205,25 @@ export const createUndoMiddleware =
     if (after === before) {
       history.discardPending()
     } else {
-      history.observeChange(before, after, predictedStartsUpdated.match(action))
+      history.observeChange(before, after, isAutomaticChange(action))
     }
     history.endContinuation()
     return result
   }
+
+/** Actions that replace or empty the self-reporting section, so undoing them brings it back. */
+const kindsReplacingSelfReport: UndoKind[] = ['snapshotImported', 'tournamentCleared']
+
+/**
+ * The snapshot an undo returns to. Otherwise the current self-reporting section stays: undoing
+ * must neither lose a received report nor make a revoked device valid again.
+ */
+const snapshotToRestore = ({ label, snapshot }: UndoEntry, current: TournamentSnapshot) => {
+  const selfReport = kindsReplacingSelfReport.includes(label.kind)
+    ? keepRevocations(snapshot.selfReport, current.selfReport)
+    : current.selfReport
+  return selfReport === snapshot.selfReport ? snapshot : withSelfReport(snapshot, selfReport)
+}
 
 /**
  * Restores the latest snapshot, but only while nothing else changed since its action. Through the normal hydrate path, so persistence and live sync
@@ -225,6 +244,12 @@ export const undoLastChange = (
     history.clear()
     return undefined
   }
-  history.runUndo(() => dispatch(snapshotHydrated(entry.snapshot)))
+  const restored = snapshotToRestore(entry, getCurrent())
+  history.runUndo(() => dispatch(snapshotHydrated(restored)))
+  // The entry before must recognise the restored state, or it could not be undone next.
+  const previous = history.getEntries().at(-1)
+  if (previous?.post === entry.snapshot) {
+    previous.post = restored
+  }
   return entry
 }
