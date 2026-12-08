@@ -1,16 +1,19 @@
 import { isPlayerRegistration, type PlayerRegistration } from './playerSession'
+import { retryAfterOf } from './retryDelay'
 
 export type PairingFailure =
   'badCode' | 'tooMany' | 'notReady' | 'otherTournament' | 'disabled' | 'unreachable'
 
 export type PairingAnswer =
-  { kind: 'paired'; registration: PlayerRegistration } | { kind: PairingFailure }
+  | { kind: 'paired'; registration: PlayerRegistration }
+  | { kind: PairingFailure; retryAfterMs?: number }
 
 export type StreamRefusal =
   'revoked' | 'unknownDevice' | 'otherTournament' | 'disabled' | 'notReady' | 'unreachable'
 
 export type StreamAnswer =
-  { kind: 'open'; body: ReadableStream<Uint8Array> } | { kind: 'refused'; refusal: StreamRefusal }
+  | { kind: 'open'; body: ReadableStream<Uint8Array> }
+  | { kind: 'refused'; refusal: StreamRefusal; retryAfterMs?: number }
 
 const pairingFailures: Record<number, PairingFailure> = {
   401: 'badCode',
@@ -52,7 +55,8 @@ export const createPlayerApi = (send: typeof fetch) => ({
         body: JSON.stringify({ token }),
       })
       if (!response.ok) {
-        return { kind: pairingFailures[response.status] ?? 'unreachable' }
+        const kind = pairingFailures[response.status] ?? 'unreachable'
+        return { kind, retryAfterMs: retryAfterOf(response) }
       }
       const registration: unknown = await response.json()
       if (!isPlayerRegistration(registration)) {
@@ -77,7 +81,8 @@ export const createPlayerApi = (send: typeof fetch) => ({
       if (response.ok && response.body) {
         return { kind: 'open', body: response.body }
       }
-      return { kind: 'refused', refusal: await refusalOf(response) }
+      const refusal = await refusalOf(response)
+      return { kind: 'refused', refusal, retryAfterMs: retryAfterOf(response) }
     } catch {
       return { kind: 'refused', refusal: 'unreachable' }
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeMemoryStorage, makeRegistration } from '../test/playerFixtures'
 import type { StreamAnswer, StreamRefusal } from './playerApi'
-import { runPlayerConnection, type ConnectionState } from './playerConnection'
+import { runPlayerConnection, stableStreamMs, type ConnectionState } from './playerConnection'
 import { createRegistrationStore, type PlayerRegistration } from './playerSession'
 
 const refused = (refusal: StreamRefusal): StreamAnswer => ({ kind: 'refused', refusal })
@@ -64,4 +64,75 @@ describe('connection of a phone', () => {
       expect(stored).toEqual([first])
     },
   )
+})
+
+/** Runs one registration through several pauses and records how long each one was meant to be. */
+const recordPauses = async (
+  answer: () => StreamAnswer,
+  { pauses, streamMs = 0, random = 0 }: { pauses: number; streamMs?: number; random?: number },
+) => {
+  const storage = makeMemoryStorage()
+  const store = createRegistrationStore(() => storage)
+  store.save(makeRegistration('t1'))
+  const controller = new AbortController()
+  const delays: number[] = []
+  let time = 0
+  await runPlayerConnection({
+    api: { openStream: async () => answer() },
+    store,
+    signal: controller.signal,
+    onChange: () => undefined,
+    wait: async (delayMs) => {
+      delays.push(delayMs)
+      if (delays.length === pauses) {
+        controller.abort()
+      }
+    },
+    random: () => random,
+    // Asked when a stream opens and when it ends.
+    now: () => (time += streamMs),
+  })
+  return delays
+}
+
+describe('trying again', () => {
+  it('waits longer and longer for streams that end right away', async () => {
+    const delays = await recordPauses(() => open({}), { pauses: 8 })
+    expect(delays).toEqual([1_000, 2_000, 4_000, 8_000, 16_000, 32_000, 60_000, 60_000])
+  })
+
+  it('reconnects soon after a stream that lasted', async () => {
+    const delays = await recordPauses(() => open({}), { pauses: 3, streamMs: stableStreamMs })
+    expect(delays).toEqual([1_000, 1_000, 1_000])
+  })
+
+  it('spreads the delays at random', async () => {
+    const delays = await recordPauses(() => refused('notReady'), { pauses: 1, random: 0.5 })
+    expect(delays).toEqual([6_250])
+  })
+
+  it.each(['notReady', 'unreachable'] as const)(
+    'does not come back before the retry-after of %s',
+    async (refusal) => {
+      const answer = () => ({ ...refused(refusal), retryAfterMs: 20_000 })
+      expect(await recordPauses(answer, { pauses: 1 })).toEqual([20_000])
+    },
+  )
+})
+
+describe('a revocation told in the stream', () => {
+  const first = makeRegistration('t1')
+
+  it('removes the key at once', async () => {
+    const body = new Response('event: revoked\ndata: {}\n\n').body as ReadableStream<Uint8Array>
+    const { last, stored } = await connect({ t1: { kind: 'open', body } }, [first])
+    expect(last).toMatchObject({ registration: null, ended: first })
+    expect(stored).toEqual([])
+  })
+
+  it('is forgotten once another key connects', async () => {
+    const answers = { t1: refused('revoked'), t2: open({}) }
+    const { states } = await connect(answers, [first, makeRegistration('t2')])
+    expect(states[0]).toMatchObject({ status: 'connected', ended: null })
+  })
 })

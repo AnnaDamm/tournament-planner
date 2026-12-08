@@ -1,5 +1,6 @@
 import type { PlayerApi, StreamRefusal } from './playerApi'
 import type { PlayerRegistration, RegistrationStore } from './playerSession'
+import { growingDelay, spreadDelay } from './retryDelay'
 import { readSseStream, type SseEvent } from './sseReader'
 
 export type LinkStatus = 'connecting' | 'connected' | Exclude<StreamRefusal, 'revoked'>
@@ -19,17 +20,26 @@ export type ConnectionOptions = {
   onChange: (state: ConnectionState) => void
   /** Resolves after the delay, or earlier when trying again makes sense. */
   wait: (delayMs: number, signal: AbortSignal) => Promise<void>
+  random?: () => number
+  now?: () => number
 }
 
-const reconnectDelayMs = 1_000
+const firstReconnectDelayMs = 1_000
+// Longer than for refusals: tabs beyond the host's limit per device keep ending each other.
+const maxReconnectDelayMs = 60_000
+/** A stream that ends sooner than this counts as a failure. */
+export const stableStreamMs = 30_000
 const firstRetryDelayMs = 2_000
 const maxRetryDelayMs = 15_000
+const notReadyDelayMs = 5_000
 /** The host sends a keep-alive every 25 seconds; a phone may lose a connection without notice. */
 export const silenceLimitMs = 60_000
 
+type RefusedStatus = Exclude<LinkStatus, 'connecting' | 'connected'>
+
 type Attempt =
-  | { kind: 'streamEnded' }
-  | { kind: 'refused'; status: Exclude<LinkStatus, 'connecting' | 'connected'> }
+  | { kind: 'streamEnded'; lastedMs: number }
+  | { kind: 'refused'; status: RefusedStatus; retryAfterMs?: number }
   | { kind: 'revoked' }
 
 type Run = ConnectionOptions & {
@@ -88,20 +98,45 @@ const createWatchdog = (signal: AbortSignal) => {
   }
 }
 
+/** Reads the stream to its end; true when the host said in it that the device is revoked. */
+const readDeviceStream = async (
+  run: Run,
+  registration: PlayerRegistration,
+  { body, keepAlive }: { body: ReadableStream<Uint8Array>; keepAlive: () => void },
+) => {
+  let isRevoked = false
+  const showState = createStateHandler(run, registration)
+  const handle = (events: SseEvent[]) => {
+    isRevoked ||= events.some((event) => event.event === 'revoked')
+    if (!isRevoked) {
+      showState(events)
+    }
+  }
+  await readSseStream(body, handle, keepAlive).catch(() => undefined)
+  return isRevoked
+}
+
 const tryRegistration = async (run: Run, registration: PlayerRegistration): Promise<Attempt> => {
   const watchdog = createWatchdog(run.signal)
   try {
     const answer = await run.api.openStream(registration, watchdog.signal)
     if (answer.kind === 'refused') {
-      const { refusal } = answer
-      return refusal === 'revoked' ? { kind: 'revoked' } : { kind: 'refused', status: refusal }
+      const { refusal, retryAfterMs } = answer
+      if (refusal === 'revoked') {
+        return { kind: 'revoked' }
+      }
+      return { kind: 'refused', status: refusal, retryAfterMs }
     }
     run.lastDeviceId = registration.deviceId
+    // The phone works again, so an earlier ended registration is no longer news.
+    run.ended = null
     // Access is restored even when no event follows.
     emit(run, registration, 'connected')
-    const handle = createStateHandler(run, registration)
-    await readSseStream(answer.body, handle, watchdog.keepAlive).catch(() => undefined)
-    return { kind: 'streamEnded' }
+    const now = run.now ?? Date.now
+    const openedAt = now()
+    const stream = { body: answer.body, keepAlive: watchdog.keepAlive }
+    const isRevoked = await readDeviceStream(run, registration, stream)
+    return isRevoked ? { kind: 'revoked' } : { kind: 'streamEnded', lastedMs: now() - openedAt }
   } finally {
     watchdog.stop()
   }
@@ -115,8 +150,9 @@ const candidatesOf = (run: Run) => {
   return [...last, ...others]
 }
 
-type Refused = { registration: PlayerRegistration; status: LinkStatus }
-type PassResult = { kind: 'streamEnded' } | { kind: 'failed'; refused: Refused | null }
+type Refused = { registration: PlayerRegistration; status: RefusedStatus; retryAfterMs?: number }
+type PassResult =
+  { kind: 'streamEnded'; lastedMs: number } | { kind: 'failed'; refused: Refused | null }
 
 // The keys of other tournaments are refused as "other tournament", or as unknown after a restart,
 // so the next one may still work. The other refusals concern the host or the open tournament.
@@ -127,15 +163,19 @@ const runPass = async (run: Run): Promise<PassResult> => {
   const refusals: Refused[] = []
   for (const registration of candidatesOf(run)) {
     const attempt = await tryRegistration(run, registration)
-    if (run.signal.aborted || attempt.kind === 'streamEnded') {
-      return { kind: 'streamEnded' }
+    if (attempt.kind === 'streamEnded') {
+      return attempt
+    }
+    if (run.signal.aborted) {
+      break
     }
     if (attempt.kind === 'revoked') {
       run.store.remove(registration.deviceId)
       run.ended = registration
       continue
     }
-    const refused = { registration, status: attempt.status }
+    const { status, retryAfterMs } = attempt
+    const refused = { registration, status, retryAfterMs }
     if (!isWorthTryingNext(attempt.status)) {
       return { kind: 'failed', refused }
     }
@@ -145,18 +185,21 @@ const runPass = async (run: Run): Promise<PassResult> => {
   return { kind: 'failed', refused: unknown ?? refusals[0] ?? null }
 }
 
-const retryDelay = (status: LinkStatus, failures: number) => {
+const retryDelay = ({ status, retryAfterMs = 0 }: Refused, failures: number) => {
   // The organiser's next upload follows within seconds.
   if (status === 'notReady') {
-    return 5_000
+    return retryAfterMs || notReadyDelayMs
   }
-  return Math.min(firstRetryDelayMs * 2 ** (failures - 1), maxRetryDelayMs)
+  const delayMs = growingDelay(failures, firstRetryDelayMs, maxRetryDelayMs)
+  return Math.max(delayMs, retryAfterMs)
 }
 
 /** Keeps the phone connected to the host until aborted or no registration is left. */
 export const runPlayerConnection = async (options: ConnectionOptions) => {
   const run: Run = { ...options, lastDeviceId: null, ended: null }
   let failures = 0
+  let shortStreams = 0
+  const pause = (delayMs: number) => run.wait(spreadDelay(delayMs, run.random), run.signal)
   while (!run.signal.aborted) {
     const result = await runPass(run)
     if (run.signal.aborted) {
@@ -164,8 +207,10 @@ export const runPlayerConnection = async (options: ConnectionOptions) => {
     }
     if (result.kind === 'streamEnded') {
       failures = 0
+      shortStreams = result.lastedMs < stableStreamMs ? shortStreams + 1 : 0
       emit(run, candidatesOf(run)[0] ?? null, 'connecting')
-      await run.wait(reconnectDelayMs, run.signal)
+      const attempts = Math.max(shortStreams, 1)
+      await pause(growingDelay(attempts, firstReconnectDelayMs, maxReconnectDelayMs))
       continue
     }
     if (!result.refused) {
@@ -175,6 +220,6 @@ export const runPlayerConnection = async (options: ConnectionOptions) => {
     failures += 1
     const { registration, status } = result.refused
     emit(run, registration, status)
-    await run.wait(retryDelay(status, failures), run.signal)
+    await pause(retryDelay(result.refused, failures))
   }
 }

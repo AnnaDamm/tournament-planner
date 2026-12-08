@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { takePairingToken } from '../../live/pairingFragment'
 import { redeemPairingCode, type PairingResult } from '../../live/playerPairing'
+import { spreadDelay } from '../../live/retryDelay'
 import type { PhoneServices } from './phoneServices'
 
 const notReadyRetryMs = 5_000
@@ -40,7 +41,8 @@ export const usePhonePairing = (services: PhoneServices, initialToken: string | 
     if (result?.kind !== 'notReady') {
       return
     }
-    const timer = window.setTimeout(() => setAttempt((current) => current + 1), notReadyRetryMs)
+    const delayMs = spreadDelay(result.retryAfterMs ?? notReadyRetryMs)
+    const timer = window.setTimeout(() => setAttempt((current) => current + 1), delayMs)
     return () => window.clearTimeout(timer)
   }, [result])
 

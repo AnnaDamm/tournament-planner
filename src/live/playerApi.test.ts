@@ -19,6 +19,13 @@ describe('redeeming a code', () => {
     expect(await answering(status).pair('code')).toEqual({ kind })
   })
 
+  it('keeps the retry-after of the host', async () => {
+    const api = createPlayerApi(
+      async () => new Response('{}', { status: 503, headers: { 'retry-after': '5' } }),
+    )
+    expect(await api.pair('code')).toEqual({ kind: 'notReady', retryAfterMs: 5_000 })
+  })
+
   it('stores the new key', async () => {
     const storage = makeMemoryStorage()
     const store = createRegistrationStore(() => storage)

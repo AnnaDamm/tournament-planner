@@ -6,7 +6,8 @@ export type PairingServices = {
   store: RegistrationStore
 }
 
-export type PairingResult = { kind: 'paired'; isStored: boolean } | { kind: PairingFailure }
+export type PairingResult =
+  { kind: 'paired'; isStored: boolean } | { kind: PairingFailure; retryAfterMs?: number }
 
 export const redeemPairingCode = async (
   { api, store }: PairingServices,
@@ -14,7 +15,7 @@ export const redeemPairingCode = async (
 ): Promise<PairingResult> => {
   const answer = await api.pair(token)
   if (answer.kind !== 'paired') {
-    return { kind: answer.kind }
+    return answer
   }
   const { registration } = answer
   const previous = store.list().find((item) => item.tournamentId === registration.tournamentId)
