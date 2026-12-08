@@ -28,11 +28,7 @@ FROM node:lts-alpine AS production
 WORKDIR /app
 
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/dist-server/server.js ./server.js
-COPY --from=build /app/dist-server/serverApp.js ./serverApp.js
-COPY --from=build /app/dist-server/serverHttp.js ./serverHttp.js
-COPY --from=build /app/dist-server/serverHub.js ./serverHub.js
-COPY --from=build /app/dist-server/localNetwork.js ./localNetwork.js
+COPY --from=build /app/dist-server/ ./
 COPY --from=build /app/package.json ./package.json
 
 EXPOSE 8080 8081

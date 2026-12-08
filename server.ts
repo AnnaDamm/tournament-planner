@@ -35,6 +35,7 @@ const app = createServerApp({
   masterToken,
   viewerPort,
   viewerUrl,
+  lanAddress: lanAddress ?? undefined,
 })
 
 const { masterServer, viewerServer } = app
