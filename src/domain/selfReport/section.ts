@@ -28,15 +28,10 @@ const reportHistory = (selfReport: SelfReportState | undefined): SelfReportState
 export const withoutDeviceData = (snapshot: TournamentSnapshot): TournamentSnapshot =>
   withSelfReport(snapshot, reportHistory(snapshot.selfReport))
 
-/** Only the revocations, which are never forgotten; undefined when there are none. */
-const onlyRevocations = (revokedDeviceIds: string[]): SelfReportState | undefined => {
-  if (revokedDeviceIds.length === 0) {
-    return undefined
-  }
-  return { ...emptySelfReport(), revokedDeviceIds }
-}
-
-/** What stays when all data is deleted: every device is revoked together with its participant. */
+/**
+ * What stays when all data is deleted: only the revocations, which are never forgotten. Every
+ * device is revoked together with its participant.
+ */
 export const selfReportAfterClear = (
   current: SelfReportState | undefined,
 ): SelfReportState | undefined => {
@@ -45,12 +40,14 @@ export const selfReportAfterClear = (
   }
   const registered = Object.values(current.devices).flat()
   const ids = [...current.revokedDeviceIds, ...registered.map((device) => device.deviceId)]
-  return onlyRevocations(collectRevokedIds(ids, []))
+  const revokedDeviceIds = collectRevokedIds(ids, [])
+  return revokedDeviceIds.length > 0 ? { ...emptySelfReport(), revokedDeviceIds } : undefined
 }
 
 /**
  * The private section after an import replaced the content of a tournament. Reports and log come
- * with the content; devices and messages stay only when it is the same tournament again.
+ * with the content; devices and messages stay only when it is the same tournament again, otherwise
+ * the phones lose access.
  */
 export const selfReportAfterImport = (
   current: TournamentSnapshot,
@@ -58,8 +55,7 @@ export const selfReportAfterImport = (
 ): SelfReportState | undefined => {
   const imported = reportHistory(incoming.selfReport)
   const isSameTournament = incoming.id === current.id
-  const revocations = onlyRevocations(current.selfReport?.revokedDeviceIds ?? [])
-  const kept = isSameTournament ? current.selfReport : revocations
+  const kept = isSameTournament ? current.selfReport : selfReportAfterClear(current.selfReport)
   if (!kept) {
     return imported
   }

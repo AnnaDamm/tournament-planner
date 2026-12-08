@@ -86,10 +86,35 @@ describe('exporting and copying a tournament with self-reporting data', () => {
     expect(stored?.selfReport?.reports).toHaveProperty('m10')
   })
 
-  it('drops the devices when the content of another tournament replaces this one', () => {
+  it('revokes the devices when the content of another tournament replaces this one', () => {
     const store = createStore()
     store.dispatch(replaceTournamentWithImport(createEmptyTournamentSnapshot()))
-    expect(store.getState().tournament).not.toHaveProperty('selfReport')
+    expect(sectionOf(store)).toEqual({ ...emptySelfReport(), revokedDeviceIds: ['d1'] })
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBeDefined()
+  })
+
+  it('revokes the device of a participant that an import of this tournament drops', () => {
+    const store = createStore()
+    const current = store.getState().tournament
+    const players = current.players.filter((player) => player.id !== 'p1')
+    store.dispatch(replaceTournamentWithImport({ ...current, players }))
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d1'])
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBeDefined()
+  })
+
+  it('revokes the device of a participant that an undo takes away again', () => {
+    const store = createStore()
+    store.dispatch(deleteParticipant('p4'))
+    const joined = { ...emptySelfReport(), devices: { p9: [makeDevice('d9')] } }
+    store.dispatch(selfReportUpdated(joined))
+
+    expect(undoLast(store)).toBeDefined()
+    expect(sectionOf(store)?.devices.p9[0].revokedAt).toBeDefined()
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d9'])
   })
 
   it('keeps devices and messages when the same tournament is imported again', () => {

@@ -77,13 +77,19 @@ describe('organiser inbox', () => {
     const restarted = await server.inboxStream('otherstart.99')
     await waitFor(() => restarted.events().length === 3)
 
-    const ack = (upTo: unknown) =>
-      server.master({ method: 'POST', path: '/api/master/events/ack', body: { upTo } })
-    expect((await ack('otherstart.99')).status).toBe(204)
-    expect((await ack(paired.id)).status).toBe(204)
+    const ack = (ids: unknown) =>
+      server.master({ method: 'POST', path: '/api/master/events/ack', body: { ids } })
+    expect((await ack(['otherstart.1'])).status).toBe(204)
+    // Only the listed event is forgotten; the one before it stays.
+    expect((await ack([first.id])).status).toBe(204)
     const afterwards = await server.inboxStream()
     await waitFor(() => afterwards.events().length === 2)
-    expect((await ack(7)).status).toBe(400)
+    expect(afterwards.events().map(({ id }) => id)).toContain(paired.id)
+    expect((await ack(paired.id)).status).toBe(400)
+    expect((await ack([7])).status).toBe(400)
+    expect((await ack(Array.from({ length: 501 }, () => paired.id))).status).toBe(400)
+    const longest = Array.from({ length: 500 }, (_, index) => `${'x'.repeat(11)}.${1e12 + index}`)
+    expect((await ack(longest)).status).toBe(204)
   })
 
   it('reports read receipts only for the own unread messages', async () => {

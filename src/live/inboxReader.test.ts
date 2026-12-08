@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createInboxConsumer } from './inboxReader'
+import { createInboxConsumer, readInbox } from './inboxReader'
 import { createSseParser } from './sseReader'
 
 describe('event stream parser', () => {
@@ -27,17 +27,46 @@ const createConsumer = (isSaved = true) => {
 }
 
 describe('inbox acknowledgements', () => {
-  it('handles every event but stops acknowledging before the first one it keeps', () => {
-    const { consume, handle, acknowledgeEvents } = createConsumer()
+  it('acknowledges the handled events, also those after one it keeps', () => {
+    const { consume, acknowledgeEvents } = createConsumer()
     consume(events)
-    consume([{ id: 'b.4', event: 'paired', data: '{}' }])
-    expect(handle).toHaveBeenCalledTimes(4)
-    expect(acknowledgeEvents.mock.calls).toEqual([['b.1']])
+    expect(acknowledgeEvents.mock.calls).toEqual([[['b.1', 'b.3']]])
+  })
+
+  it('splits a long backlog into batches', () => {
+    const { consume, acknowledgeEvents } = createConsumer()
+    consume(Array.from({ length: 501 }, (_, index) => ({ ...events[0], id: `b.${index}` })))
+    expect(acknowledgeEvents).toHaveBeenCalledTimes(2)
   })
 
   it('acknowledges nothing when the change could not be stored', () => {
     const { consume, acknowledgeEvents } = createConsumer(false)
     consume(events)
     expect(acknowledgeEvents).not.toHaveBeenCalled()
+  })
+})
+
+describe('reconnecting', () => {
+  it('leaves no abort listener behind after a pause', async () => {
+    vi.useFakeTimers()
+    const controller = new AbortController()
+    const added = vi.spyOn(controller.signal, 'addEventListener')
+    const removed = vi.spyOn(controller.signal, 'removeEventListener')
+    const openInbox = vi.fn(async () => {
+      throw new Error('offline')
+    })
+    const reading = readInbox({
+      api: { openInbox, acknowledgeEvents: vi.fn() },
+      signal: controller.signal,
+      handle: () => true,
+      save: () => true,
+    })
+    await vi.advanceTimersByTimeAsync(10_000)
+    controller.abort()
+    await reading
+
+    expect(openInbox.mock.calls.length).toBeGreaterThan(2)
+    expect(removed).toHaveBeenCalledTimes(added.mock.calls.length)
+    vi.useRealTimers()
   })
 })

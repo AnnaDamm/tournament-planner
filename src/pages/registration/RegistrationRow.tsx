@@ -11,6 +11,8 @@ import type { RegistrationRowData } from './registrationRows'
 type Props = {
   row: RegistrationRowData
   canShowCode: boolean
+  /** The ids of the notices that say why no code can be shown. */
+  explanationIds?: string
   onShowCode: (participantId: string) => void
   onRevoke: (participantId: string) => void
 }
@@ -26,7 +28,7 @@ const describeStatus = (status: DeviceStatus) => {
   return t('registrationStatusNone')
 }
 
-export function RegistrationRow({ row, canShowCode, onShowCode, onRevoke }: Props) {
+export function RegistrationRow({ row, canShowCode, explanationIds, onShowCode, onRevoke }: Props) {
   const { id, name, members, isWithdrawn, status } = row
   const showCodeRef = useRef<HTMLButtonElement>(null)
 
@@ -54,6 +56,7 @@ export function RegistrationRow({ row, canShowCode, onShowCode, onRevoke }: Prop
           aria-label={tf('registrationShowCodeFor', { name })}
           // Stays focusable while codes are unavailable, so revoking can always move focus here.
           aria-disabled={!canShowCode}
+          aria-describedby={explanationIds}
           onClick={() => canShowCode && onShowCode(id)}
         >
           <QrCode size={16} aria-hidden="true" /> {t('registrationShowCode')}

@@ -2,6 +2,8 @@ import type { OrganiserApi } from './organiserApi'
 import { readSseStream, type SseEvent } from './sseReader'
 
 const retryDelayMs = 3_000
+/** The host accepts at most this many ids per request. */
+const acknowledgementBatchSize = 500
 
 export type InboxReaderOptions = {
   api: Pick<OrganiserApi, 'openInbox' | 'acknowledgeEvents'>
@@ -12,35 +14,32 @@ export type InboxReaderOptions = {
   save: () => boolean
 }
 
-/**
- * Processes the events of one connection in order. Acknowledging forgets everything up to an id,
- * so nothing after the first unhandled event is acknowledged; the host sends those again.
- */
+/** Processes events in order and acknowledges the handled ones; the host keeps the others. */
 export const createInboxConsumer = ({ api, handle, save }: Omit<InboxReaderOptions, 'signal'>) => {
-  let isHeldBack = false
   return (events: SseEvent[]) => {
-    let upTo: string | undefined
-    for (const event of events) {
-      const isHandled = handle(event)
-      isHeldBack ||= !isHandled
-      if (!isHeldBack) {
-        upTo = event.id ?? upTo
-      }
+    const handled = events.filter((event) => handle(event))
+    const ids = handled.flatMap((event) => (event.id ? [event.id] : []))
+    if (!save()) {
+      return
     }
-    if (save() && upTo) {
+    for (let start = 0; start < ids.length; start += acknowledgementBatchSize) {
+      const batch = ids.slice(start, start + acknowledgementBatchSize)
       // A lost acknowledgement only means the events arrive again.
-      api.acknowledgeEvents(upTo).catch(() => undefined)
+      api.acknowledgeEvents(batch).catch(() => undefined)
     }
   }
 }
 
+// A long outage must not add one abort listener per attempt.
 const pause = (signal: AbortSignal) =>
   new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, retryDelayMs)
-    signal.addEventListener('abort', () => {
+    const finish = () => {
       clearTimeout(timer)
+      signal.removeEventListener('abort', finish)
       resolve()
-    })
+    }
+    const timer = setTimeout(finish, retryDelayMs)
+    signal.addEventListener('abort', finish)
   })
 
 const readOnce = async (options: InboxReaderOptions) => {

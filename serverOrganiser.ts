@@ -6,6 +6,14 @@ import type { PairingCodes } from './serverPairingCodes.js'
 import type { Publication } from './serverPublication.js'
 
 const maxOrganiserRequestBytes = 4 * 1024
+// The organiser acknowledges in batches; this holds one batch of the longest ids of this server.
+const maxAcknowledgedIds = 500
+const maxAcknowledgementBytes = 20 * 1024
+
+const isIdList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length <= maxAcknowledgedIds &&
+  value.every((id) => isShortString(id))
 
 export type OrganiserOptions = {
   masterToken: string
@@ -114,16 +122,16 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
       if (!isAuthorised(request, response)) {
         return
       }
-      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+      const body = await readJsonRequest(request, response, maxAcknowledgementBytes)
       if (body === undefined) {
         return
       }
-      const { upTo } = asRecord(body)
-      if (!isShortString(upTo)) {
-        writeJson(response, 400, { error: 'upTo is required' })
+      const { ids } = asRecord(body)
+      if (!isIdList(ids)) {
+        writeJson(response, 400, { error: 'ids must be a list of event ids' })
         return
       }
-      inbox.acknowledge(upTo)
+      inbox.acknowledge(ids)
       response.writeHead(204)
       response.end()
     },

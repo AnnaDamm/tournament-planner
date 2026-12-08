@@ -50,6 +50,8 @@ export const importTournamentSnapshot =
     }
     const selfReport = selfReportAfterImport(current, snapshot)
     dispatch(snapshotImported(withSelfReport(imported, selfReport)))
+    // The file of this tournament may no longer have a participant with a phone.
+    dispatch(revokeRemovedParticipantDevices())
   }
 
 /** The import of a file by the user; live sync uses importTournamentSnapshot without undo. */

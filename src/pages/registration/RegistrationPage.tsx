@@ -1,7 +1,7 @@
 import styles from './RegistrationPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { pickTournamentSettings } from '../../domain/settings'
 import { t, tf } from '../../i18n'
 import { createOrganiserApi } from '../../live/organiserApi'
@@ -26,6 +26,10 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
   const teamNotice = getTeamNotice(snapshot)
   const isEnabled = snapshot.selfReportingEnabled === true
   const canShowCode = isEnabled && teamNotice !== 'drawFirst'
+  const disabledNoticeId = useId()
+  const teamNoticeId = useId()
+  const explanations = [!isEnabled && disabledNoticeId, teamNotice === 'drawFirst' && teamNoticeId]
+  const explanationIds = explanations.filter(Boolean).join(' ') || undefined
   const shownRow = rows.find((row) => row.id === shownId)
   const registered = rows.filter((row) => row.status.kind === 'registered').length
 
@@ -45,7 +49,7 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
       <p className={classNames(styles, 'registration-intro')}>{t('registrationIntro')}</p>
       {!isEnabled && (
         <div className={classNames(styles, 'registration-notice')}>
-          <p>{t('registrationDisabled')}</p>
+          <p id={disabledNoticeId}>{t('registrationDisabled')}</p>
           <button
             type="button"
             className={classNames(sharedStyles, 'button primary')}
@@ -56,7 +60,7 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
         </div>
       )}
       {teamNotice && (
-        <p className={classNames(styles, 'registration-notice')}>
+        <p id={teamNoticeId} className={classNames(styles, 'registration-notice')}>
           {t(teamNotice === 'drawFirst' ? 'registrationTeamsNotDrawn' : 'registrationTeamsHelp')}
         </p>
       )}
@@ -78,6 +82,7 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
                 key={row.id}
                 row={row}
                 canShowCode={canShowCode}
+                explanationIds={explanationIds}
                 onShowCode={setShownId}
                 onRevoke={revoke}
               />

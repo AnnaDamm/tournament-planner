@@ -28,7 +28,7 @@ export const selfReportEn = {
   registrationNowRevoked: 'The phone of {name} was revoked.',
   registrationCodeTitle: 'QR code for {name}',
   registrationCodeHelp:
-    'The code works once. A new registration replaces the phone registered before.',
+    'The code works once and only while this window is open. A new registration replaces the phone registered before.',
   registrationCodeLoading: 'Creating a code …',
   registrationCodeFailed:
     'No code could be created. Check that the local network server is running, then try again.',
@@ -72,7 +72,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   registrationNowRevoked: 'Das Handy von {name} wurde widerrufen.',
   registrationCodeTitle: 'QR-Code für {name}',
   registrationCodeHelp:
-    'Der Code gilt einmal. Eine neue Registrierung ersetzt das zuvor registrierte Handy.',
+    'Der Code gilt einmal und nur, solange dieses Fenster geöffnet ist. Eine neue Registrierung ersetzt das zuvor registrierte Handy.',
   registrationCodeLoading: 'Code wird erzeugt …',
   registrationCodeFailed:
     'Es konnte kein Code erzeugt werden. Prüfe, ob der lokale Netzwerkserver läuft, und versuche es erneut.',

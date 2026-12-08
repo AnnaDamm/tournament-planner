@@ -1,5 +1,6 @@
 import { createAction, type Dispatch, type Middleware, type UnknownAction } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
+import { revokeDevicesOfRemovedParticipants } from './domain/selfReport/devices'
 import { mergeAfterUndo } from './domain/selfReport/merge'
 import { withSelfReport } from './domain/selfReport/section'
 import { flushPendingCommits } from './pendingCommits'
@@ -218,20 +219,30 @@ export const createUndoMiddleware =
 /** Actions that replace or empty the self-reporting section, so undoing them brings it back. */
 const kindsReplacingSelfReport: UndoKind[] = ['snapshotImported', 'tournamentCleared']
 
+const selfReportToRestore = (entry: UndoEntry, current: TournamentSnapshot, at: string) => {
+  const { label, snapshot, applied } = entry
+  if (!kindsReplacingSelfReport.includes(label.kind)) {
+    return current.selfReport
+  }
+  return mergeAfterUndo({
+    restored: snapshot.selfReport,
+    applied: applied?.selfReport,
+    current: current.selfReport,
+    at,
+  })
+}
+
 /**
  * The snapshot an undo returns to. Otherwise the current self-reporting section stays: undoing
- * must neither lose a received report nor make a revoked device valid again.
+ * must neither lose a received report nor make a revoked device valid again. Phones of
+ * participants the restored state does not have lose access.
  */
 const snapshotToRestore = (entry: UndoEntry, current: TournamentSnapshot) => {
-  const { label, snapshot, applied } = entry
-  const selfReport = kindsReplacingSelfReport.includes(label.kind)
-    ? mergeAfterUndo({
-        restored: snapshot.selfReport,
-        applied: applied?.selfReport,
-        current: current.selfReport,
-        at: new Date().toISOString(),
-      })
-    : current.selfReport
+  const { snapshot } = entry
+  const at = new Date().toISOString()
+  const kept = selfReportToRestore(entry, current, at)
+  const participantIds = snapshot.players.map((player) => player.id)
+  const selfReport = kept && revokeDevicesOfRemovedParticipants(kept, participantIds, at)
   return selfReport === snapshot.selfReport ? snapshot : withSelfReport(snapshot, selfReport)
 }
 
