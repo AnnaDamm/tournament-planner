@@ -1120,6 +1120,10 @@
       margin-left: 18px;
       margin-right: 18px;
     }
+
+    :global(.dialog) > p {
+      margin-inline: 18px;
+    }
   }
 
   @media screen and (max-width: 760px) {
