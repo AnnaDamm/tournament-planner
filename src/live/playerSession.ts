@@ -1,3 +1,5 @@
+import { createStoredList } from './storedList'
+
 /** What a phone keeps about its registration for one tournament. */
 export type PlayerRegistration = {
   tournamentId: string
@@ -23,46 +25,9 @@ export const isPlayerRegistration = (value: unknown): value is PlayerRegistratio
   return fields.every((field) => typeof candidate?.[field] === 'string')
 }
 
-const parseRegistrations = (json: string | null) => {
-  try {
-    const value: unknown = JSON.parse(json ?? '[]')
-    return Array.isArray(value) ? value.filter(isPlayerRegistration) : []
-  } catch {
-    return []
-  }
-}
-
-/**
- * The registrations of this browser, one per tournament, newest first. Where the browser refuses
- * to store them they only last as long as the page.
- */
+/** The registrations of this browser, one per tournament, newest first. */
 export const createRegistrationStore = (getStorage: () => Storage) => {
-  let memory: PlayerRegistration[] = []
-  let isStorageBroken = false
-
-  const list = () => {
-    if (isStorageBroken) {
-      return memory
-    }
-    try {
-      // Read every time, because another tab may have changed them.
-      return parseRegistrations(getStorage().getItem(registrationStorageKey))
-    } catch {
-      isStorageBroken = true
-      return memory
-    }
-  }
-
-  const write = (registrations: PlayerRegistration[]) => {
-    memory = registrations
-    try {
-      getStorage().setItem(registrationStorageKey, JSON.stringify(registrations))
-      isStorageBroken = false
-    } catch {
-      isStorageBroken = true
-    }
-    return !isStorageBroken
-  }
+  const { list, write } = createStoredList(getStorage, registrationStorageKey, isPlayerRegistration)
 
   return {
     list,

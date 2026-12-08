@@ -1,6 +1,7 @@
 import type { PlayerApi, StreamRefusal } from './playerApi'
 import type { PlayerRegistration, RegistrationStore } from './playerSession'
 import { growingDelay, spreadDelay } from './retryDelay'
+import { parsePlayerView, type PlayerView } from './playerView'
 import { readSseStream, type SseEvent } from './sseReader'
 
 export type LinkStatus = 'connecting' | 'connected' | Exclude<StreamRefusal, 'revoked'>
@@ -11,6 +12,10 @@ export type ConnectionState = {
   status: LinkStatus
   /** A registration the organiser ended, which was therefore removed from this browser. */
   ended: PlayerRegistration | null
+  /** The latest matches of this registration; kept while the connection is interrupted. */
+  view: PlayerView | null
+  /** Whether the view came from the stream that is open now. */
+  isViewFresh: boolean
 }
 
 export type ConnectionOptions = {
@@ -22,6 +27,8 @@ export type ConnectionOptions = {
   wait: (delayMs: number, signal: AbortSignal) => Promise<void>
   random?: () => number
   now?: () => number
+  /** The organiser ended the last registration of this browser for a tournament. */
+  onRevoked?: (registration: PlayerRegistration) => void
 }
 
 const firstReconnectDelayMs = 1_000
@@ -47,12 +54,21 @@ type Attempt =
 type Run = ConnectionOptions & {
   lastDeviceId: string | null
   ended: PlayerRegistration | null
+  lastView: { deviceId: string; view: PlayerView } | null
 }
 
-const emit = (run: Run, registration: PlayerRegistration | null, status: LinkStatus) => {
-  if (!run.signal.aborted) {
-    run.onChange({ registration, status, ended: run.ended })
+const emit = (
+  run: Run,
+  registration: PlayerRegistration | null,
+  status: LinkStatus,
+  isViewFresh = false,
+) => {
+  if (run.signal.aborted) {
+    return
   }
+  const isViewOfDevice = run.lastView?.deviceId === registration?.deviceId
+  const view = run.lastView && isViewOfDevice ? run.lastView.view : null
+  run.onChange({ registration, status, ended: run.ended, view, isViewFresh })
 }
 
 const namesOf = ({ data }: SseEvent) => {
@@ -77,7 +93,11 @@ const createStateHandler = (run: Run, registration: PlayerRegistration) => {
     }
     current = { ...current, ...names }
     run.store.update(current)
-    emit(run, current, 'connected')
+    const view = parsePlayerView(latest.data)
+    if (view) {
+      run.lastView = { deviceId: current.deviceId, view }
+    }
+    emit(run, current, 'connected', view !== null)
   }
 }
 
@@ -144,6 +164,18 @@ const tryRegistration = async (run: Run, registration: PlayerRegistration): Prom
   }
 }
 
+const removeRevoked = (run: Run, registration: PlayerRegistration) => {
+  run.store.remove(registration.deviceId)
+  run.ended = registration
+  // Another tab may have registered anew already; what waits is then still wanted.
+  const isReplaced = run.store
+    .list()
+    .some((item) => item.tournamentId === registration.tournamentId)
+  if (!isReplaced) {
+    run.onRevoked?.(registration)
+  }
+}
+
 /** The registrations to try, starting with the one that worked last. */
 const candidatesOf = (run: Run) => {
   const registrations = run.store.list()
@@ -172,8 +204,7 @@ const runPass = async (run: Run): Promise<PassResult> => {
       break
     }
     if (attempt.kind === 'revoked') {
-      run.store.remove(registration.deviceId)
-      run.ended = registration
+      removeRevoked(run, registration)
       continue
     }
     const { status, retryAfterMs } = attempt
@@ -198,7 +229,7 @@ const retryDelay = ({ status, retryAfterMs = 0 }: Refused, failures: number) => 
 
 /** Keeps the phone connected to the host until aborted. */
 export const runPlayerConnection = async (options: ConnectionOptions) => {
-  const run: Run = { ...options, lastDeviceId: null, ended: null }
+  const run: Run = { ...options, lastDeviceId: null, ended: null, lastView: null }
   let failures = 0
   let shortStreams = 0
   const pause = (delayMs: number) => run.wait(spreadDelay(delayMs, run.random), run.signal)

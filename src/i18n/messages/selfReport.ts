@@ -2,11 +2,11 @@
 export const selfReportEn = {
   selfReportingSetting: 'Players can report results',
   selfReportingSettingHelp:
-    'Players register their phones and report the results of their own matches. Needs the local network server. This feature is still being built.',
+    'Players register their phones and report the results of their own matches. Needs the local network server.',
   registrationNav: 'Registration',
   registrationTitle: 'Player registration',
   registrationIntro:
-    'Show every player their own QR code. Scanning it ties their phone to them for this tournament. Entering results on the phone is still being built.',
+    'Show every player their own QR code. Scanning it ties their phone to them for this tournament. On it they enter and confirm the results of their own matches.',
   registrationDisabled:
     'Registration is switched off: the setting "Players can report results" is not active for this tournament.',
   registrationEnable: 'Switch on',
@@ -46,11 +46,11 @@ export const selfReportEn = {
 export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   selfReportingSetting: 'Spieler können Ergebnisse melden',
   selfReportingSettingHelp:
-    'Spieler registrieren ihre Handys und melden die Ergebnisse ihrer eigenen Begegnungen. Benötigt den lokalen Netzwerkserver. Diese Funktion ist noch im Aufbau.',
+    'Spieler registrieren ihre Handys und melden die Ergebnisse ihrer eigenen Begegnungen. Benötigt den lokalen Netzwerkserver.',
   registrationNav: 'Registrierung',
   registrationTitle: 'Spieler-Registrierung',
   registrationIntro:
-    'Zeige jedem Spieler seinen eigenen QR-Code. Das Scannen ordnet ihm sein Handy für dieses Turnier zu. Das Eintragen von Ergebnissen am Handy ist noch im Aufbau.',
+    'Zeige jedem Spieler seinen eigenen QR-Code. Das Scannen ordnet ihm sein Handy für dieses Turnier zu. Dort tragen sie die Ergebnisse ihrer eigenen Begegnungen ein und bestätigen sie.',
   registrationDisabled:
     'Die Registrierung ist ausgeschaltet: Die Einstellung „Spieler können Ergebnisse melden“ ist für dieses Turnier nicht aktiv.',
   registrationEnable: 'Einschalten',

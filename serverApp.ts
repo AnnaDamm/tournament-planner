@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
+import type { Socket } from 'node:net'
 import { resolve } from 'node:path'
 import { createDeviceTable } from './serverDevices.js'
 import { createPageRenderer, securityHeaders, writeJson, type Role } from './serverHttp.js'
@@ -186,7 +187,10 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     })
 
     server.on('clientError', (_error, socket) => {
-      if (socket.writable) {
+      // Browsers open spare connections ahead of time. An answer on one that never sent anything
+      // would be taken as the answer to the next request, so it is only closed.
+      const hasSentRequest = (socket as Socket).bytesRead > 0
+      if (hasSentRequest && socket.writable) {
         socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
       } else {
         socket.destroy()

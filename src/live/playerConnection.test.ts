@@ -137,6 +137,26 @@ describe('a revocation told in the stream', () => {
   })
 })
 
+describe('what waits to be sent for a revoked phone', () => {
+  it('is given up', async () => {
+    const storage = makeMemoryStorage()
+    const store = createRegistrationStore(() => storage)
+    store.save(makeRegistration('t1'))
+    const controller = new AbortController()
+    const revoked: string[] = []
+    await runPlayerConnection({
+      api: { openStream: async () => refused('revoked') },
+      store,
+      signal: controller.signal,
+      onChange: () => undefined,
+      onRevoked: ({ tournamentId }) => revoked.push(tournamentId),
+      wait: async () => controller.abort(),
+    })
+
+    expect(revoked).toEqual(['t1'])
+  })
+})
+
 describe('another tab that pairs the same participant again', () => {
   it('is picked up although the old key is revoked before the new one is stored', async () => {
     const storage = makeMemoryStorage()

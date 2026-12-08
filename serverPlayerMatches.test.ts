@@ -44,6 +44,17 @@ describe('the matches sent to a phone', () => {
     expect(later).not.toHaveProperty('predictedStart')
   })
 
+  it('gives the start time to the next match after a running one', () => {
+    const predicted = '2026-01-01T10:05:00.000Z'
+    const { rounds, ...rest } = snapshot(predicted)
+    const [first, second, third] = rounds
+    const running = { ...second, startedAt: predicted }
+    const [, current, next] = playerMatches({ ...rest, rounds: [first, running, third] }, 'anna')
+
+    expect(current).not.toHaveProperty('predictedStart')
+    expect(next).toMatchObject({ predictedStart: predicted })
+  })
+
   it('does not change when a prediction moves a little', () => {
     const before = JSON.stringify(viewsAt('2026-01-01T10:04:00.000Z'))
 

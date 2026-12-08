@@ -117,8 +117,9 @@ const roundedTime = (value: unknown) => {
 }
 
 /**
- * All matches of the participant, past and coming, in the order of the rounds. Only the next open
- * one carries a predicted start: the phone shows no other, and later ones move all the time.
+ * All matches of the participant, past and coming, in the order of the rounds. Only the next one
+ * that has not started carries a predicted start: the phone shows no other, and later ones move
+ * all the time.
  */
 export const playerMatches = (snapshot: JsonRecord, participantId: string) => {
   const lookups = { snapshot, names: namesById(snapshot), actions: lastActions(snapshot) }
@@ -126,7 +127,7 @@ export const playerMatches = (snapshot: JsonRecord, participantId: string) => {
     const side = sideOf(match, participantId)
     return side && round.notNeeded !== true ? [{ round, match, side }] : []
   })
-  const next = own.find(({ match }) => !hasResult(match))
+  const next = own.find(({ round, match }) => !hasResult(match) && round.startedAt === undefined)
   return own.map((item) => {
     if (hasResult(item.match)) {
       return pastView(item, lookups)

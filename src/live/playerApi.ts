@@ -1,3 +1,5 @@
+import type { PlayerAction } from '../domain/selfReport/machineTypes'
+import type { ReportEntry } from '../domain/types'
 import { isPlayerRegistration, type PlayerRegistration } from './playerSession'
 import { retryAfterOf } from './retryDelay'
 
@@ -14,6 +16,49 @@ export type StreamRefusal =
 export type StreamAnswer =
   | { kind: 'open'; body: ReadableStream<Uint8Array> }
   | { kind: 'refused'; refusal: StreamRefusal; retryAfterMs?: number }
+
+/** Problems that may pass, so the same submission is sent again. */
+export type SendProblem =
+  'offline' | 'tooMany' | 'notReady' | 'unknownDevice' | 'otherTournament' | 'disabled'
+
+/** Answers after which sending the submission again is pointless. */
+export type SendRefusal = 'hasResult' | 'locked' | 'rejected'
+
+export type ReportAnswer = {
+  kind: 'accepted' | SendProblem | SendRefusal
+  retryAfterMs?: number
+}
+
+export type ReportBody = {
+  matchId: string
+  submissionId: string
+  kind: PlayerAction
+  entry?: ReportEntry
+}
+
+const sendTimeoutMs = 10_000
+
+const reportAnswers: Record<number, ReportAnswer['kind']> = {
+  202: 'accepted',
+  400: 'rejected',
+  401: 'unknownDevice',
+  404: 'rejected',
+  423: 'locked',
+  429: 'tooMany',
+  503: 'notReady',
+}
+
+const reportAnswerOf = async (response: Response): Promise<ReportAnswer['kind']> => {
+  if (response.status !== 403 && response.status !== 409) {
+    return reportAnswers[response.status] ?? 'offline'
+  }
+  const body: unknown = await response.json().catch(() => null)
+  const { reason } = (body ?? {}) as { reason?: unknown }
+  if (response.status === 403) {
+    return reason === 'disabled' ? 'disabled' : 'rejected'
+  }
+  return reason === 'has-result' ? 'hasResult' : 'otherTournament'
+}
 
 const pairingFailures: Record<number, PairingFailure> = {
   401: 'badCode',
@@ -85,6 +130,25 @@ export const createPlayerApi = (send: typeof fetch) => ({
       return { kind: 'refused', refusal, retryAfterMs: retryAfterOf(response) }
     } catch {
       return { kind: 'refused', refusal: 'unreachable' }
+    }
+  },
+
+  sendReport: async (
+    registration: PlayerRegistration,
+    report: ReportBody,
+  ): Promise<ReportAnswer> => {
+    try {
+      const response = await send('/api/player/reports', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'content-type': 'application/json', ...authorisation(registration) },
+        body: JSON.stringify(report),
+        signal: AbortSignal.timeout(sendTimeoutMs),
+      })
+      const kind = await reportAnswerOf(response)
+      return { kind, retryAfterMs: retryAfterOf(response) }
+    } catch {
+      return { kind: 'offline' }
     }
   },
 
