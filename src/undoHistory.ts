@@ -1,7 +1,9 @@
 import { createAction, type Dispatch, type Middleware, type UnknownAction } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
+import { mergeAfterUndo } from './domain/selfReport/merge'
+import { withSelfReport } from './domain/selfReport/section'
 import { flushPendingCommits } from './pendingCommits'
-import { predictedStartsUpdated, snapshotHydrated } from './tournamentSlice'
+import { predictedStartsUpdated, selfReportUpdated, snapshotHydrated } from './tournamentSlice'
 
 export const UNDO_LIMIT = 20
 
@@ -34,6 +36,8 @@ export type UndoEntry = {
   label: UndoLabel
   snapshot: TournamentSnapshot
   post?: TournamentSnapshot
+  /** Like `post`, but without the automatic follow-ups that were folded in later. */
+  applied?: TournamentSnapshot
 }
 
 export type UndoHistory = {
@@ -152,15 +156,16 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
       if (undoing || !last) {
         return
       }
-      if (last.post === undefined && last.snapshot === before) {
-        last.post = after
+      const startsEntry = last.post === undefined && last.snapshot === before
+      const extendsEntry = (adopt || continuing) && last.post === before
+      if (!startsEntry && !extendsEntry) {
+        replaceEntries([])
         return
       }
-      if ((adopt || continuing) && last.post === before) {
-        last.post = after
-        return
+      last.post = after
+      if (!adopt) {
+        last.applied = after
       }
-      replaceEntries([])
     },
     subscribe: (listener) => {
       listeners.add(listener)
@@ -172,6 +177,10 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
 }
 
 type StateWithTournament = { tournament: TournamentSnapshot }
+
+/** Changes the app makes on its own; they join the latest entry instead of ending the history. */
+const isAutomaticChange = (action: unknown) =>
+  predictedStartsUpdated.match(action) || selfReportUpdated.match(action)
 
 export const createUndoMiddleware =
   (history: UndoHistory): Middleware<object, StateWithTournament> =>
@@ -200,11 +209,30 @@ export const createUndoMiddleware =
     if (after === before) {
       history.discardPending()
     } else {
-      history.observeChange(before, after, predictedStartsUpdated.match(action))
+      history.observeChange(before, after, isAutomaticChange(action))
     }
     history.endContinuation()
     return result
   }
+
+/** Actions that replace or empty the self-reporting section, so undoing them brings it back. */
+const kindsReplacingSelfReport: UndoKind[] = ['snapshotImported', 'tournamentCleared']
+
+/**
+ * The snapshot an undo returns to. Otherwise the current self-reporting section stays: undoing
+ * must neither lose a received report nor make a revoked device valid again.
+ */
+const snapshotToRestore = (entry: UndoEntry, current: TournamentSnapshot) => {
+  const { label, snapshot, applied } = entry
+  const selfReport = kindsReplacingSelfReport.includes(label.kind)
+    ? mergeAfterUndo({
+        restored: snapshot.selfReport,
+        applied: applied?.selfReport,
+        current: current.selfReport,
+      })
+    : current.selfReport
+  return selfReport === snapshot.selfReport ? snapshot : withSelfReport(snapshot, selfReport)
+}
 
 /**
  * Restores the latest snapshot, but only while nothing else changed since its action. Through the normal hydrate path, so persistence and live sync
@@ -225,6 +253,12 @@ export const undoLastChange = (
     history.clear()
     return undefined
   }
-  history.runUndo(() => dispatch(snapshotHydrated(entry.snapshot)))
+  const restored = snapshotToRestore(entry, getCurrent())
+  history.runUndo(() => dispatch(snapshotHydrated(restored)))
+  // The entry before must recognise the restored state, or it could not be undone next.
+  const previous = history.getEntries().at(-1)
+  if (previous?.post === entry.snapshot) {
+    previous.post = restored
+  }
   return entry
 }

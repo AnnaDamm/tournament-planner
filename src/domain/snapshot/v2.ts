@@ -21,6 +21,7 @@ import { parseRoundExtraMinutes, parseRoundTimeLimitSetting } from './countdownF
 import { parseRatingDirectionSetting, parseRatingField } from './ratingFields'
 import { isFiniteNumber, isRecord } from './guards'
 import { parseRoundTitle } from './roundTitle'
+import { parseSelfReportField, parseSelfReportSettings } from './selfReportFields'
 import {
   areRoundStandings,
   isMatch,
@@ -318,12 +319,14 @@ export const parseV2Snapshot = (value: Record<string, unknown>): TournamentSnaps
     ...parseCheckInSetting(value.checkInBeforeStart),
     ...parseRatingDirectionSetting(value.ratingDirection),
     ...parseRoundTimeLimitSetting(value.roundTimeLimitMinutes),
+    ...parseSelfReportSettings(value),
     scoring,
     tieBreakers: parseTieBreakers(value.tieBreakers),
     teams: parseTeamSettings(value.teams),
     phases,
     players: players as Participant[],
     rounds,
+    ...parseSelfReportField(value.selfReport),
   }
 }
 

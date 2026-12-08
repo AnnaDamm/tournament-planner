@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createTrailingDebouncer } from '../debounce'
+import { publicSnapshot } from '../domain/selfReport/publicSnapshot'
 import type { LocalSession } from '../liveSharing'
 import { parseTournamentSnapshot } from '../tournamentSnapshot'
 import type { TournamentSnapshot } from '../tournamentTypes'
@@ -166,7 +167,9 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         try {
           const incoming = parseTournamentSnapshot(JSON.parse(event.data))
           if (incoming) {
-            onSnapshotRef.current(incoming)
+            // Viewers drop the private section. The host still broadcasts it unchanged; stripping it
+            // there, the main protection, comes with the server part of self-reporting (#145b).
+            onSnapshotRef.current(publicSnapshot(incoming))
           }
         } catch {
           // Invalid broadcasts are ignored; the next complete snapshot will replace them.
