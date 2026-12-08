@@ -38,14 +38,24 @@ const toNotice = (kind: NoticeKind, matchId: string, at: string): OrganiserInbox
 
 const conflictActions: ReportAction[] = ['correct', 'reject', 'blocked']
 
-const toConflictNotice = (matchId: string, report: MatchReport, log: ReportLogEntry[]) => {
+/**
+ * The id and time come from the report alone: the log is capped, and a conflict whose entries are
+ * gone must not turn into a new one. The log only chooses the wording.
+ */
+const toConflictNotice = (
+  matchId: string,
+  { first, correction }: MatchReport,
+  log: ReportLogEntry[],
+): OrganiserInboxNotice => {
   const cause = log.findLast(
     (entry) => entry.matchId === matchId && conflictActions.includes(entry.action),
   )
-  const kind = cause?.action === 'blocked' ? 'blocked' : 'conflict'
-  // The log is capped, so the entry may be gone while the conflict is still open.
-  const at = cause?.at ?? report.correction?.at ?? report.first?.at ?? ''
-  return toNotice(kind, matchId, at)
+  return {
+    id: ['conflict', matchId, first?.submissionId, correction?.submissionId].join(':'),
+    kind: cause?.action === 'blocked' ? 'blocked' : 'conflict',
+    matchId,
+    at: correction?.at ?? first?.at ?? '',
+  }
 }
 
 const newestFirst = (a: OrganiserInboxNotice, b: OrganiserInboxNotice) => b.at.localeCompare(a.at)

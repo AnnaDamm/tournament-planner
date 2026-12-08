@@ -4,7 +4,7 @@ import { classNames } from '../../styles/classNames'
 import { useRef } from 'react'
 import { t, tf, type MessageKey } from '../../i18n'
 import type { PhoneAlert, PhoneAlertKind } from './phoneAlerts'
-import { useFocusFallback } from './useFocusFallback'
+import { useFocusFallback } from '../../shared/useFocusFallback'
 
 const alertKeys: Record<PhoneAlertKind, MessageKey> = {
   confirm: 'phoneAlertConfirm',

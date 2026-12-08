@@ -56,6 +56,13 @@ export const createNoticeMemory = (getStorage: () => Storage) => {
     add('read', ids)
   }
 
+  /** For content that arrives as a whole: nothing in it is news, in this or any other tab. */
+  const markKnown = (ids: string[]) => {
+    add('read', ids)
+    add('hidden', ids)
+    add('notified', ids)
+  }
+
   const subscribe = (listener: () => void) => {
     listeners.add(listener)
     return () => {
@@ -67,6 +74,7 @@ export const createNoticeMemory = (getStorage: () => Storage) => {
     has,
     add,
     startTournament,
+    markKnown,
     subscribe,
     getSnapshot: () => snapshot,
     /** Another tab changed the storage. */
@@ -75,3 +83,9 @@ export const createNoticeMemory = (getStorage: () => Storage) => {
 }
 
 export type NoticeMemory = ReturnType<typeof createNoticeMemory>
+
+/** Ids of notices are only unique within a tournament, and a copy keeps its match ids. */
+export const noticeKey = (tournamentId: string, noticeId: string) => `${tournamentId}/${noticeId}`
+
+/** The memory of this browser, shared by the store and the notice centre. */
+export const noticeMemory = createNoticeMemory(() => localStorage)

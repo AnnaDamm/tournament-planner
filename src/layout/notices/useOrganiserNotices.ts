@@ -1,10 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { getOrganiserNotices } from '../../domain/selfReport/organiserNotices'
-import { createNoticeMemory, type NoticeList } from '../../live/noticeMemory'
+import { noticeKey, noticeMemory as memory, type NoticeList } from '../../live/noticeMemory'
 import { useAppSelector } from '../../storeHooks'
 import { describeNotice } from './noticeTexts'
-
-const memory = createNoticeMemory(() => window.localStorage)
 
 /**
  * The notices of the open tournament. "New" means it appeared while this page was open, so a
@@ -15,14 +13,13 @@ export const useOrganiserNotices = () => {
   const remembered = useSyncExternalStore(memory.subscribe, memory.getSnapshot)
   const { open, news } = getOrganiserNotices(tournament.selfReport)
   const all = [...open, ...news]
-  // Ids are only unique within a tournament, and a copy keeps its match ids.
-  const keyOf = (id: string) => `${tournament.id}/${id}`
+  const keyOf = (id: string) => noticeKey(tournament.id, id)
   const [initialIds] = useState(() => all.map((notice) => notice.id))
 
   useEffect(() => {
     memory.startTournament(
       tournament.id,
-      initialIds.map((id) => `${tournament.id}/${id}`),
+      initialIds.map((id) => noticeKey(tournament.id, id)),
     )
   }, [tournament.id, initialIds])
 

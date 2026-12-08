@@ -1,7 +1,7 @@
 import styles from './Notices.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Bell } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -29,6 +29,7 @@ const useOpenMatch = () => {
 
 export function NoticeCentre() {
   const [isOpen, setIsOpen] = useState(false)
+  const bellRef = useRef<HTMLButtonElement>(null)
   const notices = useOrganiserNotices()
   const openMatch = useOpenMatch()
   const system = useSystemNotifications(notices, openMatch)
@@ -56,6 +57,7 @@ export function NoticeCentre() {
   return (
     <>
       <button
+        ref={bellRef}
         type="button"
         className={classNames(sharedStyles, styles, 'icon-btn notice-trigger')}
         aria-haspopup="dialog"
@@ -77,6 +79,7 @@ export function NoticeCentre() {
             news={popupNews}
             onOpen={openMatch}
             onClose={(id) => add('hidden', [id])}
+            onFocusLost={() => bellRef.current?.focus()}
           />
           {isOpen && (
             <NoticeInboxDialog

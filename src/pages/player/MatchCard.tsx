@@ -11,7 +11,7 @@ import { MatchFacts } from './MatchFacts'
 import { situationOf, toPairing } from './matchModel'
 import { describeStatus, opponentName, type MatchProgress } from './matchTexts'
 import { ReportedValues } from './ReportedValues'
-import { useFocusFallback } from './useFocusFallback'
+import { useFocusFallback } from '../../shared/useFocusFallback'
 
 type Props = {
   match: PlayerMatch

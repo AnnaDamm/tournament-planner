@@ -5,7 +5,12 @@ import { mergeAfterUndo } from './domain/selfReport/merge'
 import { withSelfReport } from './domain/selfReport/section'
 import { reportsAfterUndo } from './domain/selfReport/syncReports'
 import { flushPendingCommits } from './pendingCommits'
-import { predictedStartsUpdated, selfReportUpdated, snapshotHydrated } from './tournamentSlice'
+import {
+  contentRestored,
+  predictedStartsUpdated,
+  selfReportUpdated,
+  snapshotHydrated,
+} from './tournamentSlice'
 
 export const UNDO_LIMIT = 20
 
@@ -269,6 +274,9 @@ export const undoLastChange = (
   }
   const restored = snapshotToRestore(entry, getCurrent())
   history.runUndo(() => dispatch(snapshotHydrated(restored)))
+  if (kindsReplacingSelfReport.includes(entry.label.kind)) {
+    dispatch(contentRestored())
+  }
   // The entry before must recognise the restored state, or it could not be undone next.
   const previous = history.getEntries().at(-1)
   if (previous?.post === entry.snapshot) {

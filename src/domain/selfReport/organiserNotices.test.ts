@@ -31,9 +31,26 @@ describe('open notices', () => {
       ),
     )
 
-    expect(open).toEqual([
-      { id: `conflict:m1:${at(1)}`, kind: 'conflict', matchId: 'm1', at: at(1) },
-    ])
+    expect(open.map(({ kind, matchId }) => [kind, matchId])).toEqual([['conflict', 'm1']])
+  })
+
+  it('stays the same conflict when the capped log has dropped its entries', () => {
+    const submission = (side: 'a' | 'b', minute: number) => ({
+      side,
+      by: `p-${side}`,
+      entry: {},
+      at: at(minute),
+      submissionId: `s-${side}`,
+    })
+    const reports: Record<string, MatchReport> = {
+      m1: { state: 'conflict', first: submission('a', 1), correction: submission('b', 2) },
+    }
+
+    const withLog = getOrganiserNotices(section(reports, [entry('reject', 'm1', 3)]))
+    const withoutLog = getOrganiserNotices(section(reports))
+
+    expect(withoutLog.open).toEqual(withLog.open)
+    expect(withLog.open[0]?.id).toBe('conflict:m1:s-a:s-b')
   })
 
   it('names a result that could not be entered, and does not call it good news', () => {

@@ -11,10 +11,11 @@ type Props = {
   news: DescribedNotice[]
   onOpen: (matchId: string) => void
   onClose: (id: string) => void
+  onFocusLost: () => void
 }
 
 /** Popups for what needs attention. The region is always there, so changes are announced. */
-export function NoticeToasts({ conflicts, news, onOpen, onClose }: Props) {
+export function NoticeToasts({ conflicts, news, onOpen, onClose, onFocusLost }: Props) {
   const shown = [...conflicts, ...news].slice(0, MAX_TOASTS)
   const hiddenCount = conflicts.length + news.length - shown.length
   return (
@@ -26,6 +27,7 @@ export function NoticeToasts({ conflicts, news, onOpen, onClose }: Props) {
           isSticky={conflicts.includes(notice)}
           onOpen={onOpen}
           onClose={onClose}
+          onFocusLost={onFocusLost}
         />
       ))}
       {hiddenCount > 0 && (

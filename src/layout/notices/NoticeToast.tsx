@@ -1,9 +1,10 @@
 import styles from './Notices.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { t, tf } from '../../i18n'
+import { useFocusFallback } from '../../shared/useFocusFallback'
 import type { DescribedNotice } from './noticeTexts'
 
 const TOAST_DURATION_MS = 10_000
@@ -14,10 +15,14 @@ type ToastProps = {
   isSticky: boolean
   onOpen: (matchId: string) => void
   onClose: (id: string) => void
+  /** The popup disappeared while it had the focus. */
+  onFocusLost: () => void
 }
 
-export function Toast({ notice, isSticky, onOpen, onClose }: ToastProps) {
+export function Toast({ notice, isSticky, onOpen, onClose, onFocusLost }: ToastProps) {
   const [isPaused, setIsPaused] = useState(false)
+  const toastRef = useRef<HTMLDivElement>(null)
+  useFocusFallback(toastRef, onFocusLost)
 
   useEffect(() => {
     if (isSticky || isPaused) {
@@ -32,6 +37,7 @@ export function Toast({ notice, isSticky, onOpen, onClose }: ToastProps) {
   const closeLabel = tf('noticeHide', { notice: notice.text })
   return (
     <div
+      ref={toastRef}
       className={classNames(styles, `notice-toast notice-${notice.kind}`)}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
