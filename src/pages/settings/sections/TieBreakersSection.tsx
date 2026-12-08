@@ -15,6 +15,7 @@ export function TieBreakersSection({ draft, setDraft }: SettingsSectionProps) {
       <p className={classNames(sharedStyles, styles, 'setting-status')}>{t('tieBreakersIntro')}</p>
       <TieBreakerListEditor
         idPrefix="tie-breakers"
+        sportId={draft.scoring.sport}
         value={draft.tieBreakers}
         onChange={(tieBreakers) => setDraft((current) => ({ ...current, tieBreakers }))}
       />

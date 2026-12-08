@@ -3,10 +3,10 @@ export const tieBreakersEn = {
   tieBreakersLastLoss: 'Last loss',
   tieBreakersLastLossHelp:
     'Participants who never lost, or whose last loss came later, rank higher.',
-  tieBreakersGamesWon: 'Games won',
-  tieBreakersGamesWonHelp: 'More games (sets) won ranks higher.',
-  tieBreakersGamesLost: 'Games lost',
-  tieBreakersGamesLostHelp: 'Fewer games (sets) lost ranks higher.',
+  tieBreakersGamesWon: 'Sets won',
+  tieBreakersGamesWonHelp: 'More sets won ranks higher.',
+  tieBreakersGamesLost: 'Sets lost',
+  tieBreakersGamesLostHelp: 'Fewer sets lost ranks higher.',
   tieBreakersPointsScored: 'Points scored',
   tieBreakersPointsScoredHelp: 'More points scored ranks higher.',
   tieBreakersPointsConceded: 'Points conceded',
@@ -23,9 +23,9 @@ export const tieBreakersEn = {
   tieBreakersHeadToHead: 'Head-to-head',
   tieBreakersHeadToHeadHelp:
     'Among exactly the participants still tied, the matches between them are counted like a small table by match points. Matches against anyone else and byes are ignored. If they are still equal, the next tie-breaker decides.',
-  tieBreakersGameDifference: 'Game difference',
+  tieBreakersGameDifference: 'Set difference',
   tieBreakersGameDifferenceHelp:
-    'Games (sets, goals) won minus games lost. A counted bye adds its bye credit. A higher difference ranks higher.',
+    'Sets won minus sets lost. A counted bye adds its bye credit. A higher difference ranks higher.',
   tieBreakersPointDifference: 'Point difference',
   tieBreakersPointDifferenceHelp:
     'Points scored minus points conceded. A counted bye adds its bye credit. A higher difference ranks higher.',
@@ -80,7 +80,7 @@ export const tieBreakersDe: { [Key in keyof typeof tieBreakersEn]: string } = {
     'Unter genau den noch gleichauf liegenden Teilnehmenden zählen die Spiele untereinander wie eine kleine Tabelle nach Matchpunkten. Spiele gegen andere und Freilose werden ignoriert. Bleibt es gleich, entscheidet der nächste Tie-Breaker.',
   tieBreakersGameDifference: 'Satzdifferenz',
   tieBreakersGameDifferenceHelp:
-    'Gewonnene minus verlorene Sätze (Tore, Spiele). Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+    'Gewonnene minus verlorene Sätze. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
   tieBreakersPointDifference: 'Punktedifferenz',
   tieBreakersPointDifferenceHelp:
     'Erzielte minus kassierte Punkte. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',

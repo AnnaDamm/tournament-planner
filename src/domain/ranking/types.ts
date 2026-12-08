@@ -2,6 +2,7 @@ import type { MessageKey } from '../../i18n'
 import type { TieBreakerId } from '../idTypes'
 import type { EvaluationContext } from '../evaluation'
 import type { MatchResult } from '../scoring/types'
+import type { TieBreakerTermKey } from '../sports/types'
 import type { Match, Participant, ParticipantId, Round, RoundStanding } from '../types'
 
 export type { TieBreakerId }
@@ -25,6 +26,9 @@ export type TieBreaker = {
   id: TieBreakerId
   labelKey: MessageKey
   descriptionKey: MessageKey
+  /** Sport-specific wording; it takes precedence over `labelKey` and `descriptionKey`. */
+  labelTerm?: TieBreakerTermKey
+  descriptionTerm?: TieBreakerTermKey
   // Normalised: HIGHER IS BETTER. Most criteria ignore the tied groups; head-to-head needs them.
   compute(input: RankingInput, tiedGroups: TiedGroups): Map<ParticipantId, number>
 }

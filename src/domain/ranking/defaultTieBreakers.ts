@@ -50,6 +50,8 @@ export const gamesWon: TieBreaker = {
   id: 'gamesWon',
   labelKey: 'tieBreakersGamesWon',
   descriptionKey: 'tieBreakersGamesWonHelp',
+  labelTerm: 'gamesWonLabel',
+  descriptionTerm: 'gamesWonHelp',
   compute: fromStandings((standing) => standing.setsWon),
 }
 
@@ -57,6 +59,8 @@ export const gamesLost: TieBreaker = {
   id: 'gamesLost',
   labelKey: 'tieBreakersGamesLost',
   descriptionKey: 'tieBreakersGamesLostHelp',
+  labelTerm: 'gamesLostLabel',
+  descriptionTerm: 'gamesLostHelp',
   compute: fromStandings((standing) => -standing.setsLost),
 }
 
@@ -64,6 +68,7 @@ export const pointsScored: TieBreaker = {
   id: 'pointsScored',
   labelKey: 'tieBreakersPointsScored',
   descriptionKey: 'tieBreakersPointsScoredHelp',
+  descriptionTerm: 'pointsScoredHelp',
   compute: fromStandings((standing) => standing.scored),
 }
 
@@ -71,6 +76,8 @@ export const gameDifference: TieBreaker = {
   id: 'gameDifference',
   labelKey: 'tieBreakersGameDifference',
   descriptionKey: 'tieBreakersGameDifferenceHelp',
+  labelTerm: 'gameDifferenceLabel',
+  descriptionTerm: 'gameDifferenceHelp',
   compute: fromStandings((standing) => standing.setsWon - standing.setsLost),
 }
 
@@ -78,6 +85,7 @@ export const pointDifference: TieBreaker = {
   id: 'pointDifference',
   labelKey: 'tieBreakersPointDifference',
   descriptionKey: 'tieBreakersPointDifferenceHelp',
+  descriptionTerm: 'pointDifferenceHelp',
   compute: fromStandings((standing) => standing.scored - standing.conceded),
 }
 
@@ -92,5 +100,6 @@ export const pointsConceded: TieBreaker = {
   id: 'pointsConceded',
   labelKey: 'tieBreakersPointsConceded',
   descriptionKey: 'tieBreakersPointsConcededHelp',
+  descriptionTerm: 'pointsConcededHelp',
   compute: fromStandings((standing) => -standing.conceded),
 }

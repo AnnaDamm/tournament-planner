@@ -1,3 +1,10 @@
+import {
+  frameTieBreakerTerms,
+  goalTieBreakerTerms,
+  legTieBreakerTerms,
+  mapTieBreakerTerms,
+  setTieBreakerTerms,
+} from './tieBreakerTerms'
 import type { Sport, TermKey } from './types'
 import type { MessageKey } from '../../i18n'
 
@@ -13,6 +20,7 @@ const terms = (overrides: Partial<Record<TermKey, MessageKey>>): Sport['terms'] 
   gamePointsHelp: 'defaultSetPointsHelp',
   pointsHeader: 'points',
   differenceHeader: 'difference',
+  ...setTieBreakerTerms,
   ...overrides,
 })
 
@@ -58,6 +66,7 @@ export const football: Sport = {
     gamesHeader: 'sportsGoals',
     gameScore: 'sportsGoalsScore',
     gamesPlural: 'sportsGoalsPlural',
+    ...goalTieBreakerTerms,
   }),
   editable: [],
 }
@@ -75,6 +84,7 @@ export const esports: Sport = {
     winningGamesHelp: 'sportsDefaultWinningMapsHelp',
     defaultWinningGames: 'sportsDefaultWinningMaps',
     defaultWinningGamesHelp: 'sportsDefaultWinningMapsHelp',
+    ...mapTieBreakerTerms,
   }),
   editable: ['winningGames', 'fixedGames'],
 }
@@ -92,6 +102,7 @@ export const snooker: Sport = {
     winningGamesHelp: 'sportsDefaultWinningFramesHelp',
     defaultWinningGames: 'sportsDefaultWinningFrames',
     defaultWinningGamesHelp: 'sportsDefaultWinningFramesHelp',
+    ...frameTieBreakerTerms,
   }),
   editable: ['winningGames', 'fixedGames'],
 }
@@ -111,6 +122,7 @@ export const darts: Sport = {
     defaultWinningGamesHelp: 'sportsDefaultWinningLegsHelp',
     gamePoints: 'sportsStartScore',
     gamePointsHelp: 'sportsStartScoreHelp',
+    ...legTieBreakerTerms,
   }),
   editable: ['winningGames', 'gamePoints'],
 }

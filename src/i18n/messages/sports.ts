@@ -48,6 +48,39 @@ export const sportsEn = {
   sportsOutcomeLegend: 'Result: {a} versus {b}',
   sportsOutcomeWins: '{name} wins',
   sportsGameWinnerLegend: '{game} {number} winner: {a} versus {b}',
+  sportsGoalsWon: 'Goals scored',
+  sportsGoalsWonHelp: 'More goals scored ranks higher.',
+  sportsGoalsLost: 'Goals conceded',
+  sportsGoalsLostHelp: 'Fewer goals conceded ranks higher.',
+  sportsGoalsDifference: 'Goal difference',
+  sportsGoalsDifferenceHelp: 'Goals scored minus goals conceded. A higher difference ranks higher.',
+  sportsMapsWon: 'Maps won',
+  sportsMapsWonHelp: 'More maps won ranks higher.',
+  sportsMapsLost: 'Maps lost',
+  sportsMapsLostHelp: 'Fewer maps lost ranks higher.',
+  sportsMapsDifference: 'Map difference',
+  sportsMapsDifferenceHelp:
+    'Maps won minus maps lost. A counted bye adds its bye credit. A higher difference ranks higher.',
+  sportsFramesWon: 'Frames won',
+  sportsFramesWonHelp: 'More frames won ranks higher.',
+  sportsFramesLost: 'Frames lost',
+  sportsFramesLostHelp: 'Fewer frames lost ranks higher.',
+  sportsFramesDifference: 'Frame difference',
+  sportsFramesDifferenceHelp:
+    'Frames won minus frames lost. A counted bye adds its bye credit. A higher difference ranks higher.',
+  sportsLegsWon: 'Legs won',
+  sportsLegsWonHelp: 'More legs won ranks higher.',
+  sportsLegsLost: 'Legs lost',
+  sportsLegsLostHelp: 'Fewer legs lost ranks higher.',
+  sportsLegsDifference: 'Leg difference',
+  sportsLegsDifferenceHelp:
+    'Legs won minus legs lost. A counted bye adds its bye credit. A higher difference ranks higher.',
+  sportsGoalsPointsScoredHelp:
+    'In football the points are the goals: more goals scored ranks higher.',
+  sportsGoalsPointsConcededHelp:
+    'In football the points are the goals: fewer goals conceded ranks higher.',
+  sportsGoalsPointDifferenceHelp:
+    'In football the points are the goals, so this equals the goal difference.',
 } as const
 
 export const sportsDe: { [Key in keyof typeof sportsEn]: string } = {
@@ -100,4 +133,38 @@ export const sportsDe: { [Key in keyof typeof sportsEn]: string } = {
   sportsOutcomeLegend: 'Ergebnis: {a} gegen {b}',
   sportsOutcomeWins: '{name} gewinnt',
   sportsGameWinnerLegend: 'Sieger {game} {number}: {a} gegen {b}',
+  sportsGoalsWon: 'Erzielte Tore',
+  sportsGoalsWonHelp: 'Mehr erzielte Tore stehen weiter oben.',
+  sportsGoalsLost: 'Kassierte Tore',
+  sportsGoalsLostHelp: 'Weniger kassierte Tore stehen weiter oben.',
+  sportsGoalsDifference: 'Tordifferenz',
+  sportsGoalsDifferenceHelp:
+    'Erzielte minus kassierte Tore. Eine höhere Differenz steht weiter oben.',
+  sportsMapsWon: 'Gewonnene Maps',
+  sportsMapsWonHelp: 'Mehr gewonnene Maps stehen weiter oben.',
+  sportsMapsLost: 'Verlorene Maps',
+  sportsMapsLostHelp: 'Weniger verlorene Maps stehen weiter oben.',
+  sportsMapsDifference: 'Mapdifferenz',
+  sportsMapsDifferenceHelp:
+    'Gewonnene minus verlorene Maps. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+  sportsFramesWon: 'Gewonnene Frames',
+  sportsFramesWonHelp: 'Mehr gewonnene Frames stehen weiter oben.',
+  sportsFramesLost: 'Verlorene Frames',
+  sportsFramesLostHelp: 'Weniger verlorene Frames stehen weiter oben.',
+  sportsFramesDifference: 'Framedifferenz',
+  sportsFramesDifferenceHelp:
+    'Gewonnene minus verlorene Frames. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+  sportsLegsWon: 'Gewonnene Legs',
+  sportsLegsWonHelp: 'Mehr gewonnene Legs stehen weiter oben.',
+  sportsLegsLost: 'Verlorene Legs',
+  sportsLegsLostHelp: 'Weniger verlorene Legs stehen weiter oben.',
+  sportsLegsDifference: 'Legdifferenz',
+  sportsLegsDifferenceHelp:
+    'Gewonnene minus verlorene Legs. Ein gezähltes Freilos addiert seine Gutschrift. Eine höhere Differenz steht weiter oben.',
+  sportsGoalsPointsScoredHelp:
+    'Im Fußball sind die Punkte die Tore: Mehr erzielte Tore stehen weiter oben.',
+  sportsGoalsPointsConcededHelp:
+    'Im Fußball sind die Punkte die Tore: Weniger kassierte Tore stehen weiter oben.',
+  sportsGoalsPointDifferenceHelp:
+    'Im Fußball sind die Punkte die Tore, dies entspricht also der Tordifferenz.',
 }
