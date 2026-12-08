@@ -2,15 +2,15 @@
   .library-card {
     display: grid;
     gap: 18px;
-    border: 1px solid #e4eae5;
+    border: 1px solid var(--color-border-card);
     border-radius: 12px;
-    background: #fff;
+    background: var(--color-surface);
     padding: 24px;
   }
 
   .library-intro {
     margin: 0;
-    color: #68745f;
+    color: var(--color-text-intro);
     font-size: 14px;
   }
 
@@ -34,9 +34,9 @@
 
   .library-field input {
     width: 100%;
-    border: 1px solid #b9c7bd;
+    border: 1px solid var(--color-border-input);
     border-radius: 7px;
-    background: #fff;
+    background: var(--color-surface-library-field);
     color: inherit;
     padding: 10px;
     font: inherit;
@@ -61,14 +61,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    border: 1px solid #e4eae5;
+    border: 1px solid var(--color-border-card);
     border-radius: 10px;
     padding: 12px 14px;
+    background: var(--color-surface-clear);
   }
 
   .tournament-row[data-active='true'] {
-    border-color: #90c74c;
-    background: #f4faea;
+    border-color: var(--color-border-active-row);
+    background: var(--color-surface-active-row);
   }
 
   .tournament-info {
@@ -85,13 +86,13 @@
 
   .tournament-info small {
     flex-basis: 100%;
-    color: #7f8a85;
+    color: var(--color-text-meta);
   }
 
   .tournament-badge {
     border-radius: 999px;
-    background: #e9f6d7;
-    color: #385123;
+    background: var(--color-surface-accent);
+    color: var(--color-text-accent);
     padding: 2px 9px;
     font-size: 11px;
     font-weight: 700;
@@ -106,56 +107,16 @@
   }
 
   .danger-text {
-    color: #b93636;
+    color: var(--color-text-danger);
   }
 
   .library-status {
     margin: 0;
     font-size: 13px;
-    color: #385123;
+    color: var(--color-text-accent);
   }
 
   .library-status.error {
-    color: #b94b4b;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .library-card,
-    .tournament-row {
-      border-color: #2c3931;
-      background: #17201c;
-    }
-
-    .tournament-row[data-active='true'] {
-      border-color: #5f8a2f;
-      background: #1f2c1a;
-    }
-
-    .library-intro,
-    .tournament-info small {
-      color: #b4c5ab;
-    }
-
-    .library-field input {
-      border-color: #3d4b42;
-      background: #101713;
-    }
-
-    .tournament-badge {
-      background: #2b3f1b;
-      color: #c9ef86;
-    }
-
-    .danger-text {
-      color: #f08a82;
-    }
-
-    .library-status {
-      color: #c9ef86;
-    }
-
-    .library-status.error {
-      color: #f08a82;
-    }
+    color: var(--color-text-status-error);
   }
 }

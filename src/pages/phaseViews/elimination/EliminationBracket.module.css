@@ -25,7 +25,7 @@
   }
 
   .round-title {
-    color: #5d6b63;
+    color: var(--color-text-caption);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -48,9 +48,9 @@
     display: grid;
     gap: 2px;
     padding: 6px 8px 6px 32px;
-    border: 1px solid #d9e1db;
+    border: 1px solid var(--color-border-bracket-match);
     border-radius: 8px;
-    background: #fff;
+    background: var(--color-surface-bracket-match);
     font-size: 13px;
   }
 
@@ -91,7 +91,7 @@
   .standings th,
   .standings td {
     padding: 8px 10px;
-    border-bottom: 1px solid #e4e9e5;
+    border-bottom: 1px solid var(--color-border-divider);
     text-align: left;
   }
 
@@ -103,7 +103,7 @@
 
   .byes {
     margin: 0;
-    color: #5d6b63;
+    color: var(--color-text-caption);
     font-size: 12px;
   }
 
@@ -121,20 +121,7 @@
     font-size: clamp(14px, 1.2cqw, 30px);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .match {
-      border-color: #3d4b42;
-      background: #1c2520;
-    }
-
-    .round-title,
-    .byes {
-      color: #b4c5ab;
-    }
-
-    .standings th,
-    .standings td {
-      border-color: #3d4b42;
-    }
+  .standings td {
+    border-top-color: var(--color-border-standings-cell);
   }
 }

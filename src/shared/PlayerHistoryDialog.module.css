@@ -22,19 +22,12 @@
   }
 
   .history-table-wrap tr:global(.running) {
-    background: #fffdf0;
-    box-shadow: inset 4px 0 #b9ea5b;
+    background: var(--color-surface-running);
+    box-shadow: inset 4px 0 var(--color-marker-running);
   }
 
   .history-empty {
     margin: 20px 0 !important;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .history-table-wrap tr:global(.running) {
-      background: #2d2c21;
-      box-shadow: inset 4px 0 #8fb54c;
-    }
   }
 
   @media screen and (max-width: 760px) {
