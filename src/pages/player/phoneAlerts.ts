@@ -3,7 +3,7 @@ import { situationOf } from './matchModel'
 import { opponentName, type MatchProgress } from './matchTexts'
 
 /** Why the phone calls for attention. */
-export type PhoneAlertKind = 'confirm' | 'correction' | 'desk'
+export type PhoneAlertKind = 'confirm' | 'correction' | 'reminder' | 'desk'
 
 export type PhoneAlert = {
   /** The same while the occasion is the same, also after a reload. */
@@ -14,6 +14,23 @@ export type PhoneAlert = {
 }
 
 type Occasion = { kind: PhoneAlertKind; about: unknown }
+
+/** The answer the player owes the opponent, if any. */
+const requestedAnswer = (match: PlayerMatch, view: PlayerView): Occasion | null => {
+  const { report } = match
+  const situation = situationOf(match, view.scoring)
+  if (situation !== 'confirmOrCorrect' && situation !== 'acceptOrReject') {
+    return null
+  }
+  if (report?.overdueNotifiedAt) {
+    // A new key, so the phone signals the reminder like a new alert.
+    return { kind: 'reminder', about: report.overdueNotifiedAt }
+  }
+  if (situation === 'confirmOrCorrect') {
+    return { kind: 'confirm', about: report?.first?.entry }
+  }
+  return { kind: 'correction', about: report?.correction?.entry }
+}
 
 const occasionOf = (
   match: PlayerMatch,
@@ -28,14 +45,7 @@ const occasionOf = (
   if (submission) {
     return null
   }
-  const situation = situationOf(match, view.scoring)
-  if (situation === 'confirmOrCorrect') {
-    return { kind: 'confirm', about: report?.first?.entry }
-  }
-  if (situation === 'acceptOrReject') {
-    return { kind: 'correction', about: report?.correction?.entry }
-  }
-  return null
+  return requestedAnswer(match, view)
 }
 
 /** What waits for this player, derived from the current state of the matches. */

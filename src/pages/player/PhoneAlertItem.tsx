@@ -9,6 +9,7 @@ import { useFocusFallback } from '../../shared/useFocusFallback'
 const alertKeys: Record<PhoneAlertKind, MessageKey> = {
   confirm: 'phoneAlertConfirm',
   correction: 'phoneAlertCorrection',
+  reminder: 'phoneAlertReminder',
   desk: 'phoneAlertDesk',
 }
 

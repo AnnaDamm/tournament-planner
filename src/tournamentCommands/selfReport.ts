@@ -7,6 +7,7 @@ import { reduceReport } from '../domain/selfReport/machine'
 import { buildMachineContext } from '../domain/selfReport/machineContext'
 import type { OrganiserEvent } from '../domain/selfReport/machineTypes'
 import { emptySelfReport } from '../domain/selfReport/merge'
+import { markOverdueReports } from '../domain/selfReport/overdue'
 import type { SelfReportState, TournamentSnapshot } from '../domain/types'
 import { flushPendingCommits } from '../pendingCommits'
 import { reportOverridden, selfReportUpdated } from '../tournamentSlice'
@@ -47,6 +48,14 @@ export const overrideReport =
       dispatch(reportOverridden(next))
     }
   }
+
+/**
+ * Flags the reports whose time limit ran out, which notifies the organiser and the silent side. It
+ * is bookkeeping, so what could be undone before still can.
+ */
+export const checkOverdueReports = updateSelfReport(
+  (section, state) => markOverdueReports(state, new Date().toISOString()) ?? section,
+)
 
 /** Takes the registration of a participant's phone back. */
 export const revokeRegistration = (participantId: string): TournamentCommand =>

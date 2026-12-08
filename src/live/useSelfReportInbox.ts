@@ -5,12 +5,14 @@ import { flushPendingPersist, subscribeToLibrary } from '../storage'
 import { readIndex } from '../storageCore'
 import { isOpenStateStored } from '../storagePersist'
 import { useAppStore } from '../storeHooks'
+import { checkOverdueReports } from '../tournamentCommands'
 import { applyInboxEvent } from './applyInboxEvent'
 import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
 import { runWhileShared } from './runWhileShared'
 import type { SseEvent } from './sseReader'
+import { watchOverdueReports } from './watchOverdueReports'
 
 // An acknowledged event is gone from the host, so the change has to be stored first.
 const save = () => {
@@ -40,19 +42,29 @@ const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promi
   }
 }
 
-/** Applies what players' phones did to the open tournament of the organiser. */
+/**
+ * Applies what players' phones did to the open tournament of the organiser, and watches the time
+ * limit for their answers. Both write, so only the tab that holds the inbox does either.
+ */
 export const useSelfReportInbox = (session: LocalMasterConfig) => {
   const store = useAppStore()
   useEffect(() => {
     const api = createOrganiserApi(session)
     const handle = (event: SseEvent) => applyInboxEvent(store, event)
+    const checkOverdue = () => {
+      store.dispatch(checkOverdueReports())
+      // Another tab that takes over must already see who was notified.
+      flushPendingPersist()
+    }
+    const read = (signal: AbortSignal) => {
+      watchOverdueReports(checkOverdue, signal)
+      return readInbox({ api, signal, handle, save })
+    }
     const shared = {
       tournamentId: store.getState().tournament.id,
       getSharedId: () => readIndex()?.activeId,
       subscribe: subscribeToLibrary,
     }
-    return runWhileShared(shared, (signal) => {
-      readInUsedTab(signal, (readSignal) => readInbox({ api, signal: readSignal, handle, save }))
-    })
+    return runWhileShared(shared, (signal) => readInUsedTab(signal, read))
   }, [session, store])
 }
