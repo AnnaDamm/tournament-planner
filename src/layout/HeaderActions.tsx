@@ -55,7 +55,7 @@ export function HeaderActions({
       <OrganiserNoticeCentre readOnly={readOnly} localMaster={localMaster} />
       {!readOnly && (
         <button
-          className={classNames(sharedStyles, styles, 'icon-btn')}
+          className={classNames(sharedStyles, styles, 'icon-btn docs-trigger')}
           aria-label={t('documentation')}
           title={t('documentation')}
           onClick={() => navigate(pathWithSearch('/docs'))}

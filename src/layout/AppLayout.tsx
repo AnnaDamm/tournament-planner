@@ -2,7 +2,7 @@ import styles from './AppLayout.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { useRef, type ReactNode } from 'react'
-import { BarChart3, Library, Menu, Smartphone, Trophy, X } from 'lucide-react'
+import { BarChart3, BookOpen, Library, Menu, Smartphone, Trophy, X } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
 import { HeaderActions } from './HeaderActions'
@@ -84,6 +84,13 @@ export function AppLayout({
       : []),
     ...(readOnly ? [] : [{ label: t('libraryNav'), target: '/tournaments', icon: Library }]),
   ]
+  // A narrow header has no room for its documentation button, so the menu offers the page.
+  const mobileNavigation = readOnly
+    ? navigation
+    : [
+        ...navigation,
+        { label: t('documentation'), target: '/docs', icon: BookOpen, extraClass: 'compact-only' },
+      ]
 
   const closeMobileNav = () => {
     mobileNavRef.current?.hidePopover()
@@ -116,7 +123,7 @@ export function AppLayout({
           </button>
         </div>
       )}
-      {navigation.map(({ label, target, icon: Icon }) => (
+      {(mobile ? mobileNavigation : navigation).map(({ label, target, icon: Icon, ...item }) => (
         <NavLink
           key={target}
           to={pathWithSearch(target)}
@@ -125,6 +132,7 @@ export function AppLayout({
             sharedStyles,
             styles,
             `nav-item ${location.pathname === target ? 'active' : ''}`,
+            'extraClass' in item && String(item.extraClass),
           )}
         >
           <Icon size={18} aria-hidden="true" />
@@ -172,12 +180,19 @@ export function AppLayout({
             <Menu size={21} aria-hidden="true" />
           </button>
           <div className={classNames(sharedStyles, styles, 'brand')}>
-            <div className={classNames(sharedStyles, styles, 'brand-mark')}>
-              <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" aria-hidden="true" />
-            </div>
-            <div className={classNames(sharedStyles, styles, 'brand-title')} title={tournamentName}>
-              <Link to={pathWithSearch('/table')}>{tournamentName}</Link>
-            </div>
+            {/* The logo belongs to the link: narrow headers show only the logo. */}
+            <Link
+              className={classNames(styles, 'brand-link')}
+              to={pathWithSearch('/table')}
+              title={tournamentName}
+            >
+              <span className={classNames(sharedStyles, styles, 'brand-mark')}>
+                <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" aria-hidden="true" />
+              </span>
+              <span className={classNames(sharedStyles, styles, 'brand-title')}>
+                {tournamentName}
+              </span>
+            </Link>
           </div>
           <div className={classNames(sharedStyles, styles, 'header-actions')}>
             <HeaderActions

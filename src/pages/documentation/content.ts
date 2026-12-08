@@ -416,6 +416,7 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
+              'In the header of the organiser on the local network host, narrow screens no longer push buttons out of the window or hide the logo under the search button: below 520 px the buttons move closer together, only the logo (still the link to the table) is shown instead of the tournament name, and the documentation moves into the menu.',
               'Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.',
               'Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.',
               'In dark mode, native browser controls and scrollbars (check boxes, drop-down lists, file buttons and input fields) are dark too, the player comparison no longer shows white table cells, and the print view stays light, so its headings are readable.',

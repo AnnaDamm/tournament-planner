@@ -33,13 +33,13 @@
     color: var(--color-text-brand);
   }
 
-  .brand-title a {
-    display: block;
-    overflow: hidden;
+  .brand-link {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
     color: inherit;
     text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .search-control {
@@ -632,6 +632,62 @@
 
   .focus-left-reveal-zone {
     display: none;
+  }
+
+  /*
+   * The organiser on the local network host has the most header buttons (live state, and the bell
+   * of self-reporting). Only that header is tightened, so the others keep the tournament name.
+   */
+  .nav-item.compact-only {
+    display: none;
+  }
+
+  @media screen and (max-width: 600px) {
+    .top-menu-header:has(.live-indicator):has(.settings-trigger) :global(.header-actions) {
+      gap: 4px;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    .top-menu-header:has(.live-indicator):has(.settings-trigger) {
+      gap: 4px;
+      padding-inline: 4px;
+
+      :global(.header-actions) {
+        gap: 0;
+      }
+
+      :global(.icon-btn) {
+        min-width: 40px;
+        min-height: 40px;
+        width: 40px;
+      }
+
+      .docs-trigger {
+        display: none;
+      }
+
+      .live-indicator {
+        width: 16px;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+      }
+
+      /* Still the name of the home link for screen readers. */
+      .brand-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+    }
+
+    :global(.app-shell):has(.live-indicator):has(.settings-trigger) .nav-item.compact-only {
+      display: flex;
+    }
   }
 
   html:global(.header-overlay-active):global(.focus-mode-active) .top-menu-header {
