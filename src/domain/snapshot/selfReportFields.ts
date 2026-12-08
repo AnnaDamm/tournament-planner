@@ -185,7 +185,8 @@ const isValidCombination = ({ state, first, correction, locked, closedAt }: Matc
 const parseReport = (raw: unknown): MatchReport | null => {
   if (
     !isRecord(raw) ||
-    !Object.hasOwn(submissionRules, raw.state as string) ||
+    typeof raw.state !== 'string' ||
+    !Object.hasOwn(submissionRules, raw.state) ||
     !hasOptionalStrings(raw, ['overdueNotifiedAt', 'closedAt'])
   ) {
     return null
