@@ -78,7 +78,7 @@
   }
 
   :global(.icon-btn):hover {
-    background: #f1f4f1;
+    background: var(--color-surface-hover);
     border-radius: 7px;
   }
 
@@ -423,6 +423,18 @@
   :global(.match):global(.running) {
     background: var(--color-surface-running);
     box-shadow: inset 4px 0 var(--color-marker-running);
+  }
+
+  @keyframes search-target-pulse {
+    0%,
+    35% {
+      background: var(--color-surface-search-pulse);
+      box-shadow: 0 0 0 4px var(--color-ring-search-pulse);
+    }
+    100% {
+      background: transparent;
+      box-shadow: 0 0 0 0 transparent;
+    }
   }
 
   :global(.match):global(.search-target) {
@@ -826,6 +838,18 @@
   :global(.settings-field) label,
   :global(.round-settings-fields) label {
     color: var(--color-text-strong);
+  }
+
+  /* A check box keeps its own size; its text takes the rest of the row. */
+  :global(.round-settings-fields) label:has(> input[type='checkbox']) {
+    display: flex;
+    gap: 10px;
+  }
+
+  :global(.round-settings-fields) label > input[type='checkbox'] {
+    flex: none;
+    width: auto;
+    margin: 0;
   }
 
   :global(.tooltip-popover) {
@@ -1567,9 +1591,8 @@
       padding: 18px 14px;
       overflow-y: auto;
       border: 0;
-      border-right: 1px solid var(--line);
       background: var(--color-surface-clear);
-      color: var(--ink);
+      color: var(--color-text);
       box-shadow: var(--shadow-mobile-nav);
       z-index: 1;
     }

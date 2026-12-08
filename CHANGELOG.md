@@ -21,6 +21,11 @@
 - Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
 - In dark mode, native browser controls and scrollbars (check boxes, drop-down lists, file buttons and input fields) are dark too, the player comparison no longer shows white table cells, and the print view stays light, so its headings are readable.
+- The settings dialogs of a round and a match show the "fixed number of games" check box with its full label and no horizontal scrollbar.
+- In dark mode, hovered icon buttons, the search buttons, help, warning and error texts in dialogs, forms and lists are readable.
+- Jumping to a search result highlights it with a pulse again, and the icon of the active view rotation spins again.
+- Group tables that stand next to each other no longer overlap.
+- The file button for the CSV import looks like the other buttons of the app.
 - No scrollbar is shown when the page content fits the window.
 - Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.
 - A Swiss pairing in a late round of a large field no longer risks freezing the app when no rematch-free pairing exists: the search is now limited and falls back to the pairing with the fewest rematches.

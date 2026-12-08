@@ -104,7 +104,7 @@
 
   .settings-target-name {
     margin: 4px 0 0;
-    color: var(--muted);
+    color: inherit;
     overflow-wrap: anywhere;
   }
 

@@ -8,6 +8,8 @@
 
   .standings {
     width: 100%;
+    /* Several tables share a row, so the minimum width of the ranking tables must not apply. */
+    min-width: 0;
     border-collapse: collapse;
   }
 

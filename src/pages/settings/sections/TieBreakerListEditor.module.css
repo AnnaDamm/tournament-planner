@@ -41,7 +41,7 @@
   }
 
   .tie-breaker-text small {
-    color: #5c6b62;
+    color: var(--color-text-list-help);
   }
 
   .tie-breaker-actions {

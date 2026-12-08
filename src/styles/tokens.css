@@ -52,6 +52,11 @@
     --color-text-status-error: #b94b4b;
     --color-text-disabled: #6b7a70;
     --color-text-error-screen: #450a0a;
+    --color-text-help: #4b5650;
+    --color-text-error: #b91c1c;
+    --color-text-warning: #b45309;
+    --color-text-score-error: #a3392b;
+    --color-text-list-help: #5c6b62;
 
     --color-canvas: #f5f7f5;
 
@@ -77,6 +82,8 @@
     --color-surface-running: #fffdf0;
     --color-surface-search-pulse: #e7f5d5;
     --color-surface-error-screen: #fef2f2;
+    --color-surface-hover: #f1f4f1;
+    --color-surface-control: #f0f3f0;
 
     --color-marker-running: #b9ea5b;
     --color-ring-search-pulse: #b9ea5b66;
@@ -141,6 +148,11 @@
       --color-text-status-error: #f08a82;
       --color-text-disabled: #9fb0a5;
       --color-text-error-screen: #fee2e2;
+      --color-text-help: #b4c5ab;
+      --color-text-error: #f08a82;
+      --color-text-warning: #f2b66d;
+      --color-text-score-error: #f08a82;
+      --color-text-list-help: #b4c5ab;
 
       --color-canvas: #17201c;
 
@@ -166,6 +178,8 @@
       --color-surface-running: #2d2c21;
       --color-surface-search-pulse: #314726;
       --color-surface-error-screen: #2a1010;
+      --color-surface-hover: #2a3730;
+      --color-surface-control: #2a3730;
 
       --color-marker-running: #8fb54c;
       --color-ring-search-pulse: #5e8f2e66;
@@ -231,6 +245,11 @@
       --color-text-status-error: light-dark(#b94b4b, #f08a82);
       --color-text-disabled: light-dark(#6b7a70, #9fb0a5);
       --color-text-error-screen: light-dark(#450a0a, #fee2e2);
+      --color-text-help: light-dark(#4b5650, #b4c5ab);
+      --color-text-error: light-dark(#b91c1c, #f08a82);
+      --color-text-warning: light-dark(#b45309, #f2b66d);
+      --color-text-score-error: light-dark(#a3392b, #f08a82);
+      --color-text-list-help: light-dark(#5c6b62, #b4c5ab);
 
       --color-canvas: light-dark(#f5f7f5, #17201c);
 
@@ -256,6 +275,8 @@
       --color-surface-running: light-dark(#fffdf0, #2d2c21);
       --color-surface-search-pulse: light-dark(#e7f5d5, #314726);
       --color-surface-error-screen: light-dark(#fef2f2, #2a1010);
+      --color-surface-hover: light-dark(#f1f4f1, #2a3730);
+      --color-surface-control: light-dark(#f0f3f0, #2a3730);
 
       --color-marker-running: light-dark(#b9ea5b, #8fb54c);
       --color-ring-search-pulse: light-dark(#b9ea5b66, #5e8f2e66);

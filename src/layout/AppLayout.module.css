@@ -99,7 +99,8 @@
     margin-top: 9px;
     padding: 8px;
     border-radius: 6px;
-    background: #f0f3f0;
+    background: var(--color-surface-control);
+    color: var(--color-text-dialog-icon);
     font: 600 12px inherit;
   }
 
@@ -115,7 +116,7 @@
     margin-top: 9px;
     border: 1px solid #dfe7e0;
     border-radius: 6px;
-    color: #76817c;
+    color: var(--color-text-dialog-icon);
     text-align: center;
     font-size: 12px;
   }
@@ -131,7 +132,7 @@
   }
 
   .finding-navigation button:hover {
-    background: #f0f3f0;
+    background: var(--color-surface-control);
   }
 
   .nav-item {
@@ -231,6 +232,12 @@
   :global(.readonly-focus-mode) .content {
     padding-block: clamp(8px, 0.8vw, 14px);
     padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  @keyframes view-rotation-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .view-rotation-active svg {
