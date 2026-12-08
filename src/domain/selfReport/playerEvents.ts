@@ -52,6 +52,9 @@ const matchRefusal = (
   return null
 }
 
+/** Whether players could report on the match, leaving aside what is already reported on it. */
+export const isMatchOpenForReports = (pairing: Pairing) => matchRefusal(undefined, pairing) === null
+
 const currentReport = (report: MatchReport | undefined, pairing: Pairing) => {
   if (!report || report.locked || isFromThisPairing(report, pairing.match)) {
     return report

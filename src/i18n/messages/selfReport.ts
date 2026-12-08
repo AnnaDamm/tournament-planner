@@ -69,6 +69,8 @@ export const selfReportEn = {
   reportTitle: 'Reports',
   reportStateLine: 'Status: {status}',
   reportHintOpen: 'Players can report this match. A result you enter yourself always counts.',
+  reportHintClosed:
+    'Players cannot report this match at the moment: it has a result already, its round has not started or a side is still open.',
   reportHintLocked:
     'Players cannot report anything while the match is locked. A result you enter yourself always counts.',
   reportHintConflict:
@@ -176,6 +178,8 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   reportStateLine: 'Status: {status}',
   reportHintOpen:
     'Spieler können für diese Begegnung melden. Ein von dir eingetragenes Ergebnis gilt immer.',
+  reportHintClosed:
+    'Spieler können diese Begegnung gerade nicht melden: Sie hat schon ein Ergebnis, ihre Runde läuft noch nicht oder eine Seite steht noch nicht fest.',
   reportHintLocked:
     'Solange die Begegnung gesperrt ist, können Spieler nichts melden. Ein von dir eingetragenes Ergebnis gilt immer.',
   reportHintConflict:

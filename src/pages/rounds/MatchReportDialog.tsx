@@ -3,7 +3,9 @@ import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
-import type { MatchReport } from '../../domain/types'
+import { buildMachineContext } from '../../domain/selfReport/machineContext'
+import { isMatchOpenForReports } from '../../domain/selfReport/playerEvents'
+import type { MatchReport, TournamentSnapshot } from '../../domain/types'
 import { t, tf, type MessageKey } from '../../i18n'
 import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
@@ -21,8 +23,15 @@ type Props = {
   onClose: () => void
 }
 
+const canPlayersReport = (snapshot: TournamentSnapshot, matchId: string) => {
+  const { pairing } = buildMachineContext(snapshot, matchId)
+  return pairing !== undefined && isMatchOpenForReports(pairing)
+}
+
+type HintInput = { report: MatchReport | undefined; isEnabled: boolean; isMatchOpen: boolean }
+
 /** What the current state means for the players and what the organiser can do about it. */
-const getHintKey = (report: MatchReport | undefined, isEnabled: boolean): MessageKey => {
+const getHintKey = ({ report, isEnabled, isMatchOpen }: HintInput): MessageKey => {
   if (!isEnabled) {
     return 'reportHintDisabled'
   }
@@ -35,7 +44,7 @@ const getHintKey = (report: MatchReport | undefined, isEnabled: boolean): Messag
   if (report?.state === 'confirmed' || report?.state === 'accepted') {
     return 'reportHintAgreed'
   }
-  return 'reportHintOpen'
+  return isMatchOpen ? 'reportHintOpen' : 'reportHintClosed'
 }
 
 /** The reports of one match, with the organiser's actions and the log. */
@@ -46,6 +55,7 @@ export function MatchReportDialog({ matchId, names, name, onClose }: Props) {
   const report = useAppSelector((state) => state.tournament.selfReport?.reports[matchId])
   const log = useAppSelector((state) => state.tournament.selfReport?.log)
   const isEnabled = useAppSelector((state) => state.tournament.selfReportingEnabled === true)
+  const isMatchOpen = useAppSelector((state) => canPlayersReport(state.tournament, matchId))
   const close = () => dialogRef.current?.close()
 
   useEffect(() => {
@@ -94,7 +104,7 @@ export function MatchReportDialog({ matchId, names, name, onClose }: Props) {
       <output className={classNames(sharedStyles, styles, 'report-state')}>
         {tf('reportStateLine', { status: describeReportStatus(report) })}
       </output>
-      <p>{t(getHintKey(report, isEnabled))}</p>
+      <p>{t(getHintKey({ report, isEnabled, isMatchOpen }))}</p>
       <ReportedEntries report={report} names={names} name={name} />
       <ReportActions report={report} onOverride={override} />
       <ReportLog entries={entries} name={name} />
