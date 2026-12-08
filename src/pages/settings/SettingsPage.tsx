@@ -15,7 +15,7 @@ import type { TournamentSnapshot } from '../../tournamentTypes'
 import { ImportConfirmDialog } from './ImportConfirmDialog'
 import { useImportFlow } from './useImportFlow'
 import { isOwnCancel } from './isOwnCancel'
-import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
+import { useDialogSurfaceClick } from '../../shared/lightDismiss'
 import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
 /** Only the open tournament can be replaced by an import or deleted with all the others. */
@@ -104,7 +104,8 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     }
   }, [])
 
-  useBackdropClickFallback(dialogRef, close)
+  // The drawer's dialog covers the viewport, so the dimmed area beside it is the dialog itself.
+  useDialogSurfaceClick(dialogRef, close)
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     if (!isOwnCancel(event)) {
@@ -143,7 +144,6 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
       className={classNames(sharedStyles, styles, 'settings-modal')}
       aria-labelledby="settings-title"
       onCancel={handleCancel}
-      {...lightDismissProps}
     >
       <section className={classNames(sharedStyles, styles, 'settings-drawer')}>
         <div className={classNames(sharedStyles, styles, 'settings-drawer-head')}>
