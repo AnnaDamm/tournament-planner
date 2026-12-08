@@ -4,24 +4,24 @@ import { classNames } from '../../../styles/classNames'
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { t, tf } from '../../../i18n'
+import type { SportId } from '../../../domain/sports/types'
+import { getTieBreakerDescription, getTieBreakerLabel } from './tieBreakerText'
 import { getAvailableTieBreakers, moveTieBreaker } from '../../../domain/ranking/list'
-import { DEFAULT_TIE_BREAKERS, tieBreakers } from '../../../domain/ranking/registry'
+import { DEFAULT_TIE_BREAKERS } from '../../../domain/ranking/registry'
 import type { TieBreakerId } from '../../../domain/ranking/types'
 
 type Props = {
   idPrefix: string
+  /** The sport of the edited settings, which names the criteria. */
+  sportId: SportId
   value: TieBreakerId[]
   onChange: (value: TieBreakerId[]) => void
 }
 
-const getLabel = (id: TieBreakerId) => {
-  const labelKey = tieBreakers[id]?.labelKey
-  return labelKey ? t(labelKey) : id
-}
-
 /** An ordered, editable list of tie-breakers (the match points always come first). */
 // oxlint-disable-next-line eslint/max-lines-per-function
-export function TieBreakerListEditor({ idPrefix, value, onChange }: Props) {
+export function TieBreakerListEditor({ idPrefix, sportId, value, onChange }: Props) {
+  const getLabel = (id: TieBreakerId) => getTieBreakerLabel(id, sportId)
   const cn = (...values: string[]) => classNames(sharedStyles, styles, ...values)
   const [announcement, setAnnouncement] = useState('')
   const [selected, setSelected] = useState('')
@@ -65,12 +65,12 @@ export function TieBreakerListEditor({ idPrefix, value, onChange }: Props) {
         <ol className={cn('tie-breaker-list')} aria-label={t('tieBreakersListLabel')}>
           {value.map((id, index) => {
             const label = getLabel(id)
-            const helpKey = tieBreakers[id]?.descriptionKey
+            const help = getTieBreakerDescription(id, sportId)
             return (
               <li key={id} className={cn('tie-breaker-item')}>
                 <span className={cn('tie-breaker-text')}>
                   <b>{label}</b>
-                  {helpKey && <small>{t(helpKey)}</small>}
+                  {help && <small>{help}</small>}
                 </span>
                 <span className={cn('tie-breaker-actions')}>
                   <button

@@ -218,6 +218,7 @@ export function PhaseCard({
         {hasOwnTieBreakers && phase.tieBreakers && (
           <TieBreakerListEditor
             idPrefix={`${id}-tie-breakers`}
+            sportId={sportId}
             value={phase.tieBreakers}
             onChange={(next) => onChange({ ...phase, tieBreakers: next })}
           />

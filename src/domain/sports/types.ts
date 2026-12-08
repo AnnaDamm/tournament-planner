@@ -16,6 +16,19 @@ export type TermKey =
   | 'gamePointsHelp'
   | 'pointsHeader'
   | 'differenceHeader'
+  | TieBreakerTermKey
+
+/** Names and explanations of the tie-breakers whose wording depends on the sport. */
+export type TieBreakerTermKey =
+  | 'gamesWonLabel'
+  | 'gamesWonHelp'
+  | 'gamesLostLabel'
+  | 'gamesLostHelp'
+  | 'gameDifferenceLabel'
+  | 'gameDifferenceHelp'
+  | 'pointsScoredHelp'
+  | 'pointsConcededHelp'
+  | 'pointDifferenceHelp'
 
 export type Sport = {
   id: SportId
