@@ -111,6 +111,7 @@ export const RoundSection = memo(function RoundSection({
     onDelete,
     onSwapPlayers,
     onMatchSettings,
+    onReport,
     onKeyboardSwap,
   } = useRoundActions()
   const { rules } = useAppSelector(selectEvaluationContext)
@@ -182,6 +183,7 @@ export const RoundSection = memo(function RoundSection({
             isRunning={runningMatchIds.has(match.id)}
             onSwap={handleSwapPlayers}
             onMatchSettings={handleMatchSettings}
+            onReport={onReport}
             matchLabels={matchLabels}
             canSwap={capabilities.swapParticipants}
             selectedParticipantId={selectedParticipantId}

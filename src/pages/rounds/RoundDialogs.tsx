@@ -1,6 +1,7 @@
 import { t } from '../../i18n'
 import { PlayerHistoryDialog } from '../../shared/PlayerHistoryDialog'
 import { PlayerComparisonDialog } from './PlayerComparisonDialog'
+import { MatchReportDialog } from './MatchReportDialog'
 import { MatchSettingsDialog } from './MatchSettingsDialog'
 import { RoundSettingsDialog } from './RoundSettingsDialog'
 import { getSideLabel } from './sideLabel'
@@ -35,7 +36,7 @@ export function RoundDialogs({
   const dispatch = useAppDispatch()
   const scoring = useAppSelector(selectScoring)
   const sportId = scoring.sport
-  const { matchForSettings } = dialogs
+  const { matchForSettings, reportMatch } = dialogs
   const matchLabelContext = {
     name,
     matchLabel: (id: string) => matchLabels.get(id) ?? id,
@@ -87,6 +88,18 @@ export function RoundDialogs({
           rulesId={scoring.rules}
           onSave={(number, matchId, format) => dispatch(setMatchFormat(number, matchId, format))}
           onClose={dialogs.closeMatchSettings}
+        />
+      )}
+      {!readOnly && reportMatch && (
+        <MatchReportDialog
+          key={reportMatch.id}
+          matchId={reportMatch.id}
+          names={{
+            a: getSideLabel(reportMatch, 'a', matchLabelContext),
+            b: getSideLabel(reportMatch, 'b', matchLabelContext),
+          }}
+          name={name}
+          onClose={dialogs.closeReport}
         />
       )}
     </>

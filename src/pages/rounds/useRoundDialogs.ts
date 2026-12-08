@@ -13,6 +13,10 @@ export const useRoundDialogs = (players: Participant[], rounds: Round[]) => {
   const [comparisonSelection, setComparisonSelection] = useState<ComparisonSelection | null>(null)
   const [settingsRoundNumber, setSettingsRoundNumber] = useState<number | null>(null)
   const [settingsMatch, setSettingsMatch] = useState<{ round: number; match: string } | null>(null)
+  const [reportMatchId, setReportMatchId] = useState<string | null>(null)
+  // Null once the match is gone, for example deleted in another tab.
+  const reportMatch =
+    rounds.flatMap((round) => round.matches).find((match) => match.id === reportMatchId) ?? null
   const historyPlayer = players.find((player) => player.id === historyPlayerId) ?? null
   const settingsRound = rounds.find((round) => round.number === settingsRoundNumber) ?? null
   const matchRound = rounds.find((round) => round.number === settingsMatch?.round) ?? null
@@ -32,6 +36,8 @@ export const useRoundDialogs = (players: Participant[], rounds: Round[]) => {
     (round: number, match: string) => setSettingsMatch({ round, match }),
     [],
   )
+  const handleReport = useCallback((matchId: string) => setReportMatchId(matchId), [])
+  const closeReport = useCallback(() => setReportMatchId(null), [])
   const closeHistory = useCallback(() => setHistoryPlayerId(null), [])
   const closeComparison = useCallback(() => setComparisonSelection(null), [])
   const closeRoundSettings = useCallback(() => setSettingsRoundNumber(null), [])
@@ -47,6 +53,9 @@ export const useRoundDialogs = (players: Participant[], rounds: Round[]) => {
     handleCompare,
     handleSettings,
     handleMatchSettings,
+    reportMatch,
+    handleReport,
+    closeReport,
     closeHistory,
     closeComparison,
     closeRoundSettings,

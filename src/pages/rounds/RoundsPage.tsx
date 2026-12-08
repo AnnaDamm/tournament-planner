@@ -130,12 +130,14 @@ export const RoundsPage = memo(function RoundsPage({
       onSwapPlayers: (roundIndex, draggedId, targetId) =>
         dispatch(swapPlayers(roundIndex, draggedId, targetId)),
       onMatchSettings: dialogs.handleMatchSettings,
+      onReport: dialogs.handleReport,
       onKeyboardSwap: handleKeyboardSwap,
     }),
     [
       dialogs.handleCompare,
       dialogs.handleMatchSettings,
       dialogs.handlePlayerClick,
+      dialogs.handleReport,
       dialogs.handleSettings,
       dispatch,
       handleKeyboardSwap,

@@ -41,17 +41,6 @@ const notifyAffected = (to: ParticipantId[], notice: PlayerNotice): Effect[] =>
 const hasFinalResult = ({ match, rules, format }: Pairing) =>
   rules.getResult(match, format) !== null
 
-const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
-  if (!report) {
-    return unchanged(report)
-  }
-  const players = affectedPlayers(report, context.pairing)
-  return {
-    report: undefined,
-    effects: [logOrganiser(context, at, 'discard'), ...notifyAffected(players, 'reportDiscarded')],
-  }
-}
-
 const organiserLock = { locked: true, lockedByOrganiser: true } as const
 
 const isOnlyLock = (report: MatchReport) => report.state === 'open'
@@ -60,17 +49,28 @@ const isOnlyLock = (report: MatchReport) => report.state === 'open'
 const keptLockOf = (report: MatchReport): MatchReport | undefined =>
   report.lockedByOrganiser ? { state: 'open', ...organiserLock } : undefined
 
+/** Drops what players sent. Locking is a decision of its own, so the organiser's lock stays. */
+const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
+  // Players who never reported anything must not read that their report was discarded.
+  if (!report?.first) {
+    return unchanged(report)
+  }
+  const players = affectedPlayers(report, context.pairing)
+  return {
+    report: keptLockOf(report),
+    effects: [logOrganiser(context, at, 'discard'), ...notifyAffected(players, 'reportDiscarded')],
+  }
+}
+
 /** The values belonged to the removed score; the organiser's own lock stays. */
 const removeResult: Handler<OrganiserEvent> = (report, event, context) => {
   if (isOnlyLock(report)) {
     return unchanged(report)
   }
-  // Players who never reported anything must not read that their report was discarded.
   if (!report.first) {
     return { report: keptLockOf(report), effects: [] }
   }
-  const discarded = discard(report, event, context)
-  return { ...discarded, report: keptLockOf(report) }
+  return discard(report, event, context)
 }
 
 /**

@@ -33,7 +33,9 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'The organiser has the last word',
           text: [
-            'A result you type in replaces the reports. You can revoke a phone on the Registration page, and a player can unregister it on the phone.',
+            'A result you type in replaces the reports, also after both sides confirmed it. Every match on the Rounds page has a report button that shows its status (Reported, Corrected, Confirmed, Conflict or Locked). It opens the reported values and the history of who did what and when.',
+            '"Lock" stops players from reporting a match until you choose "Unlock". "Discard report" removes what players sent; a lock of yours and an entered result stay. After a conflict, discard the report or enter the result yourself. These actions cannot be undone, and they end the undo history of earlier changes.',
+            'In the settings you switch reporting on or off per tournament and can set a "Report time limit (minutes)". You can revoke a phone on the Registration page, and a player can unregister it on the phone.',
           ],
         },
       ],
@@ -70,7 +72,9 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Die Turnierleitung hat das letzte Wort',
           text: [
-            'Ein von dir eingetragenes Ergebnis ersetzt die Meldungen. Auf der Seite Registrierung kannst du ein Handy widerrufen, und Spieler können es am Handy selbst abmelden.',
+            'Ein von dir eingetragenes Ergebnis ersetzt die Meldungen, auch nachdem beide Seiten es bestätigt haben. Jede Begegnung auf der Seite Runden hat einen Meldeknopf, der den Stand zeigt (Gemeldet, Korrigiert, Bestätigt, Konflikt oder Gesperrt). Er öffnet die gemeldeten Werte und den Verlauf, wer wann was getan hat.',
+            '„Sperren“ verhindert Meldungen zu einer Begegnung, bis du „Entsperren“ wählst. „Meldung verwerfen“ entfernt, was Spieler geschickt haben; deine Sperre und ein eingetragenes Ergebnis bleiben. Nach einem Konflikt verwirfst du die Meldung oder trägst das Ergebnis selbst ein. Diese Aktionen lassen sich nicht rückgängig machen und beenden den Rückgängig-Verlauf früherer Änderungen.',
+            'In den Einstellungen schaltest du die Meldung je Turnier ein oder aus und kannst ein „Zeitlimit für Meldungen (Minuten)“ festlegen. Auf der Seite Registrierung kannst du ein Handy widerrufen, und Spieler können es am Handy selbst abmelden.',
           ],
         },
       ],

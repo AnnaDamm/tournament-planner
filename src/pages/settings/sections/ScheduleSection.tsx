@@ -3,9 +3,12 @@ import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
 import { NumberField } from '../../../shared/form/NumberField'
 import { MAX_COURTS, MAX_MINUTES } from '../../../domain/snapshot/shape'
+import { getLocalMasterConfig } from '../../../liveSharing'
+import { SelfReportFields } from './SelfReportFields'
 import type { SettingsSectionProps } from './types'
 
-export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
+export function ScheduleSection(props: SettingsSectionProps) {
+  const { draft, setDraft } = props
   return (
     <>
       <div className={classNames(sharedStyles, 'settings-field')}>
@@ -79,6 +82,7 @@ export function ScheduleSection({ draft, setDraft }: SettingsSectionProps) {
           onChange={(value) => setDraft((current) => ({ ...current, courtCount: value }))}
         />
       </div>
+      {getLocalMasterConfig() && <SelfReportFields {...props} />}
     </>
   )
 }

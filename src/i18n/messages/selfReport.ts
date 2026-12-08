@@ -1,4 +1,4 @@
-// Messages of player self-reporting. Keys are prefixed with "registration" or "selfReporting".
+// Messages of player self-reporting. Keys are prefixed with "registration", "selfReporting" or "report".
 export const selfReportEn = {
   selfReportingSetting: 'Players can report results',
   selfReportingSettingHelp:
@@ -54,6 +54,52 @@ export const selfReportEn = {
   registrationPresenterScan: 'Scan this code with the camera of your phone.',
   registrationPresenterReplaces: 'Already registered: a scan replaces the phone registered before.',
   registrationPresenterDone: 'Nobody else is waiting to be registered.',
+  selfReportingOverdue: 'Report time limit (minutes)',
+  selfReportingOverdueHelp:
+    'After this time a report that only one side has acted on counts as overdue. 0 means no limit.',
+  reportStatusNone: 'Report',
+  reportStatusReported: 'Reported',
+  reportStatusCorrected: 'Corrected',
+  reportStatusAgreed: 'Confirmed',
+  reportStatusConflict: 'Conflict',
+  reportStatusLocked: 'Locked',
+  reportStatusAlsoLocked: 'locked',
+  reportOpen: '{status}: reports for {match}',
+  reportTitle: 'Reports',
+  reportStateLine: 'Status: {status}',
+  reportHintOpen: 'Players can report this match. A result you enter yourself always counts.',
+  reportHintLocked:
+    'Players cannot report anything while the match is locked. A result you enter yourself always counts.',
+  reportHintConflict:
+    'The two sides do not agree. Enter the result in the match, or discard the report so that they can report again. Unlocking alone does not let them continue.',
+  reportHintAgreed:
+    'Both sides agreed on this result. You can change it in the match; discarding the report does not remove it.',
+  reportHintDisabled:
+    'Reporting by players is switched off for this tournament. Open reports are kept as they are.',
+  reportFirstBy: 'Reported by {name}',
+  reportCorrectionBy: 'Correction by {name}',
+  reportWinner: '{name} wins',
+  reportDraw: 'Draw',
+  reportLock: 'Lock',
+  reportUnlock: 'Unlock',
+  reportDiscard: 'Discard report',
+  reportDiscardConfirm: 'Really discard?',
+  reportHistory: 'History',
+  reportHistoryEmpty: 'Nothing has happened yet.',
+  reportActorOrganiser: 'Organiser',
+  reportActorSystem: 'Automatic',
+  reportActionReport: 'reported a result',
+  reportActionCorrect: 'sent a correction',
+  reportActionConfirm: 'confirmed the result',
+  reportActionAccept: 'accepted the correction',
+  reportActionReject: 'rejected the correction',
+  reportActionOverdue: 'report overdue',
+  reportActionBlocked: 'result could not be entered',
+  reportActionOrganiserResult: 'entered or changed the result',
+  reportActionDiscard: 'discarded the report',
+  reportActionLock: 'locked the match',
+  reportActionUnlock: 'unlocked the match',
+  reportActionPairingChanged: 'pairing changed',
 } as const
 
 export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
@@ -113,4 +159,51 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   registrationPresenterReplaces:
     'Bereits registriert: Ein Scan ersetzt das zuvor registrierte Handy.',
   registrationPresenterDone: 'Es wartet niemand mehr auf die Registrierung.',
+  selfReportingOverdue: 'Zeitlimit für Meldungen (Minuten)',
+  selfReportingOverdueHelp:
+    'Nach dieser Zeit gilt eine Meldung, auf die nur eine Seite reagiert hat, als überfällig. 0 bedeutet kein Limit.',
+  reportStatusNone: 'Meldung',
+  reportStatusReported: 'Gemeldet',
+  reportStatusCorrected: 'Korrigiert',
+  reportStatusAgreed: 'Bestätigt',
+  reportStatusConflict: 'Konflikt',
+  reportStatusLocked: 'Gesperrt',
+  reportStatusAlsoLocked: 'gesperrt',
+  reportOpen: '{status}: Meldungen zu {match}',
+  reportTitle: 'Meldungen',
+  reportStateLine: 'Status: {status}',
+  reportHintOpen:
+    'Spieler können für diese Begegnung melden. Ein von dir eingetragenes Ergebnis gilt immer.',
+  reportHintLocked:
+    'Solange die Begegnung gesperrt ist, können Spieler nichts melden. Ein von dir eingetragenes Ergebnis gilt immer.',
+  reportHintConflict:
+    'Die beiden Seiten sind sich nicht einig. Trage das Ergebnis in der Begegnung ein oder verwirf die Meldung, damit neu gemeldet werden kann. Entsperren allein genügt dafür nicht.',
+  reportHintAgreed:
+    'Beide Seiten haben sich auf dieses Ergebnis geeinigt. Du kannst es in der Begegnung ändern; das Verwerfen der Meldung entfernt es nicht.',
+  reportHintDisabled:
+    'Die Spieler-Meldung ist für dieses Turnier ausgeschaltet. Offene Meldungen bleiben unverändert erhalten.',
+  reportFirstBy: 'Gemeldet von {name}',
+  reportCorrectionBy: 'Korrektur von {name}',
+  reportWinner: 'Sieg für {name}',
+  reportDraw: 'Unentschieden',
+  reportLock: 'Sperren',
+  reportUnlock: 'Entsperren',
+  reportDiscard: 'Meldung verwerfen',
+  reportDiscardConfirm: 'Wirklich verwerfen?',
+  reportHistory: 'Verlauf',
+  reportHistoryEmpty: 'Noch ist nichts passiert.',
+  reportActorOrganiser: 'Turnierleitung',
+  reportActorSystem: 'Automatisch',
+  reportActionReport: 'Ergebnis gemeldet',
+  reportActionCorrect: 'Korrektur gesendet',
+  reportActionConfirm: 'Ergebnis bestätigt',
+  reportActionAccept: 'Korrektur angenommen',
+  reportActionReject: 'Korrektur abgelehnt',
+  reportActionOverdue: 'Meldung überfällig',
+  reportActionBlocked: 'Ergebnis konnte nicht eingetragen werden',
+  reportActionOrganiserResult: 'Ergebnis eingetragen oder geändert',
+  reportActionDiscard: 'Meldung verworfen',
+  reportActionLock: 'Begegnung gesperrt',
+  reportActionUnlock: 'Begegnung entsperrt',
+  reportActionPairingChanged: 'Paarung geändert',
 }
