@@ -11,26 +11,31 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 export const createPairingCodes = (now: () => number) => {
   const codes = new Map<string, PairingCode>()
 
-  const isOutdated = (code: PairingCode, target: PairingTarget) => {
+  const isReplacedBy = (code: PairingCode, target: PairingTarget) => {
     const isSameParticipant =
       code.tournamentId === target.tournamentId && code.participantId === target.participantId
     return isSameParticipant || code.expiresAt <= now()
   }
 
   /** Drops the participant's open code, and every expired one. */
-  const cancel = (target: PairingTarget) => {
+  const dropReplacedCodes = (target: PairingTarget) => {
     for (const [hash, code] of codes) {
-      if (isOutdated(code, target)) {
+      if (isReplacedBy(code, target)) {
         codes.delete(hash)
       }
     }
   }
 
+  const remove = (token: string) => {
+    codes.delete(hashToken(token))
+  }
+
   return {
-    cancel,
+    /** By token, so a late or reordered request cannot end a newer code of the participant. */
+    cancel: remove,
     /** A new code for a participant; it cancels the previous one of that participant. */
     issue: ({ tournamentId, participantId }: PairingTarget) => {
-      cancel({ tournamentId, participantId })
+      dropReplacedCodes({ tournamentId, participantId })
       const token = randomBytes(16).toString('base64url')
       const expiresAt = now() + pairingCodeLifetimeMs
       codes.set(hashToken(token), { tournamentId, participantId, expiresAt })
@@ -41,9 +46,7 @@ export const createPairingCodes = (now: () => number) => {
       const code = codes.get(hashToken(token))
       return code && code.expiresAt > now() ? code : null
     },
-    consume: (token: string) => {
-      codes.delete(hashToken(token))
-    },
+    consume: remove,
   }
 }
 

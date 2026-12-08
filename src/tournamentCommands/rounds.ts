@@ -34,6 +34,7 @@ import type { Match, MatchFormat, Round } from '../tournamentTypes'
 import { swapRoundPlayers } from '../tournamentActions'
 import { undoCheckpointed, undoStepContinued } from '../undoHistory'
 import { finishRoundChange } from './finishRoundChange'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { TournamentCommand } from './types'
 
 type State = RootState['tournament']
@@ -263,6 +264,7 @@ export const reroll =
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {
       dispatch(teamsDrawn({ players: drawn, rounds: getState().tournament.rounds }))
+      dispatch(revokeRemovedParticipantDevices())
       dispatch(undoStepContinued())
     }
     const state = getState().tournament

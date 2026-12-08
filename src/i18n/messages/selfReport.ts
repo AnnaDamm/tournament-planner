@@ -6,7 +6,7 @@ export const selfReportEn = {
   registrationNav: 'Registration',
   registrationTitle: 'Player registration',
   registrationIntro:
-    'Show every player their own QR code. Scanning it ties their phone to them for this tournament. A phone page for players is still being built.',
+    'Show every player their own QR code. Scanning it ties their phone to them for this tournament. Entering results on the phone is still being built.',
   registrationDisabled:
     'Registration is switched off: the setting "Players can report results" is not active for this tournament.',
   registrationEnable: 'Switch on',
@@ -50,7 +50,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   registrationNav: 'Registrierung',
   registrationTitle: 'Spieler-Registrierung',
   registrationIntro:
-    'Zeige jedem Spieler seinen eigenen QR-Code. Das Scannen ordnet ihm sein Handy für dieses Turnier zu. Die Handyseite für Spieler ist noch im Aufbau.',
+    'Zeige jedem Spieler seinen eigenen QR-Code. Das Scannen ordnet ihm sein Handy für dieses Turnier zu. Das Eintragen von Ergebnissen am Handy ist noch im Aufbau.',
   registrationDisabled:
     'Die Registrierung ist ausgeschaltet: Die Einstellung „Spieler können Ergebnisse melden“ ist für dieses Turnier nicht aktiv.',
   registrationEnable: 'Einschalten',

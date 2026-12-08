@@ -7,7 +7,9 @@ import { calculateStandings } from '../domain/standings/standings'
 import { getDirectStats } from '../pages/rounds/PlayerComparisonDialog'
 import type { Round, TournamentSnapshot } from '../domain/types'
 import { createTournamentStore } from '../store'
+import { makeDevice, makeSelfReport } from '../test/selfReportFixtures'
 import {
+  applySettingsToSnapshot,
   createRound,
   drawTeams,
   reroll,
@@ -100,6 +102,39 @@ describe('draw once with a knockout phase', () => {
     store.dispatch(undoTeamDraw())
     store.dispatch(drawTeams())
     expect(store.getState().tournament).toBe(before)
+  })
+})
+
+describe('phones of people who are drawn into teams', () => {
+  const withPhone = (snapshot: TournamentSnapshot): TournamentSnapshot => ({
+    ...snapshot,
+    selfReport: { ...makeSelfReport(), devices: { p1: [makeDevice('d1')] } },
+  })
+
+  it.each([
+    ['starting the bracket', () => startFirstPhase(), 'singleElimination'],
+    ['rerolling the first round', () => reroll(1), 'swiss'],
+  ] as const)('lose their registration when %s', (_name, command, phaseMode) => {
+    const store = createTournamentStore(withPhone(create('drawOnce', 8, phaseMode)))
+    if (phaseMode === 'swiss') {
+      store.dispatch(createRound())
+    }
+    store.dispatch(command())
+    expect(store.getState().tournament.selfReport?.revokedDeviceIds).toContain('d1')
+  })
+
+  it('lose it too when a stored tournament dissolves its teams', () => {
+    const store = createTournamentStore(create('drawOnce', 6))
+    store.dispatch(drawTeams())
+    const drawn = store.getState().tournament
+    const [team] = drawn.players
+    const stored = {
+      ...drawn,
+      selfReport: { ...makeSelfReport(), devices: { [team.id]: [makeDevice('team-phone')] } },
+    }
+    const settings = { ...stored, teams: { mode: 'drawEachRound' as const, teamSize: 2 } }
+    const applied = applySettingsToSnapshot(stored, settings)
+    expect(applied.selfReport?.revokedDeviceIds).toContain('team-phone')
   })
 })
 

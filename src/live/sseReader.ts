@@ -35,11 +35,14 @@ export const createSseParser = () => {
 export const readSseStream = async (
   body: ReadableStream<Uint8Array>,
   onEvents: (events: SseEvent[]) => void,
+  /** Called for every chunk, also for the comments that only keep the connection open. */
+  onChunk?: () => void,
 ) => {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   const parse = createSseParser()
   for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    onChunk?.()
     const events = parse(decoder.decode(chunk.value, { stream: true }))
     if (events.length > 0) {
       onEvents(events)

@@ -448,18 +448,44 @@ describe('player streams', () => {
 })
 
 describe('cancelling a pairing code', () => {
+  const cancel = (server: TestServer, token: string, headers?: Record<string, string>) =>
+    server.master({
+      method: 'POST',
+      path: '/api/master/pairing-codes/cancel',
+      headers,
+      body: { token },
+    })
+
   it('refuses the code afterwards, for the organiser only', async () => {
     const server = await startPublished()
     const token = await server.pairingToken('anna')
-    const cancel = (headers?: Record<string, string>) =>
-      server.master({
-        method: 'POST',
-        path: '/api/master/pairing-codes/cancel',
-        headers,
-        body: { tournamentId: 't1', participantId: 'anna' },
-      })
-    expect((await cancel({ 'x-tourny-master': 'wrong' })).status).toBe(401)
-    expect((await cancel()).status).toBe(204)
+    const refused = await cancel(server, token, { 'x-tourny-master': 'wrong' })
+    expect(refused.status).toBe(401)
+    expect((await cancel(server, token)).status).toBe(204)
     expect((await server.redeem(token)).status).toBe(401)
+  })
+
+  it('leaves a newer code of the participant alone when it arrives late', async () => {
+    const server = await startPublished()
+    const first = await server.pairingToken('anna')
+    const second = await server.pairingToken('anna')
+    await cancel(server, first)
+    expect((await server.redeem(second)).status).toBe(200)
+  })
+})
+
+describe('who the phone is registered as', () => {
+  it('names the participant and the tournament when pairing and on the stream', async () => {
+    const server = await startPublished()
+    await server.upload(
+      tournament({ tournamentName: 'Club night', players: [{ id: 'anna', name: 'Anna' }] }),
+    )
+    const names = { tournamentName: 'Club night', participantName: 'Anna' }
+    const answer = await server.redeem(await server.pairingToken('anna'))
+    const paired = JSON.parse(answer.body)
+    expect(paired).toMatchObject(names)
+    const stream = await server.playerStream(paired)
+    await waitFor(() => stream.text().includes('Club night'))
+    expect(stream.text()).toContain('"participantName":"Anna"')
   })
 })

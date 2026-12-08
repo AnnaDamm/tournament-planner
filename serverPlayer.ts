@@ -11,6 +11,7 @@ import { createRateLimiter } from './serverRateLimit.js'
 import {
   accessRefusal,
   buildPlayerView,
+  playerNames,
   reportRefusal,
   unreadMessages,
   type Refusal,
@@ -140,7 +141,8 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
       revokedDeviceIds,
     })
     response.setHeader('cache-control', 'no-store')
-    writeJson(response, 200, { ...deviceFields(device), deviceKey })
+    const names = playerNames(snapshot, device.participantId)
+    writeJson(response, 200, { ...deviceFields(device), ...names, deviceKey })
   }
 
   return {
