@@ -1,7 +1,7 @@
 import styles from './RegistrationPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { t, tf } from '../../i18n'
 import type { OrganiserApi } from '../../live/organiserApi'
@@ -9,6 +9,7 @@ import { Dialog } from '../../shared/Dialog'
 import { PairingCodeView } from './PairingCodeView'
 import type { RegistrationRowData } from './registrationRows'
 import { usePairingCode } from './usePairingCode'
+import { useScanDetection } from './useScanDetection'
 
 type Props = {
   api: OrganiserApi
@@ -19,19 +20,13 @@ type Props = {
   onClose: () => void
 }
 
-const deviceIdOf = ({ status }: RegistrationRowData) =>
-  status.kind === 'registered' ? status.deviceId : null
-
 /** Mount it only while a code is shown; one participant's code is visible at a time. */
 export function PairingCodeDialog({ api, tournamentId, viewerUrl, row, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const helpId = useId()
   const { state, renew } = usePairingCode(api, { tournamentId, participantId: row.id })
-  const [deviceIdBefore, setDeviceIdBefore] = useState(() => deviceIdOf(row))
-  const deviceId = deviceIdOf(row)
-  // A different device than when the code was made means it was scanned.
-  const isUsed = deviceId !== null && deviceId !== deviceIdBefore
+  const { isUsed, reset } = useScanDetection(row.status)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -47,7 +42,7 @@ export function PairingCodeDialog({ api, tournamentId, viewerUrl, row, onClose }
   }, [onClose])
 
   const createNewCode = () => {
-    setDeviceIdBefore(deviceId)
+    reset()
     renew()
   }
 

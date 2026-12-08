@@ -41,6 +41,19 @@ export const selfReportEn = {
   registrationCopy: 'Copy link',
   registrationCopied: 'Link copied.',
   registrationCopyFailed: 'Copying failed. Select the link and copy it yourself.',
+  registrationPresenterOpen: 'Present QR codes',
+  registrationPresenterTitle: 'Register your phone',
+  registrationPresenterIdle: 'Choose a participant to show their QR code.',
+  registrationPresenterParticipant: 'Participant',
+  registrationPresenterChoose: 'Choose a participant',
+  registrationPresenterOptionRegistered: 'registered',
+  registrationPresenterOptionWithdrawn: '{name} – withdrawn',
+  registrationPresenterNext: 'Next unregistered',
+  registrationPresenterAuto: 'Move on automatically after a scan',
+  registrationPresenterShowing: 'Showing the QR code for {name}.',
+  registrationPresenterScan: 'Scan this code with the camera of your phone.',
+  registrationPresenterReplaces: 'Already registered: a scan replaces the phone registered before.',
+  registrationPresenterDone: 'Nobody else is waiting to be registered.',
 } as const
 
 export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
@@ -86,4 +99,18 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   registrationCopy: 'Link kopieren',
   registrationCopied: 'Link kopiert.',
   registrationCopyFailed: 'Kopieren fehlgeschlagen. Markiere den Link und kopiere ihn selbst.',
+  registrationPresenterOpen: 'QR-Codes präsentieren',
+  registrationPresenterTitle: 'Handy registrieren',
+  registrationPresenterIdle: 'Wähle eine Person oder ein Team, um den QR-Code zu zeigen.',
+  registrationPresenterParticipant: 'Teilnehmende',
+  registrationPresenterChoose: 'Bitte wählen',
+  registrationPresenterOptionRegistered: 'registriert',
+  registrationPresenterOptionWithdrawn: '{name} – zurückgezogen',
+  registrationPresenterNext: 'Nächste ohne Handy',
+  registrationPresenterAuto: 'Nach dem Scan automatisch weiter',
+  registrationPresenterShowing: 'QR-Code für {name} wird gezeigt.',
+  registrationPresenterScan: 'Scanne diesen Code mit der Kamera deines Handys.',
+  registrationPresenterReplaces:
+    'Bereits registriert: Ein Scan ersetzt das zuvor registrierte Handy.',
+  registrationPresenterDone: 'Es wartet niemand mehr auf die Registrierung.',
 }

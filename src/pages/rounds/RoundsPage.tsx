@@ -12,6 +12,7 @@ import { RoundListActions } from './RoundListActions'
 import { RoundDialogs } from './RoundDialogs'
 import { CheckInStartPrompt } from './CheckInStartPrompt'
 import { RoundsExportButton } from './RoundsExportButton'
+import { RoundsRegistrationButton } from './RoundsRegistrationButton'
 import { useCheckInStart } from './useCheckInStart'
 import { RoundActionsContext, type RoundActions } from './RoundActionsContext'
 import { buildRoundListItems } from './roundListItems'
@@ -211,7 +212,10 @@ export const RoundsPage = memo(function RoundsPage({
   return (
     <RoundActionsContext.Provider value={actions}>
       <PageTitle title={t('rounds')}>
-        <RoundsExportButton readOnly={readOnly} />
+        <div className={classNames(sharedStyles, styles, 'page-actions')}>
+          <RoundsRegistrationButton readOnly={readOnly} />
+          <RoundsExportButton readOnly={readOnly} />
+        </div>
       </PageTitle>
       <output className={classNames(sharedStyles, styles, 'setting-status')} aria-live="polite">
         {notice}

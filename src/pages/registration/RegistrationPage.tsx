@@ -12,6 +12,7 @@ import { revokeRegistration, saveTournamentSettings } from '../../tournamentComm
 import { selectTournamentSnapshot } from '../../tournamentSelectors'
 import { PairingCodeDialog } from './PairingCodeDialog'
 import { getRegistrationRows, getTeamNotice } from './registrationRows'
+import { RegistrationPresenterButton } from './RegistrationPresenterButton'
 import { RegistrationRow } from './RegistrationRow'
 import { useStatusAnnouncement } from './useStatusAnnouncement'
 
@@ -46,7 +47,13 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
 
   return (
     <>
-      <PageTitle title={t('registrationTitle')} />
+      <PageTitle title={t('registrationTitle')}>
+        <RegistrationPresenterButton
+          session={session}
+          isAvailable={canShowCode && rows.length > 0}
+          explanationIds={explanationIds}
+        />
+      </PageTitle>
       <p className={classNames(styles, 'registration-intro')}>{t('registrationIntro')}</p>
       {!isEnabled && (
         <div className={classNames(styles, 'registration-notice')}>

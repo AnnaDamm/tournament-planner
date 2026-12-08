@@ -120,6 +120,10 @@
     gap: 10px;
   }
 
+  :global(.page-actions):empty {
+    display: none;
+  }
+
   :global(.button) {
     display: inline-flex;
     align-items: center;
