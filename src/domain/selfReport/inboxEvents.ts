@@ -1,15 +1,12 @@
 import type { SelfReportState, TournamentSnapshot } from '../types'
 import { registerDevice } from './devices'
+import type { InboxOutcome } from './inboxOutcome'
 import { MAX_DEVICE_LABEL_LENGTH } from './limits'
 import { emptySelfReport } from './merge'
+import { handleReport } from './reportEvents'
 import { revokeDevices } from './revoke'
 
-export type InboxOutcome = {
-  /** Only handled events may be acknowledged; the host keeps the others. */
-  isHandled: boolean
-  /** The new section; unset when the event changes nothing. */
-  selfReport?: SelfReportState
-}
+export type { InboxOutcome }
 
 type DeviceEvent = {
   tournamentId: string
@@ -76,9 +73,14 @@ const handleUnpaired = (
   return changed(section, revokeDevices(section, [event.deviceId], at))
 }
 
+const isEventOf = (data: unknown, tournamentId: string): data is DeviceEvent =>
+  isDeviceEvent(data) && data.tournamentId === tournamentId
+
+const handlers = { paired: handlePaired, unpaired: handleUnpaired }
+
 /**
- * What an event of the host's inbox means for the open tournament. Reports and read receipts are
- * not processed yet, so they stay in the inbox, as do the events of other tournaments.
+ * What an event of the host's inbox means for the open tournament. Read receipts are not processed
+ * yet, so they stay in the inbox, as do the events of other tournaments.
  */
 export const processInboxEvent = (
   snapshot: TournamentSnapshot,
@@ -89,10 +91,14 @@ export const processInboxEvent = (
   if (kind === 'presence') {
     return { isHandled: true }
   }
-  const isLifecycle = kind === 'paired' || kind === 'unpaired'
-  if (!isLifecycle || !isDeviceEvent(data) || data.tournamentId !== snapshot.id) {
+  if (!isEventOf(data, snapshot.id)) {
     return { isHandled: false }
   }
-  const handle = kind === 'paired' ? handlePaired : handleUnpaired
-  return handle(snapshot, data, now)
+  if (kind === 'report') {
+    return handleReport(snapshot, data, now)
+  }
+  if (kind !== 'paired' && kind !== 'unpaired') {
+    return { isHandled: false }
+  }
+  return handlers[kind](snapshot, data, now)
 }

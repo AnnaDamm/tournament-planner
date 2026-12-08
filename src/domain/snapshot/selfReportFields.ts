@@ -127,7 +127,7 @@ const parseDeviceList = (raw: unknown) => (Array.isArray(raw) ? parseItems(raw, 
 const parseGame = (raw: unknown): GameScore | null =>
   isRecord(raw) && hasStrings(raw, ['a', 'b']) ? pickDefined<GameScore>(raw, ['a', 'b']) : null
 
-const parseEntry = (raw: unknown): ReportEntry | null => {
+export const parseReportEntry = (raw: unknown): ReportEntry | null => {
   if (
     !isRecord(raw) ||
     !hasOptionalStrings(raw, ['scoreA', 'scoreB']) ||
@@ -158,7 +158,7 @@ const parseSubmission = (raw: unknown): ReportSubmission | null => {
   ) {
     return null
   }
-  const entry = parseEntry(raw.entry)
+  const entry = parseReportEntry(raw.entry)
   if (!entry) {
     return null
   }

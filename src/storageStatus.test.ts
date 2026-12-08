@@ -13,6 +13,7 @@ import {
   persistTournamentState,
   persistTournamentStateSoon,
 } from './storage'
+import { isOpenStateStored } from './storagePersist'
 
 const throwQuotaError = () => {
   throw new DOMException('full', 'QuotaExceededError')
@@ -120,6 +121,23 @@ describe('storage failure status', () => {
     expect(hasStorageFailed()).toBe(false)
     expect(hasUnsavedState()).toBe(false)
     expect(getStoredName(state.snapshot.id)).toBe('Unsaved')
+  })
+
+  it('does not count a change as stored when a newer copy supersedes the failed write', () => {
+    const state = setup()
+    const otherTabRevision = createNextRevision(createNextRevision(state.revision))
+    persistTournamentState(state.snapshot, otherTabRevision)
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(throwQuotaError)
+    persistTournamentState({ ...state.snapshot, tournamentName: 'Unsaved' }, state.revision)
+    setItem.mockRestore()
+    expect(isOpenStateStored()).toBe(false)
+
+    flushPendingPersist()
+
+    expect(hasUnsavedState()).toBe(false)
+    expect(isOpenStateStored()).toBe(false)
+    persistTournamentState(state.snapshot, createNextRevision(otherTabRevision))
+    expect(isOpenStateStored()).toBe(true)
   })
 
   it('does not overwrite a newer stored revision when retrying', () => {

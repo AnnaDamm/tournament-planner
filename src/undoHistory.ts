@@ -3,6 +3,7 @@ import type { TournamentSnapshot } from './tournamentTypes'
 import { revokeDevicesOfRemovedParticipants } from './domain/selfReport/devices'
 import { mergeAfterUndo } from './domain/selfReport/merge'
 import { withSelfReport } from './domain/selfReport/section'
+import { syncReports } from './domain/selfReport/syncReports'
 import { flushPendingCommits } from './pendingCommits'
 import { predictedStartsUpdated, selfReportUpdated, snapshotHydrated } from './tournamentSlice'
 
@@ -222,7 +223,8 @@ const kindsReplacingSelfReport: UndoKind[] = ['snapshotImported', 'tournamentCle
 const selfReportToRestore = (entry: UndoEntry, current: TournamentSnapshot, at: string) => {
   const { label, snapshot, applied } = entry
   if (!kindsReplacingSelfReport.includes(label.kind)) {
-    return current.selfReport
+    // The undo changes matches too, e.g. it takes automatic walkovers back.
+    return syncReports(current, withSelfReport(snapshot, current.selfReport), at)
   }
   return mergeAfterUndo({
     restored: snapshot.selfReport,

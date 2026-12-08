@@ -7,7 +7,7 @@ import { refused, steps, type Turn } from './playerSteps'
 import { getSideOf, isFromThisPairing } from './sides'
 
 /** Also true for a submission the same participant has replaced since. */
-const isRecordedSubmission = ({ report, event }: Turn) => {
+const isRecordedSubmission = (report: MatchReport | undefined, event: PlayerEvent) => {
   const recorded = [report?.first, report?.correction, ...(report?.superseded ?? [])]
   return recorded.some(
     (submission) =>
@@ -30,11 +30,6 @@ const isRepeatedAgreement = ({ report, event, side, entry }: Turn) => {
     return event.type === 'report' && entry !== null && isSameEntry(report.correction.entry, entry)
   }
   return false
-}
-
-const isRepeat = (turn: Turn) => {
-  const isResentReport = turn.event.type === 'report' && isRecordedSubmission(turn)
-  return isResentReport || isRepeatedAgreement(turn)
 }
 
 /** Why nobody may report on the match as it is now, or null. */
@@ -80,6 +75,10 @@ export const reducePlayerEvent = (
   if (!side) {
     return refused(report, 'not-your-match')
   }
+  // Against the stored report: a late copy must not come back after the pairing changed.
+  if (event.type === 'report' && isRecordedSubmission(report, event)) {
+    return { report, effects: [] }
+  }
   const current = currentReport(report, pairing)
   const entry = canonicalEntry(pairing, event.entry)
   const isUsable = entry !== null && (event.type !== 'report' || isValidEntry(pairing, entry))
@@ -92,7 +91,7 @@ export const reducePlayerEvent = (
     entry: isUsable ? entry : null,
   }
   // Before the checks of the match: after an agreement it has a result already.
-  if (isRepeat(turn)) {
+  if (isRepeatedAgreement(turn)) {
     return { report: current, effects: [] }
   }
   const refusal = matchRefusal(current, pairing)

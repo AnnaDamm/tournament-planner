@@ -4,7 +4,8 @@ import { stat } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 
-export const maxSnapshotSize = 1_000_000
+// A 64-player round robin with a report on every match is about 3.5 MB (serverUploadSize.test.ts).
+export const maxSnapshotSize = 8_000_000
 
 // Applied to every response. The page CSP is added per document (see createPageRenderer); everything
 // else may only load from its own origin.

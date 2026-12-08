@@ -1,5 +1,7 @@
 import { asArray, asRecord, isRecord, type JsonRecord } from './serverJson.js'
+import { hasResult, matchesOf, reportOf, sideOf } from './serverMatches.js'
 import type { PairingTarget } from './serverPairingCodes.js'
+import { playerByes, playerMatches } from './serverPlayerMatches.js'
 
 // What one player may see of and do with the private snapshot. This is only a first filter: the
 // organiser's state machine checks every report again.
@@ -17,41 +19,6 @@ export const accessRefusal = (snapshot: JsonRecord, target: PairingTarget): Refu
     return { status: 403, reason: 'disabled', error: 'Self-reporting is switched off' }
   }
   return null
-}
-
-const matchesOf = (snapshot: JsonRecord) =>
-  asArray(snapshot.rounds)
-    .filter(isRecord)
-    .flatMap((round) =>
-      asArray(round.matches)
-        .filter(isRecord)
-        .map((match) => ({ round, match })),
-    )
-
-const sideOf = (match: JsonRecord, participantId: string) => {
-  if (match.a === participantId || asArray(match.lineupA).includes(participantId)) {
-    return 'a'
-  }
-  if (match.b === participantId || asArray(match.lineupB).includes(participantId)) {
-    return 'b'
-  }
-  return null
-}
-
-const hasText = (value: unknown) => typeof value === 'string' && value !== ''
-
-const hasResult = (match: JsonRecord) => {
-  const games = asArray(match.sets).map(asRecord)
-  const scores = [match.scoreA, match.scoreB, ...games.flatMap((game) => [game.a, game.b])]
-  return Boolean(match.outcome) || Boolean(match.walkover) || scores.some(hasText)
-}
-
-const reportOf = (snapshot: JsonRecord, matchId: unknown) => {
-  const reports = asRecord(asRecord(snapshot.selfReport).reports)
-  if (typeof matchId !== 'string' || !Object.hasOwn(reports, matchId)) {
-    return null
-  }
-  return asRecord(reports[matchId])
 }
 
 /** Why this participant may not report on the match, or null. */
@@ -75,51 +42,6 @@ export const reportRefusal = (
   }
   return null
 }
-
-const submissionView = (value: unknown) => {
-  if (!isRecord(value)) {
-    return undefined
-  }
-  const { side, entry, at, submissionId } = value
-  return { side, entry, at, submissionId }
-}
-
-const reportView = (report: JsonRecord | null) => {
-  if (!report) {
-    return undefined
-  }
-  return {
-    state: report.state,
-    first: submissionView(report.first),
-    correction: submissionView(report.correction),
-    closedAt: report.closedAt,
-  }
-}
-
-/** The participant's matches that are still open or have a report. */
-const matchViews = (snapshot: JsonRecord, participantId: string) =>
-  matchesOf(snapshot).flatMap(({ round, match }) => {
-    const side = sideOf(match, participantId)
-    const report = reportOf(snapshot, match.id)
-    if (!side || (hasResult(match) && !report)) {
-      return []
-    }
-    const { id, a, b, lineupA, lineupB, court } = match
-    return [
-      {
-        matchId: id,
-        roundNumber: round.number,
-        side,
-        a,
-        b,
-        lineupA,
-        lineupB,
-        court,
-        locked: report?.locked === true,
-        report: reportView(report),
-      },
-    ]
-  })
 
 // Line breaks are kept; other control characters have no place in a message.
 const cleanMessageText = (text: unknown) =>
@@ -153,6 +75,9 @@ export const buildPlayerView = (
   tournamentId,
   participantId,
   ...playerNames(snapshot, participantId),
-  matches: matchViews(snapshot, participantId),
+  // Public settings; the phone needs them to offer and check the entry.
+  scoring: snapshot.scoring,
+  matches: playerMatches(snapshot, participantId),
+  byes: playerByes(snapshot, participantId),
   messages: unreadMessages(snapshot, participantId),
 })

@@ -4,7 +4,8 @@ export const MAX_DEVICES_PER_PARTICIPANT = 3
 export const MAX_DEVICE_LABEL_LENGTH = 40
 /** Reports are kept for the matches of all rounds. */
 export const MAX_REPORTS = 20_000
-export const MAX_SUPERSEDED_SUBMISSIONS = 20
+/** Few are needed: a phone sends one submission after the other. They count for the upload size. */
+export const MAX_SUPERSEDED_SUBMISSIONS = 5
 export const MAX_LOG_ENTRIES = 500
 export const MAX_LOG_ENTRIES_PER_MATCH = 20
 export const MAX_MESSAGES = 200
