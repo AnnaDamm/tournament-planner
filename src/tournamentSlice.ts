@@ -9,6 +9,7 @@ import type {
   TournamentSnapshot,
 } from './tournamentTypes'
 import { canDeleteParticipant } from './domain/participants'
+import { selfReportAfterClear } from './domain/selfReport/section'
 import { createEmptyTournamentSnapshot } from './domain/snapshot'
 
 export type SettingsSavedPayload = {
@@ -163,7 +164,12 @@ const tournamentSlice = createSlice({
       state.players = []
       state.rounds = []
       // Devices, reports and messages all refer to the removed participants and matches.
-      delete state.selfReport
+      const revocationsOnly = selfReportAfterClear(state.selfReport)
+      if (revocationsOnly) {
+        state.selfReport = revocationsOnly
+      } else {
+        delete state.selfReport
+      }
       state.phases = state.phases.map(
         ({ entrants: _entrants, startedAt: _startedAt, ...phase }) => phase,
       )

@@ -1,6 +1,7 @@
 import { createAction, type Dispatch, type Middleware, type UnknownAction } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
-import { keepRevocations, withSelfReport } from './domain/selfReport/section'
+import { mergeAfterUndo } from './domain/selfReport/merge'
+import { withSelfReport } from './domain/selfReport/section'
 import { flushPendingCommits } from './pendingCommits'
 import { predictedStartsUpdated, selfReportUpdated, snapshotHydrated } from './tournamentSlice'
 
@@ -35,6 +36,8 @@ export type UndoEntry = {
   label: UndoLabel
   snapshot: TournamentSnapshot
   post?: TournamentSnapshot
+  /** Like `post`, but without the automatic follow-ups that were folded in later. */
+  applied?: TournamentSnapshot
 }
 
 export type UndoHistory = {
@@ -153,15 +156,16 @@ export const createUndoHistory = (limit = UNDO_LIMIT): UndoHistory => {
       if (undoing || !last) {
         return
       }
-      if (last.post === undefined && last.snapshot === before) {
-        last.post = after
+      const startsEntry = last.post === undefined && last.snapshot === before
+      const extendsEntry = (adopt || continuing) && last.post === before
+      if (!startsEntry && !extendsEntry) {
+        replaceEntries([])
         return
       }
-      if ((adopt || continuing) && last.post === before) {
-        last.post = after
-        return
+      last.post = after
+      if (!adopt) {
+        last.applied = after
       }
-      replaceEntries([])
     },
     subscribe: (listener) => {
       listeners.add(listener)
@@ -218,9 +222,14 @@ const kindsReplacingSelfReport: UndoKind[] = ['snapshotImported', 'tournamentCle
  * The snapshot an undo returns to. Otherwise the current self-reporting section stays: undoing
  * must neither lose a received report nor make a revoked device valid again.
  */
-const snapshotToRestore = ({ label, snapshot }: UndoEntry, current: TournamentSnapshot) => {
+const snapshotToRestore = (entry: UndoEntry, current: TournamentSnapshot) => {
+  const { label, snapshot, applied } = entry
   const selfReport = kindsReplacingSelfReport.includes(label.kind)
-    ? keepRevocations(snapshot.selfReport, current.selfReport)
+    ? mergeAfterUndo({
+        restored: snapshot.selfReport,
+        applied: applied?.selfReport,
+        current: current.selfReport,
+      })
     : current.selfReport
   return selfReport === snapshot.selfReport ? snapshot : withSelfReport(snapshot, selfReport)
 }

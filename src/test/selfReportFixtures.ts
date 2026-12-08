@@ -32,6 +32,14 @@ export const makeSelfReport = (): SelfReportState => ({
       locked: true,
     },
   },
-  log: [{ at: '2026-01-01T10:30:00.000Z', actor: 'p1', action: 'report', matchId: 'm10' }],
+  log: [
+    {
+      at: '2026-01-01T10:30:00.000Z',
+      actor: { kind: 'player', id: 'p1' },
+      action: 'report',
+      matchId: 'm10',
+    },
+  ],
   messages: [{ id: 'n1', to: 'p1', text: 'Please come over', sentAt: '2026-01-01T10:32:00.000Z' }],
+  revokedDeviceIds: [],
 })

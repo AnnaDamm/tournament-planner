@@ -5,6 +5,7 @@ import type {
   MatchReport,
   PlayerMessage,
   ReportAction,
+  ReportActor,
   ReportEntry,
   ReportLogEntry,
   ReportState,
@@ -12,31 +13,36 @@ import type {
   SelfReportState,
   TournamentSettings,
 } from '../types'
+import {
+  capLog,
+  collectRevokedIds,
+  enforceRevocations,
+  MAX_DEVICE_LABEL_LENGTH,
+  MAX_MESSAGE_LENGTH,
+  MAX_MESSAGES,
+  MAX_REPORTS,
+} from '../selfReport/limits'
 import { isRecord } from './guards'
 import {
   isOptional,
   isWholeNumberIn,
   MAX_GAMES_PER_MATCH,
-  MAX_MATCHES_PER_ROUND,
   MAX_MINUTES,
   MAX_PARTICIPANTS,
 } from './shape'
 
-export const MAX_DEVICES_PER_PARTICIPANT = 3
-export const MAX_DEVICE_LABEL_LENGTH = 40
-export const MAX_LOG_ENTRIES = 500
-export const MAX_LOG_ENTRIES_PER_MATCH = 20
-export const MAX_MESSAGES = 200
-export const MAX_MESSAGE_LENGTH = 280
+type Submissions = 'required' | 'optional' | 'none'
 
-const reportStates: ReportState[] = [
-  'reported',
-  'corrected',
-  'confirmed',
-  'accepted',
-  'conflict',
-  'closed',
-]
+/** Which submissions each state has; see the table at MatchReport. */
+const submissionRules: Record<ReportState, { first: Submissions; correction: Submissions }> = {
+  open: { first: 'none', correction: 'none' },
+  reported: { first: 'required', correction: 'none' },
+  corrected: { first: 'required', correction: 'required' },
+  confirmed: { first: 'required', correction: 'none' },
+  accepted: { first: 'required', correction: 'required' },
+  conflict: { first: 'required', correction: 'optional' },
+  closed: { first: 'optional', correction: 'optional' },
+}
 const reportActions: ReportAction[] = [
   'report',
   'correct',
@@ -78,30 +84,19 @@ const pickDefined = <T>(value: Record<string, unknown>, keys: (keyof T & string)
     keys.filter((key) => value[key] !== undefined).map((key) => [key, value[key]]),
   ) as T
 
-/** All items parsed, or null when it is no list or one item is damaged. */
-const parseList = <T>(raw: unknown, parseItem: (item: unknown) => T | null): T[] | null => {
-  if (!Array.isArray(raw)) {
-    return null
-  }
-  const items = raw.map(parseItem)
-  return items.includes(null) ? null : items
-}
+const isDictionary = (value: unknown): value is Record<string, unknown> =>
+  isRecord(value) && !Array.isArray(value)
 
-/** All values parsed, or null when it is no object, too large or one value is damaged. */
-const parseDictionary = <T>(
-  raw: unknown,
-  maxSize: number,
-  parseValue: (value: unknown) => T | null,
-): Record<string, T> | null => {
-  if (!isRecord(raw) || Array.isArray(raw) || Object.keys(raw).length > maxSize) {
-    return null
-  }
-  const entries = Object.entries(raw).map(([key, value]) => [key, parseValue(value)] as const)
-  if (entries.some(([, value]) => value === null)) {
-    return null
-  }
-  return Object.fromEntries(entries)
-}
+/** The items that can be parsed; damaged ones are left out. */
+const parseItems = <T>(raw: unknown[], parseItem: (item: unknown) => T | null): T[] =>
+  raw.map(parseItem).filter((item) => item !== null)
+
+/** The entries that can be parsed; damaged ones are left out. */
+const parseEntries = <T>(raw: Record<string, unknown>, parseValue: (value: unknown) => T | null) =>
+  Object.entries(raw).flatMap(([key, value]) => {
+    const parsed = parseValue(value)
+    return parsed === null ? [] : [[key, parsed] as const]
+  })
 
 const parseDevice = (raw: unknown): DeviceRegistration | null => {
   if (
@@ -125,18 +120,7 @@ const parseDevice = (raw: unknown): DeviceRegistration | null => {
   return { ...device, label: device.label.slice(0, MAX_DEVICE_LABEL_LENGTH) }
 }
 
-/** Devices are listed oldest first; revoked ones make room before active ones do. */
-const capDevices = (devices: DeviceRegistration[]) => {
-  const excess = Math.max(0, devices.length - MAX_DEVICES_PER_PARTICIPANT)
-  const dropped = new Set(devices.filter((device) => device.revokedAt).slice(0, excess))
-  const kept = devices.filter((device) => !dropped.has(device))
-  return kept.slice(-MAX_DEVICES_PER_PARTICIPANT)
-}
-
-const parseDeviceList = (raw: unknown) => {
-  const devices = parseList(raw, parseDevice)
-  return devices ? capDevices(devices) : null
-}
+const parseDeviceList = (raw: unknown) => (Array.isArray(raw) ? parseItems(raw, parseDevice) : null)
 
 const parseGame = (raw: unknown): GameScore | null =>
   isRecord(raw) && hasStrings(raw, ['a', 'b']) ? pickDefined<GameScore>(raw, ['a', 'b']) : null
@@ -153,8 +137,15 @@ const parseEntry = (raw: unknown): ReportEntry | null => {
   if (raw.sets === undefined) {
     return entry
   }
-  const sets = parseList(raw.sets, parseGame)
-  return sets ? { ...entry, sets: sets.slice(0, MAX_GAMES_PER_MATCH * 2) } : null
+  // A score with a game left out would be a different score, so one bad game spoils the entry.
+  if (!Array.isArray(raw.sets)) {
+    return null
+  }
+  const sets = parseItems(raw.sets, parseGame)
+  if (sets.length !== raw.sets.length) {
+    return null
+  }
+  return { ...entry, sets: sets.slice(0, MAX_GAMES_PER_MATCH * 2) }
 }
 
 const parseSubmission = (raw: unknown): ReportSubmission | null => {
@@ -173,47 +164,69 @@ const parseSubmission = (raw: unknown): ReportSubmission | null => {
   return { ...fields, entry }
 }
 
+const isAllowed = (rule: Submissions, submission: ReportSubmission | undefined) => {
+  if (rule === 'optional') {
+    return true
+  }
+  return rule === 'required' ? submission !== undefined : submission === undefined
+}
+
+const isValidCombination = ({ state, first, correction, locked, closedAt }: MatchReport) => {
+  const rules = submissionRules[state]
+  return (
+    isAllowed(rules.first, first) &&
+    isAllowed(rules.correction, correction) &&
+    (first !== undefined || correction === undefined) &&
+    (state === 'closed') === (closedAt !== undefined) &&
+    (state !== 'open' || locked === true)
+  )
+}
+
 const parseReport = (raw: unknown): MatchReport | null => {
   if (
     !isRecord(raw) ||
-    !reportStates.includes(raw.state as ReportState) ||
+    !Object.hasOwn(submissionRules, raw.state as string) ||
     !hasOptionalStrings(raw, ['overdueNotifiedAt', 'closedAt'])
   ) {
     return null
   }
-  const first = parseSubmission(raw.first)
+  const first = raw.first === undefined ? undefined : parseSubmission(raw.first)
   const correction = raw.correction === undefined ? undefined : parseSubmission(raw.correction)
-  if (!first || correction === null) {
+  if (first === null || correction === null) {
     return null
   }
-  return {
+  const report: MatchReport = {
     ...pickDefined<MatchReport>(raw, ['state', 'overdueNotifiedAt', 'closedAt']),
-    first,
+    ...(first ? { first } : {}),
     ...(correction ? { correction } : {}),
     ...(raw.locked === true ? { locked: true } : {}),
   }
+  return isValidCombination(report) ? report : null
+}
+
+const parseActor = (raw: unknown): ReportActor | null => {
+  if (!isRecord(raw)) {
+    return null
+  }
+  if (raw.kind === 'organiser') {
+    return { kind: 'organiser' }
+  }
+  return raw.kind === 'player' && isString(raw.id) ? { kind: 'player', id: raw.id } : null
 }
 
 const parseLogEntry = (raw: unknown): ReportLogEntry | null => {
   if (
     !isRecord(raw) ||
-    !hasStrings(raw, ['at', 'actor', 'matchId']) ||
+    !hasStrings(raw, ['at', 'matchId']) ||
     !reportActions.includes(raw.action as ReportAction)
   ) {
     return null
   }
-  return pickDefined<ReportLogEntry>(raw, ['at', 'actor', 'action', 'matchId'])
-}
-
-/** Keeps the newest entries (the log is listed oldest first), per match and in total. */
-const capLog = (log: ReportLogEntry[]) => {
-  const countByMatch = new Map<string, number>()
-  const newestFirst = log.toReversed().filter((entry) => {
-    const count = (countByMatch.get(entry.matchId) ?? 0) + 1
-    countByMatch.set(entry.matchId, count)
-    return count <= MAX_LOG_ENTRIES_PER_MATCH
-  })
-  return newestFirst.slice(0, MAX_LOG_ENTRIES).toReversed()
+  const actor = parseActor(raw.actor)
+  if (!actor) {
+    return null
+  }
+  return { ...pickDefined<ReportLogEntry>(raw, ['at', 'action', 'matchId']), actor }
 }
 
 const parseMessage = (raw: unknown): PlayerMessage | null => {
@@ -235,18 +248,40 @@ const parseMessage = (raw: unknown): PlayerMessage | null => {
   return { ...message, text: message.text.slice(0, MAX_MESSAGE_LENGTH) }
 }
 
+/** The devices and the ids revoked so far, from the list and from the registrations themselves. */
+const parseDevices = (raw: Record<string, unknown>, listedIds: string[]) => {
+  const lists = parseEntries(raw, parseDeviceList).slice(0, MAX_PARTICIPANTS)
+  const registrations = lists.flatMap(([, devices]) => devices)
+  const revokedDeviceIds = collectRevokedIds(listedIds, registrations)
+  const revoked = new Set(revokedDeviceIds)
+  const devices = Object.fromEntries(
+    lists.map(([participantId, list]) => [participantId, enforceRevocations(list, revoked)]),
+  )
+  return { devices, revokedDeviceIds }
+}
+
+/** Null only when the section as a whole has the wrong shape. */
 const parseSelfReportState = (raw: unknown): SelfReportState | null => {
   if (!isRecord(raw)) {
     return null
   }
-  const devices = parseDictionary(raw.devices, MAX_PARTICIPANTS, parseDeviceList)
-  const reports = parseDictionary(raw.reports, MAX_MATCHES_PER_ROUND, parseReport)
-  const log = parseList(raw.log, parseLogEntry)
-  const messages = parseList(raw.messages, parseMessage)
-  if (!devices || !reports || !log || !messages) {
+  const { devices, reports, log, messages, revokedDeviceIds = [] } = raw
+  if (
+    !isDictionary(devices) ||
+    !isDictionary(reports) ||
+    !Array.isArray(log) ||
+    !Array.isArray(messages) ||
+    !Array.isArray(revokedDeviceIds)
+  ) {
     return null
   }
-  return { devices, reports, log: capLog(log), messages: messages.slice(-MAX_MESSAGES) }
+  const listedIds = revokedDeviceIds.filter(isString)
+  return {
+    ...parseDevices(devices, listedIds),
+    reports: Object.fromEntries(parseEntries(reports, parseReport).slice(-MAX_REPORTS)),
+    log: capLog(parseItems(log, parseLogEntry)),
+    messages: parseItems(messages, parseMessage).slice(-MAX_MESSAGES),
+  }
 }
 
 /** The private self-reporting section; a damaged one is dropped, the tournament stays usable. */

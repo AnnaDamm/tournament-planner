@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { emptySelfReport } from './domain/selfReport/merge'
 import { createEmptyTournamentSnapshot, parseTournamentSnapshot } from './domain/snapshot'
 import type { SelfReportState } from './domain/types'
 import { addTournament, getStoredSnapshot } from './storage'
 import { createTournamentStore } from './store'
 import { makePlayers } from './test/fixtures'
 import { stubLocalStorage } from './test/localStorageStub'
-import { makeSelfReport } from './test/selfReportFixtures'
+import { makeDevice, makeSelfReport } from './test/selfReportFixtures'
 import {
   deleteAllTournamentData,
   deleteParticipant,
@@ -31,10 +32,35 @@ const undoLast = (store: Store) =>
 
 const sectionOf = (store: Store) => store.getState().tournament.selfReport
 
+const revokedAt = '2026-01-02T10:00:00.000Z'
+
 const withRevokedDevice = (section: SelfReportState): SelfReportState => ({
   ...section,
-  devices: { p1: [{ ...section.devices.p1[0], revokedAt: '2026-01-02T10:00:00.000Z' }] },
+  devices: { p1: [{ ...section.devices.p1[0], revokedAt }] },
+  revokedDeviceIds: ['d1'],
 })
+
+/** A phone paired, a report, a log entry and a message that arrive later. */
+const withNewArrivals = (section: SelfReportState | undefined): SelfReportState => {
+  const base = section ?? emptySelfReport()
+  return {
+    ...base,
+    devices: { ...base.devices, p2: [makeDevice('d9')] },
+    reports: { ...base.reports, m11: { state: 'open', locked: true } },
+    log: [
+      ...base.log,
+      { at: revokedAt, actor: { kind: 'organiser' }, action: 'lock', matchId: 'm11' },
+    ],
+    messages: [...base.messages, { id: 'n9', to: 'p2', text: 'Hi', sentAt: revokedAt }],
+  }
+}
+
+const expectArrivals = (section: SelfReportState | undefined) => {
+  expect(section?.devices.p2).toEqual([makeDevice('d9')])
+  expect(section?.reports).toHaveProperty('m11')
+  expect(section?.log.map((entry) => entry.matchId)).toContain('m11')
+  expect(section?.messages.map((message) => message.id)).toContain('n9')
+}
 
 describe('exporting and copying a tournament with self-reporting data', () => {
   it('exports reports and log, but no devices or messages', () => {
@@ -47,6 +73,7 @@ describe('exporting and copying a tournament with self-reporting data', () => {
       messages: [],
       reports: snapshot.selfReport.reports,
       log: snapshot.selfReport.log,
+      revokedDeviceIds: [],
     })
   })
 
@@ -114,6 +141,52 @@ describe('undo and self-reporting data', () => {
     store.dispatch(replaceTournamentWithImport(store.getState().tournament))
     store.dispatch(selfReportUpdated(withRevokedDevice(makeSelfReport())))
     expect(undoLast(store)).toBeDefined()
-    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBe('2026-01-02T10:00:00.000Z')
+    expect(sectionOf(store)?.devices.p1[0].revokedAt).toBe(revokedAt)
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d1'])
+  })
+
+  it('does not bring back a revoked device whose registration was trimmed away', () => {
+    const store = createStore()
+    store.dispatch(replaceTournamentWithImport(store.getState().tournament))
+    const current = sectionOf(store) ?? emptySelfReport()
+    const replacements = ['d2', 'd3', 'd4'].map((id) => makeDevice(id))
+    store.dispatch(
+      selfReportUpdated({ ...current, devices: { p1: replacements }, revokedDeviceIds: ['d1'] }),
+    )
+    expect(undoLast(store)).toBeDefined()
+    const ids = sectionOf(store)?.devices.p1.map((device) => device.deviceId)
+    expect(ids).toEqual(['d2', 'd3', 'd4'])
+    expect(sectionOf(store)?.revokedDeviceIds).toEqual(['d1'])
+  })
+
+  it.each([
+    ['an import', replaceTournamentWithImport(createEmptyTournamentSnapshot())],
+    ['deleting all data', deleteAllTournamentData()],
+  ])('keeps what arrived after %s when it is undone', (_name, command) => {
+    const store = createStore()
+    store.dispatch(command)
+    store.dispatch(selfReportUpdated(withNewArrivals(sectionOf(store))))
+
+    expect(undoLast(store)).toBeDefined()
+    expectArrivals(sectionOf(store))
+    expect(sectionOf(store)?.devices.p1).toEqual(makeSelfReport().devices.p1)
+    expect(sectionOf(store)?.reports).toHaveProperty('m10')
+  })
+
+  it('drops the reports that came with an import when it is undone', () => {
+    const store = createStore()
+    const file = {
+      ...createEmptyTournamentSnapshot(),
+      selfReport: {
+        ...emptySelfReport(),
+        reports: { m77: { state: 'open' as const, locked: true as const } },
+      },
+    }
+    store.dispatch(replaceTournamentWithImport(file))
+    store.dispatch(selfReportUpdated(withNewArrivals(sectionOf(store))))
+
+    expect(undoLast(store)).toBeDefined()
+    expectArrivals(sectionOf(store))
+    expect(sectionOf(store)?.reports).not.toHaveProperty('m77')
   })
 })

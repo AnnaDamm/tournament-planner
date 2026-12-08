@@ -151,7 +151,7 @@ export type DeviceRegistration = {
 export type MatchSide = 'a' | 'b'
 
 export type ReportState =
-  'reported' | 'corrected' | 'confirmed' | 'accepted' | 'conflict' | 'closed'
+  'open' | 'reported' | 'corrected' | 'confirmed' | 'accepted' | 'conflict' | 'closed'
 
 export type ReportEntry = {
   sets?: GameScore[]
@@ -168,9 +168,26 @@ export type ReportSubmission = {
   submissionId: string
 }
 
+/**
+ * Valid combinations; the parser drops reports that break them.
+ *
+ * | state     | first    | correction | closedAt |
+ * |-----------|----------|------------|----------|
+ * | open      | none     | none       | none     |
+ * | reported  | required | none       | none     |
+ * | corrected | required | required   | none     |
+ * | confirmed | required | none       | none     |
+ * | accepted  | required | required   | none     |
+ * | conflict  | required | optional   | none     |
+ * | closed    | optional | optional   | required |
+ *
+ * `locked` is the organiser's or a conflict's lock and may be set in every state. An `open`
+ * report has no submission and only exists to hold that lock, so there it is required.
+ * A correction never exists without a first submission.
+ */
 export type MatchReport = {
   state: ReportState
-  first: ReportSubmission
+  first?: ReportSubmission
   correction?: ReportSubmission
   locked?: true
   overdueNotifiedAt?: string
@@ -190,9 +207,11 @@ export type ReportAction =
   | 'lock'
   | 'unlock'
 
+export type ReportActor = { kind: 'organiser' } | { kind: 'player'; id: ParticipantId }
+
 export type ReportLogEntry = {
   at: string
-  actor: ParticipantId // or 'organiser'
+  actor: ReportActor
   action: ReportAction
   matchId: string
 }
@@ -212,6 +231,8 @@ export type SelfReportState = {
   reports: Record<string, MatchReport> // by match id
   log: ReportLogEntry[]
   messages: PlayerMessage[]
+  /** Only ever grows, so a revocation survives when the revoked registration is trimmed away. */
+  revokedDeviceIds: string[]
 }
 
 export type TournamentSnapshot = TournamentSettings & {
