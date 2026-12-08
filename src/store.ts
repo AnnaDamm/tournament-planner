@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
 import type { TournamentSnapshot } from './tournamentTypes'
+import { knownNoticesMiddleware } from './knownNoticesMiddleware'
 import { reportSyncMiddleware } from './reportSyncMiddleware'
 import { tournamentReducer } from './tournamentSlice'
 import { createUndoHistory, createUndoMiddleware } from './undoHistory'
@@ -11,7 +12,11 @@ export const createTournamentStore = (snapshot: TournamentSnapshot) => {
     reducer: { tournament: tournamentReducer },
     preloadedState: { tournament: snapshot },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(reportSyncMiddleware, createUndoMiddleware(undoHistory)),
+      getDefaultMiddleware().concat(
+        knownNoticesMiddleware,
+        reportSyncMiddleware,
+        createUndoMiddleware(undoHistory),
+      ),
   })
   return Object.assign(store, { undoHistory })
 }

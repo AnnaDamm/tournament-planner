@@ -31,6 +31,14 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           ],
         },
         {
+          title: 'Notifications',
+          text: [
+            'The bell "Notifications" in the header of the organiser lists conflicts under "To handle"; they stay until you enter the result or discard the report. "News" lists confirmations, accepted corrections and overdue reports. "Go to match" jumps to the match. New notices also appear as popups; closing a popup does not handle a conflict.',
+            'On the tournament computer you can choose "Turn on system notifications" in this window. They appear while no tournament tab is in the foreground.',
+            'The phone shows a banner at the top when something waits for the player, counts it in the tab title and vibrates on many Android phones after the page was tapped once (not on iPhones). Phones get no system notifications because the connection is not encrypted, so keep the page open and visible.',
+          ],
+        },
+        {
           title: 'The organiser has the last word',
           text: [
             'A result you type in replaces the reports, also after both sides confirmed it. Every match on the Rounds page has a report button that shows its status (Reported, Corrected, Confirmed, Conflict or Locked). It opens the reported values and the history of who did what and when.',
@@ -67,6 +75,14 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
             'Am Handy trägt der Spieler das Ergebnis mit der eigenen Seite zuerst ein, prüft es und sendet es. Die Gegenseite bestätigt oder korrigiert es. Ein bestätigtes Ergebnis wird ins Turnier übernommen.',
             'Es gibt genau eine Korrektur: Der erste Spieler nimmt sie an oder lehnt sie ab. Nach einer Ablehnung ist das Spiel gesperrt, und beide werden gebeten, zur Turnierleitung zu gehen.',
             'Zum Verarbeiten der Meldungen muss die Seite der Turnierleitung geöffnet sein. Lass die Seite am Handy geöffnet: Ohne Verbindung sendet sie die Eingabe von selbst erneut.',
+          ],
+        },
+        {
+          title: 'Benachrichtigungen',
+          text: [
+            'Die Glocke „Benachrichtigungen“ in der Kopfzeile der Turnierleitung zeigt Konflikte unter „Zu klären“; sie bleiben, bis du das Ergebnis einträgst oder die Meldung verwirfst. „Neuigkeiten“ nennt Bestätigungen, angenommene Korrekturen und überfällige Meldungen. „Zur Begegnung“ springt zur Begegnung. Neue Hinweise erscheinen auch als Einblendung; sie auszublenden klärt keinen Konflikt.',
+            'Auf dem Turniercomputer kannst du in diesem Fenster „Systembenachrichtigungen einschalten“ wählen. Sie erscheinen, solange kein Tab des Turniers im Vordergrund ist.',
+            'Das Handy zeigt oben einen Hinweis, wenn etwas auf den Spieler wartet, zählt ihn im Tab-Titel und vibriert auf vielen Android-Handys, nachdem die Seite einmal angetippt wurde (nicht auf iPhones). Handys bekommen keine Systembenachrichtigungen, weil die Verbindung nicht verschlüsselt ist; lass die Seite geöffnet und sichtbar.',
           ],
         },
         {

@@ -1,6 +1,6 @@
 import styles from './PlayerMatches.module.css'
 import { classNames } from '../../styles/classNames'
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId, useRef } from 'react'
 import { tf } from '../../i18n'
 import type { PlayerAction } from '../../domain/selfReport/machineTypes'
 import type { ReportEntry } from '../../domain/types'
@@ -11,6 +11,7 @@ import { MatchFacts } from './MatchFacts'
 import { situationOf, toPairing } from './matchModel'
 import { describeStatus, opponentName, type MatchProgress } from './matchTexts'
 import { ReportedValues } from './ReportedValues'
+import { useFocusFallback } from '../../shared/useFocusFallback'
 
 type Props = {
   match: PlayerMatch
@@ -26,25 +27,19 @@ export function MatchCard({ match, scoring, progress, onSend, onGone }: Props) {
   const cardRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const headingId = useId()
-  const goneRef = useRef(onGone)
   const situation = situationOf(match, scoring)
   const pairing = toPairing(match, scoring)
   const { submission } = progress
 
-  useLayoutEffect(() => {
-    goneRef.current = onGone
-  })
-  useLayoutEffect(() => {
-    const card = cardRef.current
-    return () => {
-      if (card?.contains(document.activeElement)) {
-        goneRef.current()
-      }
-    }
-  }, [])
+  useFocusFallback(cardRef, onGone)
 
   return (
-    <article ref={cardRef} className={classNames(styles, 'phone-card')} aria-labelledby={headingId}>
+    <article
+      ref={cardRef}
+      id={`phone-match-${match.matchId}`}
+      className={classNames(styles, 'phone-card')}
+      aria-labelledby={headingId}
+    >
       <h3 id={headingId} ref={headingRef} tabIndex={-1}>
         {tf('phoneAgainst', { name: opponentName(match) })}
       </h3>
