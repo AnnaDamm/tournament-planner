@@ -2,7 +2,7 @@
   .team-members-list {
     display: grid;
     gap: 10px;
-    margin: 0 0 14px;
+    margin: 0 25px 14px;
     padding: 0;
     list-style: none;
   }
@@ -26,7 +26,7 @@
   }
 
   .team-members-hint {
-    margin: 0 0 12px;
+    margin: 0 25px 12px;
     font-size: 13px;
   }
 }
