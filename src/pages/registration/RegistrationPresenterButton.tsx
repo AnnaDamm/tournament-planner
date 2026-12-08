@@ -2,6 +2,7 @@ import styles from './RegistrationPresenter.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { useCallback, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Presentation } from 'lucide-react'
 import { t } from '../../i18n'
 import type { LocalMasterConfig } from '../../liveSharing'
@@ -33,7 +34,9 @@ export function RegistrationPresenterButton({
       >
         <Presentation size={16} aria-hidden="true" /> {t('registrationPresenterOpen')}
       </button>
-      {isOpen && <RegistrationPresenter session={session} onClose={close} />}
+      {/* Outside the surrounding page, so its button styles do not reach into the view. */}
+      {isOpen &&
+        createPortal(<RegistrationPresenter session={session} onClose={close} />, document.body)}
     </>
   )
 }
