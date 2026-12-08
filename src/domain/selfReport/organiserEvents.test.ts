@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest'
+import {
+  apply,
+  atMinute,
+  playerEvent,
+  reportSnapshot,
+  run,
+  WIN_A,
+  WIN_B,
+} from '../../test/reportMachine'
+import type { MatchReport, ReportState } from '../types'
+import type { MachineEvent, OrganiserEvent } from './machineTypes'
+
+const report = playerEvent('report', 'p1', WIN_A)
+const answer = playerEvent('report', 'p2', WIN_B)
+const organiser = (type: OrganiserEvent['type']): OrganiserEvent => ({ type, at: atMinute(20) })
+const scored = reportSnapshot({ match: { sets: [{ a: '21', b: '3' }] } })
+
+const histories: Record<ReportState | 'none', MachineEvent[]> = {
+  none: [],
+  open: [organiser('lock')],
+  reported: [report],
+  corrected: [report, answer],
+  confirmed: [report, playerEvent('confirm', 'p2', WIN_A)],
+  accepted: [report, answer, playerEvent('accept', 'p1', WIN_B)],
+  conflict: [report, answer, playerEvent('reject', 'p1')],
+  closed: [report, organiser('organiserResult')],
+}
+
+const reportIn = (state: ReportState | 'none'): MatchReport | undefined =>
+  histories[state].reduce<MatchReport | undefined>((current, event) => {
+    // The organiser closes a report with the score that is in the match by then.
+    const snapshot = event.type === 'organiserResult' ? scored : reportSnapshot()
+    return apply(current, event, snapshot).report
+  }, undefined)
+
+const states = Object.keys(histories) as (ReportState | 'none')[]
+
+describe.each(states)('organiser actions on a report in state %s', (state) => {
+  it('starts from that state', () => {
+    expect(reportIn(state)?.state ?? 'none').toBe(state)
+  })
+
+  it('closes and unlocks it with an own result', () => {
+    const before = reportIn(state)
+    const result = apply(before, organiser('organiserResult'), scored)
+    const { state: _state, locked: _locked, closedAt: _closed, ...submissions } = before ?? {}
+    expect(result.report).toEqual({ ...submissions, state: 'closed', closedAt: atMinute(20) })
+    expect(result.effects).toEqual([
+      expect.objectContaining({ type: 'log' }),
+      { type: 'notifyPlayers', to: ['p1', 'p2'], notice: 'finalResult' },
+    ])
+  })
+
+  it('discards it', () => {
+    const before = reportIn(state)
+    const result = apply(before, organiser('discard'))
+    expect(result.report).toBeUndefined()
+    const noticeCount = before ? 1 : 0
+    expect(result.effects.filter((effect) => effect.type === 'notifyPlayers')).toHaveLength(
+      noticeCount,
+    )
+  })
+
+  it('locks it and keeps the state; players are refused', () => {
+    const locked = apply(reportIn(state), organiser('lock')).report
+    expect(locked).toMatchObject({ state: state === 'none' ? 'open' : state, locked: true })
+    const attempt = apply(locked, playerEvent('report', 'p2', { sets: [{ a: '21', b: '0' }] }))
+    expect(attempt).toEqual({ report: locked, effects: [], refusal: 'locked' })
+  })
+
+  it('unlocks it and keeps the state', () => {
+    const locked = apply(reportIn(state), organiser('lock')).report
+    const unlocked = apply(locked, organiser('unlock')).report
+    expect(unlocked?.locked).toBeUndefined()
+    const expected = state === 'open' || state === 'none' ? undefined : state
+    expect(unlocked?.state).toBe(expected)
+  })
+})
+
+describe('organiser actions', () => {
+  it('changes nothing when locking twice or unlocking an unlocked match', () => {
+    const locked = run([organiser('lock')])
+    expect(apply(locked, organiser('lock'))).toEqual({ report: locked, effects: [] })
+    const reported = run([report])
+    expect(apply(reported, organiser('unlock'))).toEqual({ report: reported, effects: [] })
+  })
+
+  it('opens the match for players again when the organiser removes the score', () => {
+    const closed = apply(run([report]), organiser('organiserResult'), scored).report
+    expect(apply(closed, organiser('organiserResult')).report).toBeUndefined()
+  })
+
+  it('closes on an unfinished score without announcing a final result', () => {
+    const typing = reportSnapshot({ match: { sets: [{ a: '21', b: '' }] } })
+    const result = apply(run([report]), organiser('organiserResult'), typing)
+    expect(result.report?.state).toBe('closed')
+    expect(result.effects.map((effect) => effect.type)).toEqual(['log'])
+  })
+
+  it('keeps players out of a decided report without a lock', () => {
+    const states = ['confirmed', 'accepted', 'closed'] as const
+    states.forEach((state) => {
+      const before = reportIn(state)
+      const result = apply(before, playerEvent('report', 'p2', { sets: [{ a: '21', b: '0' }] }))
+      expect(result).toEqual({ report: before, effects: [], refusal: 'not-allowed' })
+    })
+  })
+
+  it('clears the report of a changed pairing and tells those who reported', () => {
+    const gone = reportSnapshot({ match: { id: 'm2' } })
+    const result = apply(run([report, answer]), { type: 'pairingChanged', at: atMinute(3) }, gone)
+    expect(result.report).toBeUndefined()
+    expect(result.effects).toContainEqual({
+      type: 'notifyPlayers',
+      to: ['p1', 'p2'],
+      notice: 'organiserHandling',
+    })
+    expect(apply(undefined, { type: 'pairingChanged', at: atMinute(3) }, gone).effects).toEqual([])
+  })
+})
+
+describe('overdue reports', () => {
+  const check = (minute: number): MachineEvent => ({ type: 'overdueCheck', at: atMinute(minute) })
+
+  it.each([
+    ['reported', [report], 'p2'],
+    ['corrected', [report, answer], 'p1'],
+  ])('tells the organiser once and reminds the silent side (%s)', (state, history, silent) => {
+    const result = apply(run(history), check(11))
+    expect(result.report).toMatchObject({ state, overdueNotifiedAt: atMinute(11) })
+    expect(result.effects.slice(1)).toEqual([
+      { type: 'notifyOrganiser', notice: 'overdue' },
+      { type: 'notifyPlayers', to: [silent], notice: 'reminder' },
+    ])
+    expect(apply(result.report, check(30))).toEqual({ report: result.report, effects: [] })
+  })
+
+  it('waits for the whole limit', () => {
+    const before = run([report])
+    expect(apply(before, check(10)).report).toBe(before)
+  })
+
+  it('gives a correction its own limit', () => {
+    const overdue = apply(run([report]), check(11)).report
+    const late = { ...answer, at: atMinute(12) }
+    const corrected = apply(overdue, late).report
+    expect(corrected?.overdueNotifiedAt).toBeUndefined()
+    expect(apply(corrected, check(21)).effects).toEqual([])
+    expect(apply(corrected, check(22)).effects).not.toEqual([])
+  })
+
+  it.each(states.filter((state) => state !== 'reported' && state !== 'corrected'))(
+    'ignores state %s',
+    (state) => {
+      const before = reportIn(state)
+      expect(apply(before, check(60))).toEqual({ report: before, effects: [] })
+    },
+  )
+
+  it('ignores locked reports, scored matches and a missing limit', () => {
+    const before = run([report])
+    const locked = run([report, organiser('lock')])
+    expect(apply(locked, check(60)).effects).toEqual([])
+    expect(apply(before, check(60), scored).effects).toEqual([])
+    const noLimit = reportSnapshot({ snapshot: { reportOverdueMinutes: undefined } })
+    expect(apply(before, check(60), noLimit).effects).toEqual([])
+  })
+})
