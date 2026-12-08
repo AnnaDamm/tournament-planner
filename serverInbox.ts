@@ -23,10 +23,17 @@ export type InboxOptions = {
 
 const isSameDevice = (a: InboxEvent, b: InboxEvent) => a.deviceId === b.deviceId
 
+// Losing one of these would leave the organiser's device list wrong, so they are never evicted.
+// They cannot pile up: there is at most one of each per device, and every pairing needs a code.
+const isLifecycle = ({ kind }: InboxEvent) => kind === 'paired' || kind === 'unpaired'
+
 // A phone sends a report again until it sees it processed; the organiser needs it only once.
 const isRepeat = (waiting: InboxEvent, incoming: InboxEvent) => {
   if (waiting.kind !== incoming.kind || !isSameDevice(waiting, incoming)) {
     return false
+  }
+  if (isLifecycle(incoming)) {
+    return true
   }
   if (incoming.kind === 'report') {
     return waiting.submissionId === incoming.submissionId && waiting.action === incoming.action
@@ -38,6 +45,10 @@ const isRepeat = (waiting: InboxEvent, incoming: InboxEvent) => {
 export const createInbox = ({ hub, ids, now }: InboxOptions) => {
   let buffer: StoredEvent[] = []
 
+  const evict = (oldest: StoredEvent) => {
+    buffer.splice(buffer.indexOf(oldest), 1)
+  }
+
   const makeRoom = (incoming: InboxEvent) => {
     // Only the latest presence counts; a flaky phone must not push its reports out.
     if (incoming.kind === 'presence') {
@@ -45,12 +56,13 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
         ({ event }) => event.kind !== 'presence' || !isSameDevice(event, incoming),
       )
     }
-    const ofDevice = buffer.filter(({ event }) => isSameDevice(event, incoming))
-    if (ofDevice.length >= maxEventsPerDevice) {
-      buffer.splice(buffer.indexOf(ofDevice[0]), 1)
-    }
-    if (buffer.length >= maxEvents) {
-      buffer.shift()
+    const evictable = buffer.filter(({ event }) => !isLifecycle(event))
+    const ofDevice = evictable.filter(({ event }) => isSameDevice(event, incoming))
+    // Lifecycle events do not count against the cap of their device.
+    if (!isLifecycle(incoming) && ofDevice.length >= maxEventsPerDevice) {
+      evict(ofDevice[0])
+    } else if (buffer.length >= maxEvents && evictable.length > 0) {
+      evict(evictable[0])
     }
   }
 

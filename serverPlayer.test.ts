@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { connect, type AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   bearer,
@@ -174,6 +175,15 @@ describe('pairing', () => {
     expect((await server.redeem('guess')).status).toBe(401)
   })
 
+  it('never refuses a valid code because of failed attempts', async () => {
+    const server = await startPublished({ now: () => 0 })
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      await server.redeem('guess')
+    }
+    expect((await server.redeem('guess')).status).toBe(429)
+    expect((await server.redeem(await server.pairingToken('anna'))).status).toBe(200)
+  })
+
   it('answers 503 before the first upload', async () => {
     const server = await start()
     const answer = await server.redeem(await server.pairingToken('anna'))
@@ -280,6 +290,43 @@ describe('player requests', () => {
     expect(answer.status).toBe(404)
   })
 
+  it('says whether a refused device is revoked or unknown', async () => {
+    const server = await startPublished()
+    const first = await server.pair('anna')
+    const second = await server.pair('anna')
+    const reasonFor = async (credentials: Credentials) =>
+      JSON.parse((await server.report(credentials)).body).reason
+    expect(await reasonFor(first)).toBe('revoked')
+    expect(await reasonFor({ ...second, deviceKey: 'wrong' })).toBe('unknown')
+    expect(await reasonFor({ deviceId: 'nobody', deviceKey: 'wrong' })).toBe('unknown')
+  })
+
+  it('keeps a device that a stale upload does not list', async () => {
+    const anna = { deviceId: 'anna-phone', deviceKey: 'anna-key' }
+    const server = await start()
+    await server.upload(
+      tournament({ selfReport: selfReport({ devices: { anna: [registration(anna)] } }) }),
+    )
+    await server.upload(tournament({ selfReport: selfReport() }))
+    expect((await server.report(anna)).status).toBe(202)
+  })
+
+  it('lets a device unpair while switched off or another tournament is open', async () => {
+    const server = await startPublished()
+    const unpair = (credentials: Credentials) =>
+      server.player({
+        method: 'DELETE',
+        path: '/api/player/device',
+        headers: bearer(credentials),
+      })
+    const anna = await server.pair('anna')
+    const ben = await server.pair('ben')
+    await server.upload(tournament({ selfReportingEnabled: false }))
+    expect((await unpair(anna)).status).toBe(204)
+    await server.upload(tournament({ id: 't2' }))
+    expect((await unpair(ben)).status).toBe(204)
+  })
+
   it('ends the access of a device that unpairs', async () => {
     const server = await startPublished()
     const anna = await server.pair('anna')
@@ -307,6 +354,29 @@ describe('player requests', () => {
       tournament({ selfReport: selfReport({ devices: { anna: [registration(anna)] } }) }),
     )
     expect((await server.report(anna)).status).toBe(401)
+  })
+})
+
+describe('slow requests on the viewer listener', () => {
+  it('are cut off, while event streams stay open', async () => {
+    const server = await startPublished({ viewerRequestTimeoutMs: 100 })
+    const viewer = await server.viewerStream()
+    const anna = await server.pair('anna')
+    const stream = await server.playerStream(anna)
+    const { port } = server.app.viewerServer.address() as AddressInfo
+    const slow = connect(port, '127.0.0.1')
+    let answer = ''
+    slow.setEncoding('utf8')
+    slow.on('data', (chunk: string) => (answer += chunk))
+    const closed = new Promise((resolveClose) => slow.on('close', resolveClose))
+    slow.write(
+      `POST /api/player/pair HTTP/1.1\r\nHost: ${playerHost}\r\n` +
+        'Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{',
+    )
+    await closed
+    expect(answer).toContain('HTTP/1.1 400')
+    expect(viewer.isEnded()).toBe(false)
+    expect(stream.isEnded()).toBe(false)
   })
 })
 
@@ -344,7 +414,6 @@ describe('player streams', () => {
     first.close()
     await server.upload(tournament({ selfReport: selfReport({ reports: lockedReports }) }))
     await server.upload(tournament({ selfReport: selfReport({ messages: [unreadMessage] }) }))
-    // The uploads above do not list the device, which is still only known from the pairing.
 
     const resumed = await server.playerStream(anna, lastEventId)
     await waitFor(() => resumed.events().length === 2)

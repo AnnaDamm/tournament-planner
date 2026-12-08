@@ -37,6 +37,8 @@ export type ServerAppOptions = {
   heartbeatIntervalMs?: number
   /** A viewer or organiser stream with more unsent bytes than this is dropped. */
   maxClientBufferBytes?: number
+  /** Time a client of the viewer listener has to send a whole request. Default 15000. */
+  viewerRequestTimeoutMs?: number
   /** The clock of pairing codes, rate limits and event times. */
   now?: () => number
 }
@@ -60,6 +62,16 @@ const defaultHeartbeatIntervalMs = 25_000
 const defaultMaxClientBufferBytes = 4 * maxSnapshotSize
 // Player views are small, and there may be hundreds of phones.
 const maxPlayerBufferBytes = 64 * 1024
+// Viewer and player requests are tiny, so a slow one is only holding a connection open.
+const defaultViewerRequestTimeoutMs = 15_000
+const maxTimeoutCheckIntervalMs = 5000
+
+// Limits receiving a request, not sending the response, so event streams stay open.
+const requestLimits = (timeoutMs: number) => ({
+  requestTimeout: timeoutMs,
+  headersTimeout: timeoutMs,
+  connectionsCheckingInterval: Math.min(timeoutMs, maxTimeoutCheckIntervalMs),
+})
 
 const createHubs = (options: ServerAppOptions) => {
   const heartbeatIntervalMs = options.heartbeatIntervalMs ?? defaultHeartbeatIntervalMs
@@ -103,12 +115,9 @@ const createServices = (options: ServerAppOptions) => {
 
   const refreshPlayer = (snapshot: JsonRecord, deviceId: string) => {
     const device = devices.find(deviceId)
+    // Devices are only forgotten by a revocation.
     if (!device) {
-      if (devices.isRevoked(deviceId)) {
-        streams.revoke(deviceId)
-      } else {
-        streams.disconnect(deviceId)
-      }
+      streams.revoke(deviceId)
       return
     }
     if (accessRefusal(snapshot, device)) {
@@ -158,8 +167,12 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     playerHosts: playerHostsOf(options, viewerUrl),
   })
 
+  const viewerRequestTimeoutMs = options.viewerRequestTimeoutMs ?? defaultViewerRequestTimeoutMs
+
   const createListener = (role: Role) => {
-    const server = createServer((request, response) => {
+    // The organiser uploads large snapshots over loopback and keeps the default limits.
+    const limits = role === 'viewer' ? requestLimits(viewerRequestTimeoutMs) : {}
+    const server = createServer(limits, (request, response) => {
       for (const [name, value] of Object.entries(securityHeaders)) {
         response.setHeader(name, value)
       }

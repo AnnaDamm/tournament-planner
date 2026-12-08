@@ -67,36 +67,60 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
     return snapshot
   }
 
-  const authorise = (request: IncomingMessage, response: ServerResponse): PlayerContext | null => {
+  /** The device and the snapshot, whether or not the device may act on it at the moment. */
+  const authenticate = (
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): PlayerContext | null => {
     const snapshot = requireSnapshot(response)
     if (!snapshot) {
       return null
     }
-    const device = devices.authenticate(request.headers.authorization)
-    if (!device) {
-      writeJson(response, 401, { error: 'Unknown or revoked device' })
+    const authentication = devices.authenticate(request.headers.authorization)
+    // `in` narrows also without strict mode, which the type check of the app runs in.
+    if ('reason' in authentication) {
+      const { reason } = authentication
+      writeJson(response, 401, { error: 'Unknown or revoked device', reason })
       return null
     }
+    return { device: authentication.device, snapshot }
+  }
+
+  const authorise = (request: IncomingMessage, response: ServerResponse): PlayerContext | null => {
+    const context = authenticate(request, response)
+    if (!context) {
+      return null
+    }
+    const { device, snapshot } = context
     const refusal = accessRefusal(snapshot, device)
     if (refusal) {
       refuse(response, refusal)
       return null
     }
-    return { device, snapshot }
+    return context
   }
 
-  // The address limit comes first, so one flooding phone does not use up the shared one.
-  const takePairingToken = (request: IncomingMessage) =>
-    pairingPerAddress.take(request.socket.remoteAddress ?? '') || pairingOverall.take('')
-
-  const redeem = (request: IncomingMessage, response: ServerResponse, token: string) => {
-    const snapshot = requireSnapshot(response)
-    if (!snapshot) {
+  // Only failed attempts are counted: behind a NAT all phones share one address, and a valid code
+  // must never be refused for that. The address limit comes first, so one flooding phone does not
+  // use up the shared one.
+  const refuseGuess = (request: IncomingMessage, response: ServerResponse) => {
+    const address = request.socket.remoteAddress ?? ''
+    const retryAfter = pairingPerAddress.take(address) || pairingOverall.take('')
+    if (retryAfter) {
+      refuseTooMany(response, retryAfter)
       return
     }
+    writeJson(response, 401, { error: 'Unknown, used or expired pairing code' })
+  }
+
+  const redeem = (request: IncomingMessage, response: ServerResponse, token: string) => {
     const code = pairingCodes.find(token)
     if (!code) {
-      writeJson(response, 401, { error: 'Unknown, used or expired pairing code' })
+      refuseGuess(request, response)
+      return
+    }
+    const snapshot = requireSnapshot(response)
+    if (!snapshot) {
       return
     }
     const refusal = accessRefusal(snapshot, code)
@@ -121,11 +145,6 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
 
   return {
     pair: async (request: IncomingMessage, response: ServerResponse) => {
-      const retryAfter = takePairingToken(request)
-      if (retryAfter) {
-        refuseTooMany(response, retryAfter)
-        return
-      }
       const body = await readJsonRequest(request, response, maxPlayerRequestBytes)
       if (body === undefined) {
         return
@@ -204,8 +223,9 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
       sendNoContent(response)
     },
 
+    // Not `authorise`: giving up one's own device is always allowed.
     unpair: (request: IncomingMessage, response: ServerResponse) => {
-      const context = authorise(request, response)
+      const context = authenticate(request, response)
       if (!context) {
         return
       }

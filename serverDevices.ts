@@ -4,6 +4,8 @@ import type { PairingTarget } from './serverPairingCodes.js'
 
 export type Device = PairingTarget & { deviceId: string; keyHash: string }
 
+export type Authentication = { device: Device } | { device: null; reason: 'revoked' | 'unknown' }
+
 const sha256Hex = /^[0-9a-f]{64}$/
 const bearerPattern = /^Bearer ([^.\s]+)\.(\S+)$/
 
@@ -38,44 +40,25 @@ const readSelfReport = (tournamentId: string, snapshot: JsonRecord) => {
 }
 
 /**
- * The devices that may act for a participant: those of the uploaded snapshots, plus the ones
- * paired here that the organiser has not uploaded yet.
+ * The devices that may act for a participant: every one seen in an upload or paired here, minus
+ * the revoked ones.
  */
 export const createDeviceTable = () => {
-  const published = new Map<string, Map<string, Device>>()
-  const pending = new Map<string, Device>()
+  // Registrations are only removed by a revocation: a stale upload must not make a device unknown.
+  const known = new Map<string, Device>()
   // Only ever grows: a stale upload must not make a revoked device valid again.
   const revoked = new Set<string>()
 
-  const find = (deviceId: string) => {
-    if (revoked.has(deviceId)) {
-      return null
-    }
-    const waiting = pending.get(deviceId)
-    if (waiting) {
-      return waiting
-    }
-    for (const registrations of published.values()) {
-      const device = registrations.get(deviceId)
-      if (device) {
-        return device
-      }
-    }
-    return null
-  }
+  const find = (deviceId: string) => known.get(deviceId) ?? null
 
   const revoke = (deviceId: string) => {
     revoked.add(deviceId)
-    pending.delete(deviceId)
+    known.delete(deviceId)
   }
 
   const devicesOf = ({ tournamentId, participantId }: PairingTarget) => {
-    const known = [...(published.get(tournamentId)?.values() ?? []), ...pending.values()]
-    const own = known.filter(
-      (device) =>
-        device.tournamentId === tournamentId &&
-        device.participantId === participantId &&
-        !revoked.has(device.deviceId),
+    const own = [...known.values()].filter(
+      (device) => device.tournamentId === tournamentId && device.participantId === participantId,
     )
     return own.map((device) => device.deviceId)
   }
@@ -83,15 +66,15 @@ export const createDeviceTable = () => {
   return {
     find,
     revoke,
-    isRevoked: (deviceId: string) => revoked.has(deviceId),
     publish: (snapshot: JsonRecord) => {
       if (!isShortString(snapshot.id)) {
         return
       }
       const { registrations, revokedIds } = readSelfReport(snapshot.id, snapshot)
-      published.set(snapshot.id, registrations)
-      for (const deviceId of registrations.keys()) {
-        pending.delete(deviceId)
+      for (const [deviceId, device] of registrations) {
+        if (!revoked.has(deviceId)) {
+          known.set(deviceId, device)
+        }
       }
       revokedIds.forEach(revoke)
     },
@@ -103,20 +86,26 @@ export const createDeviceTable = () => {
       const deviceKey = randomBytes(32).toString('base64url')
       const keyHash = sha256(deviceKey).toString('hex')
       const device = { tournamentId, participantId, deviceId, keyHash }
-      pending.set(deviceId, device)
+      known.set(deviceId, device)
       return { device, deviceKey, revokedDeviceIds }
     },
-    /** The device of an `Authorization: Bearer <deviceId>.<deviceKey>` header. */
-    authenticate: (authorization: string | undefined) => {
+    /**
+     * The device of an `Authorization: Bearer <deviceId>.<deviceKey>` header. A refused phone
+     * learns whether its own id is revoked; ids are random, so nobody can ask about others.
+     */
+    authenticate: (authorization: string | undefined): Authentication => {
       const [, deviceId, deviceKey] = bearerPattern.exec(authorization ?? '') ?? []
       if (!deviceId || !deviceKey) {
-        return null
+        return { device: null, reason: 'unknown' }
+      }
+      if (revoked.has(deviceId)) {
+        return { device: null, reason: 'revoked' }
       }
       const device = find(deviceId)
       if (!device || !timingSafeEqual(sha256(deviceKey), Buffer.from(device.keyHash, 'hex'))) {
-        return null
+        return { device: null, reason: 'unknown' }
       }
-      return device
+      return { device }
     },
   }
 }
