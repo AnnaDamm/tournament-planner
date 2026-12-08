@@ -16,6 +16,13 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           ],
         },
         {
+          title: 'Register on a projector or tablet',
+          text: [
+            '"Present QR codes" on the Registration page, or on the Rounds page while self-reporting is switched on, opens a full screen view. Choose a participant and press "Show QR code": the name and one large code appear. It never shows more than one code.',
+            'After the scan the view confirms the registration. "Next unregistered" shows the next participant without a phone; with "Move on automatically after a scan" this happens by itself after a few seconds. "Close" or Escape returns to the page you came from.',
+          ],
+        },
+        {
           title: 'Report and confirm',
           text: [
             'On the phone the player enters the result with the own side first, checks it and sends it. The opponent confirms or corrects it. A confirmed result is entered into the tournament.',
@@ -43,6 +50,13 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           text: [
             'Dafür braucht es den lokalen Netzwerkserver. Schalte „Spieler können Ergebnisse melden“ ein, öffne die Seite Registrierung und lass alle ihren eigenen QR-Code scannen. Die Handys müssen im selben Netz sein.',
             'Die Verbindung ist nicht verschlüsselt. Nutze ein passwortgeschütztes Netz oder einen eigenen Hotspot.',
+          ],
+        },
+        {
+          title: 'Am Beamer oder Tablet registrieren',
+          text: [
+            '„QR-Codes präsentieren“ auf der Seite Registrierung, oder bei eingeschalteter Selbsteintragung auf der Seite Runden, öffnet eine Vollbildansicht. Wähle Teilnehmende aus und drücke „QR-Code zeigen“: Name und ein großer Code erscheinen. Es ist nie mehr als ein Code zu sehen.',
+            'Nach dem Scan bestätigt die Ansicht die Registrierung. „Nächste ohne Handy“ zeigt, wer als Nächstes noch kein Handy hat; mit „Nach dem Scan automatisch weiter“ geschieht das nach wenigen Sekunden von selbst. „Schließen“ oder Escape führt zurück zur vorherigen Seite.',
           ],
         },
         {

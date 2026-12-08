@@ -1,0 +1,128 @@
+@layer components {
+  .presenter-open[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Covers the whole window instead of the small centred box of other dialogs. */
+  .registration-presenter {
+    inset: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .registration-presenter > .presenter-surface {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100%;
+    margin: 0;
+    padding: clamp(12px, 2vw, 32px);
+    text-align: center;
+
+    p {
+      margin: 0;
+      color: var(--color-text-secondary);
+      font-size: clamp(15px, 2.4vmin, 28px);
+    }
+  }
+
+  .presenter-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: start;
+  }
+
+  .presenter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    select {
+      min-width: min(26ch, 100%);
+      border: 1px solid var(--color-border-input);
+      border-radius: 7px;
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      padding: 10px;
+      font: inherit;
+    }
+
+    [aria-disabled='true'] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .presenter-auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .presenter-frame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .presenter-stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    img {
+      display: block;
+      width: min(100%, 55vh);
+      width: min(100%, 55dvh);
+      height: auto;
+      margin-inline: auto;
+      border-radius: 12px;
+    }
+  }
+
+  .registration-presenter .presenter-name {
+    margin: 0;
+    font-size: clamp(30px, 6vmin, 80px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .presenter-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-text-accent);
+    font-size: clamp(22px, 4vmin, 48px);
+    font-weight: 700;
+
+    svg {
+      width: 3em;
+      height: 3em;
+    }
+
+    &:empty {
+      /* Kept in the accessibility tree for the announcement, without taking up space. */
+      position: absolute;
+    }
+  }
+
+  .registration-presenter .presenter-hint {
+    margin-block: auto;
+  }
+}
