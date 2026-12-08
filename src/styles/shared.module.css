@@ -223,6 +223,11 @@
     margin: 5px 0 20px;
   }
 
+  /* The rule above removes the side margins that direct children of a dialog get. */
+  :global(.dialog) > p {
+    margin-inline: 25px;
+  }
+
   :global(.dialog) textarea {
     width: calc(100% - 50px);
     height: 170px;
@@ -247,6 +252,15 @@
     justify-content: flex-end;
     gap: 9px;
     padding: 20px 0 23px;
+  }
+
+  /*
+   * A tooltip below the last row would reach past the dialog, even while hidden, and make it
+   * scroll. Above the button it stays inside.
+   */
+  :global(.dialog) :global(.dialog-actions) button[title]::after {
+    top: auto;
+    bottom: calc(100% + 8px);
   }
 
   :global(.empty) {

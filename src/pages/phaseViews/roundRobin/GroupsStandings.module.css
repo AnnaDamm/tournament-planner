@@ -1,9 +1,21 @@
 @layer components {
   .groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 18px;
-    align-items: start;
+    padding: 12px;
+  }
+
+  /*
+   * Tables stand next to each other only while their content fits; a table wider than the card
+   * scrolls inside its own box.
+   */
+  .group-table {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
   }
 
   .standings {
@@ -14,7 +26,7 @@
   }
 
   .standings caption {
-    padding: 4px 0 8px;
+    padding: 4px 10px 8px;
     text-align: left;
     font-size: 1.1em;
     font-weight: 800;

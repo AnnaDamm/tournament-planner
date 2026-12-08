@@ -35,49 +35,51 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
   return (
     <div className={classNames(sharedStyles, styles, 'groups')}>
       {groups.map(({ group, rows }) => (
-        <table key={group} className={classNames(sharedStyles, styles, 'standings')}>
-          <caption>{tf('groupsTableCaption', { group })}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('groupsPosition')}</th>
-              <th scope="col">{t('groupsParticipant')}</th>
-              <th scope="col">{t('games')}</th>
-              <th scope="col">{t('wins')}</th>
-              {drawsPossible && <th scope="col">{t('sportsDrawsHeader')}</th>}
-              <th scope="col">{t('losses')}</th>
-              {showGames && <th scope="col">{term('gamesHeader')}</th>}
-              {showPoints && <th scope="col">{term('pointsHeader')}</th>}
-              {drawsPossible && <th scope="col">{t('sportsMatchPointsHeader')}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.id}>
-                <td>{index + 1}</td>
-                <th scope="row">{row.name}</th>
-                <td>{row.wins + row.draws + row.losses}</td>
-                <td>{row.wins}</td>
-                {drawsPossible && <td>{row.draws}</td>}
-                <td>{row.losses}</td>
-                {showGames && (
-                  <td>
-                    {row.setsWon}:{row.setsLost} ({formatDifference(row.setsWon - row.setsLost)})
-                  </td>
-                )}
-                {showPoints && (
-                  <td>
-                    {row.scored}:{row.conceded} ({formatDifference(row.scored - row.conceded)})
-                  </td>
-                )}
-                {drawsPossible && (
-                  <td>
-                    <b>{row.matchPoints}</b>
-                  </td>
-                )}
+        <div key={group} className={classNames(styles, 'group-table')}>
+          <table className={classNames(sharedStyles, styles, 'standings')}>
+            <caption>{tf('groupsTableCaption', { group })}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('groupsPosition')}</th>
+                <th scope="col">{t('groupsParticipant')}</th>
+                <th scope="col">{t('games')}</th>
+                <th scope="col">{t('wins')}</th>
+                {drawsPossible && <th scope="col">{t('sportsDrawsHeader')}</th>}
+                <th scope="col">{t('losses')}</th>
+                {showGames && <th scope="col">{term('gamesHeader')}</th>}
+                {showPoints && <th scope="col">{term('pointsHeader')}</th>}
+                {drawsPossible && <th scope="col">{t('sportsMatchPointsHeader')}</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <tr key={row.id}>
+                  <td>{index + 1}</td>
+                  <th scope="row">{row.name}</th>
+                  <td>{row.wins + row.draws + row.losses}</td>
+                  <td>{row.wins}</td>
+                  {drawsPossible && <td>{row.draws}</td>}
+                  <td>{row.losses}</td>
+                  {showGames && (
+                    <td>
+                      {row.setsWon}:{row.setsLost} ({formatDifference(row.setsWon - row.setsLost)})
+                    </td>
+                  )}
+                  {showPoints && (
+                    <td>
+                      {row.scored}:{row.conceded} ({formatDifference(row.scored - row.conceded)})
+                    </td>
+                  )}
+                  {drawsPossible && (
+                    <td>
+                      <b>{row.matchPoints}</b>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ))}
     </div>
   )

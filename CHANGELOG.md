@@ -24,7 +24,8 @@
 - The settings dialogs of a round and a match show the "fixed number of games" check box with its full label and no horizontal scrollbar.
 - In dark mode, hovered icon buttons, the search buttons, help, warning and error texts in dialogs, forms and lists are readable.
 - Jumping to a search result highlights it with a pulse again, and the icon of the active view rotation spins again.
-- Group tables that stand next to each other no longer overlap.
+- Group tables stay inside their card: they no longer overlap or stick out, and their captions have some space to the edge.
+- Dialogs no longer show a scrollbar although their content fits, and the explanation in the match settings keeps its distance from the edges.
 - The file button for the CSV import looks like the other buttons of the app.
 - No scrollbar is shown when the page content fits the window.
 - Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.
