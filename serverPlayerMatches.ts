@@ -68,38 +68,75 @@ type Lookups = {
 
 type Own = { round: JsonRecord; match: JsonRecord; side: 'a' | 'b' }
 
-const matchView = ({ round, match, side }: Own, { snapshot, names, actions }: Lookups) => {
-  const report = reportOf(snapshot, match.id)
+/** What past and coming matches share. */
+const baseView = ({ round, match, side }: Own, { names }: Lookups) => ({
+  matchId: match.id,
+  roundNumber: round.number,
+  roundTitle: round.title,
+  label: match.label,
+  group: match.group,
+  bracket: match.bracket,
+  side,
+  names: { a: sideNames(match, 'a', names), b: sideNames(match, 'b', names) },
+  court: match.court,
+  isRoundStarted: round.startedAt !== undefined,
+  format: { ...asRecord(round.format), ...asRecord(match.format) },
+})
+
+/** A match with a result: nothing is left to do, so the submissions are not sent. */
+const pastView = (own: Own, lookups: Lookups) => {
+  const report = reportOf(lookups.snapshot, own.match.id)
   return {
-    matchId: match.id,
-    roundNumber: round.number,
-    roundTitle: round.title,
-    label: match.label,
-    group: match.group,
-    bracket: match.bracket,
-    side,
-    names: { a: sideNames(match, 'a', names), b: sideNames(match, 'b', names) },
-    court: match.court,
-    isRoundStarted: round.startedAt !== undefined,
-    startedAt: match.startedAt ?? round.startedAt,
-    predictedStart: match.predictedStart ?? round.predictedStart,
-    format: { ...asRecord(round.format), ...asRecord(match.format) },
-    result: resultView(match),
-    locked: report?.locked === true,
-    report: reportView(report),
-    lastAction: actions.get(match.id),
+    ...baseView(own, lookups),
+    result: resultView(own.match),
+    report: report ? { state: report.state } : undefined,
   }
 }
 
-/** All matches of the participant, past and coming, in the order of the rounds. */
+const openView = (own: Own, lookups: Lookups) => {
+  const { round, match } = own
+  const report = reportOf(lookups.snapshot, match.id)
+  return {
+    ...baseView(own, lookups),
+    startedAt: match.startedAt ?? round.startedAt,
+    locked: report?.locked === true,
+    report: reportView(report),
+    lastAction: lookups.actions.get(match.id),
+  }
+}
+
+// Predictions move by seconds with every result; unrounded, each shift would be sent to the phones.
+const predictionStepMs = 5 * 60_000
+
+const roundedTime = (value: unknown) => {
+  const time = Date.parse(textOf(value))
+  if (Number.isNaN(time)) {
+    return undefined
+  }
+  return new Date(Math.round(time / predictionStepMs) * predictionStepMs).toISOString()
+}
+
+/**
+ * All matches of the participant, past and coming, in the order of the rounds. Only the next open
+ * one carries a predicted start: the phone shows no other, and later ones move all the time.
+ */
 export const playerMatches = (snapshot: JsonRecord, participantId: string) => {
   const lookups = { snapshot, names: namesById(snapshot), actions: lastActions(snapshot) }
-  return matchesOf(snapshot).flatMap(({ round, match }) => {
+  const own = matchesOf(snapshot).flatMap(({ round, match }): Own[] => {
     const side = sideOf(match, participantId)
-    if (!side || round.notNeeded === true) {
-      return []
+    return side && round.notNeeded !== true ? [{ round, match, side }] : []
+  })
+  const next = own.find(({ match }) => !hasResult(match))
+  return own.map((item) => {
+    if (hasResult(item.match)) {
+      return pastView(item, lookups)
     }
-    return [matchView({ round, match, side }, lookups)]
+    const view = openView(item, lookups)
+    if (item !== next) {
+      return view
+    }
+    const predictedStart = item.match.predictedStart ?? item.round.predictedStart
+    return { ...view, predictedStart: roundedTime(predictedStart) }
   })
 }
 

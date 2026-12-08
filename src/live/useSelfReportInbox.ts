@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
 import type { LocalMasterConfig } from '../liveSharing'
 import { flushPendingCommits } from '../pendingCommits'
-import { flushPendingPersist } from '../storage'
+import { flushPendingPersist, subscribeToLibrary } from '../storage'
+import { readIndex } from '../storageCore'
 import { isOpenStateStored } from '../storagePersist'
 import { useAppStore } from '../storeHooks'
 import { applyInboxEvent } from './applyInboxEvent'
 import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
+import { runWhileShared } from './runWhileShared'
 import type { SseEvent } from './sseReader'
 
 // An acknowledged event is gone from the host, so the change has to be stored first.
@@ -42,10 +44,15 @@ const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promi
 export const useSelfReportInbox = (session: LocalMasterConfig) => {
   const store = useAppStore()
   useEffect(() => {
-    const controller = new AbortController()
     const api = createOrganiserApi(session)
     const handle = (event: SseEvent) => applyInboxEvent(store, event)
-    readInUsedTab(controller.signal, (signal) => readInbox({ api, signal, handle, save }))
-    return () => controller.abort()
+    const shared = {
+      tournamentId: store.getState().tournament.id,
+      getSharedId: () => readIndex()?.activeId,
+      subscribe: subscribeToLibrary,
+    }
+    return runWhileShared(shared, (signal) => {
+      readInUsedTab(signal, (readSignal) => readInbox({ api, signal: readSignal, handle, save }))
+    })
   }, [session, store])
 }

@@ -48,6 +48,9 @@ const typeScore = (store: AppStore, a: string, b: string) => {
   store.dispatch(updateRoundMatch(0, match))
 }
 
+const undo = (store: AppStore) =>
+  undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
+
 describe('reports in the organiser inbox', () => {
   it('stores a confirmed result like a typed score', () => {
     const store = createTournamentStore(reportSnapshot())
@@ -164,19 +167,32 @@ describe('organiser edits and reports', () => {
     expect(reportOf(store)).toBe(report)
   })
 
-  it('follows an automatic walkover and its undo', () => {
+  it('restores the report when an automatic walkover is undone', () => {
     const store = createTournamentStore(reportSnapshot())
     send(store, { action: 'report', by: 'p1', entry: score(21, 15) })
+    const report = reportOf(store)
 
     store.dispatch(toggleParticipantWithdrawal('p2'))
 
     expect(matchOf(store).walkover).toBe('a')
     expect(reportOf(store)?.state).toBe('closed')
 
-    undoLastChange(store.undoHistory, store.dispatch, () => store.getState().tournament)
+    undo(store)
 
     expect(matchOf(store).walkover).toBeUndefined()
-    expect(reportOf(store)).toBeUndefined()
+    expect(reportOf(store)).toBe(report)
+    expect(actionsOf(store)).not.toContain('discard')
+  })
+
+  it('restores the report of a deleted match when the deletion is undone', () => {
+    const store = createTournamentStore(reportSnapshot())
+    send(store, { action: 'report', by: 'p1', entry: WIN_A })
+    const report = reportOf(store)
+
+    store.dispatch(deleteRound(1))
+    undo(store)
+
+    expect(reportOf(store)).toBe(report)
   })
 
   it('clears the report of a deleted match within the same undo step', () => {
