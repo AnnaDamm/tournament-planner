@@ -31,7 +31,9 @@ export const getReportStatus = (report: MatchReport | undefined): ReportStatus =
 /** The status in words, naming a lock that the status alone does not say. */
 export const describeReportStatus = (report: MatchReport | undefined) => {
   const status = getReportStatus(report)
-  const text = t(reportStatusKeys[status])
+  // The short button label of a match without reports does not describe a status.
+  const textKey = status === 'none' ? 'reportStatusNoneLong' : reportStatusKeys[status]
+  const text = t(textKey)
   if (!report?.locked || status === 'locked') {
     return text
   }

@@ -58,6 +58,7 @@ export const selfReportEn = {
   selfReportingOverdueHelp:
     'After this time a report that only one side has acted on counts as overdue. 0 means no limit.',
   reportStatusNone: 'Report',
+  reportStatusNoneLong: 'No report yet',
   reportStatusReported: 'Reported',
   reportStatusCorrected: 'Corrected',
   reportStatusAgreed: 'Confirmed',
@@ -163,6 +164,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   selfReportingOverdueHelp:
     'Nach dieser Zeit gilt eine Meldung, auf die nur eine Seite reagiert hat, als überfällig. 0 bedeutet kein Limit.',
   reportStatusNone: 'Meldung',
+  reportStatusNoneLong: 'Noch keine Meldung',
   reportStatusReported: 'Gemeldet',
   reportStatusCorrected: 'Korrigiert',
   reportStatusAgreed: 'Bestätigt',
