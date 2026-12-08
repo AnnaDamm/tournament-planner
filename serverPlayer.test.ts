@@ -378,6 +378,17 @@ describe('slow requests on the viewer listener', () => {
     expect(viewer.isEnded()).toBe(false)
     expect(stream.isEnded()).toBe(false)
   })
+
+  it('closes a connection that never sent anything without an answer', async () => {
+    const server = await startPublished({ viewerRequestTimeoutMs: 100 })
+    const { port } = server.app.viewerServer.address() as AddressInfo
+    const spare = connect(port, '127.0.0.1')
+    let answer = ''
+    spare.setEncoding('utf8')
+    spare.on('data', (chunk: string) => (answer += chunk))
+    await new Promise((resolveClose) => spare.on('close', resolveClose))
+    expect(answer).toBe('')
+  })
 })
 
 describe('player streams', () => {
