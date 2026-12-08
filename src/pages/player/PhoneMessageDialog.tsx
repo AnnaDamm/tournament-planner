@@ -8,6 +8,9 @@ import type { PlayerMessageView } from '../../live/playerView'
 import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 import { formatClockTime } from '../registration/formatTime'
 
+/** A tap that follows the previous one this fast was meant for the message before. */
+const doubleTapMs = 500
+
 type Props = {
   message: PlayerMessageView
   /** How many messages are unread, including this one. */
@@ -23,6 +26,8 @@ export function PhoneMessageDialog({ message, count, onRead, onClose, onFocusLos
   const headingRef = useRef<HTMLHeadingElement>(null)
   const close = () => dialogRef.current?.close()
   useBackdropClickFallback(dialogRef, close)
+  const shownIdRef = useRef(message.id)
+  const shownAtRef = useRef(0)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -48,6 +53,23 @@ export function PhoneMessageDialog({ message, count, onRead, onClose, onFocusLos
     // Only for the opening and the end of the dialog.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The next message takes the place of the one just read: neither a key nor a second tap may
+  // mark it as read unseen.
+  useEffect(() => {
+    if (shownIdRef.current === message.id) {
+      return
+    }
+    shownIdRef.current = message.id
+    shownAtRef.current = performance.now()
+    headingRef.current?.focus()
+  }, [message.id])
+
+  const read = () => {
+    if (performance.now() - shownAtRef.current >= doubleTapMs) {
+      onRead(message.id)
+    }
+  }
 
   return (
     <dialog
@@ -87,11 +109,7 @@ export function PhoneMessageDialog({ message, count, onRead, onClose, onFocusLos
         >
           {t('phoneMessageLater')}
         </button>
-        <button
-          type="button"
-          className={classNames(sharedStyles, 'button primary')}
-          onClick={() => onRead(message.id)}
-        >
+        <button type="button" className={classNames(sharedStyles, 'button primary')} onClick={read}>
           <Check size={16} aria-hidden="true" /> {t('phoneMessageRead')}
         </button>
       </div>
