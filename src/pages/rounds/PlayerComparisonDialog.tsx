@@ -16,6 +16,7 @@ import {
   getStats,
 } from './comparisonStats'
 import type { Participant, Round } from '../../tournamentTypes'
+import { lightDismissProps, useBackdropClickFallback } from '../../shared/lightDismiss'
 
 export { getDirectStats }
 
@@ -96,14 +97,9 @@ export function PlayerComparisonDialog({
     if (!comparison && dialog.open) {
       dialog.close()
     }
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        onClose()
-      }
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [comparison, onClose])
+  }, [comparison])
+
+  useBackdropClickFallback(dialogRef, onClose)
 
   const hasGames = ctx.rules.entry !== 'outcome'
   // One score line (football): the goals are already shown as the games row.
@@ -143,8 +139,8 @@ export function PlayerComparisonDialog({
       className={cn('dialog comparison-dialog')}
       aria-labelledby="player-comparison-title"
       aria-describedby="player-comparison-description"
-      onCancel={onClose}
       onClose={onClose}
+      {...lightDismissProps}
     >
       <div className={cn('dialog-head')}>
         <div>

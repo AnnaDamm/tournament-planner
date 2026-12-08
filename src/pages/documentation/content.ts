@@ -410,7 +410,7 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
-              'Confirming an input method (e.g. Japanese) with Enter no longer triggers search or renaming.',
+              'Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.',
               'Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.',
               'No scrollbar is shown when the page content fits the window.',
               'Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.',
@@ -1055,7 +1055,7 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
-              'Das Bestätigen einer Eingabemethode (z. B. Japanisch) mit Enter löst keine Suche oder Umbenennung mehr aus.',
+              'Das Bestätigen einer Eingabemethode (z. B. Japanisch) mit Enter löst keine Suche, Umbenennung, Wertungsänderung oder das Hinzufügen von Teilnehmenden mehr aus.',
               'Das Importieren einer Datei in den Einstellungen ersetzt das aktuelle Turnier nicht mehr ohne Rückfrage: Ein Dialog bietet an, sie als neues Turnier zu importieren (Standard), das aktuelle zu ersetzen oder abzubrechen, und die Seiten Tabelle und Runden zeigen einen Hinweis mit Link zu den Einstellungen, solange Runde 1 noch automatisch zum geplanten Zeitpunkt starten wird.',
               'Es wird kein Scrollbalken angezeigt, wenn der Seiteninhalt ins Fenster passt.',
               'Wird eine Datei wie das Web-App-Manifest direkt in einem Browser-Tab geöffnet, ersetzt sie nicht mehr die Offline-Startseite der installierten App: Nur HTML-Seiten der App werden als Offline-Grundgerüst gespeichert.',
