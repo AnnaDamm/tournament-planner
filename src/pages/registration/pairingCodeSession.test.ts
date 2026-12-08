@@ -10,13 +10,13 @@ const createApi = () => ({
 })
 
 describe('codes of the QR dialog', () => {
-  it('cancels the code when the dialog closes', async () => {
+  it('cancels its code by token when the dialog closes', async () => {
     const api = createApi()
     const session = createPairingCodeSession(api, target)
     await session.request()
     expect(api.cancelPairingCode).not.toHaveBeenCalled()
     session.close()
-    expect(api.cancelPairingCode.mock.calls).toEqual([[target]])
+    expect(api.cancelPairingCode.mock.calls).toEqual([[code.token]])
   })
 
   it('also cancels a code that arrives after closing', async () => {
@@ -25,6 +25,6 @@ describe('codes of the QR dialog', () => {
     const request = session.request()
     session.close()
     await request
-    expect(api.cancelPairingCode).toHaveBeenCalledTimes(2)
+    expect(api.cancelPairingCode.mock.calls).toEqual([[code.token]])
   })
 })

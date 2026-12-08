@@ -176,6 +176,8 @@ export function AppRoutes({
           )
         }
       />
+      {/* The players' page only exists for phones on the viewer address. */}
+      <Route path="/player" element={<Navigate to="/table" replace />} />
       <Route
         path="/rounds"
         element={

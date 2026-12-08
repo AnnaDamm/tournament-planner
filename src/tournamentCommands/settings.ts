@@ -1,4 +1,5 @@
 import { rerollRoundInSnapshot } from '../domain/phases/phaseState'
+import { revokeDevicesOfRemovedParticipants } from '../domain/selfReport/devices'
 import { mergePhasesOnSave } from '../domain/phases/scope'
 import { dissolveTeams, hasDrawnTeams } from '../domain/teams/draw'
 import { canRedrawEachRound, normalizeTeamSettings } from '../domain/teams/settings'
@@ -85,13 +86,25 @@ export const computeSettingsSave = (
   return { settings: saved, rounds, ...(dissolve ? { players } : {}) }
 }
 
+// Saving can dissolve teams, whose phones then belong to nobody.
+const withoutOrphanedDevices = (snapshot: TournamentSnapshot): TournamentSnapshot => {
+  if (!snapshot.selfReport) {
+    return snapshot
+  }
+  const participantIds = snapshot.players.map((player) => player.id)
+  const now = new Date().toISOString()
+  const selfReport = revokeDevicesOfRemovedParticipants(snapshot.selfReport, participantIds, now)
+  return { ...snapshot, selfReport }
+}
+
 /** The tournament as it is after saving the settings. */
 export const applySettingsToSnapshot = (
   snapshot: TournamentSnapshot,
   settings: TournamentSettings,
 ): TournamentSnapshot => {
   const { settings: saved, rounds, players } = computeSettingsSave(snapshot, settings)
-  return { ...snapshot, ...saved, rounds, players: players ?? snapshot.players }
+  const applied = { ...snapshot, ...saved, rounds, players: players ?? snapshot.players }
+  return withoutOrphanedDevices(applied)
 }
 
 export const saveTournamentSettings =

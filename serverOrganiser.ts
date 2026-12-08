@@ -50,16 +50,35 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
     }
   }
 
-  /** The participant a pairing-code request is about; answers the request itself when invalid. */
-  const readPairingTarget = async (request: IncomingMessage, response: ServerResponse) => {
+  /** The body of a pairing-code request; answers the request itself when it is refused. */
+  const readPairingBody = async (request: IncomingMessage, response: ServerResponse) => {
     if (!isAuthorised(request, response)) {
       return null
     }
     const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
-    if (body === undefined) {
+    return body === undefined ? null : asRecord(body)
+  }
+
+  const readCancelledToken = async (request: IncomingMessage, response: ServerResponse) => {
+    const body = await readPairingBody(request, response)
+    if (!body) {
       return null
     }
-    const { tournamentId, participantId } = asRecord(body)
+    const { token } = body
+    if (!isShortString(token)) {
+      writeJson(response, 400, { error: 'token is required' })
+      return null
+    }
+    return token
+  }
+
+  /** The participant a new code is for; answers the request itself when invalid. */
+  const readPairingTarget = async (request: IncomingMessage, response: ServerResponse) => {
+    const body = await readPairingBody(request, response)
+    if (!body) {
+      return null
+    }
+    const { tournamentId, participantId } = body
     if (!isShortString(tournamentId) || !isShortString(participantId)) {
       writeJson(response, 400, { error: 'tournamentId and participantId are required' })
       return null
@@ -100,13 +119,13 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
       writeJson(response, 200, pairingCodes.issue(target))
     },
 
-    // Revoking a participant must also end a code that is still waiting to be scanned.
+    // A code that is no longer shown must not stay usable.
     cancelPairingCode: async (request: IncomingMessage, response: ServerResponse) => {
-      const target = await readPairingTarget(request, response)
-      if (!target) {
+      const token = await readCancelledToken(request, response)
+      if (token === null) {
         return
       }
-      pairingCodes.cancel(target)
+      pairingCodes.cancel(token)
       response.writeHead(204)
       response.end()
     },

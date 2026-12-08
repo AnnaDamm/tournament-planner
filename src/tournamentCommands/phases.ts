@@ -5,6 +5,7 @@ import {
 import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import { createEvaluationContext, startReadyRounds } from '../tournament'
 import { firstPhaseStarted, nextPhaseStarted, teamsDrawn } from '../tournamentSlice'
+import { revokeRemovedParticipantDevices } from './selfReport'
 import type { TournamentCommand } from './types'
 
 /** Starts the next phase when the active one is complete: resolves entrants and adds its rounds. */
@@ -37,6 +38,8 @@ export const startFirstPhase = (): TournamentCommand => (dispatch, getState) => 
   }
   if (drawn) {
     dispatch(teamsDrawn({ players: drawn, rounds: state.rounds }))
+    // The drawn teams replace the people, whose phones then belong to nobody.
+    dispatch(revokeRemovedParticipantDevices())
   }
   dispatch(firstPhaseStarted(started.rounds))
 }

@@ -15,6 +15,7 @@ import { csvDe } from './messages/csv'
 import { ratingDe } from './messages/rating'
 import { printDe } from './messages/print'
 import { selfReportDe } from './messages/selfReport'
+import { playerDe } from './messages/player'
 
 type Translation = { [Key in keyof typeof en]: string }
 
@@ -35,4 +36,5 @@ export const de: Translation = {
   ...ratingDe,
   ...printDe,
   ...selfReportDe,
+  ...playerDe,
 }

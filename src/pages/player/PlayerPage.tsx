@@ -1,0 +1,96 @@
+import styles from './PlayerPage.module.css'
+import sharedStyles from '../../styles/shared.module.css'
+import { classNames } from '../../styles/classNames'
+import { useEffect, useRef, useState } from 'react'
+import { RefreshCw } from 'lucide-react'
+import { t } from '../../i18n'
+import { linkStatusMessages } from './phoneMessages'
+import { getPhoneNotices } from './phoneNotices'
+import { PhoneRegistration } from './PhoneRegistration'
+import type { PhoneServices } from './phoneServices'
+import { UnregisterPhone } from './UnregisterPhone'
+import { usePhoneConnection } from './usePhoneConnection'
+import { usePhonePairing } from './usePhonePairing'
+
+type Props = {
+  services: PhoneServices
+  /** The code of the scanned link, already removed from the address bar. */
+  initialToken: string | null
+}
+
+/** The page of a player's phone. It deliberately has none of the tournament navigation. */
+export function PlayerPage({ services, initialToken }: Props) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const pairing = usePhonePairing(services, initialToken)
+  // The request that was current when the phone was unregistered; a newer one hides the notice.
+  const [unregistered, setUnregistered] = useState<{ count: number; request: string | null }>({
+    count: 0,
+    request: null,
+  })
+  const connection = usePhoneConnection(services, {
+    isPaused: pairing.isPairing,
+    revision: `${pairing.request} ${unregistered.count}`,
+  })
+  const { registration, status, ended } = connection
+  const tournamentName = registration?.tournamentName
+
+  useEffect(() => {
+    document.title = tournamentName ? `${tournamentName} — Tourny` : 'Tourny'
+  }, [tournamentName])
+
+  const notices = getPhoneNotices({
+    isPairing: pairing.isPairing,
+    result: pairing.result,
+    ended,
+    wasUnregistered: unregistered.count > 0 && unregistered.request === pairing.request,
+  })
+  const failure = pairing.result && pairing.result.kind !== 'paired' ? pairing.result.kind : null
+  // A refused code stays refused, so trying it again would not help.
+  const canRetry = failure !== null && failure !== 'badCode'
+
+  const handleUnregistered = () => {
+    setUnregistered(({ count }) => ({ count: count + 1, request: pairing.request }))
+    // The button disappears with the registration.
+    headingRef.current?.focus()
+  }
+
+  return (
+    <main className={classNames(styles, 'phone-page')}>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {t('phoneTitle')}
+      </h1>
+      {/* Both are always rendered so screen readers announce their changes. */}
+      <output className={classNames(styles, 'phone-notices')}>
+        {notices.map((notice) => (
+          <p key={notice}>{notice}</p>
+        ))}
+      </output>
+      {canRetry && (
+        <button
+          type="button"
+          className={classNames(sharedStyles, 'button primary')}
+          onClick={pairing.retry}
+        >
+          <RefreshCw size={16} aria-hidden="true" /> {t('phoneRetry')}
+        </button>
+      )}
+      <output className={classNames(styles, `phone-link is-${status}`)}>
+        {registration && t(linkStatusMessages[status])}
+      </output>
+      {registration ? (
+        <>
+          <PhoneRegistration registration={registration} />
+          <p className={classNames(styles, 'phone-hint')}>{t('phoneResultsComing')}</p>
+          <UnregisterPhone
+            key={registration.deviceId}
+            services={services}
+            registration={registration}
+            onUnregistered={handleUnregistered}
+          />
+        </>
+      ) : (
+        <p className={classNames(styles, 'phone-hint')}>{t('phoneNotRegistered')}</p>
+      )}
+    </main>
+  )
+}

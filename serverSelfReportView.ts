@@ -134,12 +134,25 @@ export const unreadMessages = (snapshot: JsonRecord, participantId: string) =>
     .filter((message) => message.to === participantId && !message.readAt)
     .map(({ id, text, sentAt }) => ({ id, text: cleanMessageText(text), sentAt }))
 
+const textOf = (value: unknown) => (typeof value === 'string' ? value : '')
+
+/** What the phone shows to say who it is registered as, and for which tournament. */
+export const playerNames = (snapshot: JsonRecord, participantId: string) => {
+  const players = asArray(snapshot.players).filter(isRecord)
+  const participant = players.find((player) => player.id === participantId)
+  return {
+    tournamentName: textOf(snapshot.tournamentName),
+    participantName: textOf(participant?.name),
+  }
+}
+
 export const buildPlayerView = (
   snapshot: JsonRecord,
   { tournamentId, participantId }: PairingTarget,
 ) => ({
   tournamentId,
   participantId,
+  ...playerNames(snapshot, participantId),
   matches: matchViews(snapshot, participantId),
   messages: unreadMessages(snapshot, participantId),
 })

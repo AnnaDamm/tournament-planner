@@ -47,8 +47,8 @@ export const createOrganiserApi = (session: LocalMasterConfig) => {
       const response = await request('/api/master/pairing-codes', init)
       return (await response.json()) as PairingCode
     },
-    cancelPairingCode: async (target: PairingTarget) => {
-      const init = { method: 'POST', body: JSON.stringify(target) }
+    cancelPairingCode: async (token: string) => {
+      const init = { method: 'POST', body: JSON.stringify({ token }) }
       await request('/api/master/pairing-codes/cancel', init)
     },
     openInbox: (signal: AbortSignal) => request('/api/master/events', { signal }),

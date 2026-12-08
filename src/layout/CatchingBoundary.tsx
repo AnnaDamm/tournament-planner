@@ -1,7 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { RecoveryScreen, type RecoveryProps } from './RecoveryScreen'
 
-type Props = RecoveryProps & {
+/** Pages without a tournament pass their own `fallback` instead of the recovery screen. */
+type Recovery = (RecoveryProps & { fallback?: undefined }) | { fallback: ReactNode }
+
+type Props = Recovery & {
   /** The boundary recovers when this changes, for example after navigating to another page. */
   resetKey: string
   children: ReactNode
@@ -31,6 +34,9 @@ export class CatchingBoundary extends Component<Props, State> {
   render() {
     if (!this.state.failed) {
       return this.props.children
+    }
+    if (!('canOpenLibrary' in this.props)) {
+      return this.props.fallback
     }
     return (
       <RecoveryScreen canOpenLibrary={this.props.canOpenLibrary} onExport={this.props.onExport} />

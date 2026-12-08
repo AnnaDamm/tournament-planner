@@ -5,6 +5,9 @@ import { locale } from './i18n'
 import { TournamentApp } from './layout/TournamentApp'
 import { ErrorBoundary } from './layout/ErrorBoundary'
 import { TournamentProvider } from './context/TournamentProvider'
+import { isPlayerPath, takePairingToken } from './live/pairingFragment'
+import { getLocalSession } from './liveSharing'
+import { PlayerApp } from './pages/player/PlayerApp'
 
 if (typeof document !== 'undefined') {
   document.documentElement.lang = locale
@@ -17,15 +20,24 @@ if (!rootElement) {
   throw new Error('The page has no #root element')
 }
 
-createRoot(rootElement).render(
+// A player's phone gets its own app, before anything connects as a viewer.
+const isPlayerPage =
+  getLocalSession()?.role === 'viewer' &&
+  isPlayerPath(window.location.pathname, import.meta.env.BASE_URL)
+
+const app = isPlayerPage ? (
+  <PlayerApp initialToken={takePairingToken(window.location, window.history)} />
+) : (
   <BrowserRouter basename={basename}>
     <TournamentProvider>
       <ErrorBoundary>
         <TournamentApp />
       </ErrorBoundary>
     </TournamentProvider>
-  </BrowserRouter>,
+  </BrowserRouter>
 )
+
+createRoot(rootElement).render(app)
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
