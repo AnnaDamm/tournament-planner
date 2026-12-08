@@ -2,13 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import { resolve } from 'node:path'
 import { createDeviceTable } from './serverDevices.js'
-import {
-  createPageRenderer,
-  maxSnapshotSize,
-  securityHeaders,
-  writeJson,
-  type Role,
-} from './serverHttp.js'
+import { createPageRenderer, securityHeaders, writeJson, type Role } from './serverHttp.js'
 import { createClientHub, createEventIds } from './serverHub.js'
 import { createInbox } from './serverInbox.js'
 import type { JsonRecord } from './serverJson.js'
@@ -58,10 +52,10 @@ const defaultMaxSseClients = 200
 const defaultMaxPlayerStreams = 400
 const maxOrganiserStreams = 4
 const defaultHeartbeatIntervalMs = 25_000
-// Larger than the biggest snapshot, so one slow write is tolerated but a backlog is not.
-const defaultMaxClientBufferBytes = 4 * maxSnapshotSize
+// Larger than the biggest public snapshot, so one slow write is tolerated but a backlog is not.
+const defaultMaxClientBufferBytes = 4_000_000
 // Player views are small, and there may be hundreds of phones.
-const maxPlayerBufferBytes = 64 * 1024
+const maxPlayerBufferBytes = 128 * 1024
 // Viewer and player requests are tiny, so a slow one is only holding a connection open.
 const defaultViewerRequestTimeoutMs = 15_000
 const maxTimeoutCheckIntervalMs = 5000

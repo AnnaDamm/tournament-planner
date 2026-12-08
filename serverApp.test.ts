@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createServerApp, type ServerApp } from './serverApp'
+import { maxSnapshotSize } from './serverHttp'
 
 const indexTemplate =
   '<html><head><script id="tourny-runtime-config"></script></head><body>app</body></html>'
@@ -250,7 +251,7 @@ describe('server app', () => {
   })
 
   it('rejects an oversized snapshot and keeps serving', async () => {
-    const body = JSON.stringify({ data: 'x'.repeat(1_100_000) })
+    const body = JSON.stringify({ data: 'x'.repeat(maxSnapshotSize + 100_000) })
     const outcome = await send({
       method: 'POST',
       path: '/api/snapshot',

@@ -1,53 +1,42 @@
 import { useEffect } from 'react'
-import { processInboxEvent } from '../domain/selfReport/inboxEvents'
 import type { LocalMasterConfig } from '../liveSharing'
-import { flushPendingPersist, hasUnsavedState } from '../storage'
-import type { AppStore } from '../store'
+import { flushPendingCommits } from '../pendingCommits'
+import { flushPendingPersist, subscribeToLibrary } from '../storage'
+import { readIndex } from '../storageCore'
+import { isOpenStateStored } from '../storagePersist'
 import { useAppStore } from '../storeHooks'
-import { selfReportUpdated } from '../tournamentSlice'
+import { applyInboxEvent } from './applyInboxEvent'
+import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
+import { runWhileShared } from './runWhileShared'
 import type { SseEvent } from './sseReader'
-
-const lockName = 'tourny-inbox'
-
-const parseData = (data: string): unknown => {
-  try {
-    return JSON.parse(data)
-  } catch {
-    return null
-  }
-}
-
-const applyEvent = (store: AppStore, { event, data }: SseEvent) => {
-  const incoming = { kind: event, data: parseData(data) }
-  const now = new Date().toISOString()
-  const outcome = processInboxEvent(store.getState().tournament, incoming, now)
-  if (outcome.selfReport) {
-    store.dispatch(selfReportUpdated(outcome.selfReport))
-  }
-  return outcome.isHandled
-}
 
 // An acknowledged event is gone from the host, so the change has to be stored first.
 const save = () => {
   flushPendingPersist()
-  return !hasUnsavedState()
+  return isOpenStateStored()
 }
 
-/** Only one tab reads the inbox; the others receive its changes through the storage. */
-const runInOneTab = async (signal: AbortSignal, task: () => Promise<void>) => {
+// Before another tab takes over the inbox and writes, what was typed here has to be stored.
+const storeTypedInput = () => {
+  flushPendingCommits()
+  flushPendingPersist()
+}
+
+/** Reads in the tab the organiser uses; the others receive its changes through the storage. */
+const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promise<void>) => {
   if (!navigator.locks) {
-    await task()
+    void read(signal)
     return
   }
-  try {
-    await navigator.locks.request(lockName, { signal }, task)
-  } catch (error) {
-    // Leaving while still waiting for the lock rejects the request.
-    if (!signal.aborted) {
-      throw error
-    }
+  const ownership = createInboxOwnership({ locks: navigator.locks, signal, read })
+  window.addEventListener('focus', ownership.takeOver, { signal })
+  window.addEventListener('blur', storeTypedInput, { signal })
+  if (document.hasFocus()) {
+    ownership.takeOver()
+  } else {
+    ownership.waitForTurn()
   }
 }
 
@@ -55,11 +44,15 @@ const runInOneTab = async (signal: AbortSignal, task: () => Promise<void>) => {
 export const useSelfReportInbox = (session: LocalMasterConfig) => {
   const store = useAppStore()
   useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
     const api = createOrganiserApi(session)
-    const handle = (event: SseEvent) => applyEvent(store, event)
-    void runInOneTab(signal, () => readInbox({ api, signal, handle, save }))
-    return () => controller.abort()
+    const handle = (event: SseEvent) => applyInboxEvent(store, event)
+    const shared = {
+      tournamentId: store.getState().tournament.id,
+      getSharedId: () => readIndex()?.activeId,
+      subscribe: subscribeToLibrary,
+    }
+    return runWhileShared(shared, (signal) => {
+      readInUsedTab(signal, (readSignal) => readInbox({ api, signal: readSignal, handle, save }))
+    })
   }, [session, store])
 }

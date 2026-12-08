@@ -11,6 +11,7 @@ import {
   WIN_B,
 } from '../../test/reportMachine'
 import type { MatchSide } from '../types'
+import { MAX_SUPERSEDED_SUBMISSIONS } from './limits'
 import type { Transition } from './machineTypes'
 
 const notices = ({ effects }: Transition) =>
@@ -342,7 +343,7 @@ describe('late copies of replaced submissions', () => {
 
   it('remembers only the latest ids', () => {
     const many = Array.from({ length: 30 }, () => playerEvent('report', 'p1', WIN_A))
-    expect(run(many)?.superseded).toHaveLength(20)
+    expect(run(many)?.superseded).toHaveLength(MAX_SUPERSEDED_SUBMISSIONS)
   })
 })
 

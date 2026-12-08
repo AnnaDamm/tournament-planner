@@ -13,6 +13,8 @@ type UnsavedState = { snapshot: TournamentSnapshot; revision: StateRevision }
 
 /** The newest write of the open tournament that failed; it is retried when space was freed. */
 let unsaved: UnsavedState | null = null
+/** A failed write was given up for a newer copy of another tab, so memory is ahead of storage. */
+let isSuperseded = false
 
 const tryWrite = (snapshot: TournamentSnapshot, revision: StateRevision, broadcast: boolean) => {
   try {
@@ -36,6 +38,7 @@ export const persistTournamentState = (
   const stored = tryWrite(snapshot, revision, broadcast)
   if (stored) {
     unsaved = null
+    isSuperseded = false
     reportStorageSuccess()
   } else {
     unsaved = { snapshot, revision }
@@ -46,6 +49,9 @@ export const persistTournamentState = (
 /** True while the open tournament has changes that could not be stored. */
 export const hasUnsavedState = () => unsaved !== null
 
+/** False while changes of this tab are not in the storage, whether or not they will ever be. */
+export const isOpenStateStored = () => !unsaved && !isSuperseded
+
 /** Writes the remembered failed snapshot again, unless another tab stored a newer revision. */
 const retryUnsavedState = () => {
   if (!unsaved) {
@@ -55,6 +61,7 @@ const retryUnsavedState = () => {
   if (stored && isNewerRevision(stored.revision, unsaved.revision)) {
     // The newer copy of the other tab is stored; overwriting it would lose that work.
     unsaved = null
+    isSuperseded = true
     reportStorageSuccess()
     return
   }

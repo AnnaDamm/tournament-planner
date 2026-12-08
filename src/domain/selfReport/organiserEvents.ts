@@ -54,17 +54,23 @@ const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
 
 const organiserLock = { locked: true, lockedByOrganiser: true } as const
 
+const isOnlyLock = (report: MatchReport) => report.state === 'open'
+
+/** What stays of a report whose values are dropped: nothing but the organiser's own lock. */
+const keptLockOf = (report: MatchReport): MatchReport | undefined =>
+  report.lockedByOrganiser ? { state: 'open', ...organiserLock } : undefined
+
 /** The values belonged to the removed score; the organiser's own lock stays. */
 const removeResult: Handler<OrganiserEvent> = (report, event, context) => {
-  if (!report.lockedByOrganiser) {
-    return discard(report, event, context)
-  }
-  // Nothing but the lock is there.
-  if (report.state === 'open') {
+  if (isOnlyLock(report)) {
     return unchanged(report)
   }
+  // Players who never reported anything must not read that their report was discarded.
+  if (!report.first) {
+    return { report: keptLockOf(report), effects: [] }
+  }
   const discarded = discard(report, event, context)
-  return { ...discarded, report: { state: 'open', ...organiserLock } }
+  return { ...discarded, report: keptLockOf(report) }
 }
 
 /**
@@ -157,14 +163,21 @@ const overdueCheck: Handler<SystemEvent> = (report, { at }, context) => {
   }
 }
 
-/** Only those who reported are told: after a change the match may belong to other people. */
+/**
+ * Only those who reported are told: after a change the match may belong to other people. The
+ * organiser locked the match, not the pairing, so that lock stays while the match exists.
+ */
 const pairingChanged: Handler<SystemEvent> = (report, { at }, context) => {
   if (!report) {
     return unchanged(report)
   }
+  const kept = context.pairing ? keptLockOf(report) : undefined
+  if (kept && isOnlyLock(report)) {
+    return unchanged(report)
+  }
   const submitters = affectedPlayers(report, undefined)
   return {
-    report: undefined,
+    report: kept,
     effects: [
       logSystem(context, at, 'pairingChanged'),
       ...notifyAffected(submitters, 'organiserHandling'),
