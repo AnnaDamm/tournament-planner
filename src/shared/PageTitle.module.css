@@ -13,7 +13,7 @@
   }
 
   .hero-card {
-    background: #e9f6d7;
+    background: var(--color-surface-hero);
     border-radius: 12px;
     padding: 24px 27px;
     display: flex;
@@ -38,7 +38,7 @@
 
   .hero-card p {
     margin: 5px 0 0;
-    color: #68745f;
+    color: var(--color-text-intro);
     font-size: 13px;
   }
 
@@ -80,18 +80,6 @@
   @media screen and (max-width: 760px) {
     .count-pill {
       margin-left: 57px;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .hero-card {
-      background: #24371f;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .hero-card p {
-      color: #b4c5ab;
     }
   }
 

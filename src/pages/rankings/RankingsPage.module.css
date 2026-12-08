@@ -31,7 +31,7 @@
 
   .player-info small {
     display: block;
-    color: #9aa49f;
+    color: var(--color-text-player-detail);
     font-size: 11px;
     margin-top: 3px;
   }
@@ -81,7 +81,7 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #68746e;
+    color: var(--color-text-control);
     vertical-align: middle;
     cursor: grab;
     touch-action: manipulation;
@@ -103,16 +103,6 @@
   @media print {
     .seed-handle {
       display: none;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .seed-handle {
-      color: #a1afa5;
-    }
-
-    .seed-handle[aria-pressed='true'] {
-      color: #233117;
     }
   }
 
@@ -171,7 +161,7 @@
   .delete-btn {
     border: 0;
     background: transparent;
-    color: #68746e;
+    color: var(--color-text-control);
     padding: 5px;
     cursor: pointer;
   }
@@ -217,19 +207,6 @@
   @media screen and (max-width: 760px) {
     .player-grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .status-btn,
-    .delete-btn {
-      color: #a1afa5;
-    }
-
-    .player-info small,
-    :global(.section-head) span,
-    :global(.empty) {
-      color: #a1afa5;
     }
   }
 
@@ -422,7 +399,7 @@
 
   .phase-tab {
     padding: 6px 12px;
-    border: 1px solid #d5ddd7;
+    border: 1px solid var(--color-border-phase-tab);
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -436,11 +413,5 @@
     border-color: #8bc74b;
     background: #8bc74b;
     color: #17201d;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .phase-tab {
-      border-color: #3d4b42;
-    }
   }
 }

@@ -64,7 +64,7 @@
   }
 
   .matches {
-    border-top: 1px solid #edf1ee;
+    border-top: 1px solid var(--color-border-row);
   }
 
   .round-pairings-pending {
@@ -96,11 +96,9 @@
     border-radius: 10px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(.readonly-focus-mode) :global(.round-card):not(.current-round) {
-      background: #17201c;
-      border-color: #2c3931;
-    }
+  :global(.readonly-focus-mode) :global(.round-card):not(.current-round) {
+    background: var(--color-surface);
+    border-color: var(--color-border-card);
   }
 
   :global(.readonly-focus-mode) .round-pairings-pending {
@@ -108,12 +106,8 @@
     font-size: clamp(24px, 1.6vw, 36px);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(.table-wrap) td,
-    .matches,
-    :global(.match) {
-      border-color: #2c3931;
-    }
+  :global(.table-wrap) td {
+    border-top-color: var(--color-border-cell);
   }
 
   @container content (max-width: 680px) {
@@ -143,22 +137,14 @@
 
   :global(.round-card).current-round,
   :global(.readonly-focus-mode) :global(.round-card).current-round {
-    background: #eef3ec;
-    border: 1px solid #cbd8c9;
+    background: var(--color-surface-current-round);
+    border: 1px solid var(--color-border-current-round);
     border-radius: 10px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(.round-card).current-round,
-    :global(.readonly-focus-mode) :global(.round-card).current-round {
-      background: #243026;
-      border-color: #425443;
-    }
-  }
-
   .current-round-group {
-    background: #eef3ec;
-    border: 1px solid #cbd8c9;
+    background: var(--color-surface-current-round);
+    border: 1px solid var(--color-border-current-round);
     border-radius: 10px;
     padding: 8px 24px;
   }
@@ -171,7 +157,7 @@
   }
 
   .current-round-group :global(.round-card) + :global(.round-card) {
-    border-top: 1px solid #cbd8c9;
+    border-top: 1px solid var(--color-border-current-round);
   }
 
   :global(.readonly-focus-mode) .current-round-group {
@@ -187,33 +173,13 @@
   :global(.readonly-focus-mode) .current-round-group :global(.round-card) {
     padding-inline-start: clamp(18px, 1.6vw, 32px);
     padding-inline-end: clamp(32px, 2.5vw, 52px);
-    border: 1px solid #cbd8c9;
+    border: 1px solid var(--color-border-current-round);
     border-radius: 10px;
-    background: #eef3ec;
+    background: var(--color-surface-current-round);
   }
 
   :global(.readonly-focus-mode) .current-round-group :global(.round-card) + :global(.round-card) {
-    border-top: 1px solid #cbd8c9;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .current-round-group {
-      background: #243026;
-      border-color: #425443;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .current-round-group :global(.round-card) + :global(.round-card) {
-      border-color: #425443;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(.readonly-focus-mode) .current-round-group :global(.round-card) {
-      border-color: #425443;
-      background: #243026;
-    }
+    border-top: 1px solid var(--color-border-current-round);
   }
 
   .round-title {

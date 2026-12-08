@@ -5,7 +5,311 @@
     --side-nav-width: clamp(220px, 14vw, 340px);
     font-family: var(--font-family);
     color: #17201d;
-    background: #f5f7f5;
+    background: var(--color-canvas);
+    color-scheme: light dark;
+  }
+
+  /*
+   * Colour tokens. Browsers with light-dark() follow the used color-scheme (the print view forces
+   * light); the others use the plain light values and the prefers-color-scheme block.
+   * A light value of currentcolor keeps the inherited text colour. data-color-scheme="light" resets
+   * a subtree to the light values also where the dark fallback applies (print view).
+   */
+  :root,
+  [data-color-scheme='light'] {
+    --color-text: #17201d;
+    --color-text-strong: currentcolor;
+    --color-text-brand: currentcolor;
+    --color-text-popover: canvastext;
+    --color-text-secondary: #617068;
+    --color-text-intro: #68745f;
+    --color-text-hint: #8d9992;
+    --color-text-caption: #5d6b63;
+    --color-text-notice: #748078;
+    --color-text-meta: #7f8a85;
+    --color-text-compare: #8b9690;
+    --color-text-dialog-copy: #8c9691;
+    --color-text-dialog-icon: #76817c;
+    --color-text-control: #68746e;
+    --color-text-player-detail: #9aa49f;
+    --color-text-section-count: #a0aaa5;
+    --color-text-empty: #7f8c85;
+    --color-text-nav: #87918c;
+    --color-text-nav-active: #35412e;
+    --color-text-compare-hover: #4f7c2e;
+    --color-text-docs-nav: #66736a;
+    --color-text-docs-nav-active: #31502c;
+    --color-text-docs-title: #46544a;
+    --color-text-docs-body: #4f5c53;
+    --color-text-docs-summary: #6f7c73;
+    --color-text-docs-note: #40513d;
+    --color-text-accent: #385123;
+    --color-text-winner: #2d4a25;
+    --color-text-badge: #3f5a35;
+    --color-text-countdown: #2f5f23;
+    --color-text-countdown-expired: #9a1c1c;
+    --color-text-danger: #b93636;
+    --color-text-status-error: #b94b4b;
+    --color-text-disabled: #6b7a70;
+    --color-text-error-screen: #450a0a;
+
+    --color-canvas: #f5f7f5;
+
+    --color-page: transparent;
+    --color-surface: #fff;
+    --color-surface-clear: transparent;
+    --color-surface-raised: #fff;
+    --color-surface-bracket-match: #fff;
+    --color-surface-library-field: #fff;
+    --color-surface-docs-heading: #f5f7f5;
+    --color-surface-table-head: #fafbfa;
+    --color-surface-comparison-tabs: #f2f6f2;
+    --color-surface-disabled: #f0f3f1;
+    --color-surface-nav-active: #e7f5d5;
+    --color-surface-docs-nav-active: #eef5e9;
+    --color-surface-docs-note: #f0f6ec;
+    --color-surface-hero: #e9f6d7;
+    --color-surface-accent: #e9f6d7;
+    --color-surface-active-row: #f4faea;
+    --color-surface-winner: #cfe8ad;
+    --color-surface-badge: #e9efe6;
+    --color-surface-current-round: #eef3ec;
+    --color-surface-running: #fffdf0;
+    --color-surface-search-pulse: #e7f5d5;
+    --color-surface-error-screen: #fef2f2;
+
+    --color-marker-running: #b9ea5b;
+    --color-ring-search-pulse: #b9ea5b66;
+
+    --color-border-card: #e4eae5;
+    --color-border-chrome: #e5eae6;
+    --color-border-nav: #e2e8e3;
+    --color-border-docs: #e4e9e5;
+    --color-border-row: #edf1ee;
+    --color-border-cell: #eef1ef;
+    --color-border-divider: #e4e9e5;
+    --color-border-standings-cell: #eef1ef;
+    --color-border-bracket-match: #d9e1db;
+    --color-border-phase-tab: #d5ddd7;
+    --color-border-drawer-card: #e4eae5;
+    --color-border-field: #dfe7e0;
+    --color-border-input: #b9c7bd;
+    --color-border-drawer: #e2e8e3;
+    --color-border-current-round: #cbd8c9;
+    --color-border-tab-active: #dfe7e0;
+    --color-border-comparison: #e4eae5;
+    --color-border-comparison-panel: #dfe7e0;
+    --color-border-comparison-cell: #eef1ef;
+    --color-border-active-row: #90c74c;
+    --color-border-error-screen: #b91c1c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-text: #edf4ef;
+      --color-text-strong: #edf4ef;
+      --color-text-brand: #f4faf5;
+      --color-text-popover: #edf4ef;
+      --color-text-secondary: #b4c5ab;
+      --color-text-intro: #b4c5ab;
+      --color-text-hint: #b4c5ab;
+      --color-text-caption: #b4c5ab;
+      --color-text-notice: #b4c5ab;
+      --color-text-meta: #b4c5ab;
+      --color-text-compare: #b4c5ab;
+      --color-text-dialog-copy: #b4c5ab;
+      --color-text-dialog-icon: #b4c5ab;
+      --color-text-control: #a1afa5;
+      --color-text-player-detail: #a1afa5;
+      --color-text-section-count: #a1afa5;
+      --color-text-empty: #a1afa5;
+      --color-text-nav: #a8b5ac;
+      --color-text-nav-active: #d8f5b1;
+      --color-text-compare-hover: #d8f5b1;
+      --color-text-docs-nav: #a8b5ac;
+      --color-text-docs-nav-active: #d8f5b1;
+      --color-text-docs-title: #b8c4bb;
+      --color-text-docs-body: #b8c4bb;
+      --color-text-docs-summary: #a1afa5;
+      --color-text-docs-note: #cfddc9;
+      --color-text-accent: #c9ef86;
+      --color-text-winner: #e5f5d5;
+      --color-text-badge: #cfe8ad;
+      --color-text-countdown: #bfe3a8;
+      --color-text-countdown-expired: #ffb4b4;
+      --color-text-danger: #f08a82;
+      --color-text-status-error: #f08a82;
+      --color-text-disabled: #9fb0a5;
+      --color-text-error-screen: #fee2e2;
+
+      --color-canvas: #17201c;
+
+      --color-page: #111814;
+      --color-surface: #17201c;
+      --color-surface-clear: #17201c;
+      --color-surface-raised: #202c25;
+      --color-surface-bracket-match: #1c2520;
+      --color-surface-library-field: #101713;
+      --color-surface-docs-heading: #111814;
+      --color-surface-table-head: #1d2822;
+      --color-surface-comparison-tabs: #17201c;
+      --color-surface-disabled: #2a3730;
+      --color-surface-nav-active: #30472a;
+      --color-surface-docs-nav-active: #30472a;
+      --color-surface-docs-note: #24371f;
+      --color-surface-hero: #24371f;
+      --color-surface-accent: #2b3f1b;
+      --color-surface-active-row: #1f2c1a;
+      --color-surface-winner: #3d5a32;
+      --color-surface-badge: #33463a;
+      --color-surface-current-round: #243026;
+      --color-surface-running: #2d2c21;
+      --color-surface-search-pulse: #314726;
+      --color-surface-error-screen: #2a1010;
+
+      --color-marker-running: #8fb54c;
+      --color-ring-search-pulse: #5e8f2e66;
+
+      --color-border-card: #2c3931;
+      --color-border-chrome: #2c3931;
+      --color-border-nav: #2c3931;
+      --color-border-docs: #2c3931;
+      --color-border-row: #2c3931;
+      --color-border-cell: #2c3931;
+      --color-border-divider: #3d4b42;
+      --color-border-standings-cell: #3d4b42;
+      --color-border-bracket-match: #3d4b42;
+      --color-border-phase-tab: #3d4b42;
+      --color-border-drawer-card: #3d4b42;
+      --color-border-field: #3d4b42;
+      --color-border-input: #3d4b42;
+      --color-border-drawer: #425443;
+      --color-border-current-round: #425443;
+      --color-border-tab-active: #425443;
+      --color-border-comparison: #35453a;
+      --color-border-comparison-panel: #35453a;
+      --color-border-comparison-cell: #35453a;
+      --color-border-active-row: #5f8a2f;
+      --color-border-error-screen: #f87171;
+    }
+  }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --color-text: light-dark(#17201d, #edf4ef);
+      --color-text-strong: light-dark(currentcolor, #edf4ef);
+      --color-text-brand: light-dark(currentcolor, #f4faf5);
+      --color-text-popover: light-dark(canvastext, #edf4ef);
+      --color-text-secondary: light-dark(#617068, #b4c5ab);
+      --color-text-intro: light-dark(#68745f, #b4c5ab);
+      --color-text-hint: light-dark(#8d9992, #b4c5ab);
+      --color-text-caption: light-dark(#5d6b63, #b4c5ab);
+      --color-text-notice: light-dark(#748078, #b4c5ab);
+      --color-text-meta: light-dark(#7f8a85, #b4c5ab);
+      --color-text-compare: light-dark(#8b9690, #b4c5ab);
+      --color-text-dialog-copy: light-dark(#8c9691, #b4c5ab);
+      --color-text-dialog-icon: light-dark(#76817c, #b4c5ab);
+      --color-text-control: light-dark(#68746e, #a1afa5);
+      --color-text-player-detail: light-dark(#9aa49f, #a1afa5);
+      --color-text-section-count: light-dark(#a0aaa5, #a1afa5);
+      --color-text-empty: light-dark(#7f8c85, #a1afa5);
+      --color-text-nav: light-dark(#87918c, #a8b5ac);
+      --color-text-nav-active: light-dark(#35412e, #d8f5b1);
+      --color-text-compare-hover: light-dark(#4f7c2e, #d8f5b1);
+      --color-text-docs-nav: light-dark(#66736a, #a8b5ac);
+      --color-text-docs-nav-active: light-dark(#31502c, #d8f5b1);
+      --color-text-docs-title: light-dark(#46544a, #b8c4bb);
+      --color-text-docs-body: light-dark(#4f5c53, #b8c4bb);
+      --color-text-docs-summary: light-dark(#6f7c73, #a1afa5);
+      --color-text-docs-note: light-dark(#40513d, #cfddc9);
+      --color-text-accent: light-dark(#385123, #c9ef86);
+      --color-text-winner: light-dark(#2d4a25, #e5f5d5);
+      --color-text-badge: light-dark(#3f5a35, #cfe8ad);
+      --color-text-countdown: light-dark(#2f5f23, #bfe3a8);
+      --color-text-countdown-expired: light-dark(#9a1c1c, #ffb4b4);
+      --color-text-danger: light-dark(#b93636, #f08a82);
+      --color-text-status-error: light-dark(#b94b4b, #f08a82);
+      --color-text-disabled: light-dark(#6b7a70, #9fb0a5);
+      --color-text-error-screen: light-dark(#450a0a, #fee2e2);
+
+      --color-canvas: light-dark(#f5f7f5, #17201c);
+
+      --color-page: light-dark(transparent, #111814);
+      --color-surface: light-dark(#fff, #17201c);
+      --color-surface-clear: light-dark(transparent, #17201c);
+      --color-surface-raised: light-dark(#fff, #202c25);
+      --color-surface-bracket-match: light-dark(#fff, #1c2520);
+      --color-surface-library-field: light-dark(#fff, #101713);
+      --color-surface-docs-heading: light-dark(#f5f7f5, #111814);
+      --color-surface-table-head: light-dark(#fafbfa, #1d2822);
+      --color-surface-comparison-tabs: light-dark(#f2f6f2, #17201c);
+      --color-surface-disabled: light-dark(#f0f3f1, #2a3730);
+      --color-surface-nav-active: light-dark(#e7f5d5, #30472a);
+      --color-surface-docs-nav-active: light-dark(#eef5e9, #30472a);
+      --color-surface-docs-note: light-dark(#f0f6ec, #24371f);
+      --color-surface-hero: light-dark(#e9f6d7, #24371f);
+      --color-surface-accent: light-dark(#e9f6d7, #2b3f1b);
+      --color-surface-active-row: light-dark(#f4faea, #1f2c1a);
+      --color-surface-winner: light-dark(#cfe8ad, #3d5a32);
+      --color-surface-badge: light-dark(#e9efe6, #33463a);
+      --color-surface-current-round: light-dark(#eef3ec, #243026);
+      --color-surface-running: light-dark(#fffdf0, #2d2c21);
+      --color-surface-search-pulse: light-dark(#e7f5d5, #314726);
+      --color-surface-error-screen: light-dark(#fef2f2, #2a1010);
+
+      --color-marker-running: light-dark(#b9ea5b, #8fb54c);
+      --color-ring-search-pulse: light-dark(#b9ea5b66, #5e8f2e66);
+
+      --color-border-card: light-dark(#e4eae5, #2c3931);
+      --color-border-chrome: light-dark(#e5eae6, #2c3931);
+      --color-border-nav: light-dark(#e2e8e3, #2c3931);
+      --color-border-docs: light-dark(#e4e9e5, #2c3931);
+      --color-border-row: light-dark(#edf1ee, #2c3931);
+      --color-border-cell: light-dark(#eef1ef, #2c3931);
+      --color-border-divider: light-dark(#e4e9e5, #3d4b42);
+      --color-border-standings-cell: light-dark(#eef1ef, #3d4b42);
+      --color-border-bracket-match: light-dark(#d9e1db, #3d4b42);
+      --color-border-phase-tab: light-dark(#d5ddd7, #3d4b42);
+      --color-border-drawer-card: light-dark(#e4eae5, #3d4b42);
+      --color-border-field: light-dark(#dfe7e0, #3d4b42);
+      --color-border-input: light-dark(#b9c7bd, #3d4b42);
+      --color-border-drawer: light-dark(#e2e8e3, #425443);
+      --color-border-current-round: light-dark(#cbd8c9, #425443);
+      --color-border-tab-active: light-dark(#dfe7e0, #425443);
+      --color-border-comparison: light-dark(#e4eae5, #35453a);
+      --color-border-comparison-panel: light-dark(#dfe7e0, #35453a);
+      --color-border-comparison-cell: light-dark(#eef1ef, #35453a);
+      --color-border-active-row: light-dark(#90c74c, #5f8a2f);
+      --color-border-error-screen: light-dark(#b91c1c, #f87171);
+    }
+  }
+
+  /*
+   * Dark differences that light-dark() cannot express (whole shadows and borders). ::backdrop is
+   * listed because older browsers do not let it inherit custom properties from the root.
+   */
+  :root,
+  ::backdrop {
+    --border-dialog: 0;
+    --shadow-dialog: 0 24px 70px rgb(23 32 29 / 24%), 0 6px 18px rgb(23 32 29 / 12%);
+    --shadow-drawer: -20px 0 48px rgb(21 31 26 / 22%), -4px 0 12px rgb(21 31 26 / 10%);
+    --shadow-search-popover: 0 18px 42px rgb(23 32 29 / 20%), 0 4px 12px rgb(23 32 29 / 10%);
+    --shadow-tooltip: 0 8px 22px rgb(23 32 29 / 28%);
+    --shadow-mobile-nav: 16px 0 42px rgb(21 31 26 / 18%);
+    --color-backdrop: rgb(21 31 26 / 48%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root,
+    ::backdrop {
+      --border-dialog: 1px solid #425443;
+      --shadow-dialog: 0 24px 80px rgb(0 0 0 / 58%), 0 6px 18px rgb(0 0 0 / 34%);
+      --shadow-drawer: -20px 0 48px rgb(0 0 0 / 48%), -4px 0 12px rgb(0 0 0 / 32%);
+      --shadow-search-popover: 0 18px 42px rgb(0 0 0 / 48%), 0 4px 12px rgb(0 0 0 / 30%);
+      --shadow-tooltip: 0 8px 22px rgb(0 0 0 / 48%);
+      --shadow-mobile-nav: 16px 0 42px rgb(0 0 0 / 38%);
+      --color-backdrop: rgb(0 0 0 / 58%);
+    }
   }
 
   @media screen and (max-width: 340px) {

@@ -59,7 +59,7 @@ export function PrintRoundPage({ roundNumber }: Props) {
   }
 
   return (
-    <div className={classNames(sharedStyles, styles, 'print-root')}>
+    <div className={classNames(sharedStyles, styles, 'print-root')} data-color-scheme="light">
       <PrintToolbar roundNumber={roundNumber} kind={kind} />
       <main className={classNames(sharedStyles, styles, 'print-main')}>{content}</main>
     </div>

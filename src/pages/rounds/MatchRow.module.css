@@ -38,9 +38,9 @@
   }
 
   .drag-hint:global(.winner) {
-    background: #cfe8ad;
+    background: var(--color-surface-winner);
     border-radius: 6px;
-    color: #2d4a25;
+    color: var(--color-text-winner);
     padding: 5px 7px;
     margin: -5px -7px;
   }
@@ -106,13 +106,6 @@
   :global(.readonly-focus-mode) .match-player {
     width: 100%;
     min-width: 0;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .drag-hint:global(.winner) {
-      background: #3d5a32;
-      color: #e5f5d5;
-    }
   }
 
   .match-court {
@@ -189,8 +182,8 @@
   .match-badge {
     padding: 1px 6px;
     border-radius: 999px;
-    background: #e9efe6;
-    color: #3f5a35;
+    background: var(--color-surface-badge);
+    color: var(--color-text-badge);
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -211,13 +204,6 @@
     .match-meta {
       align-items: center;
       justify-self: center;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .match-badge {
-      background: #33463a;
-      color: #cfe8ad;
     }
   }
 }

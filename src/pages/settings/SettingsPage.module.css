@@ -32,7 +32,7 @@
   }
 
   .settings-card label small {
-    color: #8d9992;
+    color: var(--color-text-hint);
     font-size: 12px;
   }
 
@@ -41,37 +41,13 @@
     flex-wrap: wrap;
     gap: 9px;
     padding-top: 4px;
-    border-top: 1px solid #e4e9e5;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .settings-card label small {
-      color: #b4c5ab;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .settings-actions {
-      border-top-color: #3d4b42;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .setting-status {
-      color: #b4c5ab;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .setting-status.error {
-      color: #f08a82;
-    }
+    border-top: 1px solid var(--color-border-divider);
   }
 
   .setting-status {
     display: block;
     font-size: 12px;
-    color: #748078;
+    color: var(--color-text-notice);
     margin: 0;
   }
 
@@ -81,7 +57,7 @@
   }
 
   .setting-status.error {
-    color: #b94b4b;
+    color: var(--color-text-status-error);
   }
 
   .delete-all-button {
@@ -106,12 +82,10 @@
     min-height: 0;
     overflow-y: auto;
     padding: clamp(24px, 3vw, 48px) clamp(18px, 3vw, 44px) 40px;
-    border-left: 1px solid var(--line, #e2e8e3);
-    background: var(--surface, #fff);
-    color: var(--ink, #17201d);
-    box-shadow:
-      -20px 0 48px rgb(21 31 26 / 22%),
-      -4px 0 12px rgb(21 31 26 / 10%);
+    border-left: 1px solid var(--color-border-drawer);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-drawer);
   }
 
   .settings-drawer-head {
@@ -140,28 +114,12 @@
 
   .settings-drawer .settings-card {
     margin: 0 0 16px;
+    border-color: var(--color-border-drawer-card);
+    background: var(--color-surface);
   }
 
   .settings-drawer .delete-all-button {
     width: 100%;
     justify-content: center;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .settings-drawer {
-      background: #202c25;
-      border-left-color: #425443;
-      color: #edf4ef;
-      box-shadow:
-        -20px 0 48px rgb(0 0 0 / 48%),
-        -4px 0 12px rgb(0 0 0 / 32%);
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .settings-drawer .settings-card {
-      background: #17201c;
-      border-color: #3d4b42;
-    }
   }
 }

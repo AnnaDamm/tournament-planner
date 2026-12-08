@@ -30,6 +30,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: var(--color-text-brand);
   }
 
   .brand-title a {
@@ -142,7 +143,7 @@
     width: 100%;
     padding: 11px 13px;
     border-radius: 8px;
-    color: #87918c;
+    color: var(--color-text-nav);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -150,8 +151,8 @@
   }
 
   .nav-item:global(.active) {
-    background: #e7f5d5;
-    color: #35412e;
+    background: var(--color-surface-nav-active);
+    color: var(--color-text-nav-active);
   }
 
   .nav-badge {
@@ -185,7 +186,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #617068;
+    color: var(--color-text-secondary);
     font-weight: 700;
   }
 
@@ -260,31 +261,6 @@
   @media screen and (max-width: 760px) {
     .content {
       padding: 35px 20px;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .nav-item {
-      color: #a8b5ac;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .nav-item:global(.active) {
-      background: #30472a;
-      color: #d8f5b1;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .brand-title {
-      color: #f4faf5;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .app-footer-name {
-      color: #b4c5ab;
     }
   }
 

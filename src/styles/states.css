@@ -19,8 +19,8 @@
   @keyframes search-target-pulse {
     0%,
     35% {
-      background: #e7f5d5;
-      box-shadow: 0 0 0 4px #b9ea5b66;
+      background: var(--color-surface-search-pulse);
+      box-shadow: 0 0 0 4px var(--color-ring-search-pulse);
     }
     100% {
       background: transparent;
@@ -40,20 +40,6 @@
   @keyframes view-rotation-spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    @keyframes search-target-pulse-dark {
-      0%,
-      35% {
-        background: #314726;
-        box-shadow: 0 0 0 4px #5e8f2e66;
-      }
-      100% {
-        background: transparent;
-        box-shadow: 0 0 0 0 transparent;
-      }
     }
   }
 
