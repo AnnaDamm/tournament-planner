@@ -671,11 +671,29 @@
         width: 16px;
       }
 
+      .brand {
+        gap: 6px;
+      }
+
       .brand-mark {
         width: 32px;
         height: 32px;
       }
 
+      /* Takes what the buttons leave and is cut off with an ellipsis. */
+      .brand-title {
+        font-size: 15px;
+      }
+    }
+
+    :global(.app-shell):has(.live-indicator):has(.settings-trigger) .nav-item.compact-only {
+      display: flex;
+    }
+  }
+
+  /* Logo and buttons need about 305 px; below this too little is left for a readable name. */
+  @media screen and (max-width: 379px) {
+    .top-menu-header:has(.live-indicator):has(.settings-trigger) {
       /* Still the name of the home link for screen readers. */
       .brand-title {
         position: absolute;
@@ -683,10 +701,6 @@
         height: 1px;
         clip-path: inset(50%);
       }
-    }
-
-    :global(.app-shell):has(.live-indicator):has(.settings-trigger) .nav-item.compact-only {
-      display: flex;
     }
   }
 

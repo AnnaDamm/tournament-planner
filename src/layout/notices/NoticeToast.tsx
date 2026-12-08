@@ -20,7 +20,10 @@ type ToastProps = {
 }
 
 export function Toast({ notice, isSticky, onOpen, onClose, onFocusLost }: ToastProps) {
-  const [isPaused, setIsPaused] = useState(false)
+  // Apart, so that the pointer leaving a focused popup (or the reverse) does not restart the time.
+  const [isHovered, setIsHovered] = useState(false)
+  const [hasFocus, setHasFocus] = useState(false)
+  const isPaused = isHovered || hasFocus
   const toastRef = useRef<HTMLDivElement>(null)
   useFocusFallback(toastRef, onFocusLost)
 
@@ -39,10 +42,10 @@ export function Toast({ notice, isSticky, onOpen, onClose, onFocusLost }: ToastP
     <div
       ref={toastRef}
       className={classNames(styles, `notice-toast notice-${notice.kind}`)}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={() => setHasFocus(false)}
     >
       <p>{notice.text}</p>
       <button
