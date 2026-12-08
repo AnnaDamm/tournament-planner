@@ -8,12 +8,14 @@ import { linkStatusMessages } from './phoneMessages'
 import { getPhoneNotices } from './phoneNotices'
 import { PhoneRegistration } from './PhoneRegistration'
 import { PhoneAlerts } from './PhoneAlerts'
+import { PhoneMessages } from './PhoneMessages'
 import { PlayerMatches } from './PlayerMatches'
 import type { PhoneServices } from './phoneServices'
 import { UnregisterPhone } from './UnregisterPhone'
 import { useMatchProgress } from './useMatchProgress'
 import { usePhoneAlerts } from './usePhoneAlerts'
 import { usePhoneConnection } from './usePhoneConnection'
+import { usePhoneMessages } from './usePhoneMessages'
 import { usePhonePairing } from './usePhonePairing'
 
 type Props = {
@@ -45,7 +47,9 @@ export function PlayerPage({ services, initialToken }: Props) {
   const progressOf = useMatchProgress(services, connection)
 
   const shownView = registration && showsMatches ? view : null
-  const alerts = usePhoneAlerts({ view: shownView, progressOf, tournamentName })
+  const messages = usePhoneMessages({ services, registration, view: shownView })
+  const messageIds = messages.unread.map((message) => message.id)
+  const alerts = usePhoneAlerts({ view: shownView, progressOf, tournamentName, messageIds })
 
   const notices = getPhoneNotices({
     isPairing: pairing.isPairing,
@@ -71,6 +75,11 @@ export function PlayerPage({ services, initialToken }: Props) {
       <h1 ref={headingRef} tabIndex={-1}>
         {t('phoneTitle')}
       </h1>
+      <PhoneMessages
+        messages={messages.unread}
+        onRead={messages.markRead}
+        onFocusLost={focusHeading}
+      />
       <PhoneAlerts alerts={alerts} onFocusLost={focusHeading} />
       {/* Both are always rendered so screen readers announce their changes. */}
       <output className={classNames(styles, 'phone-notices')}>

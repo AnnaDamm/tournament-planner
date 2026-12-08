@@ -9,15 +9,20 @@ type Input = {
   view: PlayerView | null
   progressOf: (matchId: string) => MatchProgress
   tournamentName: string | undefined
+  /** Unread messages of the organiser, which are signalled and counted like alerts. */
+  messageIds: string[]
 }
 
 /** The alerts of the phone page, with vibration for new ones and the count in the tab title. */
-export const usePhoneAlerts = ({ view, progressOf, tournamentName }: Input) => {
+export const usePhoneAlerts = (input: Input) => {
+  const { view, progressOf, tournamentName, messageIds } = input
   const [memory] = useState(() => createAlertMemory(() => window.localStorage))
   const alerts = view ? getPhoneAlerts(view, progressOf) : []
-  const keys = JSON.stringify(alerts.map((alert) => alert.key))
+  const alertKeys = alerts.map((alert) => alert.key)
+  const messageKeys = messageIds.map((id) => `message/${id}`)
+  const keys = JSON.stringify([...alertKeys, ...messageKeys])
   const hasView = view !== null
-  const count = alerts.length
+  const count = alerts.length + messageIds.length
 
   useEffect(() => {
     // Without matches nothing is known, so what was remembered has to stay.

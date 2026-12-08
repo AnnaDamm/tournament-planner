@@ -3,6 +3,7 @@ import { isJsonContentType, readBody, readJsonRequest, writeJson, type Role } fr
 import type { Inbox } from './serverInbox.js'
 import { asRecord, isRecord, isShortString } from './serverJson.js'
 import type { PairingCodes } from './serverPairingCodes.js'
+import type { PlayerStreams } from './serverPlayerStreams.js'
 import type { Publication } from './serverPublication.js'
 
 const maxOrganiserRequestBytes = 4 * 1024
@@ -20,11 +21,12 @@ export type OrganiserOptions = {
   publication: Publication
   pairingCodes: PairingCodes
   inbox: Inbox
+  streams: PlayerStreams
 }
 
 /** The endpoints of the organiser. The router only offers them on the master listener. */
 export const createOrganiserEndpoints = (options: OrganiserOptions) => {
-  const { masterToken, publication, pairingCodes, inbox } = options
+  const { masterToken, publication, pairingCodes, inbox, streams } = options
 
   const isAuthorised = (request: IncomingMessage, response: ServerResponse) => {
     if (request.headers['x-tourny-master'] === masterToken) {
@@ -135,6 +137,15 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
         return
       }
       inbox.connect(response, request.headers['last-event-id']?.toString())
+    },
+
+    // Asked for instead of taken from the inbox, so it is right after a reload and in every tab.
+    presence: (request: IncomingMessage, response: ServerResponse) => {
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      response.setHeader('cache-control', 'no-store')
+      writeJson(response, 200, { onlineDeviceIds: streams.onlineDeviceIds() })
     },
 
     acknowledgeEvents: async (request: IncomingMessage, response: ServerResponse) => {

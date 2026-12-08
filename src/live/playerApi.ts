@@ -36,6 +36,8 @@ export type ReportBody = {
   entry?: ReportEntry
 }
 
+export type MessageReceipt = { messageId: string; kind: 'delivered' | 'read' }
+
 const sendTimeoutMs = 10_000
 
 const reportAnswers: Record<number, ReportAnswer['kind']> = {
@@ -149,6 +151,22 @@ export const createPlayerApi = (send: typeof fetch) => ({
       return { kind, retryAfterMs: retryAfterOf(response) }
     } catch {
       return { kind: 'offline' }
+    }
+  },
+
+  /** Confirms that a message arrived or was read; false when it has to be sent again. */
+  sendReceipt: async (registration: PlayerRegistration, { messageId, kind }: MessageReceipt) => {
+    try {
+      const path = `/api/player/messages/${encodeURIComponent(messageId)}/${kind}`
+      const response = await send(path, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: authorisation(registration),
+        signal: AbortSignal.timeout(sendTimeoutMs),
+      })
+      return response.ok
+    } catch {
+      return false
     }
   },
 

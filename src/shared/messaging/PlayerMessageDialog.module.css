@@ -1,0 +1,97 @@
+@layer components {
+  .message-dialog {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .message-recipients,
+  .message-templates {
+    /* Only the block margins: the dialog gives its children the side margins. */
+    margin-block: 0 12px;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  }
+
+  .message-recipients {
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    small {
+      display: block;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .message-templates button {
+    margin: 0 6px 6px 0;
+  }
+
+  .message-form {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 14px;
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      min-height: 5em;
+    }
+  }
+
+  .message-send {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    button[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .message-history {
+    padding-block: 12px 18px;
+    border-top: 1px solid var(--color-border-divider);
+    font-size: 13px;
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    ol {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    small {
+      color: var(--color-text-secondary);
+    }
+
+    p {
+      margin: 2px 0;
+      white-space: pre-wrap;
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { registerDevice } from './devices'
 import type { InboxOutcome } from './inboxOutcome'
 import { MAX_DEVICE_LABEL_LENGTH } from './limits'
 import { emptySelfReport } from './merge'
+import { applyReceipt } from './messages'
 import { handleReport } from './reportEvents'
 import { revokeDevices } from './revoke'
 
@@ -16,6 +17,7 @@ type DeviceEvent = {
   pairedAt?: unknown
   label?: unknown
   revokedDeviceIds?: unknown
+  messageId?: unknown
   at?: unknown
 }
 
@@ -73,14 +75,28 @@ const handleUnpaired = (
   return changed(section, revokeDevices(section, [event.deviceId], at))
 }
 
+const handleReceipt = (
+  snapshot: TournamentSnapshot,
+  event: DeviceEvent,
+  { kind, now }: { kind: 'delivered' | 'read'; now: string },
+): InboxOutcome => {
+  const section = snapshot.selfReport
+  const { messageId, participantId } = event
+  if (!section || typeof messageId !== 'string') {
+    return { isHandled: true }
+  }
+  const at = typeof event.at === 'string' ? event.at : now
+  return changed(section, applyReceipt(section, { kind, messageId, participantId, at }))
+}
+
 const isEventOf = (data: unknown, tournamentId: string): data is DeviceEvent =>
   isDeviceEvent(data) && data.tournamentId === tournamentId
 
 const handlers = { paired: handlePaired, unpaired: handleUnpaired }
 
 /**
- * What an event of the host's inbox means for the open tournament. Read receipts are not processed
- * yet, so they stay in the inbox, as do the events of other tournaments.
+ * What an event of the host's inbox means for the open tournament. The events of other tournaments
+ * and unknown kinds stay in the inbox.
  */
 export const processInboxEvent = (
   snapshot: TournamentSnapshot,
@@ -96,6 +112,9 @@ export const processInboxEvent = (
   }
   if (kind === 'report') {
     return handleReport(snapshot, data, now)
+  }
+  if (kind === 'delivered' || kind === 'read') {
+    return handleReceipt(snapshot, data, { kind, now })
   }
   if (kind !== 'paired' && kind !== 'unpaired') {
     return { isHandled: false }

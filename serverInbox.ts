@@ -6,7 +6,7 @@ const maxEventsPerDevice = 50
 const organiserGroup = 'organiser'
 
 export type InboxEvent = {
-  kind: 'paired' | 'unpaired' | 'report' | 'read' | 'presence'
+  kind: 'paired' | 'unpaired' | 'report' | 'delivered' | 'read' | 'presence'
   tournamentId: string
   participantId: string
   deviceId: string
@@ -38,7 +38,8 @@ const isRepeat = (waiting: InboxEvent, incoming: InboxEvent) => {
   if (incoming.kind === 'report') {
     return waiting.submissionId === incoming.submissionId && waiting.action === incoming.action
   }
-  return incoming.kind === 'read' && waiting.messageId === incoming.messageId
+  const isReceipt = incoming.kind === 'delivered' || incoming.kind === 'read'
+  return isReceipt && waiting.messageId === incoming.messageId
 }
 
 /** Buffers what players did until the organiser acknowledges it, and streams it to the organiser. */

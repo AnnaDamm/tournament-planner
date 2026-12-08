@@ -53,12 +53,22 @@ export type PlayerBye = { roundNumber: number; isRoundStarted: boolean }
 
 export type PlayerScoring = Pick<ScoringSettings, 'sport' | 'rules'>
 
+export type PlayerMessageView = {
+  id: string
+  text: string
+  sentAt: string
+  /** Whether the organiser has noted that it arrived. */
+  delivered?: boolean
+}
+
 export type PlayerView = {
   tournamentId: string
   participantId: string
   scoring: PlayerScoring
   matches: PlayerMatch[]
   byes: PlayerBye[]
+  /** The unread messages of the organiser, oldest first. */
+  messages: PlayerMessageView[]
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -73,6 +83,12 @@ const isMatch = (value: unknown): value is PlayerMatch => {
   return typeof matchId === 'string' && (side === 'a' || side === 'b') && hasNames
 }
 
+const isMessage = (value: unknown): value is PlayerMessageView =>
+  isObject(value) &&
+  typeof value.id === 'string' &&
+  typeof value.text === 'string' &&
+  typeof value.sentAt === 'string'
+
 const withUsableFormat = (match: PlayerMatch): PlayerMatch => {
   const winningGames = Math.max(1, Number(match.format.winningGames) || 1)
   return { ...match, format: { ...match.format, winningGames } }
@@ -85,7 +101,7 @@ export const parsePlayerView = (data: string): PlayerView | null => {
     if (!isObject(value) || !isObject(value.scoring) || !Array.isArray(value.matches)) {
       return null
     }
-    const { tournamentId, participantId, scoring, matches, byes } = value
+    const { tournamentId, participantId, scoring, matches, byes, messages } = value
     if (typeof tournamentId !== 'string' || typeof participantId !== 'string') {
       return null
     }
@@ -95,6 +111,7 @@ export const parsePlayerView = (data: string): PlayerView | null => {
       scoring: scoring as PlayerScoring,
       matches: matches.filter(isMatch).map(withUsableFormat),
       byes: Array.isArray(byes) ? (byes.filter(isObject) as PlayerBye[]) : [],
+      messages: Array.isArray(messages) ? messages.filter(isMessage) : [],
     }
   } catch {
     // The next state replaces a damaged one.

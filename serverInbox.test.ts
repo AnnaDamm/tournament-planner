@@ -111,6 +111,43 @@ describe('organiser inbox', () => {
     expect(inbox.events()[1].data.messageId).toBe('msg1')
   })
 
+  it('keeps a message for an offline phone and reports its arrival once', async () => {
+    await startPublished()
+    const anna = await server.pair('anna')
+    const presence = async () => {
+      const answer = await server.master({ path: '/api/master/presence' })
+      return JSON.parse(answer.body).onlineDeviceIds
+    }
+    const message = { id: 'msg1', to: 'anna', text: 'hi\x07', sentAt: '2026-01-01T00:00:00Z' }
+    const selfReport = {
+      devices: {},
+      reports: {},
+      log: [],
+      messages: [message],
+      revokedDeviceIds: [],
+    }
+    await server.upload(tournament({ selfReport }))
+    expect(await presence()).toEqual([])
+
+    const stream = await server.playerStream(anna)
+    await waitFor(() => stream.events().length === 1)
+    expect(stream.events()[0].data.messages).toMatchObject([{ text: 'hi', delivered: false }])
+    expect(await presence()).toEqual([anna.deviceId])
+
+    const confirm = () =>
+      server.player({
+        method: 'POST',
+        path: '/api/player/messages/msg1/delivered',
+        headers: bearer(anna),
+      })
+    expect((await confirm()).status).toBe(204)
+    expect((await confirm()).status).toBe(204)
+    const inbox = await server.inboxStream()
+    await waitFor(() => inbox.events().some(({ event }) => event === 'delivered'))
+    expect(inbox.events().filter(({ event }) => event === 'delivered')).toHaveLength(1)
+    stream.close()
+  })
+
   it('is only available to the organiser', async () => {
     await startPublished()
     const wrong = await server.master({
