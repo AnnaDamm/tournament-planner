@@ -22,14 +22,13 @@ const requestedAnswer = (match: PlayerMatch, view: PlayerView): Occasion | null 
   if (situation !== 'confirmOrCorrect' && situation !== 'acceptOrReject') {
     return null
   }
+  const isConfirmation = situation === 'confirmOrCorrect'
+  const entry = isConfirmation ? report?.first?.entry : report?.correction?.entry
   if (report?.overdueNotifiedAt) {
-    // A new key, so the phone signals the reminder like a new alert.
-    return { kind: 'reminder', about: report.overdueNotifiedAt }
+    // A new key, so the phone signals the reminder like a new alert, and again for changed values.
+    return { kind: 'reminder', about: [report.overdueNotifiedAt, entry] }
   }
-  if (situation === 'confirmOrCorrect') {
-    return { kind: 'confirm', about: report?.first?.entry }
-  }
-  return { kind: 'correction', about: report?.correction?.entry }
+  return { kind: isConfirmation ? 'confirm' : 'correction', about: entry }
 }
 
 const occasionOf = (

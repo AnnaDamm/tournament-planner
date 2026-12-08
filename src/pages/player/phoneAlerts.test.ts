@@ -44,6 +44,20 @@ describe('phone alerts', () => {
     expect(keyOf(overdue)).not.toBe(keyOf(report))
   })
 
+  it('signals values that were changed after the reminder', () => {
+    const first = submission('a')
+    const overdue: PlayerReportView = {
+      state: 'reported',
+      first,
+      overdueNotifiedAt: '2026-01-01T10:11:00.000Z',
+    }
+    const changed = { ...overdue, first: { ...first, entry: { sets: [{ a: '3', b: '2' }] } } }
+    const keyOf = (shown: PlayerReportView) =>
+      getPhoneAlerts(makePlayerView([makePlayerMatch({ report: shown })]), () => ({}))[0]?.key
+
+    expect(keyOf(changed)).not.toBe(keyOf(overdue))
+  })
+
   it('does not remind the side whose entry is waiting', () => {
     const report: PlayerReportView = {
       state: 'reported',
