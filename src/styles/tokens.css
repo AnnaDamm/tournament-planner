@@ -5,16 +5,18 @@
     --side-nav-width: clamp(220px, 14vw, 340px);
     font-family: var(--font-family);
     color: #17201d;
-    background: #f5f7f5;
+    background: var(--color-canvas);
     color-scheme: light dark;
   }
 
   /*
    * Colour tokens. Browsers with light-dark() follow the used color-scheme (the print view forces
    * light); the others use the plain light values and the prefers-color-scheme block.
-   * A light value of currentcolor keeps the inherited text colour.
+   * A light value of currentcolor keeps the inherited text colour. data-color-scheme="light" resets
+   * a subtree to the light values also where the dark fallback applies (print view).
    */
-  :root {
+  :root,
+  [data-color-scheme='light'] {
     --color-text: #17201d;
     --color-text-strong: currentcolor;
     --color-text-brand: currentcolor;
@@ -50,6 +52,8 @@
     --color-text-status-error: #b94b4b;
     --color-text-disabled: #6b7a70;
     --color-text-error-screen: #450a0a;
+
+    --color-canvas: #f5f7f5;
 
     --color-page: transparent;
     --color-surface: #fff;
@@ -138,6 +142,8 @@
       --color-text-disabled: #9fb0a5;
       --color-text-error-screen: #fee2e2;
 
+      --color-canvas: #17201c;
+
       --color-page: #111814;
       --color-surface: #17201c;
       --color-surface-clear: #17201c;
@@ -225,6 +231,8 @@
       --color-text-status-error: light-dark(#b94b4b, #f08a82);
       --color-text-disabled: light-dark(#6b7a70, #9fb0a5);
       --color-text-error-screen: light-dark(#450a0a, #fee2e2);
+
+      --color-canvas: light-dark(#f5f7f5, #17201c);
 
       --color-page: light-dark(transparent, #111814);
       --color-surface: light-dark(#fff, #17201c);

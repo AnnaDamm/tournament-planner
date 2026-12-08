@@ -1261,9 +1261,9 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0 16px;
       padding: 6px 14px;
-      border: 1px solid #e4eae5;
+      border: 1px solid var(--color-border-card);
       border-radius: 9px;
-      background: #fff;
+      background: var(--color-surface);
     }
   }
 
@@ -1357,15 +1357,6 @@
     :global(.readonly-focus-mode) :global(.mobile-side-nav) :global(.side-label) {
       display: block;
       margin: 0;
-    }
-  }
-
-  /* Stays a media query: the light colours of these rows depend on a container query. */
-  @media (prefers-color-scheme: dark) and (max-width: 900px) {
-    :global(.ranking-table) tbody tr,
-    .participants-table tbody tr {
-      border-color: var(--color-border-card);
-      background: var(--color-surface);
     }
   }
 

@@ -179,7 +179,7 @@
   }
 
   :global(.readonly-focus-mode) .current-round-group :global(.round-card) + :global(.round-card) {
-    border-top: 1px solid #cbd8c9;
+    border-top: 1px solid var(--color-border-current-round);
   }
 
   .round-title {

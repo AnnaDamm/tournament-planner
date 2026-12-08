@@ -47,7 +47,7 @@
   .setting-status {
     display: block;
     font-size: 12px;
-    color: #748078;
+    color: var(--color-text-notice);
     margin: 0;
   }
 
@@ -57,7 +57,7 @@
   }
 
   .setting-status.error {
-    color: #b94b4b;
+    color: var(--color-text-status-error);
   }
 
   .delete-all-button {
