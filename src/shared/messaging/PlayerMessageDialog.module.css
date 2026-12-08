@@ -91,6 +91,7 @@
 
     p {
       margin: 2px 0;
+      color: var(--color-text);
       white-space: pre-wrap;
     }
   }

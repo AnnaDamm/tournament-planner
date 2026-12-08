@@ -59,6 +59,7 @@
   }
 
   .phone-message-text {
+    color: var(--color-text);
     font-size: 1.15rem;
     font-weight: 700;
     white-space: pre-wrap;
