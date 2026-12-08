@@ -1,0 +1,193 @@
+@layer components {
+  /* "phone-" prefix: the shared styles already use several "player-" class names. */
+  .phone-section {
+    display: grid;
+    justify-self: stretch;
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+  }
+
+  .phone-card {
+    display: grid;
+    gap: 12px;
+    border: 1px solid var(--color-border-current-round);
+    border-radius: 10px;
+    background: var(--color-surface);
+    padding: 16px;
+
+    h3 {
+      margin: 0;
+      font-size: 1.375rem;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .phone-match-facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 0;
+
+    dt {
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+
+  .phone-status {
+    display: grid;
+    gap: 4px;
+    border-radius: 8px;
+    background: var(--color-surface-current-round);
+    padding: 12px;
+    font-weight: 600;
+  }
+
+  .phone-status.is-confirmOrCorrect,
+  .phone-status.is-acceptOrReject,
+  .phone-status.is-locked {
+    background: var(--color-surface-running);
+    color: var(--color-text-warning);
+  }
+
+  .phone-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+  }
+
+  .phone-form {
+    display: grid;
+    gap: 16px;
+
+    fieldset {
+      margin: 0;
+      border: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    legend {
+      margin-block-end: 8px;
+      padding: 0;
+      font-weight: 700;
+    }
+  }
+
+  .phone-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+
+    label {
+      display: grid;
+      gap: 4px;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--color-border-input);
+      border-radius: 8px;
+      background: var(--color-surface-library-field);
+      color: inherit;
+      font: inherit;
+      font-size: 1.5rem;
+      text-align: center;
+
+      &[aria-invalid='true'] {
+        border: 2px solid var(--color-text-error);
+      }
+    }
+  }
+
+  .phone-choices {
+    display: grid;
+    gap: 8px;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      border: 1px solid var(--color-border-input);
+      border-radius: 8px;
+      padding-inline: 12px;
+      cursor: pointer;
+
+      &:has(input:checked) {
+        border-color: var(--color-border-active-row);
+        background: var(--color-surface-active-row);
+        font-weight: 700;
+      }
+    }
+
+    input {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  .phone-error {
+    color: var(--color-text-error);
+    font-weight: 600;
+
+    &:empty {
+      position: absolute;
+    }
+  }
+
+  .phone-buttons {
+    display: grid;
+    gap: 12px;
+
+    button {
+      justify-content: center;
+      min-height: 52px;
+      font-size: 1rem;
+    }
+  }
+
+  .phone-past {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      border: 1px solid var(--color-border-card);
+      border-radius: 10px;
+      background: var(--color-surface);
+      padding: 12px 16px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+}

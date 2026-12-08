@@ -7,8 +7,10 @@ import { t } from '../../i18n'
 import { linkStatusMessages } from './phoneMessages'
 import { getPhoneNotices } from './phoneNotices'
 import { PhoneRegistration } from './PhoneRegistration'
+import { PlayerMatches } from './PlayerMatches'
 import type { PhoneServices } from './phoneServices'
 import { UnregisterPhone } from './UnregisterPhone'
+import { useMatchProgress } from './useMatchProgress'
 import { usePhoneConnection } from './usePhoneConnection'
 import { usePhonePairing } from './usePhonePairing'
 
@@ -32,8 +34,13 @@ export function PlayerPage({ services, initialToken }: Props) {
     isPaused: pairing.isPairing || isUnregistering,
     revision: `${pairing.request} ${unregistered.count}`,
   })
-  const { registration, status, ended } = connection
+  const { registration, status, ended, view } = connection
+  // Matches of a switched-off or closed tournament would invite actions the host refuses.
+  const showsMatches = status !== 'disabled' && status !== 'otherTournament'
+  const focusHeading = () => headingRef.current?.focus()
   const tournamentName = registration?.tournamentName
+  // Here, so that waiting entries are looked after also while no matches are shown.
+  const progressOf = useMatchProgress(services, connection)
 
   useEffect(() => {
     document.title = tournamentName ? `${tournamentName} — Tourny` : 'Tourny'
@@ -50,9 +57,12 @@ export function PlayerPage({ services, initialToken }: Props) {
   const canRetry = failure !== null && failure !== 'badCode'
 
   const handleUnregistered = () => {
+    if (registration) {
+      services.sender.forget(registration.tournamentId)
+    }
     setUnregistered(({ count }) => ({ count: count + 1, request: pairing.request }))
     // The button disappears with the registration.
-    headingRef.current?.focus()
+    focusHeading()
   }
 
   return (
@@ -78,10 +88,19 @@ export function PlayerPage({ services, initialToken }: Props) {
       <output className={classNames(styles, `phone-link is-${status}`)}>
         {registration && t(linkStatusMessages[status])}
       </output>
+      {registration && view && showsMatches && (
+        <PlayerMatches
+          key={registration.deviceId}
+          services={services}
+          progressOf={progressOf}
+          registration={registration}
+          view={view}
+          onFocusLost={focusHeading}
+        />
+      )}
       {registration ? (
         <>
           <PhoneRegistration registration={registration} />
-          <p className={classNames(styles, 'phone-hint')}>{t('phoneResultsComing')}</p>
           <UnregisterPhone
             key={registration.deviceId}
             services={services}

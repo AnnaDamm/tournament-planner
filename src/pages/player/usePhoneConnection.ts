@@ -15,6 +15,8 @@ export const usePhoneConnection = (services: PhoneServices, { isPaused, revision
     registration: services.store.list()[0] ?? null,
     status: 'connecting',
     ended: null,
+    view: null,
+    isViewFresh: false,
   }))
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export const usePhoneConnection = (services: PhoneServices, { isPaused, revision
       signal: controller.signal,
       onChange: setState,
       wait: waitForRetry,
+      onRevoked: ({ tournamentId }) => services.sender.forget(tournamentId),
     })
     return () => controller.abort()
   }, [services, isPaused, revision])
