@@ -4,7 +4,9 @@ import { useEffect, type RefObject } from 'react'
  * Browsers with `closedby` close a modal dialog on a click outside of it by themselves, after
  * firing the cancel event. Only older browsers need the click listener below.
  */
-const supportsClosedBy = () => 'closedBy' in HTMLDialogElement.prototype
+const lacksClosedBy = () => !('closedBy' in HTMLDialogElement.prototype)
+
+const always = () => true
 
 /** Spread onto a modal `<dialog>` that closes when the backdrop is clicked. */
 export const lightDismissProps = { closedby: 'any' } as Record<string, string>
@@ -16,11 +18,11 @@ export const lightDismissProps = { closedby: 'any' } as Record<string, string>
 export function useDialogSurfaceClick(
   dialogRef: RefObject<HTMLDialogElement | null>,
   onClick: () => void,
-  enabled = true,
+  isNeeded: () => boolean = always,
 ) {
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog || !enabled) {
+    if (!dialog || !isNeeded()) {
       return
     }
     const handleClick = (event: MouseEvent) => {
@@ -30,7 +32,7 @@ export function useDialogSurfaceClick(
     }
     dialog.addEventListener('click', handleClick)
     return () => dialog.removeEventListener('click', handleClick)
-  }, [dialogRef, onClick, enabled])
+  }, [dialogRef, onClick, isNeeded])
 }
 
 /**
@@ -41,5 +43,5 @@ export function useBackdropClickFallback(
   dialogRef: RefObject<HTMLDialogElement | null>,
   onBackdropClick: () => void,
 ) {
-  useDialogSurfaceClick(dialogRef, onBackdropClick, !supportsClosedBy())
+  useDialogSurfaceClick(dialogRef, onBackdropClick, lacksClosedBy)
 }
