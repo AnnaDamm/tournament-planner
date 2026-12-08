@@ -189,7 +189,13 @@ export type MatchReport = {
   state: ReportState
   first?: ReportSubmission
   correction?: ReportSubmission
+  /** Who played whom when the first values arrived; a changed pairing makes the report stale. */
+  sides?: Record<MatchSide, ParticipantId[]>
+  /** Earlier submissions of a side that sent again, so a late copy cannot bring one back. */
+  superseded?: Pick<ReportSubmission, 'by' | 'submissionId'>[]
   locked?: true
+  /** The organiser locked on purpose (not a conflict): only the organiser takes it back. */
+  lockedByOrganiser?: true
   overdueNotifiedAt?: string
   closedAt?: string
 }
@@ -206,8 +212,10 @@ export type ReportAction =
   | 'discard'
   | 'lock'
   | 'unlock'
+  | 'pairingChanged'
 
-export type ReportActor = { kind: 'organiser' } | { kind: 'player'; id: ParticipantId }
+export type ReportActor =
+  { kind: 'organiser' } | { kind: 'system' } | { kind: 'player'; id: ParticipantId }
 
 export type ReportLogEntry = {
   at: string

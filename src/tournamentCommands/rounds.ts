@@ -2,12 +2,12 @@ import {
   buildPhaseContext,
   fillUnknownInSnapshot,
   getActivePhase,
-  getResolutionConflicts,
   rerollByeInSnapshot,
   rerollRoundInSnapshot,
 } from '../domain/phases/phaseState'
 import { getPhaseMode } from '../domain/phases/registry'
 import { canDeleteRound } from '../domain/phases/roundDeletion'
+import { introducesConflict } from '../domain/phases/resolutionConflicts'
 import { clampFormat } from '../domain/format'
 import { getAutoDrawnPlayers } from '../domain/teams/drawPermissions'
 import {
@@ -52,23 +52,6 @@ const sanitizeFormat = <T extends Partial<MatchFormat>>(
   }
   const { fixedGames: _fixedGames, ...rest } = format
   return { ...rest, noDraws: true } as T
-}
-
-/** The conflicts of a state are computed once per state object (states are immutable). */
-const conflictCache = new WeakMap<State, Set<string>>()
-const getConflictsOf = (state: State) => {
-  let conflicts = conflictCache.get(state)
-  if (!conflicts) {
-    conflicts = getResolutionConflicts(state)
-    conflictCache.set(state, conflicts)
-  }
-  return conflicts
-}
-
-/** True when the new rounds introduce a score conflict that did not exist before. */
-export const introducesConflict = (state: State, rounds: Round[]) => {
-  const before = getConflictsOf(state)
-  return [...getResolutionConflicts({ ...state, rounds })].some((id) => !before.has(id))
 }
 
 const updateRoundFormat = (state: State, number: number, format: MatchFormat, courtCount: number) =>
