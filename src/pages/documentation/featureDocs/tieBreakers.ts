@@ -12,7 +12,7 @@ export const tieBreakersDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'How the ranking works',
           text: [
             'Participants are ranked by match points first. Participants with equal match points are separated by the tie-breakers in the configured order; if they are still equal, the name decides.',
-            'The default list reproduces the ranking of earlier versions exactly: last loss, games won, games lost, points scored, points conceded. Existing tournaments therefore keep their order.',
+            'The default list reproduces the ranking of earlier versions exactly: last loss, sets won, sets lost, points scored, points conceded. Existing tournaments therefore keep their order.',
             'The criteria that count games are named in the terms of the sport, for example sets for badminton, goals for football, maps for eSports, frames for snooker and legs for darts.',
           ],
         },
@@ -33,7 +33,7 @@ export const tieBreakersDocs: { en: DocPage[]; de: DocPage[] } = {
             'Set, goal, map, frame or leg difference (depending on the sport): won minus lost. Point difference: points scored minus points conceded. Number of wins: matches won; a counted bye or walkover is a win. A counted bye also adds its bye credit to these differences.',
             'Sonneborn-Berger: the match points of all defeated opponents plus half of the match points of drawn opponents. A bye is a win against nobody and adds 0, as in the Buchholz.',
             'Rating: the stronger rating ranks higher, as set by "Rating direction" in the general settings (higher is better by default; lower is better for a German LK). Unrated participants rank last. Ratings are entered in the table edit mode or imported from CSV.',
-            'Last loss, games won, games lost, points scored, points conceded: the criteria of the default ranking.',
+            'Last loss, sets won, sets lost, points scored, points conceded: the criteria of the default ranking.',
           ],
         },
       ],
