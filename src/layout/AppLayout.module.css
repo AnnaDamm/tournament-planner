@@ -704,6 +704,14 @@
     }
   }
 
+  /* On the narrowest phones a smaller logo stays clear of the search button. */
+  @media screen and (max-width: 339px) {
+    .top-menu-header:has(.live-indicator):has(.settings-trigger) .brand-mark {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
   html:global(.header-overlay-active):global(.focus-mode-active) .top-menu-header {
     transform: translateY(-100%);
   }
