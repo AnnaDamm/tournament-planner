@@ -72,7 +72,7 @@ export const selfReportEn = {
   reportHintLocked:
     'Players cannot report anything while the match is locked. A result you enter yourself always counts.',
   reportHintConflict:
-    'The two sides do not agree. Enter the result in the match, or discard the report so that they can report again. Unlocking alone does not let them continue.',
+    'The two sides do not agree. Enter the result in the match, or discard the report so that they can report again.',
   reportHintAgreed:
     'Both sides agreed on this result. You can change it in the match; discarding the report does not remove it.',
   reportHintDisabled:
@@ -179,7 +179,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   reportHintLocked:
     'Solange die Begegnung gesperrt ist, können Spieler nichts melden. Ein von dir eingetragenes Ergebnis gilt immer.',
   reportHintConflict:
-    'Die beiden Seiten sind sich nicht einig. Trage das Ergebnis in der Begegnung ein oder verwirf die Meldung, damit neu gemeldet werden kann. Entsperren allein genügt dafür nicht.',
+    'Die beiden Seiten sind sich nicht einig. Trage das Ergebnis in der Begegnung ein oder verwirf die Meldung, damit neu gemeldet werden kann.',
   reportHintAgreed:
     'Beide Seiten haben sich auf dieses Ergebnis geeinigt. Du kannst es in der Begegnung ändern; das Verwerfen der Meldung entfernt es nicht.',
   reportHintDisabled:

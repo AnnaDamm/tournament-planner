@@ -13,21 +13,24 @@ type Props = {
 
 /** Lock or unlock, and discard. Discarding asks once more because it cannot be undone. */
 export function ReportActions({ report, onOverride }: Props) {
-  const [isConfirming, setIsConfirming] = useState(false)
-  const isLocked = report?.locked === true
+  // The report the question was asked for, so that a newer one is not discarded unasked.
+  const [reportToDiscard, setReportToDiscard] = useState<MatchReport>()
+  const isConfirming = report !== undefined && report === reportToDiscard
+  // The lock that comes with a conflict is not the organiser's: lifting it would change nothing.
+  const isLocked = report?.lockedByOrganiser === true
   const LockIcon = isLocked ? LockOpen : Lock
   const lockLabel = t(isLocked ? 'reportUnlock' : 'reportLock')
   const discardLabel = t(isConfirming ? 'reportDiscardConfirm' : 'reportDiscard')
   const toggleLock = () => {
-    setIsConfirming(false)
+    setReportToDiscard(undefined)
     onOverride(isLocked ? 'unlock' : 'lock')
   }
   const discard = () => {
     if (!isConfirming) {
-      setIsConfirming(true)
+      setReportToDiscard(report)
       return
     }
-    setIsConfirming(false)
+    setReportToDiscard(undefined)
     onOverride('discard')
   }
   return (
