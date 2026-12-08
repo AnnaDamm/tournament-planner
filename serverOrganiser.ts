@@ -1,0 +1,113 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { isJsonContentType, readBody, readJsonRequest, writeJson, type Role } from './serverHttp.js'
+import type { Inbox } from './serverInbox.js'
+import { asRecord, isRecord, isShortString } from './serverJson.js'
+import type { PairingCodes } from './serverPairingCodes.js'
+import type { Publication } from './serverPublication.js'
+
+const maxOrganiserRequestBytes = 4 * 1024
+
+export type OrganiserOptions = {
+  masterToken: string
+  publication: Publication
+  pairingCodes: PairingCodes
+  inbox: Inbox
+}
+
+/** The endpoints of the organiser. The router only offers them on the master listener. */
+export const createOrganiserEndpoints = (options: OrganiserOptions) => {
+  const { masterToken, publication, pairingCodes, inbox } = options
+
+  const isAuthorised = (request: IncomingMessage, response: ServerResponse) => {
+    if (request.headers['x-tourny-master'] === masterToken) {
+      return true
+    }
+    writeJson(response, 401, { error: 'Master authorisation required' })
+    return false
+  }
+
+  const storeSnapshot = async (request: IncomingMessage, response: ServerResponse) => {
+    try {
+      const snapshot: unknown = JSON.parse(await readBody(request))
+      if (!isRecord(snapshot)) {
+        writeJson(response, 400, { error: 'Invalid snapshot' })
+        return
+      }
+      publication.store(snapshot)
+      response.writeHead(204)
+      response.end()
+    } catch {
+      response.setHeader('connection', 'close')
+      writeJson(response, 400, { error: 'Invalid snapshot' })
+    }
+  }
+
+  return {
+    // Lets the organiser's page fetch the current token after a restart of the host. The page
+    // itself may come from the service worker cache and carry an outdated token.
+    masterConfig: (response: ServerResponse) => {
+      response.setHeader('cache-control', 'no-store')
+      writeJson(response, 200, { relayToken: masterToken })
+    },
+
+    // Also routed on the viewer listener, which refuses it with an explanation.
+    uploadSnapshot: async (request: IncomingMessage, response: ServerResponse, role: Role) => {
+      if (role !== 'master') {
+        writeJson(response, 403, { error: 'Snapshots are only accepted from the organiser' })
+        return
+      }
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      if (!isJsonContentType(request.headers['content-type'])) {
+        writeJson(response, 415, { error: 'Content-Type must be application/json' })
+        return
+      }
+      await storeSnapshot(request, response)
+    },
+
+    createPairingCode: async (request: IncomingMessage, response: ServerResponse) => {
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+      if (body === undefined) {
+        return
+      }
+      const { tournamentId, participantId } = asRecord(body)
+      if (!isShortString(tournamentId) || !isShortString(participantId)) {
+        writeJson(response, 400, { error: 'tournamentId and participantId are required' })
+        return
+      }
+      response.setHeader('cache-control', 'no-store')
+      writeJson(response, 200, pairingCodes.issue({ tournamentId, participantId }))
+    },
+
+    events: (request: IncomingMessage, response: ServerResponse) => {
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      inbox.connect(response, request.headers['last-event-id']?.toString())
+    },
+
+    acknowledgeEvents: async (request: IncomingMessage, response: ServerResponse) => {
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+      if (body === undefined) {
+        return
+      }
+      const { upTo } = asRecord(body)
+      if (!isShortString(upTo)) {
+        writeJson(response, 400, { error: 'upTo is required' })
+        return
+      }
+      inbox.acknowledge(upTo)
+      response.writeHead(204)
+      response.end()
+    },
+  }
+}
+
+export type OrganiserEndpoints = ReturnType<typeof createOrganiserEndpoints>

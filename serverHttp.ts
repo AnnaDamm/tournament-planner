@@ -4,8 +4,6 @@ import { stat } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 
-export type Snapshot = Record<string, unknown>
-
 export const maxSnapshotSize = 1_000_000
 
 // Applied to every response. The page CSP is added per document (see createPageRenderer); everything
@@ -66,26 +64,57 @@ export const writeJson = (response: ServerResponse, status: number, value: unkno
   response.end(JSON.stringify(value))
 }
 
-export const readBody = (request: IncomingMessage) =>
+export class BodyTooLargeError extends Error {}
+
+/**
+ * Reads a request body of at most `maxBytes`. After a BodyTooLargeError the rest is not read, so
+ * the answer must close the connection.
+ */
+export const readBody = (request: IncomingMessage, maxBytes = maxSnapshotSize) =>
   new Promise<string>((resolveBody, reject) => {
     let size = 0
     let body = ''
     request.setEncoding('utf8')
-    request.on('data', (chunk: string) => {
+    const collect = (chunk: string) => {
       size += Buffer.byteLength(chunk)
-      if (size > maxSnapshotSize) {
-        reject(new Error('Snapshot too large'))
-        request.destroy()
+      if (size > maxBytes) {
+        request.off('data', collect)
+        request.pause()
+        reject(new BodyTooLargeError('Request body too large'))
         return
       }
       body += chunk
-    })
+    }
+    request.on('data', collect)
     request.on('end', () => resolveBody(body))
     request.on('error', reject)
   })
 
-export const isSnapshot = (value: unknown): value is Snapshot =>
-  Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+/**
+ * The parsed body of a JSON request. Otherwise the error is answered here and the result is
+ * undefined. Requiring the JSON content type forces a CORS preflight, which is never answered.
+ */
+export const readJsonRequest = async (
+  request: IncomingMessage,
+  response: ServerResponse,
+  maxBytes: number,
+): Promise<unknown> => {
+  if (!isJsonContentType(request.headers['content-type'])) {
+    writeJson(response, 415, { error: 'Content-Type must be application/json' })
+    return undefined
+  }
+  try {
+    return JSON.parse(await readBody(request, maxBytes))
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      response.setHeader('connection', 'close')
+      writeJson(response, 413, { error: 'Request body too large' })
+      return undefined
+    }
+    writeJson(response, 400, { error: 'Invalid JSON' })
+    return undefined
+  }
+}
 
 // Defence against DNS rebinding: the master listener hands out the relay token, so it only
 // answers requests addressed to the loopback names. This validates the Host header; it never
@@ -144,6 +173,8 @@ type PageRendererOptions = {
   masterToken: string
   viewerUrl: string
 }
+
+export type PageRenderer = ReturnType<typeof createPageRenderer>
 
 /** Renders the index page of a role with its runtime config and content security policy. */
 export const createPageRenderer = ({

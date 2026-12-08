@@ -167,8 +167,7 @@ export function useLiveTournamentSync({ session, snapshot, onSnapshot }: Props) 
         try {
           const incoming = parseTournamentSnapshot(JSON.parse(event.data))
           if (incoming) {
-            // Viewers drop the private section. The host still broadcasts it unchanged; stripping it
-            // there, the main protection, comes with the server part of self-reporting (#145b).
+            // The host already removes the private section; this is the second line of defence.
             onSnapshotRef.current(publicSnapshot(incoming))
           }
         } catch {

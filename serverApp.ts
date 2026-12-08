@@ -1,195 +1,178 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { randomBytes } from 'node:crypto'
+import { createServer, type Server } from 'node:http'
 import { resolve } from 'node:path'
-import { createClientHub } from './serverHub.js'
+import { createDeviceTable } from './serverDevices.js'
 import {
   createPageRenderer,
-  isAllowedMasterHost,
-  isJsonContentType,
-  isSnapshot,
   maxSnapshotSize,
-  parsePathname,
-  readBody,
   securityHeaders,
-  serveStaticFile,
   writeJson,
   type Role,
 } from './serverHttp.js'
+import { createClientHub, createEventIds } from './serverHub.js'
+import { createInbox } from './serverInbox.js'
+import type { JsonRecord } from './serverJson.js'
+import { createOrganiserEndpoints } from './serverOrganiser.js'
+import { createPairingCodes } from './serverPairingCodes.js'
+import { createPlayerEndpoints } from './serverPlayer.js'
+import { createPlayerStreams, maxStreamsPerDevice } from './serverPlayerStreams.js'
+import { createPublication } from './serverPublication.js'
+import { canonicalHost, createRequestHandler } from './serverRoutes.js'
+import { accessRefusal, buildPlayerView } from './serverSelfReportView.js'
 
 export type ServerAppOptions = {
   distDirectory: string
   indexTemplate: string
   masterToken: string
-  /** Port of the viewer listener; only used to build a fallback viewer URL. */
+  /** Port of the viewer listener; used to build a fallback viewer URL and the player hosts. */
   viewerPort: number
   viewerUrl?: string
-  /** Maximum number of simultaneous live (SSE) connections, shared by both listeners. Default 200. */
+  /** Address of this computer in the LAN; players may use it besides the viewer URL. */
+  lanAddress?: string
+  /** Maximum number of simultaneous viewer event streams, over both listeners. Default 200. */
   maxSseClients?: number
+  /** Maximum number of simultaneous player event streams. Default 400. */
+  maxPlayerStreams?: number
   /** Interval of the SSE keep-alive comment in milliseconds. Default 25000. */
   heartbeatIntervalMs?: number
-  /** A live client with more unsent bytes than this is considered stalled and dropped. */
+  /** A viewer or organiser stream with more unsent bytes than this is dropped. */
   maxClientBufferBytes?: number
+  /** Time a client of the viewer listener has to send a whole request. Default 15000. */
+  viewerRequestTimeoutMs?: number
+  /** The clock of pairing codes, rate limits and event times. */
+  now?: () => number
 }
 
 export type ServerApp = {
-  /** Serves the organiser: master config and snapshot uploads. Bind it to loopback only. */
+  /** Serves the organiser: master config, snapshot uploads and the inbox. Loopback only. */
   masterServer: Server
-  /** Serves viewers: read-only config; snapshot uploads are always refused. */
+  /** Serves viewers and paired players; snapshot uploads are always refused. */
   viewerServer: Server
-  /** Number of currently connected live (SSE) clients across both listeners. */
+  /** Number of currently connected viewer event streams across both listeners. */
   clientCount: () => number
-  /** Ends all live clients, stops the heartbeat and closes both listeners. */
+  /** Ends all live clients, stops the heartbeats and closes both listeners. */
   close: () => Promise<void>
 }
 
 const defaultMaxSseClients = 200
+const defaultMaxPlayerStreams = 400
+const maxOrganiserStreams = 4
 const defaultHeartbeatIntervalMs = 25_000
 // Larger than the biggest snapshot, so one slow write is tolerated but a backlog is not.
 const defaultMaxClientBufferBytes = 4 * maxSnapshotSize
+// Player views are small, and there may be hundreds of phones.
+const maxPlayerBufferBytes = 64 * 1024
+// Viewer and player requests are tiny, so a slow one is only holding a connection open.
+const defaultViewerRequestTimeoutMs = 15_000
+const maxTimeoutCheckIntervalMs = 5000
+
+// Limits receiving a request, not sending the response, so event streams stay open.
+const requestLimits = (timeoutMs: number) => ({
+  requestTimeout: timeoutMs,
+  headersTimeout: timeoutMs,
+  connectionsCheckingInterval: Math.min(timeoutMs, maxTimeoutCheckIntervalMs),
+})
+
+const createHubs = (options: ServerAppOptions) => {
+  const heartbeatIntervalMs = options.heartbeatIntervalMs ?? defaultHeartbeatIntervalMs
+  const maxBufferBytes = options.maxClientBufferBytes ?? defaultMaxClientBufferBytes
+  return {
+    viewers: createClientHub({
+      maxClients: options.maxSseClients ?? defaultMaxSseClients,
+      heartbeatIntervalMs,
+      maxBufferBytes,
+    }),
+    players: createClientHub({
+      maxClients: options.maxPlayerStreams ?? defaultMaxPlayerStreams,
+      maxPerGroup: maxStreamsPerDevice,
+      heartbeatIntervalMs,
+      maxBufferBytes: maxPlayerBufferBytes,
+    }),
+    organiser: createClientHub({
+      maxClients: maxOrganiserStreams,
+      maxPerGroup: maxOrganiserStreams,
+      heartbeatIntervalMs,
+      maxBufferBytes,
+    }),
+  }
+}
+
+/** Everything behind the endpoints: the published snapshot, devices, inbox and player streams. */
+const createServices = (options: ServerAppOptions) => {
+  const now = options.now ?? Date.now
+  const hubs = createHubs(options)
+  const ids = createEventIds(randomBytes(8).toString('base64url'))
+  const devices = createDeviceTable()
+  const pairingCodes = createPairingCodes(now)
+  const inbox = createInbox({ hub: hubs.organiser, ids, now })
+  const streams = createPlayerStreams({
+    hub: hubs.players,
+    ids,
+    onPresence: ({ tournamentId, participantId, deviceId }, online) => {
+      inbox.push({ kind: 'presence', tournamentId, participantId, deviceId, online })
+    },
+  })
+
+  const refreshPlayer = (snapshot: JsonRecord, deviceId: string) => {
+    const device = devices.find(deviceId)
+    // Devices are only forgotten by a revocation.
+    if (!device) {
+      streams.revoke(deviceId)
+      return
+    }
+    if (accessRefusal(snapshot, device)) {
+      streams.disconnect(deviceId)
+      return
+    }
+    streams.publish(deviceId, JSON.stringify(buildPlayerView(snapshot, device)))
+  }
+
+  const publication = createPublication({
+    viewers: hubs.viewers,
+    onChange: (snapshot) => {
+      devices.publish(snapshot)
+      for (const deviceId of streams.knownDeviceIds()) {
+        refreshPlayer(snapshot, deviceId)
+      }
+    },
+  })
+
+  return { now, hubs, devices, pairingCodes, inbox, streams, publication }
+}
+
+const hostOfUrl = (url: string) => (URL.canParse(url) ? new URL(url).host : undefined)
+
+const playerHostsOf = ({ lanAddress, viewerPort }: ServerAppOptions, viewerUrl: string) => {
+  const candidates = [hostOfUrl(viewerUrl)]
+  if (lanAddress) {
+    candidates.push(`${lanAddress}:${viewerPort}`)
+  }
+  return new Set(candidates.map(canonicalHost).filter((host) => host !== null))
+}
 
 export const createServerApp = (options: ServerAppOptions): ServerApp => {
   const { indexTemplate, masterToken, viewerPort } = options
-  const distDirectory = resolve(options.distDirectory)
-  const hub = createClientHub({
-    maxClients: options.maxSseClients ?? defaultMaxSseClients,
-    heartbeatIntervalMs: options.heartbeatIntervalMs ?? defaultHeartbeatIntervalMs,
-    maxBufferBytes: options.maxClientBufferBytes ?? defaultMaxClientBufferBytes,
-  })
+  const services = createServices(options)
   const listeners: Server[] = []
-  let latestSnapshotJson: string | null = null
 
   // Never derived from the Host header: on the master listener it would point at the master port.
   const viewerUrl = options.viewerUrl || `http://127.0.0.1:${viewerPort}/`
 
-  const renderPage = createPageRenderer({ indexTemplate, masterToken, viewerUrl })
+  const handleRequest = createRequestHandler({
+    publication: services.publication,
+    organiser: createOrganiserEndpoints({ masterToken, ...services }),
+    player: createPlayerEndpoints(services),
+    renderPage: createPageRenderer({ indexTemplate, masterToken, viewerUrl }),
+    distDirectory: resolve(options.distDirectory),
+    playerHosts: playerHostsOf(options, viewerUrl),
+  })
 
-  const handleEvents = (response: ServerResponse) => {
-    if (hub.isFull()) {
-      response.setHeader('retry-after', '5')
-      writeJson(response, 503, { error: 'Too many live connections' })
-      return
-    }
-    response.writeHead(200, {
-      'cache-control': 'no-cache, no-transform',
-      connection: 'keep-alive',
-      'content-type': 'text/event-stream; charset=utf-8',
-    })
-    response.write(': connected\n\n')
-    hub.add(response)
-    if (latestSnapshotJson !== null) {
-      hub.send(response, latestSnapshotJson)
-    }
-  }
-
-  // Lets the organiser's page fetch the current token after a restart of the host. The page
-  // itself may come from the service worker cache and carry an outdated token.
-  const handleMasterConfig = (response: ServerResponse, role: Role) => {
-    if (role !== 'master') {
-      writeJson(response, 404, { error: 'Not found' })
-      return
-    }
-    response.setHeader('cache-control', 'no-store')
-    writeJson(response, 200, { relayToken: masterToken })
-  }
-
-  const storeSnapshot = async (request: IncomingMessage, response: ServerResponse) => {
-    try {
-      const snapshot: unknown = JSON.parse(await readBody(request))
-      if (!isSnapshot(snapshot)) {
-        writeJson(response, 400, { error: 'Invalid snapshot' })
-        return
-      }
-
-      const snapshotJson = JSON.stringify(snapshot)
-      const changed = snapshotJson !== latestSnapshotJson
-      latestSnapshotJson = snapshotJson
-      if (changed) {
-        hub.broadcast(snapshotJson)
-      }
-      response.writeHead(204)
-      response.end()
-    } catch {
-      writeJson(response, 400, { error: 'Invalid snapshot' })
-    }
-  }
-
-  const handleSnapshotUpload = async (
-    request: IncomingMessage,
-    response: ServerResponse,
-    role: Role,
-  ) => {
-    if (role !== 'master') {
-      writeJson(response, 403, { error: 'Snapshots are only accepted from the organiser' })
-      return
-    }
-    if (request.headers['x-tourny-master'] !== masterToken) {
-      writeJson(response, 401, { error: 'Master authorisation required' })
-      return
-    }
-
-    if (!isJsonContentType(request.headers['content-type'])) {
-      writeJson(response, 415, { error: 'Content-Type must be application/json' })
-      return
-    }
-
-    await storeSnapshot(request, response)
-  }
-
-  const handlePage = async (response: ServerResponse, pathname: string, role: Role) => {
-    if (
-      pathname !== '/' &&
-      pathname !== '/index.html' &&
-      (await serveStaticFile(distDirectory, response, pathname))
-    ) {
-      return
-    }
-
-    const page = renderPage(role)
-    response.writeHead(200, {
-      'cache-control': 'no-store',
-      'content-security-policy': page.contentSecurityPolicy,
-      'content-type': 'text/html; charset=utf-8',
-    })
-    response.end(page.html)
-  }
-
-  // The role is decided by the listener that accepted the connection, never by request headers.
-  const handleRequest = async (request: IncomingMessage, response: ServerResponse, role: Role) => {
-    const pathname = parsePathname(request)
-    if (pathname === null) {
-      writeJson(response, 400, { error: 'Bad request' })
-      return
-    }
-
-    if (role === 'master' && !isAllowedMasterHost(request.headers.host)) {
-      writeJson(response, 421, { error: 'Misdirected request' })
-      return
-    }
-
-    if (request.method === 'GET' && pathname === '/api/events') {
-      handleEvents(response)
-      return
-    }
-
-    if (request.method === 'GET' && pathname === '/api/master-config') {
-      handleMasterConfig(response, role)
-      return
-    }
-
-    if (request.method === 'POST' && pathname === '/api/snapshot') {
-      await handleSnapshotUpload(request, response, role)
-      return
-    }
-
-    if (request.method !== 'GET') {
-      writeJson(response, 405, { error: 'Method not allowed' })
-      return
-    }
-
-    await handlePage(response, pathname, role)
-  }
+  const viewerRequestTimeoutMs = options.viewerRequestTimeoutMs ?? defaultViewerRequestTimeoutMs
 
   const createListener = (role: Role) => {
-    const server = createServer((request, response) => {
+    // The organiser uploads large snapshots over loopback and keeps the default limits.
+    const limits = role === 'viewer' ? requestLimits(viewerRequestTimeoutMs) : {}
+    const server = createServer(limits, (request, response) => {
       for (const [name, value] of Object.entries(securityHeaders)) {
         response.setHeader(name, value)
       }
@@ -220,23 +203,24 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     return server
   }
 
+  const closeServer = (server: Server) =>
+    new Promise<void>((resolveClose) => {
+      server.close(() => resolveClose())
+      server.closeIdleConnections()
+    })
+
   const close = async () => {
-    hub.closeAll()
-    await Promise.all(
-      listeners.map(
-        (server) =>
-          new Promise<void>((resolveClose) => {
-            server.close(() => resolveClose())
-            server.closeIdleConnections()
-          }),
-      ),
-    )
+    // Players first: their disconnects are still reported to the organiser's stream.
+    services.hubs.players.closeAll()
+    services.hubs.organiser.closeAll()
+    services.hubs.viewers.closeAll()
+    await Promise.all(listeners.map(closeServer))
   }
 
   return {
     masterServer: createListener('master'),
     viewerServer: createListener('viewer'),
-    clientCount: hub.size,
+    clientCount: services.hubs.viewers.size,
     close,
   }
 }
