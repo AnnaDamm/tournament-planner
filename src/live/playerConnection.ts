@@ -32,6 +32,8 @@ export const stableStreamMs = 30_000
 const firstRetryDelayMs = 2_000
 const maxRetryDelayMs = 15_000
 const notReadyDelayMs = 5_000
+/** How often a phone without a registration looks whether another tab has stored one. */
+const unregisteredCheckMs = 5_000
 /** The host sends a keep-alive every 25 seconds; a phone may lose a connection without notice. */
 export const silenceLimitMs = 60_000
 
@@ -194,7 +196,7 @@ const retryDelay = ({ status, retryAfterMs = 0 }: Refused, failures: number) => 
   return Math.max(delayMs, retryAfterMs)
 }
 
-/** Keeps the phone connected to the host until aborted or no registration is left. */
+/** Keeps the phone connected to the host until aborted. */
 export const runPlayerConnection = async (options: ConnectionOptions) => {
   const run: Run = { ...options, lastDeviceId: null, ended: null }
   let failures = 0
@@ -213,9 +215,11 @@ export const runPlayerConnection = async (options: ConnectionOptions) => {
       await pause(growingDelay(attempts, firstReconnectDelayMs, maxReconnectDelayMs))
       continue
     }
+    // Not the end: a tab that pairs again revokes the old key before it has stored the new one.
     if (!result.refused) {
-      emit(run, null, 'connecting')
-      return
+      emit(run, candidatesOf(run)[0] ?? null, 'connecting')
+      await pause(unregisteredCheckMs)
+      continue
     }
     failures += 1
     const { registration, status } = result.refused

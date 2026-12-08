@@ -136,3 +136,31 @@ describe('a revocation told in the stream', () => {
     expect(states[0]).toMatchObject({ status: 'connected', ended: null })
   })
 })
+
+describe('another tab that pairs the same participant again', () => {
+  it('is picked up although the old key is revoked before the new one is stored', async () => {
+    const storage = makeMemoryStorage()
+    const store = createRegistrationStore(() => storage)
+    store.save(makeRegistration('t1', { deviceId: 'old' }))
+    const replacement = makeRegistration('t1', { deviceId: 'new' })
+    const controller = new AbortController()
+    const states: ConnectionState[] = []
+    await runPlayerConnection({
+      api: {
+        openStream: async ({ deviceId }) => (deviceId === 'old' ? refused('revoked') : open({})),
+      },
+      store,
+      signal: controller.signal,
+      onChange: (state) => states.push(state),
+      wait: async () => {
+        if (states.at(-1)?.status === 'connecting' && states.at(-1)?.registration) {
+          controller.abort()
+          return
+        }
+        store.save(replacement)
+      },
+    })
+    expect(states[0]).toMatchObject({ registration: null })
+    expect(states[1]).toMatchObject({ status: 'connected', registration: replacement, ended: null })
+  })
+})

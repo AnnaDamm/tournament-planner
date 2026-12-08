@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createLatestOnly } from '../../live/latestOnly'
 import { takePairingToken } from '../../live/pairingFragment'
 import { redeemPairingCode, type PairingResult } from '../../live/playerPairing'
 import { spreadDelay } from '../../live/retryDelay'
@@ -13,6 +14,7 @@ export const usePhonePairing = (services: PhoneServices, initialToken: string | 
   const [answer, setAnswer] = useState<{ request: string; result: PairingResult } | null>(null)
   const request = token === null ? null : `${token} ${attempt}`
   const startedRef = useRef<string | null>(null)
+  const [passOnLatest] = useState(createLatestOnly)
   const isPairing = request !== null && answer?.request !== request
   const result = isPairing ? null : (answer?.result ?? null)
 
@@ -22,8 +24,10 @@ export const usePhonePairing = (services: PhoneServices, initialToken: string | 
       return
     }
     startedRef.current = request
-    void redeemPairingCode(services, token).then((next) => setAnswer({ request, result: next }))
-  }, [services, token, request])
+    void passOnLatest(redeemPairingCode(services, token), (next) =>
+      setAnswer({ request, result: next }),
+    )
+  }, [services, token, request, passOnLatest])
 
   useEffect(() => {
     // Only the fragment differs between two pairing links, so opening one does not reload.

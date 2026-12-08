@@ -10,11 +10,14 @@ import type { PhoneServices } from './phoneServices'
 type Props = {
   services: PhoneServices
   registration: PlayerRegistration
+  /** The host ends the stream as revoked, which must not be reported as news meanwhile. */
+  onAsking: (isAsking: boolean) => void
   onUnregistered: () => void
 }
 
 /** The unregister button with its confirmation. */
-export function UnregisterPhone({ services, registration, onUnregistered }: Props) {
+export function UnregisterPhone(props: Props) {
+  const { services, registration, onAsking, onUnregistered } = props
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const helpId = useId()
@@ -32,6 +35,7 @@ export function UnregisterPhone({ services, registration, onUnregistered }: Prop
   }
   const unregister = async () => {
     setIsBusy(true)
+    onAsking(true)
     const isRevoked = await services.api.unpair(registration)
     setIsBusy(false)
     if (isRevoked) {
@@ -39,6 +43,7 @@ export function UnregisterPhone({ services, registration, onUnregistered }: Prop
     } else {
       setHasFailed(true)
     }
+    onAsking(false)
   }
 
   return (

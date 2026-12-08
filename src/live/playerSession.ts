@@ -8,7 +8,7 @@ export type PlayerRegistration = {
   participantName: string
 }
 
-const storageKey = 'tourny-player-registrations'
+export const registrationStorageKey = 'tourny-player-registrations'
 const fields = [
   'tournamentId',
   'participantId',
@@ -46,7 +46,7 @@ export const createRegistrationStore = (getStorage: () => Storage) => {
     }
     try {
       // Read every time, because another tab may have changed them.
-      return parseRegistrations(getStorage().getItem(storageKey))
+      return parseRegistrations(getStorage().getItem(registrationStorageKey))
     } catch {
       isStorageBroken = true
       return memory
@@ -56,7 +56,7 @@ export const createRegistrationStore = (getStorage: () => Storage) => {
   const write = (registrations: PlayerRegistration[]) => {
     memory = registrations
     try {
-      getStorage().setItem(storageKey, JSON.stringify(registrations))
+      getStorage().setItem(registrationStorageKey, JSON.stringify(registrations))
       isStorageBroken = false
     } catch {
       isStorageBroken = true

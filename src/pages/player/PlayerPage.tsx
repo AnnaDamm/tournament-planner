@@ -27,8 +27,9 @@ export function PlayerPage({ services, initialToken }: Props) {
     count: 0,
     request: null,
   })
+  const [isUnregistering, setIsUnregistering] = useState(false)
   const connection = usePhoneConnection(services, {
-    isPaused: pairing.isPairing,
+    isPaused: pairing.isPairing || isUnregistering,
     revision: `${pairing.request} ${unregistered.count}`,
   })
   const { registration, status, ended } = connection
@@ -85,6 +86,7 @@ export function PlayerPage({ services, initialToken }: Props) {
             key={registration.deviceId}
             services={services}
             registration={registration}
+            onAsking={setIsUnregistering}
             onUnregistered={handleUnregistered}
           />
         </>
