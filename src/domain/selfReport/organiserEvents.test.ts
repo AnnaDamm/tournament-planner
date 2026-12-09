@@ -9,6 +9,7 @@ import {
   WIN_B,
 } from '../../test/reportMachine'
 import type { MatchReport, ReportState } from '../types'
+import { hasFinalLock } from './finalLock'
 import type { MachineEvent, OrganiserEvent } from './machineTypes'
 
 const report = playerEvent('report', 'p1', WIN_A)
@@ -49,7 +50,8 @@ describe.each(states)('organiser actions on a report in state %s', (state) => {
       return
     }
     const { locked, ...rest } = before
-    const keptLock = before.lockedByOrganiser ? { locked } : {}
+    // The lock of a conflict is final, so it stays after the result is entered.
+    const keptLock = before.lockedByOrganiser || state === 'conflict' ? { locked } : {}
     expect(result.report).toEqual({
       ...rest,
       ...keptLock,
@@ -65,9 +67,10 @@ describe.each(states)('organiser actions on a report in state %s', (state) => {
   it('discards what players sent', () => {
     const before = reportIn(state)
     const result = apply(before, organiser('discard'))
-    // A bare lock holds nothing a player sent.
-    expect(result.report).toBe(state === 'open' ? before : undefined)
-    const noticeCount = before?.first ? 1 : 0
+    // A bare lock holds nothing a player sent, and a conflict is final.
+    const isKept = state === 'open' || state === 'conflict'
+    expect(result.report).toBe(isKept ? before : undefined)
+    const noticeCount = before?.first && state !== 'conflict' ? 1 : 0
     expect(result.effects.filter((effect) => effect.type === 'notifyPlayers')).toHaveLength(
       noticeCount,
     )
@@ -80,9 +83,13 @@ describe.each(states)('organiser actions on a report in state %s', (state) => {
     expect(attempt).toEqual({ report: locked, effects: [], refusal: 'locked' })
   })
 
-  it('unlocks it and keeps the state', () => {
+  it('unlocks it and keeps the state, except for a conflict', () => {
     const locked = apply(reportIn(state), organiser('lock')).report
     const unlocked = apply(locked, organiser('unlock')).report
+    if (state === 'conflict') {
+      expect(unlocked).toBe(locked)
+      return
+    }
     expect(unlocked?.locked).toBeUndefined()
     const expected = state === 'open' || state === 'none' ? undefined : state
     expect(unlocked?.state).toBe(expected)
@@ -138,16 +145,9 @@ describe('a lock the organiser set', () => {
   }
   const lockOnly = { state: 'open', locked: true, lockedByOrganiser: true }
 
-  it.each(['open', 'reported', 'conflict'] as const)(
-    'survives entering and removing a score (%s)',
-    (state) => {
-      const locked = apply(reportIn(state), organiser('lock')).report
-      expect(enterAndRemove(locked)).toEqual(lockOnly)
-    },
-  )
-
-  it('is not made up from the lock of a conflict', () => {
-    expect(enterAndRemove(reportIn('conflict'))).toBeUndefined()
+  it.each(['open', 'reported'] as const)('survives entering and removing a score (%s)', (state) => {
+    const locked = apply(reportIn(state), organiser('lock')).report
+    expect(enterAndRemove(locked)).toEqual(lockOnly)
   })
 
   it('stays as it is when there is no score to remove', () => {
@@ -155,8 +155,8 @@ describe('a lock the organiser set', () => {
     expect(apply(locked, organiser('organiserResult'))).toEqual({ report: locked, effects: [] })
   })
 
-  it.each(['reported', 'conflict'] as const)('survives discarding the report (%s)', (state) => {
-    const locked = apply(reportIn(state), organiser('lock')).report
+  it('survives discarding the report', () => {
+    const locked = apply(reportIn('reported'), organiser('lock')).report
     expect(apply(locked, organiser('discard')).report).toEqual(lockOnly)
   })
 
@@ -164,6 +164,53 @@ describe('a lock the organiser set', () => {
     const unlocked = apply(apply(run([report]), organiser('lock')).report, organiser('unlock'))
     expect(unlocked.report).not.toHaveProperty('locked')
     expect(unlocked.report).not.toHaveProperty('lockedByOrganiser')
+  })
+})
+
+describe('a conflict', () => {
+  const conflict = () => reportIn('conflict')
+  const resolved = () => apply(conflict(), organiser('organiserResult'), scored).report
+
+  it.each(['lock', 'unlock', 'discard'] as const)('cannot be changed by %s', (type) => {
+    expect(apply(conflict(), organiser(type))).toEqual({ report: conflict(), effects: [] })
+  })
+
+  it('is settled by a result, which keeps the lock without the organiser flag', () => {
+    expect(resolved()).toMatchObject({ state: 'closed', locked: true })
+    expect(resolved()).not.toHaveProperty('lockedByOrganiser')
+  })
+
+  it('stays final once settled', () => {
+    expect(hasFinalLock(resolved())).toBe(true)
+    ;(['lock', 'unlock', 'discard'] as const).forEach((type) => {
+      expect(apply(resolved(), organiser(type))).toEqual({ report: resolved(), effects: [] })
+    })
+  })
+
+  it('does not reopen for players when the result is removed again', () => {
+    const removed = apply(resolved(), organiser('organiserResult')).report
+    expect(removed).toMatchObject({ state: 'conflict', locked: true })
+    expect(removed).not.toHaveProperty('closedAt')
+    expect(removed?.first).toEqual(conflict()?.first)
+  })
+
+  it('stays when an organiser edit leaves no score in the match', () => {
+    expect(apply(conflict(), organiser('organiserResult'))).toEqual({
+      report: conflict(),
+      effects: [],
+    })
+  })
+
+  it('has no final lock when only the organiser locked the match', () => {
+    const locked = apply(reportIn('reported'), organiser('lock')).report
+    expect(hasFinalLock(locked)).toBe(false)
+    expect(hasFinalLock(reportIn('closed'))).toBe(false)
+  })
+
+  it('is dropped with its report when the pairing changes', () => {
+    const gone = reportSnapshot({ match: { id: 'm2' } })
+    const result = apply(conflict(), { type: 'pairingChanged', at: atMinute(3) }, gone)
+    expect(result.report).toBeUndefined()
   })
 })
 

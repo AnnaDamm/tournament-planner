@@ -2,6 +2,7 @@ import { getMatchGames, hasEnteredScore } from '../scoring/games'
 import type { Match, MatchReport, SelfReportState, TournamentSnapshot } from '../types'
 import { applyTransition } from './applyTransition'
 import { withEntry } from './entry'
+import { hasFinalLock } from './finalLock'
 import { reduceReport } from './machine'
 import { buildMachineContext } from './machineContext'
 import type { MachineEvent } from './machineTypes'
@@ -102,8 +103,14 @@ export const syncReports = (
   }, section)
 }
 
-/** The report from before an undone action; a lock the organiser set since stays. */
+/**
+ * The report from before an undone action; a lock the organiser set since stays, and so does a
+ * conflict that arrived since: it is final, so no undo may lift it.
+ */
 const reportBefore = (earlier: MatchReport, now: MatchReport | undefined): MatchReport => {
+  if (now && hasFinalLock(now) && !hasFinalLock(earlier)) {
+    return now
+  }
   if (!now?.lockedByOrganiser || earlier.lockedByOrganiser) {
     return earlier
   }
