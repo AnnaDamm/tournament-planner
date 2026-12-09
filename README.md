@@ -21,6 +21,7 @@ A small local React/Vite application for organising sport-agnostic tournaments w
 - Local browser persistence with `localStorage`
 - Browser language detection with English fallback and German translations
 - Automatic light/dark mode based on the browser or operating system preference
+- Player self-reporting in local master mode: players register their phones by QR code and enter and confirm their own results (see the documentation page "Players report results")
 
 ## Live Version / PWA
 

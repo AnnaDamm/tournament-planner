@@ -390,7 +390,7 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
-        title: 'Unreleased',
+        title: 'v5.0.0',
         subsections: [
           {
             title: 'Features',
@@ -1050,7 +1050,7 @@ const de: DocPage[] = [
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
       {
-        title: 'Unveröffentlicht',
+        title: 'v5.0.0',
         subsections: [
           {
             title: 'Neue Funktionen',
