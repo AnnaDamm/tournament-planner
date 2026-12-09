@@ -231,7 +231,7 @@ export const playerDe: { [Key in keyof typeof playerEn]: string } = {
   phoneDropInvalidEntry:
     'Deine Eingabe ist für dieses Spiel kein gültiges Ergebnis und wurde nicht verwendet. Bitte prüfe sie und gib sie erneut ein oder geh zur Turnierleitung.',
   phoneDropStaleEntry:
-    'Die Meldung deines Gegners hat sich inzwischen geändert; deine Antwort wurde nicht verwendet. Bitte schau dir den aktuellen Stand an und antworte erneut.',
+    'Die Meldung der Gegenseite hat sich inzwischen geändert; deine Antwort wurde nicht verwendet. Bitte schau dir den aktuellen Stand an und antworte erneut.',
   phoneDropNotAllowed:
     'Dieser Schritt ist im aktuellen Stand des Spiels nicht möglich und wurde nicht verwendet. Bitte schau dir den aktuellen Stand an und versuche es erneut oder geh zur Turnierleitung.',
   phoneEnterResult: 'Ergebnis eintragen',
