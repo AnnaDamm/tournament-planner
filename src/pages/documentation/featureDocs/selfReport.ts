@@ -13,7 +13,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Set it up',
           text: [
             'This needs the local network server (start it with the start script of the project, see the README); the live version in the browser alone cannot do this. Open the organiser page on the tournament computer, switch on "Players can report results" in the settings (off by default) and open the Registration page. The phones have to be in the same network.',
-            'With a "Report time limit (minutes)" in the settings you set how long a report or correction may wait for an answer; leave it empty for no limit.',
+            'With a "Report time limit (minutes)" in the settings you set how long a report or correction may wait for an answer; enter 0 for no limit.',
             'You switch reporting on or off per tournament. While it is off, players cannot report or answer, nothing becomes overdue and the Registration page asks you to switch it on; existing reports stay as they are.',
           ],
         },
@@ -71,7 +71,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Privacy and unregistering',
           text: [
-            'On the phone, the browser stores the registration (a device key, the tournament and player name) and entries that were not sent yet in localStorage. On the tournament computer, the codes and the list of registered phones are only held in memory by the server and are rebuilt from the organiser page after a restart; the organiser page keeps the registrations (only a hash of the device key), the reports, their history and the messages with the tournament in its browser.',
+            'On the phone, the browser stores the registration (a device key, the tournament and player name) entries that were not sent yet, and which messages and alerts it has already shown in localStorage. On the tournament computer, the codes and the list of registered phones are only held in memory by the server and are rebuilt from the organiser page after a restart; the organiser page keeps the registrations (only a hash of the device key), the reports, their history and the messages with the tournament in its browser.',
             'Exported files and copies of a tournament contain no registered phones and no messages; the reports and their history stay in them. Viewers never see registrations, reports, locks, the history or messages; they only get the public tournament data. Deleting a participant or all data, drawing teams (for the people who are replaced) and replacing the tournament by another file revoke the affected phones for good.',
             'A player unregisters on the phone with "Unregister this phone". If the tournament computer does not confirm, "Remove from this phone only" deletes the data on the phone, and the organiser can still revoke the phone on the Registration page. To register again, a new code is needed.',
           ],
@@ -80,7 +80,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Requirements and limits',
           text: [
             'The connection between phones and the tournament computer is plain HTTP in the local network, not encrypted: use a password-protected network or your own hotspot. Codes and device keys could be read on an open network. A device key only works for the own matches of one tournament, and you can revoke it at any time.',
-            'The organiser page has to be open to process reports and messages. Phones need a current browser: the page uses the method toSorted, which Firefox 114 and older lack. A browser remembers one registration per tournament. There are no system notifications on phones, and none of this works without the local network server.',
+            'The organiser page has to be open to process reports and messages. Phones need a current browser: the page uses the method toSorted, which needs Chrome 110, Safari or iOS 16, or Firefox 115 or newer. A browser remembers one registration per tournament. There are no system notifications on phones, and none of this works without the local network server.',
           ],
         },
       ],
@@ -97,7 +97,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Einrichten',
           text: [
             'Dafür braucht es den lokalen Netzwerkserver (Start mit dem Start-Skript des Projekts, siehe README); die Live-Version allein im Browser kann das nicht. Öffne die Seite der Turnierleitung auf dem Turniercomputer, schalte in den Einstellungen „Spieler können Ergebnisse melden“ ein (standardmäßig aus) und öffne die Seite Registrierung. Die Handys müssen im selben Netz sein.',
-            'Mit einem „Zeitlimit für Meldungen (Minuten)“ in den Einstellungen legst du fest, wie lange eine Meldung oder Korrektur auf eine Antwort warten darf; ohne Eintrag gibt es kein Limit.',
+            'Mit einem „Zeitlimit für Meldungen (Minuten)“ in den Einstellungen legst du fest, wie lange eine Meldung oder Korrektur auf eine Antwort warten darf; bei 0 gibt es kein Limit.',
             'Du schaltest die Meldung je Turnier ein oder aus. Solange sie aus ist, können Spieler weder melden noch antworten, nichts wird überfällig und die Seite Registrierung bittet dich, sie einzuschalten; vorhandene Meldungen bleiben, wie sie sind.',
           ],
         },
@@ -155,7 +155,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Datenschutz und Abmelden',
           text: [
-            'Am Handy speichert der Browser die Registrierung (einen Gerätschlüssel, Turnier und Spielername) und noch nicht gesendete Eingaben in localStorage. Auf dem Turniercomputer hält der Server die Codes und die Liste der registrierten Handys nur im Arbeitsspeicher und baut sie nach einem Neustart aus der Seite der Turnierleitung wieder auf; die Seite der Turnierleitung behält Registrierungen (nur einen Hash des Gerätschlüssels), Meldungen, deren Verlauf und die Nachrichten mit dem Turnier in ihrem Browser.',
+            'Am Handy speichert der Browser die Registrierung (einen Geräteschlüssel, Turnier und Spielername) noch nicht gesendete Eingaben und welche Nachrichten und Hinweise es schon gezeigt hat in localStorage. Auf dem Turniercomputer hält der Server die Codes und die Liste der registrierten Handys nur im Arbeitsspeicher und baut sie nach einem Neustart aus der Seite der Turnierleitung wieder auf; die Seite der Turnierleitung behält Registrierungen (nur einen Hash des Geräteschlüssels), Meldungen, deren Verlauf und die Nachrichten mit dem Turnier in ihrem Browser.',
             'Exportierte Dateien und Kopien eines Turniers enthalten keine registrierten Handys und keine Nachrichten; die Meldungen und ihr Verlauf bleiben darin. Zuschauer sehen nie Registrierungen, Meldungen, Sperren, den Verlauf oder Nachrichten; sie bekommen nur die öffentlichen Turnierdaten. Das Löschen von Teilnehmenden oder aller Daten, das Auslosen von Teams (für die ersetzten Personen) und das Ersetzen des Turniers durch eine andere Datei widerrufen die betroffenen Handys endgültig.',
             'Ein Spieler meldet sich am Handy mit „Dieses Handy abmelden“ ab. Bestätigt der Turniercomputer das nicht, löscht „Nur von diesem Handy entfernen“ die Daten am Handy, und die Turnierleitung kann das Handy weiterhin auf der Seite Registrierung widerrufen. Zum erneuten Registrieren braucht es einen neuen Code.',
           ],
@@ -163,8 +163,8 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Voraussetzungen und Grenzen',
           text: [
-            'Die Verbindung zwischen Handys und Turniercomputer läuft im lokalen Netz über einfaches HTTP und ist nicht verschlüsselt: Nutze ein passwortgeschütztes Netz oder einen eigenen Hotspot. In einem offenen Netz ließen sich Codes und Gerätschlüssel mitlesen. Ein Gerätschlüssel gilt nur für die eigenen Begegnungen eines Turniers, und du kannst ihn jederzeit widerrufen.',
-            'Die Seite der Turnierleitung muss geöffnet sein, um Meldungen und Nachrichten zu verarbeiten. Handys brauchen einen aktuellen Browser: Die Seite nutzt die Methode toSorted, die Firefox 114 und älter nicht kennen. Ein Browser merkt sich eine Registrierung je Turnier. Handys bekommen keine Systembenachrichtigungen, und ohne den lokalen Netzwerkserver funktioniert nichts davon.',
+            'Die Verbindung zwischen Handys und Turniercomputer läuft im lokalen Netz über einfaches HTTP und ist nicht verschlüsselt: Nutze ein passwortgeschütztes Netz oder einen eigenen Hotspot. In einem offenen Netz ließen sich Codes und Geräteschlüssel mitlesen. Ein Geräteschlüssel gilt nur für die eigenen Begegnungen eines Turniers, und du kannst ihn jederzeit widerrufen.',
+            'Die Seite der Turnierleitung muss geöffnet sein, um Meldungen und Nachrichten zu verarbeiten. Handys brauchen einen aktuellen Browser: Die Seite nutzt die Methode toSorted, die ab Chrome 110, Safari oder iOS 16 und Firefox 115 vorhanden ist. Ein Browser merkt sich eine Registrierung je Turnier. Handys bekommen keine Systembenachrichtigungen, und ohne den lokalen Netzwerkserver funktioniert nichts davon.',
           ],
         },
       ],
