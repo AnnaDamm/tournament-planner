@@ -60,4 +60,17 @@ describe('the matches sent to a phone', () => {
 
     expect(JSON.stringify(viewsAt('2026-01-01T10:06:00.000Z'))).toBe(before)
   })
+
+  it('names the own used submissions that the report no longer shows', () => {
+    const base = snapshot('2026-01-01T10:00:00.000Z')
+    const superseded = [
+      { by: 'anna', submissionId: 'a1' },
+      { by: 'ben', submissionId: 'b1' },
+    ]
+    const conflict = { state: 'conflict', locked: true, first: submission, superseded }
+    const reports = { ...base.selfReport.reports, m2: conflict }
+    const views = playerMatches({ ...base, selfReport: { reports, log: [] } }, 'anna')
+
+    expect(views[1].report).toMatchObject({ state: 'conflict', recorded: ['a1'] })
+  })
 })

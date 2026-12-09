@@ -40,6 +40,21 @@ export const refusalsSince = (base: SelfReportState, current: SelfReportState) =
 export const refusalsOf = (section: SelfReportState | undefined, participantId: ParticipantId) =>
   (section?.refusals ?? []).filter((refusal) => refusal.participantId === participantId)
 
+/** The section without the refusals of participants who are gone; the same one if there are none. */
+export const withoutRefusalsOfRemoved = (
+  section: SelfReportState,
+  participantIds: ParticipantId[],
+): SelfReportState => {
+  const remaining = new Set(participantIds)
+  const recorded = section.refusals ?? []
+  const kept = recorded.filter((refusal) => remaining.has(refusal.participantId))
+  if (kept.length === recorded.length) {
+    return section
+  }
+  const { refusals: _all, ...rest } = section
+  return { ...rest, ...withRefusals(kept) }
+}
+
 /** The section's refusals as an optional field: absent rather than empty. */
 export const withRefusals = (refusals: RefusedSubmission[]) =>
   refusals.length > 0 ? { refusals } : {}

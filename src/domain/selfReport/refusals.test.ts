@@ -5,7 +5,8 @@ import type { RefusedSubmission, SelfReportState, TournamentSnapshot } from '../
 import { processInboxEvent } from './inboxEvents'
 import { MAX_REFUSALS, MAX_REFUSALS_PER_PARTICIPANT } from './limits'
 import { emptySelfReport, mergeAfterUndo } from './merge'
-import { mergeRefusals, recordRefusal, refusalsOf } from './refusals'
+import { revokeDevicesOfRemovedParticipants } from './devices'
+import { mergeRefusals, recordRefusal, refusalsOf, withoutRefusalsOfRemoved } from './refusals'
 import { selfReportAfterClear, selfReportAfterImport, withoutDeviceData } from './section'
 
 const now = atMinute(5)
@@ -175,5 +176,76 @@ describe('refusals as bookkeeping', () => {
     const parsed = parseTournamentSnapshot(JSON.parse(JSON.stringify(snapshot)))
 
     expect(parsed?.selfReport?.refusals).toEqual(section.refusals)
+  })
+})
+
+describe('repeats of the step that caused a conflict', () => {
+  const correction = { sets: [{ a: '15', b: '21' }] }
+  const reported = () => send(reportSnapshot())
+  const corrected = () =>
+    send(reported().snapshot, {
+      participantId: 'p2',
+      submissionId: 's2',
+      entry: correction,
+    })
+
+  it('records the id of a reject that locked the match and is no refusal when repeated', () => {
+    const rejected = send(corrected().snapshot, {
+      submissionId: 's3',
+      action: 'reject',
+      entry: correction,
+    })
+    const report = rejected.snapshot.selfReport?.reports.m1
+    expect(report).toMatchObject({ state: 'conflict', locked: true })
+    expect(report?.superseded).toContainEqual({ by: 'p1', submissionId: 's3' })
+
+    const repeat = send(rejected.snapshot, {
+      submissionId: 's3',
+      action: 'reject',
+      entry: correction,
+    })
+
+    expect(repeat.outcome).toEqual({ isHandled: true })
+  })
+
+  it('treats a repeated third report that caused the conflict the same way', () => {
+    const third = { submissionId: 's3', entry: { sets: [{ a: '21', b: '19' }] } }
+    const conflict = send(corrected().snapshot, third)
+    expect(conflict.snapshot.selfReport?.reports.m1?.state).toBe('conflict')
+
+    expect(send(conflict.snapshot, third).outcome).toEqual({ isHandled: true })
+  })
+
+  it('still refuses a new step on the locked match', () => {
+    const rejected = send(corrected().snapshot, {
+      submissionId: 's3',
+      action: 'reject',
+      entry: correction,
+    })
+
+    const other = send(rejected.snapshot, {
+      submissionId: 's4',
+      action: 'reject',
+      entry: correction,
+    })
+
+    expect(other.outcome.selfReport?.refusals).toEqual([
+      refusal({ submissionId: 's4', reason: 'locked' }),
+    ])
+  })
+})
+
+describe('refusals of deleted participants', () => {
+  const section: SelfReportState = {
+    ...emptySelfReport(),
+    refusals: [refusal(), refusal({ participantId: 'p2', submissionId: 's2' })],
+  }
+
+  it('are removed with the participant', () => {
+    const kept = revokeDevicesOfRemovedParticipants(section, ['p2'], now)
+
+    expect(kept.refusals?.map((item) => item.participantId)).toEqual(['p2'])
+    expect(withoutRefusalsOfRemoved(section, ['p1', 'p2'])).toBe(section)
+    expect(withoutRefusalsOfRemoved(section, [])).not.toHaveProperty('refusals')
   })
 })

@@ -192,7 +192,11 @@ export type MatchReport = {
   correction?: ReportSubmission
   /** Who played whom when the first values arrived; a changed pairing makes the report stale. */
   sides?: Record<MatchSide, ParticipantId[]>
-  /** Earlier submissions of a side that sent again, so a late copy cannot bring one back. */
+  /**
+   * Used submissions that are neither `first` nor `correction`: earlier ones of a side that sent
+   * again, so a late copy cannot bring one back, and the one that caused a conflict, so its repeat
+   * is recognised.
+   */
   superseded?: Pick<ReportSubmission, 'by' | 'submissionId'>[]
   locked?: true
   /** The organiser locked on purpose (not a conflict): only the organiser takes it back. */

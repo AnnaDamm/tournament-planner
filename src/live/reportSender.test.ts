@@ -268,6 +268,24 @@ describe('submissions the organiser refused', () => {
     expect(sender.getState()).toEqual({ submissions: [], drops: {} })
   })
 
+  it('treats a submission that caused a conflict as used', async () => {
+    const { show, submit, sender } = setup('offline')
+    show(match)
+    await submit()
+    const conflict = {
+      ...match,
+      locked: true,
+      report: { state: 'conflict' as const, recorded: ['id1'] },
+    }
+
+    sender.setView(
+      registration,
+      makePlayerView([conflict], { refusals: [refusalOf('id1', 'locked')] }),
+    )
+
+    expect(sender.getState()).toEqual({ submissions: [], drops: {} })
+  })
+
   it('lets a new entry clear the message', async () => {
     const { show, submit, sender } = setup()
     show(match)

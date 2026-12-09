@@ -76,8 +76,11 @@ const toConflict = (
   { action, notice }: { action: ReportAction; notice: OrganiserNotice },
 ): Transition => {
   const { overdueNotifiedAt: _overdue, ...kept } = report
+  // The step that caused the conflict is used, so a repeat of it must be recognised as one.
+  const cause = { by: turn.event.participantId, submissionId: turn.event.submissionId }
+  const superseded = [...(kept.superseded ?? []), cause].slice(-MAX_SUPERSEDED_SUBMISSIONS)
   return {
-    report: { ...kept, state: 'conflict', locked: true },
+    report: { ...kept, state: 'conflict', locked: true, superseded },
     effects: [
       logTurn(turn, action),
       notifyOrganiser(notice),

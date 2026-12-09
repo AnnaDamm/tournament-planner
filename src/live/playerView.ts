@@ -23,6 +23,8 @@ export type PlayerReportView = {
   /** Past matches only send the state. */
   first?: PlayerSubmissionView
   correction?: PlayerSubmissionView
+  /** The own submissions that were used but are no longer shown, e.g. the one that caused a conflict. */
+  recorded?: string[]
   /** Set once the time limit for the unanswered entry ran out. */
   overdueNotifiedAt?: string
 }
