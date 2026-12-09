@@ -6,6 +6,7 @@ import { reduceReport } from './machine'
 import { buildMachineContext } from './machineContext'
 import type { PlayerAction, PlayerEvent, Transition } from './machineTypes'
 import { emptySelfReport } from './merge'
+import { recordRefusal } from './refusals'
 
 const actions: PlayerAction[] = ['report', 'confirm', 'accept', 'reject']
 
@@ -38,8 +39,9 @@ const resultOf = ({ effects }: Transition) =>
 
 /**
  * What a player's report, confirmation or rejection means for the tournament. A refused or
- * unreadable one is handled too: sending it again would not change the answer, and the phone sees
- * the unchanged state.
+ * unreadable one is handled too: sending it again would not change the answer. A refusal is
+ * recorded under the submission id, so the phone learns why its submission was not used.
+ * Repeats of what is already recorded are no refusals.
  */
 export const handleReport = (
   snapshot: TournamentSnapshot,
@@ -55,7 +57,16 @@ export const handleReport = (
   const { matchId, event } = report
   const context = buildMachineContext(snapshot, matchId)
   const transition = reduceReport(section.reports[matchId], event, context)
-  const next = applyTransition(section, matchId, transition)
+  const applied = applyTransition(section, matchId, transition)
+  const next = transition.refusal
+    ? recordRefusal(applied, {
+        participantId: event.participantId,
+        matchId,
+        submissionId: event.submissionId,
+        reason: transition.refusal,
+        at: event.at,
+      })
+    : applied
   if (next === section) {
     return { isHandled: true }
   }

@@ -1,3 +1,4 @@
+import { isRefusal, type Refusal } from '../domain/selfReport/refusal'
 import type {
   I18nText,
   MatchFormat,
@@ -61,6 +62,14 @@ export type PlayerMessageView = {
   delivered?: boolean
 }
 
+/** The organiser's app did not use this submission of the phone. */
+export type PlayerRefusalView = {
+  submissionId: string
+  matchId: string
+  reason: Refusal
+  at: string
+}
+
 export type PlayerView = {
   tournamentId: string
   participantId: string
@@ -69,6 +78,8 @@ export type PlayerView = {
   byes: PlayerBye[]
   /** The unread messages of the organiser, oldest first. */
   messages: PlayerMessageView[]
+  /** The phone's own submissions the organiser's app refused, newest last. */
+  refusals: PlayerRefusalView[]
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -89,6 +100,13 @@ const isMessage = (value: unknown): value is PlayerMessageView =>
   typeof value.text === 'string' &&
   typeof value.sentAt === 'string'
 
+const isRefusalView = (value: unknown): value is PlayerRefusalView =>
+  isObject(value) &&
+  typeof value.submissionId === 'string' &&
+  typeof value.matchId === 'string' &&
+  typeof value.at === 'string' &&
+  isRefusal(value.reason)
+
 const withUsableFormat = (match: PlayerMatch): PlayerMatch => {
   const winningGames = Math.max(1, Number(match.format.winningGames) || 1)
   return { ...match, format: { ...match.format, winningGames } }
@@ -101,7 +119,7 @@ export const parsePlayerView = (data: string): PlayerView | null => {
     if (!isObject(value) || !isObject(value.scoring) || !Array.isArray(value.matches)) {
       return null
     }
-    const { tournamentId, participantId, scoring, matches, byes, messages } = value
+    const { tournamentId, participantId, scoring, matches, byes, messages, refusals } = value
     if (typeof tournamentId !== 'string' || typeof participantId !== 'string') {
       return null
     }
@@ -112,6 +130,7 @@ export const parsePlayerView = (data: string): PlayerView | null => {
       matches: matches.filter(isMatch).map(withUsableFormat),
       byes: Array.isArray(byes) ? (byes.filter(isObject) as PlayerBye[]) : [],
       messages: Array.isArray(messages) ? messages.filter(isMessage) : [],
+      refusals: Array.isArray(refusals) ? refusals.filter(isRefusalView) : [],
     }
   } catch {
     // The next state replaces a damaged one.

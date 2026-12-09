@@ -72,6 +72,16 @@ export const playerEn = {
   phoneDropHasResult: 'This match already has a result, so your entry was not used.',
   phoneDropLocked: 'This match is locked, so your entry was not used. Please go to the organiser.',
   phoneDropRejected: 'Your entry was not accepted. Please go to the organiser.',
+  phoneDropSwitchedOff:
+    'The organiser has switched self-reporting off, so your entry was not used. Please go to the organiser.',
+  phoneDropNotOpen:
+    'This match is not open for entries yet, so your entry was not used. Please try again once it has started.',
+  phoneDropInvalidEntry:
+    'Your entry is not a valid result for this match, so it was not used. Please check it and enter it again, or go to the organiser.',
+  phoneDropStaleEntry:
+    'Your opponent’s report changed in the meantime, so your answer was not used. Please look at the current state and answer again.',
+  phoneDropNotAllowed:
+    'This step is not possible in the current state of the match, so it was not used. Please look at the current state and try again, or go to the organiser.',
   phoneEnterResult: 'Enter result',
   phoneChangeResult: 'Change my result',
   phoneConfirmResult: 'Confirm result',
@@ -214,6 +224,16 @@ export const playerDe: { [Key in keyof typeof playerEn]: string } = {
   phoneDropLocked:
     'Dieses Spiel ist gesperrt; deine Eingabe wurde nicht verwendet. Bitte geh zur Turnierleitung.',
   phoneDropRejected: 'Deine Eingabe wurde nicht angenommen. Bitte geh zur Turnierleitung.',
+  phoneDropSwitchedOff:
+    'Die Turnierleitung hat die Selbsteintragung ausgeschaltet; deine Eingabe wurde nicht verwendet. Bitte geh zur Turnierleitung.',
+  phoneDropNotOpen:
+    'Dieses Spiel ist noch nicht für Eingaben offen; deine Eingabe wurde nicht verwendet. Bitte versuche es nach dem Start erneut.',
+  phoneDropInvalidEntry:
+    'Deine Eingabe ist für dieses Spiel kein gültiges Ergebnis und wurde nicht verwendet. Bitte prüfe sie und gib sie erneut ein oder geh zur Turnierleitung.',
+  phoneDropStaleEntry:
+    'Die Meldung deines Gegners hat sich inzwischen geändert; deine Antwort wurde nicht verwendet. Bitte schau dir den aktuellen Stand an und antworte erneut.',
+  phoneDropNotAllowed:
+    'Dieser Schritt ist im aktuellen Stand des Spiels nicht möglich und wurde nicht verwendet. Bitte schau dir den aktuellen Stand an und versuche es erneut oder geh zur Turnierleitung.',
   phoneEnterResult: 'Ergebnis eintragen',
   phoneChangeResult: 'Mein Ergebnis ändern',
   phoneConfirmResult: 'Ergebnis bestätigen',

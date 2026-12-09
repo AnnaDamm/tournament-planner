@@ -7,6 +7,7 @@ import type {
   ReportEntry,
   ReportLogEntry,
 } from '../types'
+import type { Refusal } from './refusal'
 
 export type PlayerAction = 'report' | 'confirm' | 'accept' | 'reject'
 
@@ -84,19 +85,7 @@ export type Effect =
   | { type: 'notifyPlayers'; to: ParticipantId[]; notice: PlayerNotice }
   | { type: 'log'; entry: ReportLogEntry }
 
-export type Refusal =
-  | 'unknown-match'
-  | 'disabled'
-  | 'not-your-match'
-  | 'locked'
-  | 'has-result'
-  | 'not-started'
-  | 'sides-unknown'
-  | 'invalid-entry'
-  /** The values the player agrees to are no longer the current ones. */
-  | 'stale-entry'
-  /** The action does not fit the state of the report or the side of the player. */
-  | 'not-allowed'
+export type { Refusal }
 
 export type Transition = {
   /** The same object as before when nothing changed; undefined when there is no report. */

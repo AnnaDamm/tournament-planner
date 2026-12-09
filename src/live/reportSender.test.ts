@@ -194,3 +194,92 @@ describe('two tabs sharing one outbox', () => {
     expect(otherTab.getState().submissions).toEqual([])
   })
 })
+
+describe('submissions the organiser refused', () => {
+  const refusalOf = (submissionId: string, reason: 'invalid-entry' | 'locked' | 'disabled') => ({
+    submissionId,
+    matchId: match.matchId,
+    reason,
+    at: 'now',
+  })
+
+  it('stops sending, forgets the submission and says why', async () => {
+    const { sent, show, submit, sender } = setup()
+    show(match)
+    await submit()
+
+    sender.setView(
+      registration,
+      makePlayerView([match], { refusals: [refusalOf('id1', 'invalid-entry')] }),
+    )
+    show({ ...match, court: 4 })
+
+    expect(idsOf(sent)).toEqual(['id1'])
+    expect(sender.getState()).toEqual({ submissions: [], drops: { m1: 'invalidEntry' } })
+  })
+
+  it('also covers a submission the host has accepted', async () => {
+    const { show, submit, sender } = setup('accepted')
+    show(match)
+    await submit()
+    expect(sender.getState().submissions[0].isAccepted).toBe(true)
+
+    sender.setView(
+      registration,
+      makePlayerView([match], { refusals: [refusalOf('id1', 'disabled')] }),
+    )
+
+    expect(sender.getState().drops).toEqual({ m1: 'switchedOff' })
+  })
+
+  it('ignores a stale refusal of an earlier submission', async () => {
+    const { sent, show, submit, sender } = setup()
+    show(match)
+    await submit()
+    await submit('report', otherEntry)
+
+    sender.setView(
+      registration,
+      makePlayerView([match], { refusals: [refusalOf('id1', 'locked')] }),
+    )
+
+    expect(sender.getState().submissions).toMatchObject([{ submissionId: 'id2' }])
+    expect(sender.getState().drops).toEqual({})
+    expect(idsOf(sent)).toEqual(['id1', 'id2', 'id2'])
+  })
+
+  it('does not hide a submission the tournament already shows', async () => {
+    const { show, submit, sender } = setup()
+    show(match)
+    await submit()
+    const shown = {
+      ...match,
+      report: {
+        state: 'reported' as const,
+        first: { side: 'b' as const, entry, at: 'now', submissionId: 'id1' },
+      },
+    }
+
+    sender.setView(
+      registration,
+      makePlayerView([shown], { refusals: [refusalOf('id1', 'disabled')] }),
+    )
+
+    expect(sender.getState()).toEqual({ submissions: [], drops: {} })
+  })
+
+  it('lets a new entry clear the message', async () => {
+    const { show, submit, sender } = setup()
+    show(match)
+    await submit()
+    sender.setView(
+      registration,
+      makePlayerView([match], { refusals: [refusalOf('id1', 'locked')] }),
+    )
+    expect(sender.getState().drops).toEqual({ m1: 'locked' })
+
+    await submit('report', otherEntry)
+
+    expect(sender.getState().drops).toEqual({})
+  })
+})

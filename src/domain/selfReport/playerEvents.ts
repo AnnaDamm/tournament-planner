@@ -71,9 +71,6 @@ export const reducePlayerEvent = (
   if (!pairing) {
     return refused(report, 'unknown-match')
   }
-  if (!isSelfReportingEnabled) {
-    return refused(report, 'disabled')
-  }
   const side = getSideOf(pairing.match, event.participantId)
   if (!side) {
     return refused(report, 'not-your-match')
@@ -96,6 +93,10 @@ export const reducePlayerEvent = (
   // Before the checks of the match: after an agreement it has a result already.
   if (isRepeatedAgreement(turn)) {
     return { report: current, effects: [] }
+  }
+  // After the repeats: a repeat of what is recorded is no refusal, whatever the setting is now.
+  if (!isSelfReportingEnabled) {
+    return refused(report, 'disabled')
   }
   const refusal = matchRefusal(current, pairing)
   if (refusal) {

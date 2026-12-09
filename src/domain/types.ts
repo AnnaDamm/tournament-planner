@@ -1,5 +1,6 @@
 import type { MessageKey } from '../i18n'
 import type { RatingDirection, ScoringRuleId, SportId, TieBreakerId } from './idTypes'
+import type { Refusal } from './selfReport/refusal'
 
 export type ParticipantId = string
 export type Member = { id: string; name: string }
@@ -233,6 +234,18 @@ export type PlayerMessage = {
   readAt?: string
 }
 
+/**
+ * A player action the organiser's state machine did not accept, kept so the phone can learn it.
+ * It holds no entry values, only what the phone needs to match it with its own submission.
+ */
+export type RefusedSubmission = {
+  participantId: ParticipantId
+  matchId: string
+  submissionId: string
+  reason: Refusal
+  at: string
+}
+
 /** The private part of player self-reporting: never broadcast to viewers. */
 export type SelfReportState = {
   devices: Record<ParticipantId, DeviceRegistration[]>
@@ -241,6 +254,8 @@ export type SelfReportState = {
   messages: PlayerMessage[]
   /** Only ever grows, so a revocation survives when the revoked registration is trimmed away. */
   revokedDeviceIds: string[]
+  /** The newest refusals, oldest first and capped; see refusals.ts. Unset while there are none. */
+  refusals?: RefusedSubmission[]
 }
 
 export type TournamentSnapshot = TournamentSettings & {
