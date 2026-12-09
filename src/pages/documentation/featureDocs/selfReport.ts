@@ -43,7 +43,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'The organiser has the last word',
           text: [
             'A result you type in always replaces the reports, also after both sides confirmed it. Every match on the Rounds page has a report button that shows its status (Reported, Corrected, Confirmed, Conflict or Locked). It opens the reported values and the history of who did what and when.',
-            '"Lock" stops players from reporting a match until you choose "Unlock". "Discard report" removes what players sent; a lock of yours and an entered result stay. A conflict is final: it can be neither unlocked nor discarded, you have to check it and enter the result yourself (remove that result again and the conflict is back). Locking, unlocking and discarding cannot be undone, and they end the undo history of earlier changes.',
+            '"Lock" stops players from reporting a match until you choose "Unlock". "Discard report" removes what players sent; a lock of yours and an entered result stay. A conflict is final, whether a correction was rejected or an agreed result could not be stored (for example because the format changed): it can be neither unlocked nor discarded, you have to check it and enter the result yourself (remove that result again and the conflict is back). Locking, unlocking and discarding cannot be undone, and they end the undo history of earlier changes.',
           ],
         },
         {
@@ -127,7 +127,7 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           title: 'Die Turnierleitung hat das letzte Wort',
           text: [
             'Ein von dir eingetragenes Ergebnis ersetzt die Meldungen immer, auch nachdem beide Seiten es bestätigt haben. Jede Begegnung auf der Seite Runden hat einen Meldeknopf, der den Stand zeigt (Gemeldet, Korrigiert, Bestätigt, Konflikt oder Gesperrt). Er öffnet die gemeldeten Werte und den Verlauf, wer wann was getan hat.',
-            '„Sperren“ verhindert Meldungen zu einer Begegnung, bis du „Entsperren“ wählst. „Meldung verwerfen“ entfernt, was Spieler geschickt haben; deine Sperre und ein eingetragenes Ergebnis bleiben. Ein Konflikt ist endgültig: Er lässt sich weder entsperren noch verwerfen, du musst ihn prüfen und das Ergebnis selbst eintragen (entfernst du es wieder, ist der Konflikt zurück). Sperren, Entsperren und Verwerfen lassen sich nicht rückgängig machen und beenden den Rückgängig-Verlauf früherer Änderungen.',
+            '„Sperren“ verhindert Meldungen zu einer Begegnung, bis du „Entsperren“ wählst. „Meldung verwerfen“ entfernt, was Spieler geschickt haben; deine Sperre und ein eingetragenes Ergebnis bleiben. Ein Konflikt ist endgültig, ob eine Korrektur abgelehnt wurde oder ein vereinbartes Ergebnis nicht gespeichert werden konnte (zum Beispiel weil sich das Format geändert hat): Er lässt sich weder entsperren noch verwerfen, du musst ihn prüfen und das Ergebnis selbst eintragen (entfernst du es wieder, ist der Konflikt zurück). Sperren, Entsperren und Verwerfen lassen sich nicht rückgängig machen und beenden den Rückgängig-Verlauf früherer Änderungen.',
           ],
         },
         {
