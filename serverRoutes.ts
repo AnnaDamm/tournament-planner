@@ -79,6 +79,12 @@ const createRoutes = ({ publication, organiser, player }: RouterOptions): Route[
     handle: ({ request, response }) => organiser.acknowledgeEvents(request, response),
   },
   {
+    method: 'GET',
+    path: /^\/api\/master\/presence$/,
+    listener: 'master',
+    handle: ({ request, response }) => organiser.presence(request, response),
+  },
+  {
     method: 'POST',
     path: /^\/api\/player\/pair$/,
     listener: 'viewer',
@@ -98,9 +104,13 @@ const createRoutes = ({ publication, organiser, player }: RouterOptions): Route[
   },
   {
     method: 'POST',
-    path: /^\/api\/player\/messages\/([\w-]{1,100})\/read$/,
+    path: /^\/api\/player\/messages\/([\w-]{1,100})\/(read|delivered)$/,
     listener: 'viewer',
-    handle: ({ request, response, params }) => player.readMessage(request, response, params[0]),
+    handle: ({ request, response, params }) => {
+      const [messageId, kind] = params
+      const receipt = { messageId, kind: kind as 'delivered' | 'read' }
+      return player.messageReceipt(request, response, receipt)
+    },
   },
   {
     method: 'DELETE',

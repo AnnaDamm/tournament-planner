@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { AppDialogs } from './AppDialogs'
 import { AppRoutes } from './AppRoutes'
 import { useTournament, useTournamentDialogRefs } from '../context/TournamentContext'
+import { PlayerMessaging } from '../shared/messaging/PlayerMessaging'
 import { useAppStore } from '../storeHooks'
 import { downloadTournament } from '../tournamentExport'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -40,13 +41,15 @@ export function AppContent({ onKeyboardMoveActiveChange }: Props) {
     <>
       {!readOnly && <StorageWarning onExport={exportTournament} />}
       <ErrorBoundary>
-        <AppRoutes
-          localMaster={localMaster}
-          readOnly={readOnly}
-          onAdd={onAdd}
-          onDeleteAll={onDeleteAll}
-          onKeyboardMoveActiveChange={onKeyboardMoveActiveChange}
-        />
+        <PlayerMessaging session={readOnly ? null : localMaster}>
+          <AppRoutes
+            localMaster={localMaster}
+            readOnly={readOnly}
+            onAdd={onAdd}
+            onDeleteAll={onDeleteAll}
+            onKeyboardMoveActiveChange={onKeyboardMoveActiveChange}
+          />
+        </PlayerMessaging>
       </ErrorBoundary>
       {!readOnly && <AppDialogs />}
       {!readOnly && <UndoToast />}

@@ -51,6 +51,12 @@ export const createOrganiserApi = (session: LocalMasterConfig) => {
       const init = { method: 'POST', body: JSON.stringify({ token }) }
       await request('/api/master/pairing-codes/cancel', init)
     },
+    /** The ids of the phones that are connected right now. */
+    getOnlineDeviceIds: async () => {
+      const response = await request('/api/master/presence')
+      const { onlineDeviceIds } = (await response.json()) as { onlineDeviceIds?: unknown }
+      return Array.isArray(onlineDeviceIds) ? (onlineDeviceIds as string[]) : []
+    },
     openInbox: (signal: AbortSignal) => request('/api/master/events', { signal }),
     acknowledgeEvents: async (ids: string[]) => {
       const init = { method: 'POST', body: JSON.stringify({ ids }) }

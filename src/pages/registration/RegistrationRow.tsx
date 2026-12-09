@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { QrCode, Unlink } from 'lucide-react'
 import type { DeviceStatus } from '../../domain/selfReport/devices'
 import { t, tf } from '../../i18n'
+import { MessageButton } from '../../shared/messaging/MessageButton'
 import { formatDateTime } from './formatTime'
 import type { RegistrationRowData } from './registrationRows'
 
@@ -61,6 +62,14 @@ export function RegistrationRow({ row, canShowCode, explanationIds, onShowCode, 
         >
           <QrCode size={16} aria-hidden="true" /> {t('registrationShowCode')}
         </button>
+        {status.kind === 'registered' && (
+          <MessageButton
+            participantIds={[id]}
+            recipientName={name}
+            text={t('messageAction')}
+            className={classNames(sharedStyles, 'button ghost')}
+          />
+        )}
         {status.kind === 'registered' && (
           <button
             type="button"

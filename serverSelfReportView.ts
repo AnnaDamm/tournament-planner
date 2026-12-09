@@ -9,6 +9,8 @@ import { playerByes, playerMatches } from './serverPlayerMatches.js'
 export type Refusal = { status: number; reason: string; error: string }
 
 const maxMessageLength = 280
+// Bounds the state event of one phone.
+const maxUnreadMessages = 20
 
 /** Why a player of this tournament may not act at the moment, or null. */
 export const accessRefusal = (snapshot: JsonRecord, target: PairingTarget): Refusal | null => {
@@ -54,7 +56,14 @@ export const unreadMessages = (snapshot: JsonRecord, participantId: string) =>
   asArray(asRecord(snapshot.selfReport).messages)
     .filter(isRecord)
     .filter((message) => message.to === participantId && !message.readAt)
-    .map(({ id, text, sentAt }) => ({ id, text: cleanMessageText(text), sentAt }))
+    .slice(-maxUnreadMessages)
+    .map(({ id, text, sentAt, deliveredAt }) => ({
+      id,
+      text: cleanMessageText(text),
+      sentAt,
+      // The phone confirms the arrival until the organiser has noted it.
+      delivered: Boolean(deliveredAt),
+    }))
 
 const textOf = (value: unknown) => (typeof value === 'string' ? value : '')
 

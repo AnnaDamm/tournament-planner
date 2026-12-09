@@ -1,6 +1,7 @@
 export * from './checkIn'
 export * from './library'
 export * from './lifecycle'
+export * from './messages'
 export * from './participants'
 export * from './phases'
 export * from './reportResults'

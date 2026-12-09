@@ -76,9 +76,9 @@ describe('inbox events', () => {
     expect(statusOf(unpaired.snapshot)).toEqual({ kind: 'revoked', since: now })
   })
 
-  it('leaves read receipts and the events of other tournaments in the inbox', () => {
+  it('leaves unknown kinds and the events of other tournaments in the inbox', () => {
     const empty = makeSnapshot()
-    expect(apply(empty, 'read', event(empty)).isHandled).toBe(false)
+    expect(apply(empty, 'unknown', event(empty)).isHandled).toBe(false)
     expect(apply(empty, 'paired', event(empty, { tournamentId: 'other' })).isHandled).toBe(false)
     expect(apply(empty, 'presence', event(empty)).isHandled).toBe(true)
   })

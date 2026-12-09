@@ -56,7 +56,7 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
   const pairingPerAddress = createRateLimiter({ perMinute: 10, now })
   const pairingOverall = createRateLimiter({ perMinute: 60, now })
   const reportLimit = createRateLimiter({ perMinute: 30, now })
-  const readLimit = createRateLimiter({ perMinute: 60, now })
+  const receiptLimit = createRateLimiter({ perMinute: 60, now })
 
   // Just after a restart the server knows nothing until the organiser uploads again.
   const requireSnapshot = (response: ServerResponse) => {
@@ -206,20 +206,25 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
       writeJson(response, 202, { status: 'queued' })
     },
 
-    readMessage: (request: IncomingMessage, response: ServerResponse, messageId: string) => {
+    /** The phone received a message, or the player marked it as read. */
+    messageReceipt: (
+      request: IncomingMessage,
+      response: ServerResponse,
+      { messageId, kind }: { messageId: string; kind: 'delivered' | 'read' },
+    ) => {
       const context = authorise(request, response)
       if (!context) {
         return
       }
       const { device, snapshot } = context
-      const retryAfter = readLimit.take(device.deviceId)
+      const retryAfter = receiptLimit.take(device.deviceId)
       if (retryAfter) {
         refuseTooMany(response, retryAfter)
         return
       }
       const unread = unreadMessages(snapshot, device.participantId)
       if (unread.some((message) => message.id === messageId)) {
-        inbox.push({ kind: 'read', ...deviceFields(device), messageId })
+        inbox.push({ kind, ...deviceFields(device), messageId })
       }
       // An unknown or already read message needs no action, so a retry succeeds too.
       sendNoContent(response)

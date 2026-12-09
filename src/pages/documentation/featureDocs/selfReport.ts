@@ -40,6 +40,14 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           ],
         },
         {
+          title: 'Messages to players',
+          text: [
+            'While self-reporting is switched on, you can send a message to registered phones: with the envelope button of a participant in the table, with "Message" on the Registration page, or with the envelope button of a match, which offers both sides (with teams drawn per round, every player of the match). Pick a template or type up to 280 characters and press "Send". Without a registered phone nothing can be sent.',
+            'The same window lists the sent messages: "Read", "Delivered", "Phone not connected" or, after the phone was revoked, "Not delivered". A phone without a connection gets the message when it reconnects. The tournament computer needs an open organiser page to note that a message arrived.',
+            'The phone shows the message in a window; the player confirms it with "Read" or chooses "Later". While the player is typing, only a notice at the top appears. Messages are private: viewers and exported files never contain them, and the connection is not encrypted, so do not send secrets. The newest 200 messages are kept, and undo does not take a message back.',
+          ],
+        },
+        {
           title: 'The organiser has the last word',
           text: [
             'A result you type in replaces the reports, also after both sides confirmed it. Every match on the Rounds page has a report button that shows its status (Reported, Corrected, Confirmed, Conflict or Locked). It opens the reported values and the history of who did what and when.',
@@ -85,6 +93,14 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
             'Mit einem „Zeitlimit für Meldungen (Minuten)“ in den Einstellungen erscheint eine Meldung oder Korrektur, die die Gegenseite nicht rechtzeitig beantwortet, einmal unter „Neuigkeiten“ als überfällig, und das Handy dieser Seite zeigt eine Erinnerung. Die Zeit zählt ab Eingang der Eingabe, auch über ein Neuladen hinweg; eine geöffnete Seite der Turnierleitung prüft sie alle paar Sekunden (in einem Fenster im Hintergrund bis zu etwa eine Minute später).',
             'Auf dem Turniercomputer kannst du in diesem Fenster „Systembenachrichtigungen einschalten“ wählen. Sie erscheinen, solange kein Tab des Turniers im Vordergrund ist.',
             'Das Handy zeigt oben einen Hinweis, wenn etwas auf den Spieler wartet, zählt ihn im Tab-Titel und vibriert auf vielen Android-Handys, nachdem die Seite einmal angetippt wurde (nicht auf iPhones). Handys bekommen keine Systembenachrichtigungen, weil die Verbindung nicht verschlüsselt ist; lass die Seite geöffnet und sichtbar.',
+          ],
+        },
+        {
+          title: 'Nachrichten an Spieler',
+          text: [
+            'Solange die Selbsteintragung eingeschaltet ist, kannst du registrierten Handys eine Nachricht schicken: mit dem Brief-Knopf einer Person in der Tabelle, mit „Nachricht“ auf der Seite Registrierung oder mit dem Brief-Knopf einer Begegnung, der beide Seiten anbietet (bei je Runde ausgelosten Teams alle Spieler der Begegnung). Wähle eine Vorlage oder schreibe bis zu 280 Zeichen und drücke „Senden“. Ohne registriertes Handy kann nichts gesendet werden.',
+            'Dasselbe Fenster zeigt die gesendeten Nachrichten: „Gelesen“, „Zugestellt“, „Handy nicht verbunden“ oder, nachdem das Handy widerrufen wurde, „Nicht zugestellt“. Ein Handy ohne Verbindung bekommt die Nachricht beim Wiederverbinden. Damit die Ankunft vermerkt wird, muss die Seite der Turnierleitung geöffnet sein.',
+            'Das Handy zeigt die Nachricht in einem Fenster; mit „Gelesen“ wird sie bestätigt, mit „Später“ bleibt sie offen. Während einer Eingabe erscheint nur ein Hinweis oben. Nachrichten sind privat: Zuschauer und exportierte Dateien enthalten sie nie, doch die Verbindung ist nicht verschlüsselt, schicke also keine Geheimnisse. Die neuesten 200 Nachrichten bleiben erhalten, und Rückgängig holt keine zurück.',
           ],
         },
         {

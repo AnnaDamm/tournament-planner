@@ -124,6 +124,12 @@ export const playerEn = {
   phoneAlertDesk: 'Match against {name}: please go to the organiser.',
   phoneAlertShow: 'Go to match',
   phoneAlertShowFor: 'Go to the match against {name}',
+  phoneMessageNotice: 'Unread messages from the organiser: {count}',
+  phoneMessageShow: 'Show message',
+  phoneMessageTitle: 'Message from the organiser',
+  phoneMessageMore: 'Further unread messages: {count}',
+  phoneMessageRead: 'Read',
+  phoneMessageLater: 'Later',
 } as const
 
 export const playerDe: { [Key in keyof typeof playerEn]: string } = {
@@ -264,4 +270,10 @@ export const playerDe: { [Key in keyof typeof playerEn]: string } = {
   phoneAlertDesk: 'Spiel gegen {name}: Bitte zur Turnierleitung.',
   phoneAlertShow: 'Zum Spiel',
   phoneAlertShowFor: 'Zum Spiel gegen {name}',
+  phoneMessageNotice: 'Ungelesene Nachrichten der Turnierleitung: {count}',
+  phoneMessageShow: 'Nachricht anzeigen',
+  phoneMessageTitle: 'Nachricht der Turnierleitung',
+  phoneMessageMore: 'Weitere ungelesene Nachrichten: {count}',
+  phoneMessageRead: 'Gelesen',
+  phoneMessageLater: 'Später',
 }

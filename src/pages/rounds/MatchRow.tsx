@@ -262,6 +262,7 @@ export const MatchRow = memo(function MatchRow({
         nameB={nameB}
         canEditFormat={canEditFormat}
         canAwardWalkover={canAwardWalkover}
+        canMessage={!readOnly}
         keyboardMoveActive={keyboardMoveActive}
         onCompare={onCompare}
         onMatchSettings={onMatchSettings}

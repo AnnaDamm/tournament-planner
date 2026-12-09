@@ -3,6 +3,7 @@ import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { Flag, Undo2, X } from 'lucide-react'
 import { TeamMembersButton } from './TeamMembersButton'
+import { MessageButton } from '../../shared/messaging/MessageButton'
 import { t } from '../../i18n'
 import type { Participant } from '../../tournamentTypes'
 import { deleteParticipant, toggleParticipantWithdrawal } from '../../tournamentCommands'
@@ -26,6 +27,11 @@ export function PlayerActionsCell({ player, canDelete, blockedHint, onOpenMember
   return (
     <td className={classNames(sharedStyles, styles, 'player-actions')} data-label={t('actions')}>
       <TeamMembersButton player={player} onOpen={onOpenMembers} />
+      <MessageButton
+        participantIds={[player.id]}
+        recipientName={player.name}
+        className={classNames(sharedStyles, styles, 'status-btn')}
+      />
       <button
         className={classNames(sharedStyles, styles, 'status-btn')}
         onClick={() => dispatch(toggleParticipantWithdrawal(player.id))}

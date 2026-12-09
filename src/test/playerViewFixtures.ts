@@ -16,4 +16,5 @@ export const makePlayerView = (matches: PlayerMatch[]): PlayerView => ({
   scoring: { sport: 'badminton' },
   matches,
   byes: [],
+  messages: [],
 })

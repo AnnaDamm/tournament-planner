@@ -60,6 +60,8 @@ export const createPlayerStreams = ({ hub, ids, onPresence }: PlayerStreamsOptio
       hub.isFull() && hub.groupSize(deviceId) < maxStreamsPerDevice,
     /** The devices that have connected since the start and are not revoked. */
     knownDeviceIds: () => [...channels.keys()],
+    /** The devices with an open stream right now. */
+    onlineDeviceIds: () => [...channels.keys()].filter((deviceId) => hub.groupSize(deviceId) > 0),
     connect: (
       response: ServerResponse,
       device: Device,
