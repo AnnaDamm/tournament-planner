@@ -362,24 +362,89 @@ const en: DocPage[] = [
   {
     slug: 'limitations',
     title: 'Limitations and troubleshooting',
-    summary: 'Known boundaries and common causes of unexpected behavior.',
+    summary: 'Known boundaries of Tourny and what to do when something does not work as expected.',
     sections: [
       {
-        title: 'Known limitations',
+        title: 'Formats and rules',
         items: [
-          'Swiss system only; no knockout or group stage.',
-          'No configurable tie-breakers, Buchholz score, or head-to-head rule.',
-          'No rematch guarantee when a complete rematch-free solution is impossible.',
-          'No sport-specific validation, drawn matches, or team rosters.',
-          'No accounts, roles, cloud database, or cross-device live synchronization.',
-          'No PDF/CSV export. The undo history (last 20 destructive actions) is kept in memory only and ends with any other change, such as a score.',
+          'Swiss (standard, accelerated, Danish), groups, single and double elimination and placement brackets can be combined as phases. The Dutch/FIDE pairing by score groups is not included.',
+          'Swiss pairing avoids rematches only where possible: when a participant has already played every remaining opponent, a rematch is unavoidable. Danish pairing allows rematches by design.',
+          'Groups and brackets are fixed once they are created. Participants added or withdrawn later are not part of them, their pairings cannot be rerolled or swapped, and the participant list is locked (including CSV import) while groups or a bracket run.',
+          'Matches in brackets always need a winner and never end in a draw. Draws exist in Swiss and group phases where the sport and the scoring rules allow them.',
+          'The sport and the team mode can only be changed until the first round has started. Drawing new teams every round needs all phases to be Swiss; teams have 2 to 16 people.',
+          'Winning margins and maximum scores of a set (for example two points ahead) are not checked. Scores must be non-negative and unequal; the darts leg check is the only sport-specific validation.',
+          'Tie-breakers are configurable, but head-to-head is applied only once: if the mini table separates just some of the tied participants, the next tie-breaker decides for the rest, and the name is the last criterion.',
+          'Ranges: 1 to 64 courts, 1 to 99 games to win, a tournament name of at most 80 characters, at most 26 groups. Imported files are checked against upper bounds, for example 10,000 participants.',
         ],
       },
       {
-        title: 'Common causes',
+        title: 'Data, accounts and backups',
+        items: [
+          'There are no accounts, roles or cloud database. All data lives in the localStorage of one browser profile. Other devices, browsers, profiles, private windows and other addresses (live version, local host, previews) have their own, separate data.',
+          'Tourny does not make backups for you. Export JSON regularly: import replaces the active tournament and cannot merge, while "Import as new" in the tournament list adds a file as an additional tournament.',
+          'The storage of a browser is limited. When writing fails, a warning "Your changes are not being saved" appears: export the tournament and delete old tournaments you no longer need.',
+          'Undo remembers the last 20 destructive actions (for example deleting, withdrawing, reseeding, rerolling, drawing teams, saving settings, importing). It is kept in memory only, ends with any other change such as a score, and is gone after a reload.',
+          'Exports are JSON (a complete backup), CSV (ranking or all matches) and the print view of a round. There is no PDF export of its own, and CSV import only adds participants; results cannot be imported. Exported files contain no registered phones and no messages.',
+        ],
+      },
+      {
+        title: 'Live sharing, viewers and phones',
+        items: [
+          'Live sharing, the QR code for viewers and player reports need the local network server (start script, see the README). The live version in the browser and the installed app are stand-alone and do not synchronise devices.',
+          'Only one organiser page exists, at localhost on the tournament computer; it is not reachable from other devices. Viewers are read-only and cannot change anything.',
+          'The organiser page must stay open: it publishes every change and repeats the publication every 5 seconds. The server keeps only the latest state in memory and forgets it when it stops; the tournament stays in the browser of the organiser.',
+          'The connection in the local network is plain HTTP and not encrypted. Use a password-protected network or your own hotspot. Because of this, viewers and phones cannot install the app or use it offline from that address.',
+          'The host serves up to 200 viewers at the same time; further viewers are turned away and try again with a growing delay. A published tournament may be at most 8 MB.',
+          'Viewers calculate the round countdown with the clock of their own device, so their clocks should be correct.',
+          'Player reports additionally need the phones in the same network, a current browser (Chrome 110, Safari or iOS 16, Firefox 115 or newer) and the open organiser page. Phones get no system notifications, and messages to players have at most 280 characters; the newest 200 are kept.',
+        ],
+      },
+      {
+        title: 'Browsers and offline use',
+        items: [
+          'Tourny targets widely available browser features and uses the Popover API without a polyfill, so use a current version of Chrome, Edge, Firefox or Safari.',
+          'Offline use needs one complete load while online. Updates arrive with a reload while online; the data stays in the browser.',
+          'The live data of the local host is never cached: without a connection to the host, viewers show the last state they received until the connection returns.',
+        ],
+      },
+      {
+        title: 'A match does not start or finish',
         text: [
-          'A match stays open when a value is missing or tied, or the target has not been reached. It cannot run before the round starts, without court capacity, while an earlier match is open, or with an unknown position.',
-          'Missing data usually means a different URL, browser, or profile was used or site data was cleared. Restore the latest JSON export.',
+          'A match stays open when a value is missing or tied, or the target has not been reached. It cannot run before the round starts, without court capacity, while an earlier match is open, or with an unknown position. Check the global and the per-round court limit.',
+        ],
+      },
+      {
+        title: 'Data seems lost',
+        items: [
+          'Check that you use the same address, browser and profile as before (for example localhost:8080 and the live version are different), and not a private window.',
+          'Open the tournament list: the tournament may be saved there under another name, or another one is active.',
+          'Clearing site data deletes the tournament. Restore the latest JSON export with Import.',
+          'If the warning "Your changes are not being saved" is shown, export now, free space and reload only afterwards.',
+        ],
+      },
+      {
+        title: 'Phones or viewers cannot connect',
+        items: [
+          'Use the viewer address that the start script prints, not localhost. All devices must be in the same network (Wi-Fi or hotspot), and the firewall must allow the port. Some guest networks isolate devices from each other.',
+          'After a network change or reboot the laptop may have a new address: start the script again. With a VPN or several adapters set TOURNY_VIEWER_URL explicitly.',
+          'The address has to start with http://, not https://.',
+          'On Linux, Docker 28 or newer is needed so that the organiser port is not reachable from the network.',
+        ],
+      },
+      {
+        title: 'Viewers do not update',
+        items: [
+          'The header of the organiser page shows "Live connection active" or "Not live — reconnecting". If it is not live, check that the host still runs and the organiser page is open; it publishes again within seconds.',
+          'Reload the viewer page. A viewer that was turned away because the host was full reconnects by itself after a while.',
+          'After a restart of the host the viewers show data again as soon as the organiser page has published (within about 5 seconds).',
+        ],
+      },
+      {
+        title: 'A QR code does not work',
+        items: [
+          'A registration code works once and only for 10 minutes while it is shown. Use "New code" if it expired or was used.',
+          'A new registration replaces the phone registered before. If a player cannot report, check the Registration page and whether reporting is switched on.',
+          'Phones have to reach the viewer address, so the same hints as for viewers apply.',
         ],
       },
     ],
@@ -1023,24 +1088,90 @@ const de: DocPage[] = [
   {
     slug: 'limitations',
     title: 'Grenzen und Fehlerbehebung',
-    summary: 'Bekannte Einschränkungen und häufige Ursachen.',
+    summary:
+      'Bekannte Grenzen von Tourny und was zu tun ist, wenn etwas nicht wie erwartet funktioniert.',
     sections: [
       {
-        title: 'Bekannte Grenzen',
+        title: 'Formate und Regeln',
         items: [
-          'Nur Schweizer System; kein KO oder Gruppen.',
-          'Keine konfigurierbaren Tie-Breaker, Buchholz oder direkter Vergleich.',
-          'Keine Rematch-Garantie ohne vollständige Lösung.',
-          'Keine Sportprüfung, Unentschieden oder Teamaufstellungen.',
-          'Keine Konten, Rollen, Cloud oder Geräte-Synchronisierung.',
-          'Kein PDF/CSV. Der Rückgängig-Verlauf (letzte 20 destruktive Aktionen) liegt nur im Arbeitsspeicher und endet mit jeder anderen Änderung, etwa einem Ergebnis.',
+          'Schweizer System (Standard, beschleunigt, Dänisch), Gruppen, einfaches und doppeltes KO sowie Platzierungsturnier lassen sich als Phasen kombinieren. Die niederländische FIDE-Paarung nach Punktgruppen ist nicht enthalten.',
+          'Die Schweizer Paarung vermeidet Wiederholungen nur, wo es möglich ist: Hat eine Person bereits gegen alle übrigen gespielt, ist eine Wiederholung unvermeidbar. Die dänische Paarung erlaubt Wiederholungen bewusst.',
+          'Gruppen und Turnierbäume stehen nach dem Erstellen fest. Später hinzugefügte oder zurückgezogene Teilnehmende sind nicht Teil davon, ihre Paarungen lassen sich nicht neu auslosen oder tauschen, und die Teilnehmerliste ist gesperrt (auch für den CSV-Import), solange Gruppen oder ein Turnierbaum laufen.',
+          'Begegnungen in Turnierbäumen brauchen immer einen Sieger und enden nie unentschieden. Unentschieden gibt es in Schweizer und Gruppenphasen, wenn Sportart und Wertung sie erlauben.',
+          'Sportart und Teammodus lassen sich nur bis zum Start der ersten Runde ändern. Jede Runde neue Teams auszulosen geht nur, wenn alle Phasen Schweizer System sind; Teams haben 2 bis 16 Personen.',
+          'Satzabstände und Höchstwerte (zum Beispiel zwei Punkte Vorsprung) werden nicht geprüft. Ergebnisse müssen nicht negativ und verschieden sein; die Prüfung der Darts-Legs ist die einzige sportspezifische Validierung.',
+          'Tie-Breaker sind einstellbar, der direkte Vergleich wird aber nur einmal angewendet: Trennt die Mini-Tabelle nur einen Teil der Gleichplatzierten, entscheidet für den Rest der nächste Tie-Breaker, zuletzt der Name.',
+          'Bereiche: 1 bis 64 Spielfelder, 1 bis 99 Gewinnspiele, ein Turniername mit höchstens 80 Zeichen, höchstens 26 Gruppen. Importierte Dateien werden gegen Obergrenzen geprüft, zum Beispiel 10.000 Teilnehmende.',
         ],
       },
       {
-        title: 'Häufige Ursachen',
+        title: 'Daten, Konten und Sicherungen',
+        items: [
+          'Es gibt keine Konten, Rollen oder Cloud-Datenbank. Alle Daten liegen im localStorage eines Browserprofils. Andere Geräte, Browser, Profile, private Fenster und andere Adressen (Live-Version, lokaler Host, Vorschauen) haben eigene, getrennte Daten.',
+          'Tourny legt keine Sicherungen für dich an. Exportiere regelmäßig JSON: Der Import ersetzt das aktive Turnier und kann nicht zusammenführen, während „Als neu importieren“ in der Turnierliste eine Datei als zusätzliches Turnier anlegt.',
+          'Der Speicher eines Browsers ist begrenzt. Schlägt das Speichern fehl, erscheint die Warnung „Deine Änderungen werden nicht gespeichert“: Exportiere das Turnier und lösche alte Turniere, die du nicht mehr brauchst.',
+          'Rückgängig merkt sich die letzten 20 destruktiven Aktionen (zum Beispiel Löschen, Zurückziehen, neue Setzung, neu Auslosen, Teams auslosen, Einstellungen speichern, Import). Der Verlauf liegt nur im Arbeitsspeicher, endet mit jeder anderen Änderung wie einem Ergebnis und ist nach einem Neuladen weg.',
+          'Exporte sind JSON (vollständige Sicherung), CSV (Tabelle oder alle Begegnungen) und die Druckansicht einer Runde. Einen eigenen PDF-Export gibt es nicht, und der CSV-Import fügt nur Teilnehmende hinzu; Ergebnisse lassen sich nicht importieren. Exportdateien enthalten keine registrierten Handys und keine Nachrichten.',
+        ],
+      },
+      {
+        title: 'Live-Freigabe, Zuschauende und Handys',
+        items: [
+          'Live-Freigabe, der QR-Code für Zuschauende und Meldungen der Spieler brauchen den lokalen Netzwerk-Server (Startskript, siehe README). Die Live-Version im Browser und die installierte App arbeiten eigenständig und synchronisieren keine Geräte.',
+          'Es gibt nur eine Seite der Turnierleitung, unter localhost auf dem Turnierrechner; von anderen Geräten ist sie nicht erreichbar. Zuschauende sind schreibgeschützt und können nichts ändern.',
+          'Die Seite der Turnierleitung muss geöffnet bleiben: Sie veröffentlicht jede Änderung und wiederholt die Veröffentlichung alle 5 Sekunden. Der Server hält nur den letzten Stand im Arbeitsspeicher und vergisst ihn beim Beenden; das Turnier bleibt im Browser der Turnierleitung.',
+          'Die Verbindung im lokalen Netz ist einfaches HTTP und nicht verschlüsselt. Nutze ein passwortgeschütztes Netz oder einen eigenen Hotspot. Deshalb lässt sich die App auf Zuschauer-Geräten und Handys von dieser Adresse nicht installieren oder offline nutzen.',
+          'Der Host bedient bis zu 200 Zuschauende gleichzeitig; weitere werden abgewiesen und versuchen es mit wachsendem Abstand erneut. Ein veröffentlichtes Turnier darf höchstens 8 MB groß sein.',
+          'Zuschauende berechnen den Rundencountdown mit der Uhr ihres eigenen Geräts, die Uhren sollten also richtig gehen.',
+          'Meldungen der Spieler brauchen zusätzlich Handys im selben Netz, einen aktuellen Browser (Chrome 110, Safari oder iOS 16, Firefox 115 oder neuer) und die geöffnete Seite der Turnierleitung. Handys bekommen keine Systembenachrichtigungen, Nachrichten an Spieler haben höchstens 280 Zeichen, die neuesten 200 bleiben erhalten.',
+        ],
+      },
+      {
+        title: 'Browser und Offline-Nutzung',
+        items: [
+          'Tourny setzt auf weit verbreitete Browserfunktionen und nutzt die Popover-API ohne Polyfill. Verwende daher eine aktuelle Version von Chrome, Edge, Firefox oder Safari.',
+          'Offline-Nutzung braucht einmaliges vollständiges Laden bei bestehender Verbindung. Updates kommen mit einem Neuladen bei Verbindung; die Daten bleiben im Browser.',
+          'Die Live-Daten des lokalen Hosts werden nie zwischengespeichert: Ohne Verbindung zum Host zeigen Zuschauende den zuletzt empfangenen Stand, bis die Verbindung zurück ist.',
+        ],
+      },
+      {
+        title: 'Eine Begegnung startet oder endet nicht',
         text: [
-          'Eine Begegnung bleibt bei fehlenden oder gleichen Werten oder unerreichter Zielzahl offen. Ohne Start, Kapazität, bei früherem offenem Spiel oder unbekanntem Platz läuft sie nicht.',
-          'Fehlende Daten bedeuten meist eine andere URL, Browser oder Profil oder gelöschte Websitedaten. Nutze den letzten Export.',
+          'Eine Begegnung bleibt bei fehlenden oder gleichen Werten oder unerreichter Zielzahl offen. Ohne Start der Runde, ohne freie Spielfelder, bei früherem offenem Spiel oder unbekanntem Platz läuft sie nicht. Prüfe das globale Spielfeldlimit und das der Runde.',
+        ],
+      },
+      {
+        title: 'Daten scheinen verloren',
+        items: [
+          'Prüfe, ob du dieselbe Adresse, denselben Browser und dasselbe Profil wie zuvor nutzt (zum Beispiel sind localhost:8080 und die Live-Version verschieden) und kein privates Fenster.',
+          'Öffne die Turnierliste: Das Turnier kann dort unter anderem Namen gespeichert sein, oder ein anderes ist aktiv.',
+          'Das Löschen von Websitedaten löscht das Turnier. Stelle den letzten JSON-Export per Import wieder her.',
+          'Wird die Warnung „Deine Änderungen werden nicht gespeichert“ angezeigt, exportiere sofort, schaffe Platz und lade erst danach neu.',
+        ],
+      },
+      {
+        title: 'Handys oder Zuschauende können sich nicht verbinden',
+        items: [
+          'Nutze die vom Startskript ausgegebene Zuschaueradresse, nicht localhost. Alle Geräte müssen im selben Netz (WLAN oder Hotspot) sein, und die Firewall muss den Port erlauben. Manche Gastnetze trennen Geräte voneinander.',
+          'Nach einem Netzwechsel oder Neustart kann der Laptop eine neue Adresse haben: Starte das Skript erneut. Bei VPN oder mehreren Adaptern setze TOURNY_VIEWER_URL ausdrücklich.',
+          'Die Adresse muss mit http:// beginnen, nicht mit https://.',
+          'Unter Linux ist Docker 28 oder neuer nötig, damit der Port der Turnierleitung nicht aus dem Netz erreichbar ist.',
+        ],
+      },
+      {
+        title: 'Zuschauende aktualisieren nicht',
+        items: [
+          'Die Kopfzeile der Turnierleitung zeigt „Live-Verbindung aktiv“ oder „Nicht live — erneuter Verbindungsversuch“. Ist sie nicht live, prüfe, ob der Host noch läuft und die Seite der Turnierleitung offen ist; sie veröffentlicht nach wenigen Sekunden erneut.',
+          'Lade die Zuschauerseite neu. Wurde ein Zuschauer abgewiesen, weil der Host voll war, verbindet er sich nach einer Weile von selbst neu.',
+          'Nach einem Neustart des Hosts zeigen die Zuschauenden wieder Daten, sobald die Seite der Turnierleitung veröffentlicht hat (nach etwa 5 Sekunden).',
+        ],
+      },
+      {
+        title: 'Ein QR-Code funktioniert nicht',
+        items: [
+          'Ein Registrierungscode gilt einmal und nur 10 Minuten, solange er angezeigt wird. Nimm „Neuer Code“, wenn er abgelaufen oder benutzt ist.',
+          'Eine neue Registrierung ersetzt das zuvor registrierte Handy. Kann ein Spieler nicht melden, prüfe die Seite Registrierung und ob Meldungen eingeschaltet sind.',
+          'Handys müssen die Zuschaueradresse erreichen, es gelten also dieselben Hinweise wie für Zuschauende.',
         ],
       },
     ],
