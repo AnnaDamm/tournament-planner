@@ -57,6 +57,8 @@
     --color-text-warning: #b45309;
     --color-text-score-error: #a3392b;
     --color-text-list-help: #5c6b62;
+    --color-text-option: #3f4d45;
+    --color-text-menu: #26331d;
 
     --color-canvas: #f5f7f5;
 
@@ -153,6 +155,8 @@
       --color-text-warning: #f2b66d;
       --color-text-score-error: #f08a82;
       --color-text-list-help: #b4c5ab;
+      --color-text-option: #d3dfd6;
+      --color-text-menu: #edf4ef;
 
       --color-canvas: #17201c;
 
@@ -250,6 +254,8 @@
       --color-text-warning: light-dark(#b45309, #f2b66d);
       --color-text-score-error: light-dark(#a3392b, #f08a82);
       --color-text-list-help: light-dark(#5c6b62, #b4c5ab);
+      --color-text-option: light-dark(#3f4d45, #d3dfd6);
+      --color-text-menu: light-dark(#26331d, #edf4ef);
 
       --color-canvas: light-dark(#f5f7f5, #17201c);
 

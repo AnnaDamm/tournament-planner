@@ -31,6 +31,7 @@
 - In dark mode, native browser controls and scrollbars (check boxes, drop-down lists, file buttons and input fields) are dark too, the player comparison no longer shows white table cells, and the print view stays light, so its headings are readable.
 - The settings dialogs of a round and a match show the "fixed number of games" check box with its full label and no horizontal scrollbar.
 - In dark mode, hovered icon buttons, the search controls, help, warning and error texts in dialogs, forms and lists are readable.
+- In dark mode, the secondary buttons (such as "Cancel"), the walkover, print and game winner options and the page footer use the colours of the theme and no longer look light and disabled.
 - Jumping to a search result highlights it with a pulse again, and the icon of the active view rotation spins again.
 - Group tables stay inside their card: they no longer overlap or stick out, and their captions have some space to the edge.
 - Dialogs no longer show a scrollbar although their content fits, and the explanation in the match settings and the team member editor keep their distance from the edges.
