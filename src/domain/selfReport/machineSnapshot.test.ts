@@ -93,7 +93,6 @@ describe('stored reports', () => {
       playerEvent('report', 'p2', WIN_B),
       { type: 'overdueCheck', at: atMinute(30) },
       playerEvent('reject', 'p1'),
-      { type: 'unlock', at: atMinute(31) },
     ]
     history.forEach((event) => {
       const transition = reduceReport(selfReport.reports.m1, event, contexts[0])
@@ -104,7 +103,6 @@ describe('stored reports', () => {
       'correct',
       'overdue',
       'reject',
-      'unlock',
     ])
     expect(parse({ ...open, selfReport })?.selfReport).toEqual(selfReport)
   })

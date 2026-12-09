@@ -75,7 +75,7 @@ export const selfReportEn = {
   reportHintLocked:
     'Players cannot report anything while the match is locked. A result you enter yourself always counts.',
   reportHintConflict:
-    'The two sides do not agree. Enter the result in the match, or discard the report so that they can report again.',
+    'The two sides do not agree. The match stays locked for players and this cannot be undone: check the result and enter it in the match.',
   reportHintAgreed:
     'Both sides agreed on this result. You can change it in the match; discarding the report does not remove it.',
   reportHintDisabled:
@@ -107,7 +107,7 @@ export const selfReportEn = {
   noticeInbox: 'Notifications',
   noticeInboxCount: 'Notifications ({count} new or open)',
   noticeToHandle: 'To handle',
-  noticeToHandleHelp: 'Enter the result of the match or discard the report.',
+  noticeToHandleHelp: 'Check the match and enter its result.',
   noticeNothingToHandle: 'Nothing to handle at the moment.',
   noticeNews: 'News',
   noticeNoNews: 'No news yet.',
@@ -236,7 +236,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   reportHintLocked:
     'Solange die Begegnung gesperrt ist, können Spieler nichts melden. Ein von dir eingetragenes Ergebnis gilt immer.',
   reportHintConflict:
-    'Die beiden Seiten sind sich nicht einig. Trage das Ergebnis in der Begegnung ein oder verwirf die Meldung, damit neu gemeldet werden kann.',
+    'Die beiden Seiten sind sich nicht einig. Die Begegnung bleibt für Spieler gesperrt und das lässt sich nicht aufheben: Prüfe das Ergebnis und trage es in der Begegnung ein.',
   reportHintAgreed:
     'Beide Seiten haben sich auf dieses Ergebnis geeinigt. Du kannst es in der Begegnung ändern; das Verwerfen der Meldung entfernt es nicht.',
   reportHintDisabled:
@@ -268,7 +268,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
   noticeInbox: 'Benachrichtigungen',
   noticeInboxCount: 'Benachrichtigungen ({count} neu oder offen)',
   noticeToHandle: 'Zu klären',
-  noticeToHandleHelp: 'Trage das Ergebnis der Begegnung ein oder verwirf die Meldung.',
+  noticeToHandleHelp: 'Prüfe die Begegnung und trage das Ergebnis ein.',
   noticeNothingToHandle: 'Zurzeit ist nichts zu klären.',
   noticeNews: 'Neuigkeiten',
   noticeNoNews: 'Noch keine Neuigkeiten.',

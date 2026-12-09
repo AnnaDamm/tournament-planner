@@ -142,8 +142,37 @@ describe.each(roles)('double opt-in, $x reports first', ({ x, y, side }) => {
     expect(result.effects).toEqual([])
   })
 
-  it.each([OTHER_WIN_A, WIN_A])('allows exactly one correction (then %o)', (entry) => {
-    expectConflict(apply(corrected(), playerEvent('report', y, entry)))
+  it('allows exactly one correction (then other values)', () => {
+    expectConflict(apply(corrected(), playerEvent('report', y, OTHER_WIN_A)))
+  })
+
+  it('counts a correction with the values of the first report as a confirmation', () => {
+    const result = apply(corrected(), playerEvent('report', y, WIN_A, { submissionId: 'third' }))
+    expect(result.report?.state).toBe('confirmed')
+    expect(result.report?.first?.entry).toEqual(WIN_A)
+    expect(result.report).not.toHaveProperty('correction')
+    expect(result.report).not.toHaveProperty('locked')
+    expect(applied(result)).toEqual([expect.objectContaining({ sets: WIN_A.sets })])
+    expect(notices(result)).toEqual(['organiser: resultConfirmed', 'p1,p2: resultAccepted'])
+    expect(logged(result)).toEqual(['confirm'])
+  })
+
+  it('compares the repeated values as written, not as spelled', () => {
+    const spelled = { sets: [{ a: '021', b: ' 15' }] }
+    const result = apply(corrected(), playerEvent('report', y, spelled, { submissionId: 'third' }))
+    expect(result.report?.state).toBe('confirmed')
+  })
+
+  it('ignores a late copy of the replaced correction after the confirmation', () => {
+    const second = playerEvent('report', y, WIN_B, { submissionId: 'second' })
+    const confirmed = apply(corrected(), playerEvent('report', y, WIN_A, { submissionId: 'third' }))
+    expect(apply(confirmed.report, second)).toEqual({ report: confirmed.report, effects: [] })
+  })
+
+  it('does not apply the confirmation twice when it is sent again', () => {
+    const again = playerEvent('report', y, WIN_A, { submissionId: 'third' })
+    const confirmed = apply(corrected(), again)
+    expect(apply(confirmed.report, again)).toEqual({ report: confirmed.report, effects: [] })
   })
 
   it('does not count the same correction again', () => {
@@ -189,6 +218,11 @@ describe('repeated submissions', () => {
     ['the report', [report], report],
     ['the report after a correction', [report, answer], report],
     ['the correction', [report, answer], answer],
+    [
+      'the replaced correction after it became a confirmation',
+      [report, answer, playerEvent('report', 'p2', WIN_A, { submissionId: 'third' })],
+      answer,
+    ],
     ['a confirmation', [report, playerEvent('confirm', 'p2', WIN_A)], playerEvent('confirm', 'p2')],
     [
       'an identical counter-report',

@@ -10,6 +10,7 @@ import type {
   SystemEvent,
   Transition,
 } from './machineTypes'
+import { hasFinalLock } from './finalLock'
 import { getAllPlayers, getSidePlayers, isFromThisPairing, otherSide } from './sides'
 
 type Handler<Event> = (
@@ -49,10 +50,13 @@ const isOnlyLock = (report: MatchReport) => report.state === 'open'
 const keptLockOf = (report: MatchReport): MatchReport | undefined =>
   report.lockedByOrganiser ? { state: 'open', ...organiserLock } : undefined
 
-/** Drops what players sent. Locking is a decision of its own, so the organiser's lock stays. */
+/**
+ * Drops what players sent. Locking is a decision of its own, so the organiser's lock stays. A
+ * conflict is final and cannot be discarded: the organiser has to enter the result.
+ */
 const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
   // Players who never reported anything must not read that their report was discarded.
-  if (!report?.first) {
+  if (!report?.first || hasFinalLock(report)) {
     return unchanged(report)
   }
   const players = affectedPlayers(report, context.pairing)
@@ -62,10 +66,27 @@ const discard: Handler<OrganiserEvent> = (report, { at }, context) => {
   }
 }
 
-/** The values belonged to the removed score; the organiser's own lock stays. */
+/** The conflict the organiser resolved by entering a result, as it is when that result is gone. */
+const reopenConflict = (report: MatchReport): MatchReport => {
+  const { closedAt: _closedAt, ...open } = report
+  return { ...open, state: 'conflict', locked: true }
+}
+
+const reopened = (report: MatchReport): Transition => ({
+  report: reopenConflict(report),
+  effects: [],
+})
+
+/**
+ * The values belonged to the removed score; the organiser's own lock stays. A conflict stays one:
+ * the organiser still has to enter a result.
+ */
 const removeResult: Handler<OrganiserEvent> = (report, event, context) => {
-  if (isOnlyLock(report)) {
+  if (!report || isOnlyLock(report)) {
     return unchanged(report)
+  }
+  if (hasFinalLock(report)) {
+    return report.state === 'closed' ? reopened(report) : unchanged(report)
   }
   if (!report.first) {
     return { report: keptLockOf(report), effects: [] }
@@ -73,8 +94,16 @@ const removeResult: Handler<OrganiserEvent> = (report, event, context) => {
   return discard(report, event, context)
 }
 
+/** The organiser's score closes the match, but never lifts the final lock of a conflict. */
+const getLockAfterResult = (report: MatchReport, isOrganiserLock: boolean) => {
+  if (hasFinalLock(report)) {
+    return { locked: true } as const
+  }
+  return isOrganiserLock ? organiserLock : {}
+}
+
 /**
- * The organiser's score wins over everything and ends a conflict. Removing it opens the match for
+ * The organiser's score wins over everything and settles a conflict. Removing it opens the match for
  * players again. A match without a report needs none.
  */
 const organiserResult: Handler<OrganiserEvent> = (report, event, context) => {
@@ -86,7 +115,7 @@ const organiserResult: Handler<OrganiserEvent> = (report, event, context) => {
     return removeResult(report, event, context)
   }
   const { locked: _locked, lockedByOrganiser, overdueNotifiedAt: _overdue, ...kept } = report
-  const keptLock = lockedByOrganiser ? organiserLock : {}
+  const keptLock = getLockAfterResult(report, lockedByOrganiser === true)
   const finalNotice = hasFinalResult(pairing)
     ? notifyAffected(getAllPlayers(pairing.match), 'finalResult')
     : []
@@ -97,10 +126,10 @@ const organiserResult: Handler<OrganiserEvent> = (report, event, context) => {
 }
 
 const lock: Handler<OrganiserEvent> = (report, { at }, context) => {
-  if (report?.lockedByOrganiser) {
+  // A conflict is locked for good already.
+  if (report?.lockedByOrganiser || hasFinalLock(report)) {
     return unchanged(report)
   }
-  // Also on a conflict, so that the lock outlasts a score that is entered and removed again.
   const current: MatchReport = report ?? { state: 'open' }
   return {
     report: { ...current, ...organiserLock },
@@ -109,7 +138,7 @@ const lock: Handler<OrganiserEvent> = (report, { at }, context) => {
 }
 
 const unlock: Handler<OrganiserEvent> = (report, { at }, context) => {
-  if (!report?.locked) {
+  if (!report?.locked || hasFinalLock(report)) {
     return unchanged(report)
   }
   const { locked: _locked, lockedByOrganiser: _byOrganiser, ...unlocked } = report

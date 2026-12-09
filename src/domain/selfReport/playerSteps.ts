@@ -201,11 +201,35 @@ const confirmWhileReported: Step = (turn) => {
   return confirmFirst(turn, report, first)
 }
 
-/** The side that corrected sends values again: there is exactly one correction. */
+/**
+ * The correction is gone: the first values stand, so the report is a plain confirmation. The
+ * correction's id stays known, so that a late copy of it is recognised.
+ */
+const dropCorrection = (transition: Transition, correction: ReportSubmission): Transition => {
+  const { report } = transition
+  if (report?.state !== 'confirmed') {
+    return transition
+  }
+  const { correction: _correction, superseded = [], ...kept } = report
+  const { by, submissionId } = correction
+  const known = [...superseded, { by, submissionId }]
+  return {
+    ...transition,
+    report: { ...kept, superseded: known.slice(-MAX_SUPERSEDED_SUBMISSIONS) },
+  }
+}
+
+/**
+ * The side that corrected sends values again: there is exactly one correction. Values that equal
+ * the first report are no correction at all but a confirmation of it.
+ */
 const correctAgain = (turn: Turn, report: MatchReport, entry: ReportEntry): Transition => {
-  const { correction } = report
+  const { first, correction } = report
   if (isSameEntry(correction.entry, entry)) {
     return { report: replaceSubmission(turn, 'correction', entry), effects: [] }
+  }
+  if (isSameEntry(first.entry, entry)) {
+    return dropCorrection(confirmFirst(turn, report, first), correction)
   }
   return toConflict(turn, report, { action: 'correct', notice: 'conflict' })
 }

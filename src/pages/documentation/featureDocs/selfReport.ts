@@ -36,20 +36,20 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'One correction, then the organiser decides',
           text: [
-            'A report can be corrected exactly once, by the opponent. The first player then accepts the correction, and it counts, or rejects it (sending different values instead counts as a rejection). A rejected correction locks the match: both players are asked to go to the organiser, and nothing is entered. A player who changes the own report before the opponent has answered does not use up the correction.',
+            'A report can be corrected exactly once, by the opponent. The first player then accepts the correction, and it counts, or rejects it (sending different values instead counts as a rejection). A correction with the same values as the first report is no correction but a confirmation, and the result counts. A rejected correction locks the match for good: both players are asked to go to the organiser, and nothing is entered. A player who changes the own report before the opponent has answered does not use up the correction.',
           ],
         },
         {
           title: 'The organiser has the last word',
           text: [
             'A result you type in always replaces the reports, also after both sides confirmed it. Every match on the Rounds page has a report button that shows its status (Reported, Corrected, Confirmed, Conflict or Locked). It opens the reported values and the history of who did what and when.',
-            '"Lock" stops players from reporting a match until you choose "Unlock". "Discard report" removes what players sent; a lock of yours and an entered result stay. After a conflict, discard the report or enter the result yourself. Locking, unlocking and discarding cannot be undone, and they end the undo history of earlier changes.',
+            '"Lock" stops players from reporting a match until you choose "Unlock". "Discard report" removes what players sent; a lock of yours and an entered result stay. A conflict is final, whether a correction was rejected or an agreed result could not be stored (for example because the format changed): it can be neither unlocked nor discarded, you have to check it and enter the result yourself (remove that result again and the conflict is back). Locking, unlocking and discarding cannot be undone, and they end the undo history of earlier changes.',
           ],
         },
         {
           title: 'Notifications',
           text: [
-            'The bell "Notifications" in the header of the organiser lists conflicts under "To handle"; they stay until you enter the result or discard the report. "News" lists confirmations, accepted corrections and overdue reports. "Go to match" jumps to the match. New notices also appear as popups; closing a popup does not handle a conflict.',
+            'The bell "Notifications" in the header of the organiser lists conflicts under "To handle"; they stay until you enter the result. "News" lists confirmations, accepted corrections and overdue reports. "Go to match" jumps to the match. New notices also appear as popups; closing a popup does not handle a conflict.',
             'On the tournament computer you can choose "Turn on system notifications" in this window. They only work on the organiser page at localhost and appear while no tournament tab is in the foreground.',
             'The phone shows a banner at the top when something waits for the player, counts it in the tab title and vibrates on many Android phones after the page was tapped once (not on iPhones). Phones get no system notifications because the connection is not encrypted, so the page has to stay open and visible.',
           ],
@@ -120,20 +120,20 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Eine Korrektur, dann entscheidet die Turnierleitung',
           text: [
-            'Eine Meldung kann genau einmal korrigiert werden, durch die Gegenseite. Der erste Spieler nimmt die Korrektur dann an, und sie gilt, oder lehnt sie ab (andere Werte zu senden zählt als Ablehnung). Eine abgelehnte Korrektur sperrt die Begegnung: Beide werden gebeten, zur Turnierleitung zu gehen, und es wird nichts eingetragen. Wer die eigene Meldung ändert, bevor die Gegenseite geantwortet hat, verbraucht die Korrektur nicht.',
+            'Eine Meldung kann genau einmal korrigiert werden, durch die Gegenseite. Der erste Spieler nimmt die Korrektur dann an, und sie gilt, oder lehnt sie ab (andere Werte zu senden zählt als Ablehnung). Eine Korrektur mit denselben Werten wie die erste Meldung ist keine Korrektur, sondern eine Bestätigung, und das Ergebnis gilt. Eine abgelehnte Korrektur sperrt die Begegnung endgültig: Beide werden gebeten, zur Turnierleitung zu gehen, und es wird nichts eingetragen. Wer die eigene Meldung ändert, bevor die Gegenseite geantwortet hat, verbraucht die Korrektur nicht.',
           ],
         },
         {
           title: 'Die Turnierleitung hat das letzte Wort',
           text: [
             'Ein von dir eingetragenes Ergebnis ersetzt die Meldungen immer, auch nachdem beide Seiten es bestätigt haben. Jede Begegnung auf der Seite Runden hat einen Meldeknopf, der den Stand zeigt (Gemeldet, Korrigiert, Bestätigt, Konflikt oder Gesperrt). Er öffnet die gemeldeten Werte und den Verlauf, wer wann was getan hat.',
-            '„Sperren“ verhindert Meldungen zu einer Begegnung, bis du „Entsperren“ wählst. „Meldung verwerfen“ entfernt, was Spieler geschickt haben; deine Sperre und ein eingetragenes Ergebnis bleiben. Nach einem Konflikt verwirfst du die Meldung oder trägst das Ergebnis selbst ein. Sperren, Entsperren und Verwerfen lassen sich nicht rückgängig machen und beenden den Rückgängig-Verlauf früherer Änderungen.',
+            '„Sperren“ verhindert Meldungen zu einer Begegnung, bis du „Entsperren“ wählst. „Meldung verwerfen“ entfernt, was Spieler geschickt haben; deine Sperre und ein eingetragenes Ergebnis bleiben. Ein Konflikt ist endgültig, ob eine Korrektur abgelehnt wurde oder ein vereinbartes Ergebnis nicht gespeichert werden konnte (zum Beispiel weil sich das Format geändert hat): Er lässt sich weder entsperren noch verwerfen, du musst ihn prüfen und das Ergebnis selbst eintragen (entfernst du es wieder, ist der Konflikt zurück). Sperren, Entsperren und Verwerfen lassen sich nicht rückgängig machen und beenden den Rückgängig-Verlauf früherer Änderungen.',
           ],
         },
         {
           title: 'Benachrichtigungen',
           text: [
-            'Die Glocke „Benachrichtigungen“ in der Kopfzeile der Turnierleitung zeigt Konflikte unter „Zu klären“; sie bleiben, bis du das Ergebnis einträgst oder die Meldung verwirfst. „Neuigkeiten“ nennt Bestätigungen, angenommene Korrekturen und überfällige Meldungen. „Zur Begegnung“ springt zur Begegnung. Neue Hinweise erscheinen auch als Einblendung; sie auszublenden klärt keinen Konflikt.',
+            'Die Glocke „Benachrichtigungen“ in der Kopfzeile der Turnierleitung zeigt Konflikte unter „Zu klären“; sie bleiben, bis du das Ergebnis einträgst. „Neuigkeiten“ nennt Bestätigungen, angenommene Korrekturen und überfällige Meldungen. „Zur Begegnung“ springt zur Begegnung. Neue Hinweise erscheinen auch als Einblendung; sie auszublenden klärt keinen Konflikt.',
             'Auf dem Turniercomputer kannst du in diesem Fenster „Systembenachrichtigungen einschalten“ wählen. Sie funktionieren nur auf der Seite der Turnierleitung unter localhost und erscheinen, solange kein Tab des Turniers im Vordergrund ist.',
             'Das Handy zeigt oben einen Hinweis, wenn etwas auf den Spieler wartet, zählt ihn im Tab-Titel und vibriert auf vielen Android-Handys, nachdem die Seite einmal angetippt wurde (nicht auf iPhones). Handys bekommen keine Systembenachrichtigungen, weil die Verbindung nicht verschlüsselt ist; die Seite muss geöffnet und sichtbar bleiben.',
           ],
