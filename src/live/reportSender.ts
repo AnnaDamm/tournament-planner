@@ -3,12 +3,12 @@ import type { ReportEntry } from '../domain/types'
 import type { PlayerApi, ReportAnswer, SendProblem, SendRefusal } from './playerApi'
 import type { PlayerRegistration } from './playerSession'
 import type { PlayerMatch, PlayerView } from './playerView'
+import { dropReasonOf, type DropReason } from './refusalDrops'
 import type { ReportOutbox, Submission } from './reportOutbox'
 import { growingDelay } from './retryDelay'
 import { judgeSubmission, pairingKey, reportBasis } from './submissionRules'
 
-/** Why a submission was given up without the tournament showing it. */
-export type DropReason = 'changed' | SendRefusal
+export type { DropReason }
 
 export type SenderState = {
   submissions: Submission[]
@@ -39,6 +39,10 @@ const isSameChoice = (submission: Submission, match: PlayerMatch, { kind, entry 
 const isOwnedBy = (registration: PlayerRegistration) => (submission: Submission) =>
   submission.tournamentId === registration.tournamentId &&
   submission.participantId === registration.participantId
+
+/** Only a refusal of this very submission counts; one of an earlier submission is history. */
+const findRefusal = (view: PlayerView, { submissionId }: Submission) =>
+  view.refusals.find((refusal) => refusal.submissionId === submissionId)
 
 const isSendRefusal = (kind: ReportAnswer['kind']): kind is SendRefusal =>
   kind === 'hasResult' || kind === 'locked' || kind === 'rejected'
@@ -146,6 +150,13 @@ export const createReportSender = (options: SenderOptions) => {
   const reconcile = (owner: PlayerRegistration, latest: PlayerView) => {
     for (const submission of outbox.list().filter(isOwnedBy(owner))) {
       const verdict = judgeSubmission(latest, submission)
+      // A submission the tournament shows was used, whatever else the organiser's app said to it.
+      const refusal = verdict === 'delivered' ? undefined : findRefusal(latest, submission)
+      if (refusal) {
+        // Also for what the host has taken: the organiser's app refused it afterwards.
+        drop(submission, dropReasonOf(refusal.reason))
+        continue
+      }
       if (verdict === 'pending') {
         // The host asked for patience; everything else is worth sending right away.
         if (submission.problem !== 'tooMany') {

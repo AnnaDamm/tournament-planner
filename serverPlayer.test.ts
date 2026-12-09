@@ -53,18 +53,33 @@ const unreadMessage = {
   sentAt: '2026-01-01T00:00:00.000Z',
 }
 
+const refusedStep = {
+  participantId: 'anna',
+  matchId: 'm1',
+  submissionId: 'sub1',
+  reason: 'locked',
+  at: '2026-01-01T00:00:00.000Z',
+}
+
 describe('what viewers receive', () => {
   const known = { deviceId: 'old', deviceKey: 'old-key' }
   const privateSnapshot = tournament({
     selfReport: selfReport({
       devices: { anna: [registration(known)] },
       messages: [unreadMessage],
+      refusals: [{ ...refusedStep, submissionId: 'SECRET-SUBMISSION' }],
     }),
   })
 
   const expectNoSecrets = (text: string) => {
     expect(text).toContain('"id":"t1"')
-    for (const secret of ['selfReport"', 'keyHash', hashOf('old-key'), 'TOP-SECRET-TEXT']) {
+    for (const secret of [
+      'selfReport"',
+      'keyHash',
+      hashOf('old-key'),
+      'TOP-SECRET-TEXT',
+      'SECRET-SUBMISSION',
+    ]) {
       expect(text).not.toContain(secret)
     }
   }
@@ -414,6 +429,30 @@ describe('player streams', () => {
     expect(view.messages.map((message: any) => message.id)).toEqual(['msg1'])
     expect(stream.text()).not.toContain('keyHash')
     expect(stream.text()).not.toContain('for ben')
+  })
+
+  it('tells a phone only its own refused submissions', async () => {
+    const server = await startPublished()
+    const anna = await server.pair('anna')
+    const stream = await server.playerStream(anna)
+    await waitFor(() => stream.events().length === 1)
+    expect(stream.events()[0].data.refusals).toEqual([])
+
+    const others = [
+      { ...refusedStep, participantId: 'ben', submissionId: 'ben-sub' },
+      { ...refusedStep, submissionId: 'sub2', reason: 'invalid-entry', note: 'not sent' },
+    ]
+    const section = selfReport({
+      devices: { anna: [registration(anna)] },
+      refusals: [refusedStep, ...others],
+    })
+    await server.upload(tournament({ selfReport: section }))
+    await waitFor(() => stream.events().length === 2)
+
+    const { refusals } = stream.events()[1].data
+    expect(refusals.map((refusal: any) => refusal.submissionId)).toEqual(['sub1', 'sub2'])
+    expect(stream.text()).not.toContain('ben-sub')
+    expect(stream.text()).not.toContain('not sent')
   })
 
   it('replays missed events of this server start only', async () => {

@@ -247,10 +247,12 @@ describe('repeated submissions', () => {
     expect(apply(before, report, scored)).toEqual({ report: before, effects: [] })
   })
 
-  it('answers a repeated rejection with the lock', () => {
+  it('takes a repeated rejection as the one that caused the conflict', () => {
     const rejection = playerEvent('reject', 'p1')
     const before = run([report, answer, rejection])
-    expect(apply(before, rejection)).toEqual({ report: before, effects: [], refusal: 'locked' })
+    expect(apply(before, rejection)).toEqual({ report: before, effects: [] })
+    const another = { ...rejection, submissionId: 'other' }
+    expect(apply(before, another)).toEqual({ report: before, effects: [], refusal: 'locked' })
   })
 
   it('needs the same participant for a known id', () => {

@@ -4,6 +4,7 @@ import type {
   MatchOutcome,
   MatchReport,
   PlayerMessage,
+  RefusedSubmission,
   ReportAction,
   ReportActor,
   ReportEntry,
@@ -15,6 +16,7 @@ import type {
 } from '../types'
 import {
   capLog,
+  capRefusals,
   collectRevokedIds,
   enforceRevocations,
   MAX_DEVICE_LABEL_LENGTH,
@@ -22,6 +24,8 @@ import {
   MAX_MESSAGES,
   MAX_REPORTS,
 } from '../selfReport/limits'
+import { isRefusal } from '../selfReport/refusal'
+import { withRefusals } from '../selfReport/refusals'
 import { isRecord } from './guards'
 import { parseReportBookkeeping } from './reportBookkeepingFields'
 import {
@@ -251,6 +255,26 @@ const parseMessage = (raw: unknown): PlayerMessage | null => {
   return { ...message, text: message.text.slice(0, MAX_MESSAGE_LENGTH) }
 }
 
+const parseRefusal = (raw: unknown): RefusedSubmission | null => {
+  if (!isRecord(raw) || !hasStrings(raw, ['participantId', 'matchId', 'submissionId', 'at'])) {
+    return null
+  }
+  if (!isRefusal(raw.reason)) {
+    return null
+  }
+  const fields = pickDefined<RefusedSubmission>(raw, [
+    'participantId',
+    'matchId',
+    'submissionId',
+    'at',
+  ])
+  return { ...fields, reason: raw.reason }
+}
+
+/** Damaged entries and a list of the wrong type are left out; they are only bookkeeping. */
+const parseRefusals = (raw: unknown) =>
+  Array.isArray(raw) ? capRefusals(parseItems(raw, parseRefusal)) : []
+
 /** The devices and the ids revoked so far, from the list and from the registrations themselves. */
 const parseDevices = (raw: Record<string, unknown>, listedIds: string[]) => {
   const lists = parseEntries(raw, parseDeviceList).slice(0, MAX_PARTICIPANTS)
@@ -284,6 +308,7 @@ const parseSelfReportState = (raw: unknown): SelfReportState | null => {
     reports: Object.fromEntries(parseEntries(reports, parseReport).slice(-MAX_REPORTS)),
     log: capLog(parseItems(log, parseLogEntry)),
     messages: parseItems(messages, parseMessage).slice(-MAX_MESSAGES),
+    ...withRefusals(parseRefusals(raw.refusals)),
   }
 }
 

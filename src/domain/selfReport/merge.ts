@@ -1,5 +1,6 @@
 import type { DeviceRegistration, MatchReport, PlayerMessage, SelfReportState } from '../types'
 import { capLog, collectRevokedIds, enforceRevocations, MAX_MESSAGES, MAX_REPORTS } from './limits'
+import { mergeRefusals, refusalsSince, withRefusals } from './refusals'
 import { revokeDevices } from './revoke'
 
 export const emptySelfReport = (): SelfReportState => ({
@@ -31,6 +32,7 @@ const receivedSince = (base: SelfReportState, current: SelfReportState): SelfRep
     log: current.log.filter((entry) => !knownLog.has(entry)),
     messages: current.messages.filter((message) => !knownMessages.has(message)),
     revokedDeviceIds: current.revokedDeviceIds.filter((id) => !knownRevocations.has(id)),
+    ...withRefusals(refusalsSince(base, current)),
   }
 }
 
@@ -39,7 +41,8 @@ const isEmpty = (section: SelfReportState) =>
   Object.keys(section.reports).length === 0 &&
   section.log.length === 0 &&
   section.messages.length === 0 &&
-  section.revokedDeviceIds.length === 0
+  section.revokedDeviceIds.length === 0 &&
+  (section.refusals ?? []).length === 0
 
 /** One registration per device id; the newer one wins, but never over a revocation. */
 const mergeDeviceLists = (older: DeviceRegistration[], newer: DeviceRegistration[]) => {
@@ -89,6 +92,7 @@ const mergeSections = (older: SelfReportState, newer: SelfReportState): SelfRepo
     log: capLog(log),
     messages: mergeMessages(older.messages, newer.messages),
     revokedDeviceIds,
+    ...withRefusals(mergeRefusals(older.refusals ?? [], newer.refusals ?? [])),
   }
 }
 

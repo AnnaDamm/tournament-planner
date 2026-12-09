@@ -1,5 +1,6 @@
 import type { DeviceRegistration, ParticipantId, SelfReportState } from '../types'
 import { capDevices } from './limits'
+import { withoutRefusalsOfRemoved } from './refusals'
 import { revokeDevices } from './revoke'
 
 export type DeviceStatus =
@@ -30,7 +31,10 @@ export const revokeParticipantDevices = (
   at: string,
 ) => revokeDevices(section, activeIdsOf(section.devices[participantId] ?? []), at)
 
-/** Revokes the devices of everybody who is no longer a participant. */
+/**
+ * Revokes the devices of everybody who is no longer a participant and forgets their refusals,
+ * which only their phones could see.
+ */
 export const revokeDevicesOfRemovedParticipants = (
   section: SelfReportState,
   participantIds: ParticipantId[],
@@ -39,7 +43,7 @@ export const revokeDevicesOfRemovedParticipants = (
   const remaining = new Set(participantIds)
   const removed = Object.entries(section.devices).filter(([id]) => !remaining.has(id))
   const ids = removed.flatMap(([, devices]) => activeIdsOf(devices))
-  return revokeDevices(section, ids, at)
+  return withoutRefusalsOfRemoved(revokeDevices(section, ids, at), participantIds)
 }
 
 type NewRegistration = {

@@ -25,7 +25,8 @@ const isOwnEarlierReport = (match: PlayerMatch, { replaces }: Submission) => {
 
 const isMentioned = (match: PlayerMatch, { submissionId }: Submission) =>
   match.report?.first?.submissionId === submissionId ||
-  match.report?.correction?.submissionId === submissionId
+  match.report?.correction?.submissionId === submissionId ||
+  match.report?.recorded?.includes(submissionId) === true
 
 /** Whether a submission still has to be sent, judged by the latest view of the tournament. */
 export const judgeSubmission = (view: PlayerView, submission: Submission): Verdict => {

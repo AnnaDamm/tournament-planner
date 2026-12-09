@@ -38,11 +38,19 @@ const submissionView = (value: unknown) => {
   return { side, entry, at, submissionId }
 }
 
-const reportView = (report: JsonRecord | null) => {
+/** The participant's used submissions that the report no longer names as first or correction. */
+const recordedIds = (report: JsonRecord, participantId: string) =>
+  asArray(report.superseded)
+    .filter(isRecord)
+    .filter((item) => item.by === participantId && typeof item.submissionId === 'string')
+    .map((item) => item.submissionId)
+
+const reportView = (report: JsonRecord | null, participantId: string) => {
   if (!report) {
     return undefined
   }
   return {
+    recorded: recordedIds(report, participantId),
     state: report.state,
     first: submissionView(report.first),
     correction: submissionView(report.correction),
@@ -61,6 +69,7 @@ const resultView = (match: JsonRecord) => {
 }
 
 type Lookups = {
+  participantId: string
   snapshot: JsonRecord
   names: Map<unknown, string>
   actions: ReturnType<typeof lastActions>
@@ -100,7 +109,7 @@ const openView = (own: Own, lookups: Lookups) => {
     ...baseView(own, lookups),
     startedAt: match.startedAt ?? round.startedAt,
     locked: report?.locked === true,
-    report: reportView(report),
+    report: reportView(report, lookups.participantId),
     lastAction: lookups.actions.get(match.id),
   }
 }
@@ -122,7 +131,12 @@ const roundedTime = (value: unknown) => {
  * all the time.
  */
 export const playerMatches = (snapshot: JsonRecord, participantId: string) => {
-  const lookups = { snapshot, names: namesById(snapshot), actions: lastActions(snapshot) }
+  const lookups = {
+    participantId,
+    snapshot,
+    names: namesById(snapshot),
+    actions: lastActions(snapshot),
+  }
   const own = matchesOf(snapshot).flatMap(({ round, match }): Own[] => {
     const side = sideOf(match, participantId)
     return side && round.notNeeded !== true ? [{ round, match, side }] : []

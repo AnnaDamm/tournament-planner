@@ -11,6 +11,7 @@ export type Refusal = { status: number; reason: string; error: string }
 const maxMessageLength = 280
 // Bounds the state event of one phone.
 const maxUnreadMessages = 20
+const maxRefusals = 5
 
 /** Why a player of this tournament may not act at the moment, or null. */
 export const accessRefusal = (snapshot: JsonRecord, target: PairingTarget): Refusal | null => {
@@ -65,6 +66,17 @@ export const unreadMessages = (snapshot: JsonRecord, participantId: string) =>
       delivered: Boolean(deliveredAt),
     }))
 
+/**
+ * What the organiser's app refused of this participant's submissions, newest last. Only the own
+ * refusals and only what the phone needs to match them with its outbox.
+ */
+export const ownRefusals = (snapshot: JsonRecord, participantId: string) =>
+  asArray(asRecord(snapshot.selfReport).refusals)
+    .filter(isRecord)
+    .filter((refusal) => refusal.participantId === participantId)
+    .slice(-maxRefusals)
+    .map(({ submissionId, matchId, reason, at }) => ({ submissionId, matchId, reason, at }))
+
 const textOf = (value: unknown) => (typeof value === 'string' ? value : '')
 
 /** What the phone shows to say who it is registered as, and for which tournament. */
@@ -89,4 +101,5 @@ export const buildPlayerView = (
   matches: playerMatches(snapshot, participantId),
   byes: playerByes(snapshot, participantId),
   messages: unreadMessages(snapshot, participantId),
+  refusals: ownRefusals(snapshot, participantId),
 })

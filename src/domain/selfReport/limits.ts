@@ -1,4 +1,4 @@
-import type { DeviceRegistration, ReportLogEntry } from '../types'
+import type { DeviceRegistration, RefusedSubmission, ReportLogEntry } from '../types'
 
 export const MAX_DEVICES_PER_PARTICIPANT = 3
 export const MAX_DEVICE_LABEL_LENGTH = 40
@@ -8,6 +8,9 @@ export const MAX_REPORTS = 20_000
 export const MAX_SUPERSEDED_SUBMISSIONS = 5
 export const MAX_LOG_ENTRIES = 500
 export const MAX_LOG_ENTRIES_PER_MATCH = 20
+/** Refusals only matter until the phone has seen them, so few are kept. */
+export const MAX_REFUSALS = 200
+export const MAX_REFUSALS_PER_PARTICIPANT = 5
 export const MAX_MESSAGES = 200
 export const MAX_MESSAGE_LENGTH = 280
 /** Far above anything a tournament produces; it only bounds a corrupt file. */
@@ -30,6 +33,17 @@ export const capLog = (log: ReportLogEntry[]) => {
     return count <= MAX_LOG_ENTRIES_PER_MATCH
   })
   return newestFirst.slice(0, MAX_LOG_ENTRIES).toReversed()
+}
+
+/** Keeps the newest refusals (listed oldest first), per participant and in total. */
+export const capRefusals = (refusals: RefusedSubmission[]) => {
+  const countByParticipant = new Map<string, number>()
+  const newestFirst = refusals.toReversed().filter((refusal) => {
+    const count = (countByParticipant.get(refusal.participantId) ?? 0) + 1
+    countByParticipant.set(refusal.participantId, count)
+    return count <= MAX_REFUSALS_PER_PARTICIPANT
+  })
+  return newestFirst.slice(0, MAX_REFUSALS).toReversed()
 }
 
 /** The listed ids together with those of all devices marked as revoked. */

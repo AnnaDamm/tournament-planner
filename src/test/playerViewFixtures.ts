@@ -10,11 +10,16 @@ export const makePlayerMatch = (extra: Partial<PlayerMatch> = {}): PlayerMatch =
   ...extra,
 })
 
-export const makePlayerView = (matches: PlayerMatch[]): PlayerView => ({
+export const makePlayerView = (
+  matches: PlayerMatch[],
+  extra: Partial<PlayerView> = {},
+): PlayerView => ({
   tournamentId: 't1',
   participantId: 'p1',
   scoring: { sport: 'badminton' },
   matches,
   byes: [],
   messages: [],
+  refusals: [],
+  ...extra,
 })

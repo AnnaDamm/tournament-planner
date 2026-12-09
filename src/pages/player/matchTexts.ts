@@ -35,6 +35,11 @@ const dropMessages: Record<DropReason, MessageKey> = {
   hasResult: 'phoneDropHasResult',
   locked: 'phoneDropLocked',
   rejected: 'phoneDropRejected',
+  switchedOff: 'phoneDropSwitchedOff',
+  notOpen: 'phoneDropNotOpen',
+  invalidEntry: 'phoneDropInvalidEntry',
+  staleEntry: 'phoneDropStaleEntry',
+  notAllowed: 'phoneDropNotAllowed',
 }
 
 export const outcomeMessages: Record<DraftOutcome, MessageKey> = {

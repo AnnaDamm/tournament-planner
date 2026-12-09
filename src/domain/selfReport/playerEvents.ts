@@ -6,7 +6,7 @@ import type { MachineContext, Pairing, PlayerEvent, Refusal, Transition } from '
 import { refused, steps, type Turn } from './playerSteps'
 import { getSideOf, isFromThisPairing } from './sides'
 
-/** Also true for a submission the same participant has replaced since. */
+/** Also true for one the same participant has replaced since, or one that caused a conflict. */
 const isRecordedSubmission = (report: MatchReport | undefined, event: PlayerEvent) => {
   const recorded = [report?.first, report?.correction, ...(report?.superseded ?? [])]
   return recorded.some(
@@ -71,15 +71,13 @@ export const reducePlayerEvent = (
   if (!pairing) {
     return refused(report, 'unknown-match')
   }
-  if (!isSelfReportingEnabled) {
-    return refused(report, 'disabled')
-  }
   const side = getSideOf(pairing.match, event.participantId)
   if (!side) {
     return refused(report, 'not-your-match')
   }
-  // Against the stored report: a late copy must not come back after the pairing changed.
-  if (event.type === 'report' && isRecordedSubmission(report, event)) {
+  // Against the stored report: a late copy must not come back after the pairing changed, and a
+  // repeat of the step that locked the match is no refusal.
+  if (isRecordedSubmission(report, event)) {
     return { report, effects: [] }
   }
   const current = currentReport(report, pairing)
@@ -96,6 +94,10 @@ export const reducePlayerEvent = (
   // Before the checks of the match: after an agreement it has a result already.
   if (isRepeatedAgreement(turn)) {
     return { report: current, effects: [] }
+  }
+  // After the repeats: a repeat of what is recorded is no refusal, whatever the setting is now.
+  if (!isSelfReportingEnabled) {
+    return refused(report, 'disabled')
   }
   const refusal = matchRefusal(current, pairing)
   if (refusal) {
