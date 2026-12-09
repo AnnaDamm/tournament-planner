@@ -95,7 +95,7 @@
   :global(.app-footer) {
     border-top: 1px solid var(--color-border-chrome);
     padding: 11px clamp(16px, 5vw, 112px);
-    color: #617068;
+    color: var(--color-text-secondary);
     font-size: clamp(11px, 0.7vw, 13px);
     background: var(--color-surface-clear);
   }
@@ -110,7 +110,7 @@
   }
 
   :global(.app-footer) a:hover {
-    color: #4f7c2e;
+    color: var(--color-text-compare-hover);
     text-decoration: underline;
   }
 
@@ -146,8 +146,8 @@
   }
 
   :global(.ghost) {
-    background: #f0f3f0;
-    color: #617068;
+    background: var(--color-surface-control);
+    color: var(--color-text-secondary);
   }
 
   :global(.section-head) {
