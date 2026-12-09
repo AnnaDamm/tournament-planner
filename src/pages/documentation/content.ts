@@ -272,7 +272,7 @@ const en: DocPage[] = [
           'Fewer opponent points conceded',
           'Name alphabetically',
         ],
-        note: 'Head-to-head, Buchholz score, and strength of schedule are not tie-breakers.',
+        note: 'This is the default order. In the tournament settings you can change the tie-breakers and add head-to-head, game difference, point difference, number of wins, Sonneborn-Berger and rating. Buchholz score and strength of schedule are not available.',
       },
       {
         title: 'Sorting',
@@ -998,7 +998,7 @@ const de: DocPage[] = [
           'Weniger gegnerische Punkte',
           'Name alphabetisch',
         ],
-        note: 'Direkter Vergleich, Buchholz und Gegnerstärke zählen nicht.',
+        note: 'Das ist die Standardreihenfolge. In den Turniereinstellungen kannst du die Kriterien ändern und direkten Vergleich, Satzdifferenz, Punktdifferenz, Anzahl Siege, Sonneborn-Berger und Rating ergänzen. Buchholz und Gegnerstärke gibt es nicht.',
       },
       {
         title: 'Sortierung',
