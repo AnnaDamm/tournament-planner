@@ -65,7 +65,7 @@ export function DoubleEliminationConfigEditor({
           <option value="random">{t('eliminationSeedingRandom')}</option>
         </select>
       </div>
-      <div className={classNames(sharedStyles, 'settings-field')}>
+      <div className={classNames(sharedStyles, 'round-settings-fields')}>
         <label htmlFor={`${idPrefix}-reset`} className={classNames(sharedStyles, 'check')}>
           <input
             id={`${idPrefix}-reset`}
@@ -80,7 +80,7 @@ export function DoubleEliminationConfigEditor({
         <small id={`${idPrefix}-reset-help`}>{t('doubleEliminationResetHelp')}</small>
       </div>
       {hasGames && (
-        <fieldset className={classNames(sharedStyles, 'settings-field')} disabled={disabled}>
+        <fieldset className={classNames(sharedStyles, 'round-settings-fields')} disabled={disabled}>
           <legend>
             <b>{t('eliminationFormats')}</b>
           </legend>

@@ -76,7 +76,7 @@ export function EliminationConfigEditor({ config, onChange, disabled, idPrefix: 
         {t('eliminationThirdPlaceMatch')}
       </label>
       {hasGames && (
-        <fieldset className={classNames(sharedStyles, 'settings-field')} disabled={disabled}>
+        <fieldset className={classNames(sharedStyles, 'round-settings-fields')} disabled={disabled}>
           <legend>
             <b>{t('eliminationFormats')}</b>
           </legend>

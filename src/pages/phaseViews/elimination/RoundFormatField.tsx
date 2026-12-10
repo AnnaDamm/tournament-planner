@@ -29,7 +29,7 @@ export function RoundFormatField({
   const ownWinningGames = override?.winningGames
   const hasOverride = ownWinningGames !== undefined
   return (
-    <div className={classNames(sharedStyles, 'settings-field')}>
+    <div className={classNames(sharedStyles, 'round-settings-fields')}>
       <label htmlFor={`${idPrefix}-own`} className={classNames(sharedStyles, 'check')}>
         <input
           id={`${idPrefix}-own`}

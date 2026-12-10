@@ -52,6 +52,7 @@
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
 - With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
+- In the phase settings, the check boxes for an own format of the final, the semifinals, the quarterfinals or the last rounds of a bracket can be seen and ticked again (they were squeezed to zero width), and "Play a grand final reset" shows its check box next to its label with the explanation below.
 - Renaming a participant to an empty name in the table edit mode keeps the old name instead of leaving a row without a name, and spaces around a new name are removed.
 - Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
 - Before the first round starts, the column headers of the table are plain text: the table is the seeding list then, and the headers no longer look sortable or are announced as sorted.
@@ -62,6 +63,7 @@
 - Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.
 - The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
+- With two placement phases, the seeding and round format fields in the settings belong to their own phase: their ids were the same in both phases, so labels and screen readers pointed to the fields of the first one.
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
