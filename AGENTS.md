@@ -60,6 +60,23 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Automated browser tests must never open visible windows or steal focus from the owner: run the separate debug browser profile headless (for example `--headless=new --remote-debugging-port=…`) and connect to it; window managers ignore background/minimised hints for new windows.
 - Podman is an acceptable substitute for Docker in all commands above (for example through a `docker` → `podman` shim).
 
+## End-to-end tests
+
+- Puppeteer tests live in `e2e/**/*.e2e.ts` and use the helpers in `e2e/support/` (host, browser,
+  pages, queries, domain steps). Each file calls `useE2eSession()`, which starts its own server
+  and browser and fails a test on any page error or `console.error`.
+- Run them with `./scripts/e2e` (builds the `e2e` Docker stage and runs `pnpm test:e2e` with
+  `--rm`; arguments go to vitest). Failure screenshots land in `e2e-artifacts/` (gitignored).
+- Every new feature or bug fix with a visible UI part gets an end-to-end test that checks the
+  visible behaviour (texts, roles, accessible names), not implementation details.
+- Query elements by role, accessible name or visible text, never by CSS module class names.
+- `openOrganiser` clears the scheduled start of the new tournament (`disableAutoStart`), which
+  otherwise starts round 1 at the next full hour and makes tests flaky around hh:00. Pass
+  `keepAutoStart: true` only in tests of that feature; never shift the clock instead.
+- With rootful Docker the failure screenshots in `e2e-artifacts/` are owned by root.
+- Chrome always runs headless inside the container or CI; never open visible browser windows and
+  never connect the tests to a browser outside the container.
+
 ## Release consistency
 
 - Every new version tag must update `package.json`, the version history on the documentation page, and `CHANGELOG.md` together.

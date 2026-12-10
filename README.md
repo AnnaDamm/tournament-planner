@@ -182,6 +182,20 @@ Prettier is the project formatter for React and TypeScript files. GitHub Actions
 
 Oxlint enforces one React component per file and a maximum of 200 lines per function or component.
 
+## End-to-end tests
+
+Browser tests with Puppeteer drive the production build against the real LAN server. They run
+headless inside a container, so no browser window opens:
+
+```bash
+./scripts/e2e                      # all tests
+./scripts/e2e e2e/smoke.e2e.ts     # one file
+```
+
+Screenshots of failed tests are written to `e2e-artifacts/`. The tests live in `e2e/**/*.e2e.ts`;
+the shared helpers in `e2e/support/` are documented in their source. GitHub Actions runs them in
+the `e2e` job.
+
 ## GitHub Pages deployment
 
 Pushing a version tag such as `v1.0.0` triggers the GitHub Actions workflow:

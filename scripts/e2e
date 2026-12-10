@@ -1,0 +1,29 @@
+#!/bin/sh
+# Builds the e2e image and runs the Puppeteer end-to-end tests in it (headless Chrome inside the
+# container). Arguments are passed on to vitest, for example a test file to run alone.
+# Screenshots of failed tests end up in e2e-artifacts/. The tests run as root in the container,
+# so with rootful Docker those files belong to root (remove them with sudo or from a container);
+# rootless Podman maps them to your user.
+set -eu
+
+script_directory="$(cd -- "$(dirname -- "$0")" && pwd)"
+project_directory="$(cd "$script_directory/.." && pwd)"
+cd "$project_directory"
+
+if command -v docker >/dev/null 2>&1; then
+  engine=docker
+elif command -v podman >/dev/null 2>&1; then
+  engine=podman
+else
+  echo "Neither Docker nor Podman is available." >&2
+  exit 1
+fi
+
+project_hash="$(printf '%s' "$project_directory" | cksum | awk '{print $1}')"
+image="tourny-e2e-${project_hash}"
+
+mkdir -p e2e-artifacts
+"$engine" build --target e2e --tag "$image" .
+exec "$engine" run --rm \
+  --volume "$project_directory/e2e-artifacts:/app/e2e-artifacts:Z" \
+  "$image" pnpm test:e2e "$@"
