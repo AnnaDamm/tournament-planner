@@ -20,4 +20,11 @@ describe('formatTableDifference', () => {
     expect(formatTableDifference(-6, 'de')).toBe('-6')
     expect(formatTableDifference(0, 'de')).toBe('0')
   })
+
+  it('shows zero without a sign, also for negative zero and values that round to zero', () => {
+    expect(formatTableDifference(-0, 'de')).toBe('0')
+    expect(formatTableDifference(-0.001, 'de')).toBe('0')
+    expect(formatTableDifference(0.001, 'en')).toBe('0')
+    expect(formatTableDifference(-0.5, 'en')).toBe('-0.5')
+  })
 })

@@ -179,10 +179,19 @@ describe('round time limit', () => {
 })
 
 describe('scheduled start', () => {
-  it('announces the automatic start of round 1 at the next full hour', async () => {
+  it('announces the automatic start of round 1 with its time', async () => {
     const page = await openOrganiser(session.context, session.host, { keepAutoStart: true })
+    // The default start is the next full hour, which can pass while the test runs; a start two
+    // hours ahead cannot.
+    await openSettings(page)
+    await setScheduledStart(page, 120)
+    const scheduledStart = await getFieldValue(page, '#scheduled-start')
+    await saveSettings(page)
 
+    // The field holds the local time as YYYY-MM-DDTHH:mm; the notice names its HH:mm.
+    const startTime = scheduledStart.slice('YYYY-MM-DDT'.length)
     await expectText(page, /Runde 1 startet automatisch um .+\./)
+    await expectText(page, startTime)
     await page.waitForSelector(byRole('link', 'In den Einstellungen ändern'), {
       timeout: defaultWaitMs,
     })

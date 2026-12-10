@@ -56,7 +56,7 @@
 - Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
 - Before the first round starts, the column headers of the table are plain text: the table is the seeding list then, and the headers no longer look sortable or are announced as sorted.
 - With "Draw teams once" the table, the add dialog and the members button treat the entries as people until the teams are drawn ("All players", "Add player"), and as teams after the draw; members in imported CSV text are ignored before the draw, and the import preview says why.
-- The ranking table, the group tables and the player comparison show decimal numbers in the notation of the language, for example the table points of a draw as "0,5" and half points as "10,5" in German instead of with a decimal point.
+- The ranking table, the group tables and the player comparison show decimal numbers in the notation of the language, for example the table points of a draw as "0,5" and half points as "10,5" in German instead of with a decimal point, and a difference that rounds to zero as "0" instead of "-0".
 - On narrow screens the bye of a round moves below the round title, and a long name no longer makes the page wider than the screen.
 - The withdraw button of every table row names the participant for screen readers (for example "Withdraw participant: Anna"), like the delete button.
 - Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.

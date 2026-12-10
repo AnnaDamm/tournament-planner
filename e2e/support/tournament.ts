@@ -1,6 +1,6 @@
-import type { Page } from 'puppeteer'
+import type { ElementHandle, Page } from 'puppeteer'
 import { openSection } from './navigation'
-import { byName, byRole, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
+import { byRole, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
 
 /**
  * Adds participants on the table page through the "Spieler hinzufügen" dialog and waits until
@@ -66,11 +66,42 @@ export const getMatches = (page: Page): Promise<MatchSides[]> =>
     matchDescriptionPattern,
   )
 
-// A rematch repeats the labels of the earlier match, so the last field of a label is filled.
-const fillLastLabelled = async (page: Page, label: string, value: string) => {
-  await page.waitForSelector(byName(label), { visible: true, timeout: defaultWaitMs })
-  const fields = await page.$$(byName(label))
-  const field = fields.at(-1)
+/**
+ * Waits for the match row (the fieldset of one match on the rounds page) of exactly these two
+ * sides, found by its legend, and returns it. Groups and brackets list all their rounds at once,
+ * so a participant has fields in several matches; a rematch (a later Swiss round) is listed after
+ * the first meeting, so the last row is taken.
+ */
+export const findMatchRow = async (page: Page, sides: MatchSides) => {
+  const row = await page.waitForFunction(
+    (pattern: string, wanted: MatchSides) => {
+      const rows = [...document.querySelectorAll('fieldset > legend')].filter((legend) => {
+        const found = new RegExp(pattern).exec(legend.textContent ?? '')
+        return found?.[1] === wanted.first && found[2] === wanted.second
+      })
+      return rows.at(-1)?.parentElement ?? false
+    },
+    { timeout: defaultWaitMs },
+    matchDescriptionPattern,
+    sides,
+  )
+  const element = row.asElement()
+  if (!element) {
+    throw new Error(`No match ${sides.first} gegen ${sides.second}`)
+  }
+  return element as ElementHandle<Element>
+}
+
+// Replaces the value of the score field with this accessible name (its aria-label) inside the
+// match row.
+const fillMatchField = async (
+  page: Page,
+  row: ElementHandle<Element>,
+  label: string,
+  value: string,
+) => {
+  const selector = `input[aria-label=${JSON.stringify(label)}]`
+  const field = await row.waitForSelector(selector, { visible: true, timeout: defaultWaitMs })
   if (!field) {
     throw new Error(`No field "${label}"`)
   }
@@ -94,18 +125,20 @@ export type MatchScores = {
 /**
  * Types the scores of one match on the rounds page and leaves the fields with Tab, which
  * commits them, without waiting for a result: use it for scores that are not valid. `game` is
- * the sport's word in the field names (`Satz`, `Frame`, `Leg`, `Tore`). When the two sides met
- * before, the scores go into their latest match, the last one on the page.
+ * the sport's word in the field names (`Satz`, `Frame`, `Leg`, `Tore`). The fields are those of
+ * the match of exactly these two sides; when they met before, of their latest match, the last
+ * one on the page.
  */
 export const typeScores = async (
   page: Page,
   { first, second, sets }: MatchScores,
   game = 'Satz',
 ) => {
+  const row = await findMatchRow(page, { first, second })
   for (const [index, [firstPoints, secondPoints]] of sets.entries()) {
     const gameNumber = index + 1
-    await fillLastLabelled(page, `${game} ${gameNumber}: ${first}`, String(firstPoints))
-    await fillLastLabelled(page, `${game} ${gameNumber}: ${second}`, String(secondPoints))
+    await fillMatchField(page, row, `${game} ${gameNumber}: ${first}`, String(firstPoints))
+    await fillMatchField(page, row, `${game} ${gameNumber}: ${second}`, String(secondPoints))
   }
   // The result is committed when the focus leaves the match.
   await page.keyboard.press('Tab')
