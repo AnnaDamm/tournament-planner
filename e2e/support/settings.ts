@@ -9,9 +9,9 @@ const scheduledStartField = '#scheduled-start'
 
 // Puppeteer's fill cannot clear a datetime-local field, and React ignores a plain value change,
 // so the value is set through the native setter followed by an input event.
-const clearReactInput = (input: Element) => {
+const setReactInputValue = (input: Element, value: string) => {
   const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
-  descriptor?.set?.call(input, '')
+  descriptor?.set?.call(input, value)
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
@@ -63,6 +63,27 @@ export const changeSettings = async (page: Page, change: () => Promise<void>) =>
 }
 
 /**
+ * Sets the "Geplanter Start" field of the open settings to the local time `minutesFromNow`
+ * minutes from now in the browser (negative for the past), as `YYYY-MM-DDTHH:mm`.
+ */
+export const setScheduledStart = async (page: Page, minutesFromNow: number) => {
+  const field = await page.waitForSelector(scheduledStartField, {
+    visible: true,
+    timeout: defaultWaitMs,
+  })
+  if (!field) {
+    throw new Error('The settings show no scheduled start field')
+  }
+  const value = await page.evaluate((minutes: number) => {
+    const start = new Date(Date.now() + minutes * 60_000)
+    const pad = (number: number) => String(number).padStart(2, '0')
+    const date = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`
+    return `${date}T${pad(start.getHours())}:${pad(start.getMinutes())}`
+  }, minutesFromNow)
+  await field.evaluate(setReactInputValue, value)
+}
+
+/**
  * Clears the "Geplanter Start" of the open tournament in its settings and saves them, then
  * returns to the page that was open before. A new tournament starts round 1 automatically at the
  * next full hour, so a test crossing hh:00 would otherwise see a round start by itself.
@@ -77,7 +98,7 @@ export const disableAutoStart = async (page: Page) => {
   if (!field) {
     throw new Error('The settings show no scheduled start field')
   }
-  await field.evaluate(clearReactInput)
+  await field.evaluate(setReactInputValue, '')
   await saveSettings(page)
   const isNoticeGone = (notice: string) => !document.body.innerText.includes(notice)
   try {

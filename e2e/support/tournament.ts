@@ -1,14 +1,6 @@
 import type { Page } from 'puppeteer'
 import { openSection } from './navigation'
-import {
-  button,
-  byName,
-  byRole,
-  clickButton,
-  defaultWaitMs,
-  expectText,
-  fillLabelled,
-} from './queries'
+import { byName, byRole, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
 
 /**
  * Adds participants on the table page through the "Spieler hinzufügen" dialog and waits until
@@ -27,13 +19,18 @@ export const addParticipants = async (page: Page, names: string[]) => {
 
 /**
  * Creates the next round on the rounds page and computes its pairings, so the matches are
- * shown. The round is not started yet; see `startRound`.
+ * shown. Round 1 is not started yet (see `startRound`); a later round starts by itself when the
+ * rounds before it are complete.
  */
 export const createRound = async (page: Page) => {
   await openSection(page, 'Runden')
   await clickButton(page, 'Runde erstellen')
   await clickButton(page, 'Paarungen berechnen')
-  await button(page, 'Runde starten').wait()
+  // Once paired, the round offers "Paarungen neu berechnen" instead.
+  await page.waitForSelector(byRole('button', 'Paarungen berechnen'), {
+    hidden: true,
+    timeout: defaultWaitMs,
+  })
 }
 
 /** Starts the round that is ready to start on the rounds page. */
@@ -95,19 +92,33 @@ export type MatchScores = {
 }
 
 /**
- * Types the set scores of one match on the rounds page, leaves the fields (which commits the
- * result) and waits until the match row shows the result: the records of both sides change from
- * "0" to "0 → 1" style once a result exists. When the two sides met before, the scores go into
- * their latest match, the last one on the page.
+ * Types the scores of one match on the rounds page and leaves the fields with Tab, which
+ * commits them, without waiting for a result: use it for scores that are not valid. `game` is
+ * the sport's word in the field names (`Satz`, `Frame`, `Leg`, `Tore`). When the two sides met
+ * before, the scores go into their latest match, the last one on the page.
  */
-export const fillScores = async (page: Page, { first, second, sets }: MatchScores) => {
+export const typeScores = async (
+  page: Page,
+  { first, second, sets }: MatchScores,
+  game = 'Satz',
+) => {
   for (const [index, [firstPoints, secondPoints]] of sets.entries()) {
-    const setNumber = index + 1
-    await fillLastLabelled(page, `Satz ${setNumber}: ${first}`, String(firstPoints))
-    await fillLastLabelled(page, `Satz ${setNumber}: ${second}`, String(secondPoints))
+    const gameNumber = index + 1
+    await fillLastLabelled(page, `${game} ${gameNumber}: ${first}`, String(firstPoints))
+    await fillLastLabelled(page, `${game} ${gameNumber}: ${second}`, String(secondPoints))
   }
   // The result is committed when the focus leaves the match.
   await page.keyboard.press('Tab')
+}
+
+/**
+ * Types the set scores of one match on the rounds page (see `typeScores`) and waits until the
+ * match row shows the result: the records of both sides change from "0" to "0 → 1" style once a
+ * result exists.
+ */
+export const fillScores = async (page: Page, scores: MatchScores, game = 'Satz') => {
+  const { first, second } = scores
+  await typeScores(page, scores, game)
   await page.waitForFunction(
     (pattern: string, sides: MatchSides) => {
       const rows = [...document.querySelectorAll('fieldset > legend')].filter((legend) => {
