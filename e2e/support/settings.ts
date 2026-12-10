@@ -1,5 +1,5 @@
 import type { Page } from 'puppeteer'
-import { clickButton, defaultWaitMs, expectNoText } from './queries'
+import { clickButton, defaultWaitMs } from './queries'
 
 const autoStartNotice = 'startet automatisch'
 
@@ -33,9 +33,12 @@ export const disableAutoStart = async (page: Page) => {
   await field.evaluate(clearReactInput)
   await clickButton(page, 'Speichern')
   await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
-  // Fails with the visible page text when the notice stays.
   const isNoticeGone = (notice: string) => !document.body.innerText.includes(notice)
-  await page
-    .waitForFunction(isNoticeGone, { timeout: defaultWaitMs }, autoStartNotice)
-    .catch(() => expectNoText(page, autoStartNotice))
+  try {
+    await page.waitForFunction(isNoticeGone, { timeout: defaultWaitMs }, autoStartNotice)
+  } catch (error) {
+    throw new Error('The automatic round start notice is still shown after saving', {
+      cause: error,
+    })
+  }
 }

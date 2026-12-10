@@ -2,10 +2,34 @@ import type { HTTPResponse, Page } from 'puppeteer'
 import { openSection } from './navigation'
 import { byName, clickButton, defaultWaitMs, expectText } from './queries'
 
+const enablesSelfReporting = (body: string | undefined) => {
+  try {
+    const snapshot: unknown = JSON.parse(body ?? '')
+    return (
+      typeof snapshot === 'object' &&
+      snapshot !== null &&
+      'selfReportingEnabled' in snapshot &&
+      snapshot.selfReportingEnabled === true
+    )
+  } catch {
+    return false
+  }
+}
+
 const isEnabledSnapshotUpload = (response: HTTPResponse) =>
   response.url().endsWith('/api/snapshot') &&
   response.ok() &&
-  (response.request().postData() ?? '').includes('"selfReportingEnabled":true')
+  enablesSelfReporting(response.request().postData())
+
+const waitForEnabledSnapshot = async (page: Page) => {
+  try {
+    await page.waitForResponse(isEnabledSnapshotUpload, { timeout: defaultWaitMs })
+  } catch (error) {
+    throw new Error('The server never received a snapshot with self-reporting enabled', {
+      cause: error,
+    })
+  }
+}
 
 /**
  * Opens the registration page and switches self-reporting on, unless it is on already, and
@@ -19,10 +43,13 @@ export const enableRegistration = async (page: Page) => {
   if (!enableButton) {
     return
   }
-  const published = page.waitForResponse(isEnabledSnapshotUpload, { timeout: defaultWaitMs })
-  await enableButton.click()
-  await page.waitForSelector(byName('Einschalten'), { hidden: true, timeout: defaultWaitMs })
-  await published
+  // Listening starts before the click, so the upload cannot be missed; Promise.all keeps a
+  // failing click from leaving the wait as an unhandled rejection.
+  const switchOn = async () => {
+    await enableButton.click()
+    await page.waitForSelector(byName('Einschalten'), { hidden: true, timeout: defaultWaitMs })
+  }
+  await Promise.all([waitForEnabledSnapshot(page), switchOn()])
 }
 
 /**
