@@ -256,10 +256,15 @@ export const fillUnknown =
     )
   }
 
+/** The first calculation of an empty round is no re-roll, so its undo message says so. */
+const isUnpaired = (rounds: Round[], number: number) =>
+  rounds.find((round) => round.number === number)?.matches.length === 0
+
 export const reroll =
   (number: number): TournamentCommand =>
   (dispatch, getState) => {
-    dispatch(undoCheckpointed({ kind: 'roundRerolled', subject: number }))
+    const kind = isUnpaired(getState().tournament.rounds, number) ? 'roundPaired' : 'roundRerolled'
+    dispatch(undoCheckpointed({ kind, subject: number }))
     // "Draw once" teams are drawn when the first round is planned; one undo step covers both.
     const drawn = getAutoDrawnPlayers(getState().tournament)
     if (drawn) {

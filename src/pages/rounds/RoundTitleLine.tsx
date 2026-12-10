@@ -26,7 +26,8 @@ export function RoundTitleLine({ round, headingLevel, progress }: Props) {
       <Heading id={`round-${round.number}-title`}>
         <span className={classNames(sharedStyles, styles, 'sr-only')}>
           {t('round')} {displayedNumber}
-          {progress && ` ${tf('swissRoundOf', { total: progress.total })}`} –
+          {progress && ` ${tf('swissRoundOf', { total: progress.total })}`}
+          {round.title && ' – '}
         </span>
         {round.title && (
           <span className={classNames(sharedStyles, styles, 'round-title')}>

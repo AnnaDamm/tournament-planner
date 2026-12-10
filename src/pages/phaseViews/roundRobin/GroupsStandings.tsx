@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import styles from './GroupsStandings.module.css'
-import { t, tf } from '../../../i18n'
+import { locale, t, tf } from '../../../i18n'
+import { formatTableDifference, formatTableNumber } from '../../rankings/formatTableNumber'
 import { useTerm } from '../../../i18n/useTerm'
 import { getGroupStandings } from '../../../domain/phases/roundRobin/groups'
 import { canHaveDraws } from '../../../domain/scoring/draws'
@@ -10,7 +11,8 @@ import { buildPhaseContext } from '../../../domain/phases/phaseState'
 import { useAppSelector } from '../../../storeHooks'
 import { selectTournamentSnapshot } from '../../../tournamentSelectors'
 
-const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(value))
+const formatDifference = (value: number) => formatTableDifference(value, locale)
+const formatNumber = (value: number) => formatTableNumber(value, locale)
 
 /** One table per group, ranked with the tie-breakers of the phase. */
 export function GroupsStandings({ phaseId }: { phaseId: string }) {
@@ -52,31 +54,27 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.id}>
-                  <td>{index + 1}</td>
-                  <th scope="row">{row.name}</th>
-                  <td>{row.wins + row.draws + row.losses}</td>
-                  <td>{row.wins}</td>
-                  {drawsPossible && <td>{row.draws}</td>}
-                  <td>{row.losses}</td>
-                  {showGames && (
-                    <td>
-                      {row.setsWon}:{row.setsLost} ({formatDifference(row.setsWon - row.setsLost)})
-                    </td>
-                  )}
-                  {showPoints && (
-                    <td>
-                      {row.scored}:{row.conceded} ({formatDifference(row.scored - row.conceded)})
-                    </td>
-                  )}
-                  {drawsPossible && (
-                    <td>
-                      <b>{row.matchPoints}</b>
-                    </td>
-                  )}
-                </tr>
-              ))}
+              {rows.map((row, index) => {
+                const gamesText = `${row.setsWon}:${row.setsLost} (${formatDifference(row.setsWon - row.setsLost)})`
+                const pointsText = `${formatNumber(row.scored)}:${formatNumber(row.conceded)} (${formatDifference(row.scored - row.conceded)})`
+                return (
+                  <tr key={row.id}>
+                    <td>{index + 1}</td>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.wins + row.draws + row.losses}</td>
+                    <td>{row.wins}</td>
+                    {drawsPossible && <td>{row.draws}</td>}
+                    <td>{row.losses}</td>
+                    {showGames && <td>{gamesText}</td>}
+                    {showPoints && <td>{pointsText}</td>}
+                    {drawsPossible && (
+                      <td>
+                        <b>{formatNumber(row.matchPoints)}</b>
+                      </td>
+                    )}
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

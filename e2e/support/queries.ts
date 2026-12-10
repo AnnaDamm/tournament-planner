@@ -31,12 +31,23 @@ export const clickLink = async (page: Page, name: string) => {
   await page.locator(byRole('link', name)).setTimeout(defaultWaitMs).click()
 }
 
+// Puppeteer's fill sets values of 100 characters and more directly instead of typing them,
+// which React does not notice, so longer texts are typed key by key.
+const longTextLength = 100
+
 /**
  * Replaces the value of the form control labelled `label` (a `<label>`, `aria-label` or
- * `aria-labelledby`) with `value`, as typed input.
+ * `aria-labelledby`) with `value`, as typed input, also for long texts.
  */
 export const fillLabelled = async (page: Page, label: string, value: string) => {
-  await page.locator(byName(label)).setTimeout(defaultWaitMs).fill(value)
+  const field = page.locator(byName(label)).setTimeout(defaultWaitMs)
+  if (value.length < longTextLength) {
+    await field.fill(value)
+    return
+  }
+  await field.fill('')
+  const handle = await field.waitHandle()
+  await handle.type(value)
 }
 
 /** The visible text of the page's `<main>` element, or of the body when there is none. */

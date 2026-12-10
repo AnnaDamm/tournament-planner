@@ -8,6 +8,7 @@ const MESSAGE_KEYS: Record<UndoKind, MessageKey> = {
   participantsSeededByRating: 'undoParticipantsSeededByRating',
   checkInWithdrawn: 'undoCheckInWithdrawn',
   roundDeleted: 'undoRoundDeleted',
+  roundPaired: 'undoRoundPaired',
   roundRerolled: 'undoRoundRerolled',
   settingsSaved: 'undoSettingsSaved',
   teamsDrawn: 'undoTeamsDrawn',

@@ -22,6 +22,7 @@ export type UndoKind =
   | 'participantsSeededByRating'
   | 'checkInWithdrawn'
   | 'roundDeleted'
+  | 'roundPaired'
   | 'roundRerolled'
   | 'settingsSaved'
   | 'teamsDrawn'

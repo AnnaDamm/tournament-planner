@@ -115,6 +115,18 @@
       align-items: flex-start;
       flex-wrap: wrap;
     }
+
+    /* The bye moves below the title and wraps a long name instead of widening the page. */
+    .round-head-main {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+
+    .bye-pill {
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
   }
 
   @media screen and (max-width: 900px) {

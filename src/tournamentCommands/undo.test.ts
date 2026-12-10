@@ -24,6 +24,7 @@ import {
   deleteRound,
   importTournamentSnapshot,
   renameParticipant,
+  reroll,
   saveTournamentSettings,
   replaceTournamentWithImport,
   toggleParticipantWithdrawal,
@@ -106,6 +107,20 @@ describe('undo history', () => {
     store.dispatch(deleteRound(1))
     expect(store.undoHistory.getEntries().map((entry) => entry.label.kind)).toEqual([
       'roundDeleted',
+    ])
+  })
+
+  it('labels calculating the pairings of an empty round apart from re-rolling them', () => {
+    const empty = createStore([{ ...makeRound(1), matches: [] }])
+    empty.dispatch(reroll(1))
+    const paired = createStore([makeRound(1)])
+    paired.dispatch(reroll(1))
+
+    expect(empty.undoHistory.getEntries().map((entry) => entry.label)).toEqual([
+      { kind: 'roundPaired', subject: 1 },
+    ])
+    expect(paired.undoHistory.getEntries().map((entry) => entry.label)).toEqual([
+      { kind: 'roundRerolled', subject: 1 },
     ])
   })
 
