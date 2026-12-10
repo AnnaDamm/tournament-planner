@@ -6,3 +6,4 @@ dist-server
 .github
 .idea
 *.log
+e2e-artifacts

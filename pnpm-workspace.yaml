@@ -1,0 +1,4 @@
+# Puppeteer's install script would download Chrome on every install. The e2e image and CI
+# install the browser explicitly with `pnpm exec puppeteer browsers install chrome`.
+allowBuilds:
+  puppeteer: false
