@@ -5,12 +5,30 @@ export type TableRow = Record<string, string>
 
 type RawTable = { headers: string[]; rows: string[][] }
 
+// Header texts skip visually hidden helpers (a 1×1 px screen-reader-only text, such as the sort
+// state), so a column is found by what sighted users read. innerText alone keeps them, because
+// they are clipped rather than not rendered.
 const readRawTable = (page: Page, tableSelector: string): Promise<RawTable> =>
   page.$eval(tableSelector, (table) => {
+    const isVisuallyHidden = (element: Element) => {
+      const { width, height } = element.getBoundingClientRect()
+      return width <= 1 && height <= 1
+    }
+    const visibleText = (cell: Element) => {
+      const copy = cell.cloneNode(true) as HTMLElement
+      const originals = [...cell.querySelectorAll('*')]
+      const copies = [...copy.querySelectorAll('*')]
+      originals.forEach((element, index) => {
+        if (isVisuallyHidden(element) && element.textContent) {
+          copies[index]?.replaceChildren()
+        }
+      })
+      return (copy.textContent ?? '').trim()
+    }
     const headerCells = [...table.querySelectorAll('thead th')]
     const bodyRows = [...table.querySelectorAll('tbody tr')]
     return {
-      headers: headerCells.map((cell) => (cell.textContent ?? '').trim()),
+      headers: headerCells.map(visibleText),
       rows: bodyRows.map((row) =>
         [...row.querySelectorAll('td, th')].map((cell) => (cell as HTMLElement).innerText.trim()),
       ),

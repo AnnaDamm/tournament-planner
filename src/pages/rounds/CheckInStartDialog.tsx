@@ -46,10 +46,8 @@ export function CheckInStartDialog({
     return () => dialog.removeEventListener('close', handleClose)
   }, [])
 
-  const namesText = tf('checkInStartNames', {
-    count: names.length,
-    names: names.join(', '),
-  })
+  const namesKey = names.length === 1 ? 'checkInStartNameOne' : 'checkInStartNames'
+  const namesText = tf(namesKey, { count: names.length, names: names.join(', ') })
   return (
     <Dialog
       dialogRef={dialogRef}

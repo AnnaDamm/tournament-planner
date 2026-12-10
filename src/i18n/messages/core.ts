@@ -145,6 +145,7 @@ export const coreEn = {
   checkInReset: 'Reset check-in',
   checkInStartTitle: 'Not everyone is checked in',
   checkInStartNames: '{count} not checked in: {names}.',
+  checkInStartNameOne: '1 not checked in: {names}.',
   checkInStartQuestion: 'Withdraw them and start? Withdrawn participants can be reinstated later.',
   checkInStartTooFew:
     'At least two participants must stay in the tournament, so nobody can be withdrawn. Check in more participants or start with everyone.',
@@ -371,6 +372,7 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   checkInReset: 'Check-in zurücksetzen',
   checkInStartTitle: 'Nicht alle sind eingecheckt',
   checkInStartNames: '{count} Teilnehmende sind nicht eingecheckt: {names}.',
+  checkInStartNameOne: '1 Person ist nicht eingecheckt: {names}.',
   checkInStartQuestion:
     'Zurückziehen und starten? Zurückgezogene lassen sich später wieder aufnehmen.',
   checkInStartTooFew:

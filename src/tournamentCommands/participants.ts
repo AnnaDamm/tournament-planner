@@ -18,6 +18,7 @@ import {
 } from '../tournamentSlice'
 import { createParticipant } from '../tournamentActions'
 import { createId } from '../domain/ids'
+import { areParticipantsTeams } from '../domain/teams/draw'
 import type { ImportedParticipant } from '../domain/csv/participantImport'
 import { undoCheckpointed } from '../undoHistory'
 import { getRatingDirection, normalizeRating, sortByRating } from '../domain/rating'
@@ -62,7 +63,8 @@ export const addParticipantEntries =
     if (entries.length === 0 || !canAddParticipants(state)) {
       return
     }
-    const keepMembers = state.participantType === 'teams'
+    // People entered for a later draw have no members yet, like the dialog says.
+    const keepMembers = areParticipantsTeams(state)
     const added = entries.map((entry) => createImportedParticipant(entry, keepMembers))
     dispatch(participantsUpdated(withParticipantChange(state, [...state.players, ...added])))
   }
@@ -89,10 +91,15 @@ export const deleteParticipant =
     dispatch(revokeRemovedParticipantDevices())
   }
 
+/** Renames a participant; the name is trimmed, and an empty name keeps the old one. */
 export const renameParticipant =
   (id: string, name: string): TournamentCommand =>
   (dispatch) => {
-    dispatch(participantRenamed({ id, name }))
+    const trimmed = name.trim()
+    if (!trimmed) {
+      return
+    }
+    dispatch(participantRenamed({ id, name: trimmed }))
   }
 
 /**

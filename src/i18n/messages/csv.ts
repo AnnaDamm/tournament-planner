@@ -21,6 +21,7 @@ export const csvEn = {
     'Cells of the rating column that are no valid number are imported without a rating: {count}.',
   csvIgnoredColumns: 'Ignored columns (not stored): {columns}.',
   csvMembersIgnored: 'Members are ignored because this tournament has individual players.',
+  csvMembersIgnoredBeforeDraw: 'Members are ignored because the people are drawn into teams later.',
   csvExport: 'Export CSV',
   csvExportTableTitle: 'Export the participant table (without separate group tables) as a CSV file',
   csvExportResultsTitle: 'Export all matches with their results as a CSV file',
@@ -73,6 +74,8 @@ export const csvDe: { [Key in keyof typeof csvEn]: string } = {
     'Zellen der Rating-Spalte ohne gültige Zahl werden ohne Rating importiert: {count}.',
   csvIgnoredColumns: 'Ignorierte Spalten (werden nicht gespeichert): {columns}.',
   csvMembersIgnored: 'Mitglieder werden ignoriert, weil dieses Turnier Einzelspieler hat.',
+  csvMembersIgnoredBeforeDraw:
+    'Mitglieder werden ignoriert, weil die Personen erst später in Teams ausgelost werden.',
   csvExport: 'CSV exportieren',
   csvExportTableTitle:
     'Teilnehmertabelle (ohne einzelne Gruppentabellen) als CSV-Datei exportieren',

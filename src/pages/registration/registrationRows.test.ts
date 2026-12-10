@@ -53,6 +53,15 @@ describe('registration list', () => {
     expect(getTeamNotice({ ...team, teams: { mode: 'drawEachRound', teamSize: 2 } })).toBeNull()
   })
 
+  it('asks for one phone per team once the teams are drawn, and none for single players', () => {
+    const drawn = [{ id: 't1', name: 'A & B', members: [{ id: 'a', name: 'A' }] }]
+    const teams = { mode: 'drawOnce' as const, teamSize: 2 }
+    expect(getTeamNotice({ participantType: 'teams', teams, players: drawn })).toBe(
+      'onePhonePerTeam',
+    )
+    expect(getTeamNotice({ participantType: 'players', teams, players: drawn })).toBeNull()
+  })
+
   it('builds the link with the code in the fragment', () => {
     expect(getPairingLink('http://192.168.1.5:8080/', 'abc')).toBe(
       'http://192.168.1.5:8080/player#pair=abc',

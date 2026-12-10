@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyTournamentSnapshot } from '../domain/snapshot'
 import { createTournamentStore } from '../store'
-import { createRound, deleteParticipant, reroll } from '.'
+import { createRound, deleteParticipant, renameParticipant, reroll } from '.'
 
 const create = () =>
   createTournamentStore({
@@ -28,5 +28,23 @@ describe('deleteParticipant', () => {
     const inRound = rounds.flatMap((round) => round.matches)[0].a
     store.dispatch(deleteParticipant(inRound))
     expect(store.getState().tournament.players).toHaveLength(4)
+  })
+})
+
+describe('renameParticipant', () => {
+  const nameOf = (store: ReturnType<typeof create>, id: string) =>
+    store.getState().tournament.players.find((player) => player.id === id)?.name
+
+  it('stores the trimmed name', () => {
+    const store = create()
+    store.dispatch(renameParticipant('p1', '  Anna  '))
+    expect(nameOf(store, 'p1')).toBe('Anna')
+  })
+
+  it('keeps the old name when the new one is empty or only spaces', () => {
+    const store = create()
+    store.dispatch(renameParticipant('p1', ''))
+    store.dispatch(renameParticipant('p1', '   '))
+    expect(nameOf(store, 'p1')).toBe('p1')
   })
 })

@@ -22,7 +22,7 @@ import { getTableCsvRows } from './tableCsv'
 import { downloadCsv } from '../../csvDownload'
 import { useTerm } from '../../i18n/useTerm'
 import { useAppSelector } from '../../storeHooks'
-import { selectTournamentName } from '../../tournamentSelectors'
+import { selectHasPhaseStarted, selectTournamentName } from '../../tournamentSelectors'
 
 export type Stat = RankingRow
 
@@ -105,6 +105,7 @@ export function RankingsPage({
   const [editing, setEditing] = useState(false)
   const term = useTerm()
   const tournamentName = useAppSelector(selectTournamentName)
+  const sortable = useAppSelector((state) => selectHasPhaseStarted(state, phaseId))
   const [historyPlayer, setHistoryPlayer] = useState<Participant | null>(null)
   const [membersTeam, setMembersTeam] = useState<Participant | null>(null)
   const seedMove = useSeedMove(players, canSeed && !readOnly)
@@ -135,6 +136,7 @@ export function RankingsPage({
       sort={sort}
       desc={desc}
       toggleSort={toggleSort}
+      sortable={sortable}
       canSeed={canSeed}
       seedMove={seedMove}
       pickedName={pickedName}

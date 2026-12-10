@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from '../storeHooks'
 import { useTournamentDialogRefs, useTournamentDraft } from '../context/TournamentContext'
 import {
   selectCanAddParticipants,
+  selectIsWaitingForTeamDraw,
   selectParticipantsAreTeams,
   selectPlayers,
 } from '../tournamentSelectors'
@@ -22,6 +23,7 @@ import { isImeComposing } from '../shared/ime'
 export function AddParticipantsDialog() {
   const dispatch = useAppDispatch()
   const participantsAreTeams = useAppSelector(selectParticipantsAreTeams)
+  const waitingForTeamDraw = useAppSelector(selectIsWaitingForTeamDraw)
   const canAdd = useAppSelector(selectCanAddParticipants)
   const players = useAppSelector(selectPlayers)
   const { bulkRef, bulkInputRef } = useTournamentDialogRefs()
@@ -127,6 +129,7 @@ export function AddParticipantsDialog() {
         preview={preview}
         existingNames={existingNames}
         participantsAreTeams={participantsAreTeams}
+        waitingForTeamDraw={waitingForTeamDraw}
       />
       <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
         <button

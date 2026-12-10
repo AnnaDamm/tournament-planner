@@ -1,5 +1,5 @@
 import { getDeviceStatus, type DeviceStatus } from '../../domain/selfReport/devices'
-import { hasDrawnTeams } from '../../domain/teams/draw'
+import { areParticipantsTeams } from '../../domain/teams/draw'
 import type { TournamentSnapshot } from '../../domain/types'
 import { tf, type MessageKey } from '../../i18n'
 
@@ -26,16 +26,16 @@ export const getRegistrationRows = (snapshot: TournamentSnapshot): RegistrationR
 
 export type TeamNotice = 'drawFirst' | 'onePhonePerTeam' | null
 
-export const getTeamNotice = ({
-  participantType,
-  teams,
-  players,
-}: Pick<TournamentSnapshot, 'participantType' | 'teams' | 'players'>): TeamNotice => {
-  if (participantType !== 'teams' || teams.mode === 'drawEachRound') {
-    return null
+export const getTeamNotice = (
+  snapshot: Pick<TournamentSnapshot, 'participantType' | 'teams' | 'players'>,
+): TeamNotice => {
+  if (areParticipantsTeams(snapshot)) {
+    return 'onePhonePerTeam'
   }
-  const isWaitingForDraw = teams.mode === 'drawOnce' && !hasDrawnTeams(players)
-  return isWaitingForDraw ? 'drawFirst' : 'onePhonePerTeam'
+  // People of a "draw once" tournament register for their team, so the teams come first.
+  const isWaitingForDraw =
+    snapshot.participantType === 'teams' && snapshot.teams.mode === 'drawOnce'
+  return isWaitingForDraw ? 'drawFirst' : null
 }
 
 const getChangeMessage = (previous: DeviceStatus, next: DeviceStatus): MessageKey | null => {

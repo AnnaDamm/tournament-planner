@@ -21,6 +21,8 @@ type Props = {
 export function PlayerActionsCell({ player, canDelete, blockedHint, onOpenMembers }: Props) {
   const dispatch = useAppDispatch()
   const withdrawLabel = player.withdrawn ? t('undoWithdrawal') : t('withdraw')
+  // Every row has these buttons, so the name tells them apart for screen readers.
+  const withdrawName = `${withdrawLabel}: ${player.name}`
   const deleteLabel = canDelete
     ? `${t('delete')}: ${player.name}`
     : `${t('delete')}: ${player.name}. ${blockedHint}`
@@ -36,7 +38,7 @@ export function PlayerActionsCell({ player, canDelete, blockedHint, onOpenMember
         className={classNames(sharedStyles, styles, 'status-btn')}
         onClick={() => dispatch(toggleParticipantWithdrawal(player.id))}
         title={withdrawLabel}
-        aria-label={withdrawLabel}
+        aria-label={withdrawName}
       >
         {player.withdrawn ? (
           <Undo2 size={16} aria-hidden="true" />

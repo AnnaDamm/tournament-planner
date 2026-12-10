@@ -52,6 +52,13 @@
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
 - With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
+- Renaming a participant to an empty name in the table edit mode keeps the old name instead of leaving a row without a name, and spaces around a new name are removed.
+- Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
+- Before the first round starts, the column headers of the table are plain text: the table is the seeding list then, and the headers no longer look sortable or are announced as sorted.
+- With "Draw teams once" the table, the add dialog and the members button treat the entries as people until the teams are drawn ("All players", "Add player"), and as teams after the draw; members in imported CSV text are ignored before the draw, and the import preview says why.
+- The withdraw button of every table row names the participant for screen readers (for example "Withdraw participant: Anna"), like the delete button.
+- Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.
+- The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
 
 ## v4.0.0

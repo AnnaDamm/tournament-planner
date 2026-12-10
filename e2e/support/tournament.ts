@@ -1,6 +1,14 @@
 import type { Page } from 'puppeteer'
 import { openSection } from './navigation'
-import { button, byRole, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
+import {
+  button,
+  byName,
+  byRole,
+  clickButton,
+  defaultWaitMs,
+  expectText,
+  fillLabelled,
+} from './queries'
 
 /**
  * Adds participants on the table page through the "Spieler hinzufügen" dialog and waits until
@@ -61,6 +69,22 @@ export const getMatches = (page: Page): Promise<MatchSides[]> =>
     matchDescriptionPattern,
   )
 
+// A rematch repeats the labels of the earlier match, so the last field of a label is filled.
+const fillLastLabelled = async (page: Page, label: string, value: string) => {
+  await page.waitForSelector(byName(label), { visible: true, timeout: defaultWaitMs })
+  const fields = await page.$$(byName(label))
+  const field = fields.at(-1)
+  if (!field) {
+    throw new Error(`No field "${label}"`)
+  }
+  await field.focus()
+  await page.keyboard.down('Control')
+  await page.keyboard.press('KeyA')
+  await page.keyboard.up('Control')
+  await page.keyboard.press('Backspace')
+  await field.type(value)
+}
+
 export type MatchScores = {
   /** The participant on the left of the match row. */
   first: string
@@ -73,13 +97,14 @@ export type MatchScores = {
 /**
  * Types the set scores of one match on the rounds page, leaves the fields (which commits the
  * result) and waits until the match row shows the result: the records of both sides change from
- * "0" to "0 → 1" style once a result exists.
+ * "0" to "0 → 1" style once a result exists. When the two sides met before, the scores go into
+ * their latest match, the last one on the page.
  */
 export const fillScores = async (page: Page, { first, second, sets }: MatchScores) => {
   for (const [index, [firstPoints, secondPoints]] of sets.entries()) {
     const setNumber = index + 1
-    await fillLabelled(page, `Satz ${setNumber}: ${first}`, String(firstPoints))
-    await fillLabelled(page, `Satz ${setNumber}: ${second}`, String(secondPoints))
+    await fillLastLabelled(page, `Satz ${setNumber}: ${first}`, String(firstPoints))
+    await fillLastLabelled(page, `Satz ${setNumber}: ${second}`, String(secondPoints))
   }
   // The result is committed when the focus leaves the match.
   await page.keyboard.press('Tab')
@@ -89,7 +114,8 @@ export const fillScores = async (page: Page, { first, second, sets }: MatchScore
         const found = new RegExp(pattern).exec(legend.textContent ?? '')
         return found?.[1] === sides.first && found[2] === sides.second
       })
-      const row = rows[0]?.parentElement
+      // The newest match of the pairing: a rematch in a later round is listed after the first.
+      const row = rows.at(-1)?.parentElement
       return row instanceof HTMLElement && row.innerText.includes('→')
     },
     { timeout: defaultWaitMs },

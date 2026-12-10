@@ -145,6 +145,12 @@
 
   button[title]::after {
     content: attr(title);
+    /*
+     * The tooltip repeats the title for sighted users only. Without the empty alternative text,
+     * Chrome adds the shown text to the accessible name ("Done Done"); browsers without the
+     * alternative syntax drop this declaration and keep the line above.
+     */
+    content: attr(title) / '';
     position: absolute;
     top: calc(100% + 8px);
     right: 0;

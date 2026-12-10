@@ -20,7 +20,7 @@ import {
 import { getCheckInCounts, isCheckInOpen } from './domain/checkIn'
 import { getSportLock } from './domain/sports/lock'
 import { getMatchParticipantIds } from './domain/participants'
-import { getMatchesPerRound } from './domain/teams/draw'
+import { areParticipantsTeams, getMatchesPerRound } from './domain/teams/draw'
 import { getPhaseScope } from './domain/phases/scope'
 import {
   createParticipantOrderCache,
@@ -60,9 +60,14 @@ export const selectScoring = (state: RootState) => state.tournament.scoring
 export const selectTieBreakers = (state: RootState) => state.tournament.tieBreakers
 export const selectRatingDirection = (state: RootState) => state.tournament.ratingDirection
 export const selectTeams = (state: RootState) => state.tournament.teams
-/** Participants are teams; with new teams every round they are people ranked individually. */
+/** The rows are teams: fixed teams, or teams drawn once after the draw. */
 export const selectParticipantsAreTeams = (state: RootState) =>
-  state.tournament.participantType === 'teams' && state.tournament.teams.mode !== 'drawEachRound'
+  areParticipantsTeams(state.tournament)
+/** Teams are drawn once and the draw has not happened yet: the rows are still people. */
+export const selectIsWaitingForTeamDraw = (state: RootState) =>
+  state.tournament.participantType === 'teams' &&
+  state.tournament.teams.mode === 'drawOnce' &&
+  !areParticipantsTeams(state.tournament)
 export const selectPhases = (state: RootState) => state.tournament.phases
 export const selectDefaultWinningGames = (state: RootState) =>
   state.tournament.scoring.format.winningGames
@@ -163,6 +168,29 @@ export const selectParticipantOrderByRound = createSelector([selectSnapshotParts
   ),
 )
 
+const hasStartedRound = (rounds: { startedAt?: unknown }[]) =>
+  rounds.some((round) => round.startedAt)
+
+type ShownOrderInput = {
+  stats: ReturnType<typeof selectRankingStats>
+  official: ReturnType<typeof selectRankingStats>
+  sort: string
+  desc: boolean
+}
+
+/** The rows in the chosen order; the position column is the official order or its reverse. */
+const getShownOrder = ({ stats, official, sort, desc }: ShownOrderInput) => {
+  if (sort === 'position') {
+    return desc ? official.toReversed() : official
+  }
+  return sortStats(stats, sort, desc, columnSortValues)
+}
+
+/** Whether a round of the phase has started; only then can the table be sorted by a column. */
+export const selectHasPhaseStarted = createSelector([selectPhaseScope], (scope) =>
+  hasStartedRound(scope.rounds),
+)
+
 export const selectSortedParticipants = createSelector(
   [
     selectRankingStats,
@@ -171,15 +199,14 @@ export const selectSortedParticipants = createSelector(
     (_state: RootState, _phaseId: string, _sort: string, desc: boolean) => desc,
   ],
   (stats, scope, sort, desc) => {
-    const started = scope.rounds.some((round) => round.startedAt)
-    const positions = new Map(
-      (started ? sortStats(stats, 'position', true) : stats).map((player, index) => [
-        player.id,
-        index + 1,
-      ]),
-    )
-
-    return (started ? sortStats(stats, sort, desc, columnSortValues) : stats).map((player) => ({
+    // Before the start the table is the seeding list, which no column sorts.
+    if (!hasStartedRound(scope.rounds)) {
+      return stats.map((player, index) => ({ ...player, position: index + 1 }))
+    }
+    const official = sortStats(stats, 'position', true)
+    const positions = new Map(official.map((player, index) => [player.id, index + 1]))
+    const shown = getShownOrder({ stats, official, sort, desc })
+    return shown.map((player) => ({
       ...player,
       position: positions.get(player.id) ?? 0,
     }))

@@ -3,6 +3,7 @@ import { people } from '../../test/fixtures'
 import { mulberry32 } from '../../test/seededRandom'
 import type { Participant } from '../types'
 import {
+  areParticipantsTeams,
   chunk,
   dissolveTeams,
   drawTeams,
@@ -119,5 +120,29 @@ describe('team settings', () => {
       teamSize: 3,
     })
     expect(normalizeTeamSettings(redraw, [{ mode: 'swiss' }])).toBe(redraw)
+  })
+})
+
+describe('areParticipantsTeams', () => {
+  const withMembers: Participant = { id: 't1', name: 'A & B', members: [{ id: 'a', name: 'A' }] }
+  const person: Participant = { id: 'p1', name: 'Anna' }
+  const state = (
+    participantType: 'players' | 'teams',
+    mode: 'fixed' | 'drawOnce' | 'drawEachRound',
+    players: Participant[],
+  ) => ({ participantType, teams: { mode, teamSize: 2 }, players })
+
+  it('is false for single players and for new teams every round', () => {
+    expect(areParticipantsTeams(state('players', 'fixed', [person]))).toBe(false)
+    expect(areParticipantsTeams(state('teams', 'drawEachRound', [withMembers]))).toBe(false)
+  })
+
+  it('is true for fixed teams, also without members', () => {
+    expect(areParticipantsTeams(state('teams', 'fixed', [person]))).toBe(true)
+  })
+
+  it('is true for teams drawn once only after the draw', () => {
+    expect(areParticipantsTeams(state('teams', 'drawOnce', [person]))).toBe(false)
+    expect(areParticipantsTeams(state('teams', 'drawOnce', [withMembers]))).toBe(true)
   })
 })
