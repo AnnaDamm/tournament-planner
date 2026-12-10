@@ -20,6 +20,14 @@
       "rules": { "eslint/max-lines": "off" }
     },
     {
+      "files": ["e2e/**/*.e2e.ts"],
+      "rules": {
+        "eslint/max-lines": "off",
+        "eslint/max-nested-callbacks": "off",
+        "eslint/max-lines-per-function": "off"
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
       "rules": {
         "eslint/max-lines": "off",

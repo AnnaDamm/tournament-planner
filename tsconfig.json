@@ -10,5 +10,12 @@
     "skipLibCheck": true,
     "strict": false
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts", "server*.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.e2e.config.ts",
+    "server*.ts"
+  ]
 }

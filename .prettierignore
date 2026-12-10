@@ -3,3 +3,4 @@ dist
 dist-server
 package-lock.json
 pnpm-lock.yaml
+e2e-artifacts
