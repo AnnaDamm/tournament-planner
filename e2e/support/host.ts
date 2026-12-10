@@ -39,11 +39,6 @@ const listen = (server: Server, port: number) =>
     server.listen(port, loopback, () => resolveListen())
   })
 
-/**
- * Starts the real Tourny server in this process, serving the production build in `dist`
- * (`pnpm build:host`). Both listeners bind to 127.0.0.1 on free ports. Start one host per test
- * file (in `beforeAll`) so no state leaks between files, and close it in `afterAll`.
- */
 const isAddressInUse = (error: unknown) =>
   error instanceof Error && 'code' in error && error.code === 'EADDRINUSE'
 

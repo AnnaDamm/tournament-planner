@@ -54,32 +54,27 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.id}>
-                  <td>{index + 1}</td>
-                  <th scope="row">{row.name}</th>
-                  <td>{row.wins + row.draws + row.losses}</td>
-                  <td>{row.wins}</td>
-                  {drawsPossible && <td>{row.draws}</td>}
-                  <td>{row.losses}</td>
-                  {showGames && (
-                    <td>
-                      {row.setsWon}:{row.setsLost} ({formatDifference(row.setsWon - row.setsLost)})
-                    </td>
-                  )}
-                  {showPoints && (
-                    <td>
-                      {formatNumber(row.scored)}:{formatNumber(row.conceded)} (
-                      {formatDifference(row.scored - row.conceded)})
-                    </td>
-                  )}
-                  {drawsPossible && (
-                    <td>
-                      <b>{formatNumber(row.matchPoints)}</b>
-                    </td>
-                  )}
-                </tr>
-              ))}
+              {rows.map((row, index) => {
+                const gamesText = `${row.setsWon}:${row.setsLost} (${formatDifference(row.setsWon - row.setsLost)})`
+                const pointsText = `${formatNumber(row.scored)}:${formatNumber(row.conceded)} (${formatDifference(row.scored - row.conceded)})`
+                return (
+                  <tr key={row.id}>
+                    <td>{index + 1}</td>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.wins + row.draws + row.losses}</td>
+                    <td>{row.wins}</td>
+                    {drawsPossible && <td>{row.draws}</td>}
+                    <td>{row.losses}</td>
+                    {showGames && <td>{gamesText}</td>}
+                    {showPoints && <td>{pointsText}</td>}
+                    {drawsPossible && (
+                      <td>
+                        <b>{formatNumber(row.matchPoints)}</b>
+                      </td>
+                    )}
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
