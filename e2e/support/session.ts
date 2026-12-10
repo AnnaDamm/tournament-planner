@@ -41,8 +41,11 @@ export const useE2eSession = (): E2eSession => {
   })
 
   afterAll(async () => {
-    await closeBrowser(session.browser)
-    await session.host?.close()
+    try {
+      await closeBrowser(session.browser)
+    } finally {
+      await session.host?.close()
+    }
   })
 
   beforeEach(async () => {
@@ -51,11 +54,17 @@ export const useE2eSession = (): E2eSession => {
 
   afterEach(async (testContext) => {
     const pageErrors = takePageErrors()
-    if (isFailed(testContext) || pageErrors.length > 0) {
-      await saveScreenshots(getOpenedPages(), testName(testContext))
+    try {
+      if (isFailed(testContext) || pageErrors.length > 0) {
+        await saveScreenshots(getOpenedPages(), testName(testContext))
+      }
+    } catch (error) {
+      // A failed screenshot must not hide the test's own failure or the page errors.
+      console.error('Could not save failure screenshots:', error)
+    } finally {
+      forgetOpenedPages()
+      await Promise.all(contexts.splice(0).map((context) => context.close()))
     }
-    forgetOpenedPages()
-    await Promise.all(contexts.splice(0).map((context) => context.close()))
     if (pageErrors.length > 0) {
       throw new Error(`Unexpected browser errors:\n${pageErrors.join('\n')}`)
     }

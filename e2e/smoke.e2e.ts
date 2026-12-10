@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { expectText, findByName, getTableRows } from './support/queries'
+import { expectText, findByName } from './support/queries'
 import { useE2eSession } from './support/session'
+import { readTable } from './support/tables'
 import {
   addParticipants,
   createRound,
@@ -15,14 +16,13 @@ const session = useE2eSession()
 
 const players = ['Anna', 'Bernd', 'Clara', 'Dieter']
 
-/** Name and wins of every row of the standings table, in table order. */
-const readStandings = async (page: Parameters<typeof getTableRows>[0]) => {
-  const rows = await getTableRows(page)
-  return rows.map(([position, name, wins, , , points]) => ({
-    position,
-    name,
-    wins: Number(wins),
-    points,
+/** Name, wins and points of every row of the standings table, in table order. */
+const readStandings = async (page: Parameters<typeof readTable>[0]) => {
+  const rows = await readTable(page)
+  return rows.map((row) => ({
+    name: row['spieler'],
+    wins: Number(row['siege']),
+    points: row['punkte'],
   }))
 }
 

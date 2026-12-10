@@ -37,21 +37,28 @@ export const startRound = async (page: Page) => {
   })
 }
 
+// Every match row is a fieldset whose screen-reader legend names both sides
+// ("Begegnung 1: Anna gegen Clara, Feld 1, Läuft gerade"). It is the only place that states the
+// pairing as one text; the visible names are separate buttons. The legend has no separator
+// that names cannot contain, so participant names with ", " or " gegen " are not supported.
+const matchDescriptionPattern = String.raw`^Begegnung \d+: (.+?) gegen (.+?)(?:, |$)`
+
 /** The two sides of a match as the rounds page lists them. */
 export type MatchSides = { first: string; second: string }
 
 /**
  * The matches of all rounds on the rounds page, in page order, read from the accessible match
- * descriptions ("Begegnung 1: Anna gegen Clara, Feld 1, …").
+ * descriptions. Names containing ", " or " gegen " are not read correctly.
  */
 export const getMatches = (page: Page): Promise<MatchSides[]> =>
-  // Every match row is a fieldset whose screen-reader legend names both sides. It is the only
-  // place that states the pairing as one text; the visible names are separate buttons.
-  page.$$eval('fieldset > legend', (legends) =>
-    legends.flatMap((legend) => {
-      const found = /^Begegnung \d+: (.+?) gegen (.+?)(?:,|$)/.exec(legend.textContent ?? '')
-      return found ? [{ first: found[1], second: found[2] }] : []
-    }),
+  page.$$eval(
+    'fieldset > legend',
+    (legends, pattern: string) =>
+      legends.flatMap((legend) => {
+        const found = new RegExp(pattern).exec(legend.textContent ?? '')
+        return found ? [{ first: found[1], second: found[2] }] : []
+      }),
+    matchDescriptionPattern,
   )
 
 export type MatchScores = {
@@ -77,13 +84,16 @@ export const fillScores = async (page: Page, { first, second, sets }: MatchScore
   // The result is committed when the focus leaves the match.
   await page.keyboard.press('Tab')
   await page.waitForFunction(
-    (description: string) => {
-      const legends = [...document.querySelectorAll('fieldset > legend')]
-      const legend = legends.find((item) => (item.textContent ?? '').includes(description))
-      const row = legend?.parentElement
+    (pattern: string, sides: MatchSides) => {
+      const rows = [...document.querySelectorAll('fieldset > legend')].filter((legend) => {
+        const found = new RegExp(pattern).exec(legend.textContent ?? '')
+        return found?.[1] === sides.first && found[2] === sides.second
+      })
+      const row = rows[0]?.parentElement
       return row instanceof HTMLElement && row.innerText.includes('→')
     },
     { timeout: defaultWaitMs },
-    `: ${first} gegen ${second}`,
+    matchDescriptionPattern,
+    { first, second },
   )
 }

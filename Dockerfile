@@ -39,7 +39,8 @@ CMD ["node", "server.js"]
 
 # End-to-end tests with Puppeteer. Chrome does not run on Alpine, so this stage uses Debian.
 # The slim image has no git, which keeps the postinstall hook setup from failing without .git.
-FROM node:lts-slim AS e2e
+# Same Node major as the e2e job in CI.
+FROM node:26-slim AS e2e
 
 WORKDIR /app
 

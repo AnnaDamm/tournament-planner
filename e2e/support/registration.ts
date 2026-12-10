@@ -1,6 +1,6 @@
 import type { HTTPResponse, Page } from 'puppeteer'
 import { openSection } from './navigation'
-import { byName, clickButton, defaultWaitMs, expectText } from './queries'
+import { byName, byRole, clickButton, defaultWaitMs, expectText } from './queries'
 
 const enablesSelfReporting = (body: string | undefined) => {
   try {
@@ -31,6 +31,22 @@ const waitForEnabledSnapshot = async (page: Page) => {
   }
 }
 
+const enableButtonSelector = byRole('button', 'Einschalten')
+const participantListSelector = byRole('region', 'Teilnehmende und ihr Registrierungsstatus')
+
+// The list and the switch-on button render together, so once the list is there the button is
+// either shown (switched off) or absent (already on).
+const findEnableButton = async (page: Page) => {
+  try {
+    await page.waitForSelector(participantListSelector, { timeout: defaultWaitMs })
+  } catch (error) {
+    throw new Error('The registration page shows neither its participant list nor "Einschalten"', {
+      cause: error,
+    })
+  }
+  return page.$(enableButtonSelector)
+}
+
 /**
  * Opens the registration page and switches self-reporting on, unless it is on already, and
  * waits until the server has received the snapshot with it. The organiser publishes changes
@@ -39,7 +55,7 @@ const waitForEnabledSnapshot = async (page: Page) => {
  */
 export const enableRegistration = async (page: Page) => {
   await openSection(page, 'Registrierung')
-  const enableButton = await page.$(byName('Einschalten'))
+  const enableButton = await findEnableButton(page)
   if (!enableButton) {
     return
   }
@@ -47,7 +63,7 @@ export const enableRegistration = async (page: Page) => {
   // failing click from leaving the wait as an unhandled rejection.
   const switchOn = async () => {
     await enableButton.click()
-    await page.waitForSelector(byName('Einschalten'), { hidden: true, timeout: defaultWaitMs })
+    await page.waitForSelector(enableButtonSelector, { hidden: true, timeout: defaultWaitMs })
   }
   await Promise.all([waitForEnabledSnapshot(page), switchOn()])
 }
