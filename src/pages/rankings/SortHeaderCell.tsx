@@ -10,6 +10,8 @@ type Props = {
   sort: string
   desc: boolean
   onSort: (key: string) => void
+  /** False while the table is the seeding list: the header is plain text then. */
+  sortable: boolean
 }
 
 const getAriaSort = (active: boolean, desc: boolean) => {
@@ -20,7 +22,10 @@ const getAriaSort = (active: boolean, desc: boolean) => {
 }
 
 /** A column header that sorts the table by its key. */
-export function SortHeaderCell({ sortKey, label, sort, desc, onSort }: Props) {
+export function SortHeaderCell({ sortKey, label, sort, desc, onSort, sortable }: Props) {
+  if (!sortable) {
+    return <th scope="col">{label}</th>
+  }
   const active = sort === sortKey
   return (
     <th scope="col" aria-sort={getAriaSort(active, desc)}>

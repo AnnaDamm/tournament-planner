@@ -24,14 +24,14 @@ const compareUnratedLast = (sort: string, a: SortableStat, b: SortableStat) => {
   return firstUnrated ? 1 : -1
 }
 
-export const sortStats = (
-  stats: SortableStat[],
+export const sortStats = <Stat extends SortableStat>(
+  stats: Stat[],
   sort: string,
   desc: boolean,
   sortValues: Record<string, SortValue> = {},
 ) => {
   const value = getSortValue(sort, sortValues)
-  return stats.toSorted((a, b) => {
+  return stats.toSorted((a: Stat, b: Stat) => {
     if (sort === 'position') {
       return compareRankingParticipants(a, b)
     }

@@ -163,6 +163,29 @@ export const selectParticipantOrderByRound = createSelector([selectSnapshotParts
   ),
 )
 
+const hasStartedRound = (rounds: { startedAt?: unknown }[]) =>
+  rounds.some((round) => round.startedAt)
+
+type ShownOrderInput = {
+  stats: ReturnType<typeof selectRankingStats>
+  official: ReturnType<typeof selectRankingStats>
+  sort: string
+  desc: boolean
+}
+
+/** The rows in the chosen order; the position column is the official order or its reverse. */
+const getShownOrder = ({ stats, official, sort, desc }: ShownOrderInput) => {
+  if (sort === 'position') {
+    return desc ? official.toReversed() : official
+  }
+  return sortStats(stats, sort, desc, columnSortValues)
+}
+
+/** Whether a round of the phase has started; only then can the table be sorted by a column. */
+export const selectHasPhaseStarted = createSelector([selectPhaseScope], (scope) =>
+  hasStartedRound(scope.rounds),
+)
+
 export const selectSortedParticipants = createSelector(
   [
     selectRankingStats,
@@ -171,17 +194,13 @@ export const selectSortedParticipants = createSelector(
     (_state: RootState, _phaseId: string, _sort: string, desc: boolean) => desc,
   ],
   (stats, scope, sort, desc) => {
-    const started = scope.rounds.some((round) => round.startedAt)
-    const positions = new Map(
-      (started ? sortStats(stats, 'position', true) : stats).map((player, index) => [
-        player.id,
-        index + 1,
-      ]),
-    )
-
-    const ordered = started ? sortStats(stats, sort, desc, columnSortValues) : stats
-    // sortStats keeps the official order for the position column whichever way it sorts.
-    const shown = started && sort === 'position' && desc ? ordered.toReversed() : ordered
+    // Before the start the table is the seeding list, which no column sorts.
+    if (!hasStartedRound(scope.rounds)) {
+      return stats.map((player, index) => ({ ...player, position: index + 1 }))
+    }
+    const official = sortStats(stats, 'position', true)
+    const positions = new Map(official.map((player, index) => [player.id, index + 1]))
+    const shown = getShownOrder({ stats, official, sort, desc })
     return shown.map((player) => ({
       ...player,
       position: positions.get(player.id) ?? 0,

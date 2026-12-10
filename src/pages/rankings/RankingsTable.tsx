@@ -18,6 +18,8 @@ type Props = {
   sort: string
   desc: boolean
   toggleSort: (key: string) => void
+  /** A round of the shown phase has started; before that the table is the seeding list. */
+  sortable: boolean
   canSeed: boolean
   seedMove: SeedMove
   pickedName: string
@@ -36,6 +38,7 @@ export function RankingsTable({
   sort,
   desc,
   toggleSort,
+  sortable,
   canSeed,
   seedMove,
   pickedName,
@@ -65,6 +68,7 @@ export function RankingsTable({
               sort={sort}
               desc={desc}
               onSort={toggleSort}
+              sortable={sortable}
             />
           ))}
           {!readOnly && (
