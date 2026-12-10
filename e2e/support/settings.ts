@@ -15,6 +15,53 @@ const clearReactInput = (input: Element) => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
+/** Opens the "Turniereinstellungen" dialog and waits until its fields are shown. */
+export const openSettings = async (page: Page) => {
+  await clickButton(page, 'Turniereinstellungen')
+  await page.waitForSelector('#participant-type', { visible: true, timeout: defaultWaitMs })
+}
+
+/** Saves the open settings with "Speichern" and waits until the dialog has closed. */
+export const saveSettings = async (page: Page) => {
+  await clickButton(page, 'Speichern')
+  await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+}
+
+/**
+ * Chooses `value` (the option's value, not its text) in the settings select with this id
+ * selector, for example `chooseSetting(page, '#participant-type', 'teams')`. Settings fields
+ * are found by id because their labels also hold long help texts.
+ */
+export const chooseSetting = async (page: Page, selector: string, value: string) => {
+  await page.waitForSelector(selector, { visible: true, timeout: defaultWaitMs })
+  const chosen = await page.select(selector, value)
+  if (!chosen.includes(value)) {
+    throw new Error(`The setting ${selector} has no option "${value}"`)
+  }
+}
+
+/** Ticks or unticks the settings checkbox with this id selector. */
+export const setSettingChecked = async (page: Page, selector: string, checked: boolean) => {
+  const box = await page.waitForSelector(selector, { visible: true, timeout: defaultWaitMs })
+  if (!box) {
+    throw new Error(`No setting ${selector}`)
+  }
+  const isChecked = await box.evaluate((input) => (input as HTMLInputElement).checked)
+  if (isChecked !== checked) {
+    await box.click()
+  }
+}
+
+/**
+ * Opens the settings, lets `change` edit the fields, and saves them. For example
+ * `changeSettings(page, () => chooseSetting(page, '#participant-type', 'teams'))`.
+ */
+export const changeSettings = async (page: Page, change: () => Promise<void>) => {
+  await openSettings(page)
+  await change()
+  await saveSettings(page)
+}
+
 /**
  * Clears the "Geplanter Start" of the open tournament in its settings and saves them, then
  * returns to the page that was open before. A new tournament starts round 1 automatically at the
@@ -31,8 +78,7 @@ export const disableAutoStart = async (page: Page) => {
     throw new Error('The settings show no scheduled start field')
   }
   await field.evaluate(clearReactInput)
-  await clickButton(page, 'Speichern')
-  await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+  await saveSettings(page)
   const isNoticeGone = (notice: string) => !document.body.innerText.includes(notice)
   try {
     await page.waitForFunction(isNoticeGone, { timeout: defaultWaitMs }, autoStartNotice)
