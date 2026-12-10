@@ -20,9 +20,9 @@ export type TestHost = {
 const loopback = '127.0.0.1'
 
 // The viewer URL must be known before the server is created (it is baked into the organiser's
-// page and the allowed player hosts), so a free port is reserved and released first. Another
-// process could take it in between; that is unlikely because the test files run one at a time
-// (`fileParallelism: false` in vitest.e2e.config.ts) and nothing else binds ports in the run.
+// page and the allowed player hosts), so a free port is reserved and released first. Test files
+// run in parallel workers (vitest.e2e.config.ts), so another worker can take the port in between;
+// `startHost` then starts again with a new port.
 const reserveFreePort = () =>
   new Promise<number>((resolvePort, reject) => {
     const probe = createServer()
@@ -44,16 +44,24 @@ const listen = (server: Server, port: number) =>
  * (`pnpm build:host`). Both listeners bind to 127.0.0.1 on free ports. Start one host per test
  * file (in `beforeAll`) so no state leaks between files, and close it in `afterAll`.
  */
-export const startHost = async (): Promise<TestHost> => {
-  const distDirectory = resolve('dist')
-  const indexTemplate = await readFile(join(distDirectory, 'index.html'), 'utf8')
+const isAddressInUse = (error: unknown) =>
+  error instanceof Error && 'code' in error && error.code === 'EADDRINUSE'
+
+const maxStartAttempts = 5
+
+const startHostOnce = async (distDirectory: string, indexTemplate: string): Promise<TestHost> => {
   const masterToken = randomBytes(32).toString('base64url')
   const viewerPort = await reserveFreePort()
   const viewerUrl = `http://${loopback}:${viewerPort}/`
 
   const app = createServerApp({ distDirectory, indexTemplate, masterToken, viewerPort, viewerUrl })
-  await listen(app.viewerServer, viewerPort)
-  await listen(app.masterServer, 0)
+  try {
+    await listen(app.viewerServer, viewerPort)
+    await listen(app.masterServer, 0)
+  } catch (error) {
+    await app.close()
+    throw error
+  }
   const { port: masterPort } = app.masterServer.address() as AddressInfo
 
   return {
@@ -61,5 +69,25 @@ export const startHost = async (): Promise<TestHost> => {
     viewerUrl,
     masterToken,
     close: app.close,
+  }
+}
+
+/**
+ * Starts the real Tourny server in this process, serving the production build in `dist`
+ * (`pnpm build:host`). Both listeners bind to 127.0.0.1 on free ports; when another test file
+ * took the reserved viewer port in the meantime, it tries again with a new one. Start one host
+ * per test file (in `beforeAll`) so no state leaks between files, and close it in `afterAll`.
+ */
+export const startHost = async (): Promise<TestHost> => {
+  const distDirectory = resolve('dist')
+  const indexTemplate = await readFile(join(distDirectory, 'index.html'), 'utf8')
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await startHostOnce(distDirectory, indexTemplate)
+    } catch (error) {
+      if (!isAddressInUse(error) || attempt >= maxStartAttempts) {
+        throw error
+      }
+    }
   }
 }
