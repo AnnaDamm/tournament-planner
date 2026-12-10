@@ -114,7 +114,7 @@ export function DoubleEliminationRoundsView({ phaseId }: { phaseId: string }) {
                         {getShortTitle(round)}
                       </div>
                       <ol
-                        aria-labelledby={titleId}
+                        aria-labelledby={group.title ? `${groupId} ${titleId}` : titleId}
                         className={classNames(sharedStyles, styles, 'matches')}
                       >
                         {round.matches.map((match) => (
