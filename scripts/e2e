@@ -1,7 +1,9 @@
 #!/bin/sh
 # Builds the e2e image and runs the Puppeteer end-to-end tests in it (headless Chrome inside the
 # container). Arguments are passed on to vitest, for example a test file to run alone.
-# Screenshots of failed tests end up in e2e-artifacts/.
+# Screenshots of failed tests end up in e2e-artifacts/. The tests run as root in the container,
+# so with rootful Docker those files belong to root (remove them with sudo or from a container);
+# rootless Podman maps them to your user.
 set -eu
 
 script_directory="$(cd -- "$(dirname -- "$0")" && pwd)"

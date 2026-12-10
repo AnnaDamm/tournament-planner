@@ -70,6 +70,10 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Every new feature or bug fix with a visible UI part gets an end-to-end test that checks the
   visible behaviour (texts, roles, accessible names), not implementation details.
 - Query elements by role, accessible name or visible text, never by CSS module class names.
+- `openOrganiser` clears the scheduled start of the new tournament (`disableAutoStart`), which
+  otherwise starts round 1 at the next full hour and makes tests flaky around hh:00. Pass
+  `keepAutoStart: true` only in tests of that feature; never shift the clock instead.
+- With rootful Docker the failure screenshots in `e2e-artifacts/` are owned by root.
 - Chrome always runs headless inside the container or CI; never open visible browser windows and
   never connect the tests to a browser outside the container.
 

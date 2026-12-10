@@ -48,6 +48,8 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+  # Runs on the Ubuntu runner directly, not in the Debian e2e image of the Dockerfile that
+  # scripts/e2e uses locally; both run the same `pnpm test:e2e`.
   e2e:
     runs-on: ubuntu-latest
 
@@ -76,6 +78,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Cache Chrome for Puppeteer
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/puppeteer
+          key: puppeteer-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       # The runner image ships Google Chrome, so Chrome's system libraries are already there.
       # (--install-deps would need root.)

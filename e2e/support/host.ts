@@ -20,7 +20,9 @@ export type TestHost = {
 const loopback = '127.0.0.1'
 
 // The viewer URL must be known before the server is created (it is baked into the organiser's
-// page and the allowed player hosts), so a free port is reserved and released first.
+// page and the allowed player hosts), so a free port is reserved and released first. Another
+// process could take it in between; that is unlikely because the test files run one at a time
+// (`fileParallelism: false` in vitest.e2e.config.ts) and nothing else binds ports in the run.
 const reserveFreePort = () =>
   new Promise<number>((resolvePort, reject) => {
     const probe = createServer()

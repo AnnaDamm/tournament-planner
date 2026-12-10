@@ -2,11 +2,10 @@ FROM node:lts-alpine AS base
 
 WORKDIR /app
 
-# Chrome for the end-to-end tests is only installed in the e2e stage.
-ENV PUPPETEER_SKIP_DOWNLOAD=true
-
 RUN npm install --global pnpm@12.25.1
 
+# pnpm-workspace.yaml blocks Puppeteer's install script (allowBuilds), so no stage downloads
+# Chrome during the install. Only the e2e stage installs it, explicitly.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
@@ -45,7 +44,6 @@ FROM node:lts-slim AS e2e
 WORKDIR /app
 
 ENV PUPPETEER_CACHE_DIR=/opt/puppeteer
-ENV PUPPETEER_SKIP_DOWNLOAD=true
 
 RUN npm install --global pnpm@12.25.1
 

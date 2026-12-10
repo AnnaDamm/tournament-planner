@@ -45,6 +45,8 @@ export type MatchSides = { first: string; second: string }
  * descriptions ("Begegnung 1: Anna gegen Clara, Feld 1, …").
  */
 export const getMatches = (page: Page): Promise<MatchSides[]> =>
+  // Every match row is a fieldset whose screen-reader legend names both sides. It is the only
+  // place that states the pairing as one text; the visible names are separate buttons.
   page.$$eval('fieldset > legend', (legends) =>
     legends.flatMap((legend) => {
       const found = /^Begegnung \d+: (.+?) gegen (.+?)(?:,|$)/.exec(legend.textContent ?? '')
@@ -62,8 +64,9 @@ export type MatchScores = {
 }
 
 /**
- * Types the set scores of one match on the rounds page and leaves the fields, which commits the
- * result.
+ * Types the set scores of one match on the rounds page, leaves the fields (which commits the
+ * result) and waits until the match row shows the result: the records of both sides change from
+ * "0" to "0 → 1" style once a result exists.
  */
 export const fillScores = async (page: Page, { first, second, sets }: MatchScores) => {
   for (const [index, [firstPoints, secondPoints]] of sets.entries()) {
@@ -73,4 +76,14 @@ export const fillScores = async (page: Page, { first, second, sets }: MatchScore
   }
   // The result is committed when the focus leaves the match.
   await page.keyboard.press('Tab')
+  await page.waitForFunction(
+    (description: string) => {
+      const legends = [...document.querySelectorAll('fieldset > legend')]
+      const legend = legends.find((item) => (item.textContent ?? '').includes(description))
+      const row = legend?.parentElement
+      return row instanceof HTMLElement && row.innerText.includes('→')
+    },
+    { timeout: defaultWaitMs },
+    `: ${first} gegen ${second}`,
+  )
 }

@@ -1,6 +1,8 @@
 import type { BrowserContext, Page } from 'puppeteer'
 import type { TestHost } from './host'
 import { watchPageErrors, type KnownErrors } from './pageErrors'
+import { defaultWaitMs } from './queries'
+import { disableAutoStart } from './settings'
 
 /** Languages the app is translated into. German is the default of the tests. */
 export type Language = 'de' | 'en'
@@ -10,6 +12,14 @@ export type OpenPageOptions = {
   language?: Language
   /** Error messages that do not fail the test on this page. */
   knownErrors?: KnownErrors
+}
+
+export type OpenOrganiserOptions = OpenPageOptions & {
+  /**
+   * Keeps the automatic start of round 1 at the next full hour. By default it is switched off
+   * (see `disableAutoStart`), so tests do not depend on the time of day.
+   */
+  keepAutoStart?: boolean
 }
 
 const browserLocales: Record<Language, string> = { de: 'de-DE', en: 'en-US' }
@@ -45,18 +55,22 @@ const preparePage = async (context: BrowserContext, label: string, options: Open
 }
 
 /**
- * Opens the organiser's app (master listener) in a desktop-sized page of `context` and waits
- * until the tournament table is shown.
+ * Opens the organiser's app (master listener) in a desktop-sized page of `context`, waits
+ * until the tournament table is shown and switches off the automatic round start (unless
+ * `keepAutoStart` is set).
  */
 export const openOrganiser = async (
   context: BrowserContext,
   host: TestHost,
-  options: OpenPageOptions = {},
+  options: OpenOrganiserOptions = {},
 ): Promise<Page> => {
   const page = await preparePage(context, 'organiser', options)
   await page.setViewport({ width: 1280, height: 900 })
   await page.goto(host.organiserUrl, { waitUntil: 'load' })
-  await page.waitForSelector('main')
+  await page.waitForSelector('main table', { visible: true, timeout: defaultWaitMs })
+  if (!options.keepAutoStart) {
+    await disableAutoStart(page)
+  }
   return page
 }
 
