@@ -66,6 +66,7 @@
 - The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
 - With two placement phases, the seeding and round format fields in the settings belong to their own phase: their ids were the same in both phases, so labels and screen readers pointed to the fields of the first one.
+- In a placement bracket, sides that wait for an earlier match read "Winner of M3" or "Loser of M3" as documented, without the places of that match ("Winner of M3 · 1–4").
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".

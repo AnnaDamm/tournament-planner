@@ -7,9 +7,15 @@ export type SideLabelContext = {
   matchLabel: (matchId: string) => string
 }
 
+/**
+ * The short name of a match for a reference such as "Winner of M3". Matches of a placement bracket
+ * are labelled with the places they decide ("M3 · 1–4"); a reference names the match only.
+ */
+const getMatchReference = (label: string) => label.split(' · ')[0] ?? label
+
 const getSourceLabel = (source: MatchSource, context: SideLabelContext) => {
   if (source.kind === 'winner' || source.kind === 'loser') {
-    const match = context.matchLabel(source.matchId)
+    const match = getMatchReference(context.matchLabel(source.matchId))
     return tf(source.kind === 'winner' ? 'phasesSourceWinner' : 'phasesSourceLoser', { match })
   }
   if (source.kind === 'seed') {
