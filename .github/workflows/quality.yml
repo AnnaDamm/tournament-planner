@@ -77,8 +77,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The runner image ships Google Chrome, so Chrome's system libraries are already there.
+      # (--install-deps would need root.)
       - name: Install Chrome
-        run: pnpm exec puppeteer browsers install chrome --install-deps
+        run: pnpm exec puppeteer browsers install chrome
 
       - name: Build the LAN host
         run: pnpm build:host
