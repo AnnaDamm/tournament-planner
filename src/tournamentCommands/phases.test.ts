@@ -55,14 +55,24 @@ describe('startNextPhase command', () => {
 describe('phase-scoped selectors', () => {
   it('ranks each phase with its own entrants and rounds', () => {
     const store = createTournamentStore(twoPhaseSnapshot())
-    expect(selectSortedParticipants(store.getState(), 'phase-1', 'position', true)).toHaveLength(4)
-    expect(selectSortedParticipants(store.getState(), 'phase-2', 'position', true)).toEqual([])
+    expect(selectSortedParticipants(store.getState(), 'phase-1', 'position', false)).toHaveLength(4)
+    expect(selectSortedParticipants(store.getState(), 'phase-2', 'position', false)).toEqual([])
     store.dispatch(startNextPhase())
-    const second = selectSortedParticipants(store.getState(), 'phase-2', 'position', true)
+    const second = selectSortedParticipants(store.getState(), 'phase-2', 'position', false)
     expect(second.map((player) => player.id).sort()).toEqual(['p1', 'p3'])
     expect(second.every((player) => player.wins === 0 && player.played === 0)).toBe(true)
-    const first = selectSortedParticipants(store.getState(), 'phase-1', 'position', true)
+    const first = selectSortedParticipants(store.getState(), 'phase-1', 'position', false)
     expect(first.map((player) => player.id).slice(0, 2)).toEqual(['p1', 'p3'])
+  })
+
+  it('lists the last position first when the position column sorts descending', () => {
+    const store = createTournamentStore(twoPhaseSnapshot())
+    const official = selectSortedParticipants(store.getState(), 'phase-1', 'position', false)
+    const reversed = selectSortedParticipants(store.getState(), 'phase-1', 'position', true)
+    expect(reversed.map((player) => player.id)).toEqual(
+      official.map((player) => player.id).toReversed(),
+    )
+    expect(reversed.map((player) => player.position)).toEqual([4, 3, 2, 1])
   })
 
   it('keeps one entry per round in the flat round order', () => {

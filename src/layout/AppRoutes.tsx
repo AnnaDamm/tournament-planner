@@ -54,7 +54,8 @@ export function AppRoutes({
   const dispatch = useAppDispatch()
   const store = useAppStore()
   const [sort, setSort] = useState('position')
-  const [desc, setDesc] = useState(true)
+  // The official order (position 1 first) is ascending by position.
+  const [desc, setDesc] = useState(false)
   const players = useAppSelector(selectPlayers)
   const participantNames = useAppSelector(selectParticipantNameById)
   const rounds = useAppSelector(selectRounds)
@@ -105,7 +106,8 @@ export function AppRoutes({
         setDesc((value) => !value)
       } else {
         setSort(key)
-        setDesc(key !== 'name')
+        // Names and positions start ascending, numbers with the most first.
+        setDesc(key !== 'name' && key !== 'position')
       }
     },
     [sort],

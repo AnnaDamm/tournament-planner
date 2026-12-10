@@ -179,7 +179,10 @@ export const selectSortedParticipants = createSelector(
       ]),
     )
 
-    return (started ? sortStats(stats, sort, desc, columnSortValues) : stats).map((player) => ({
+    const ordered = started ? sortStats(stats, sort, desc, columnSortValues) : stats
+    // sortStats keeps the official order for the position column whichever way it sorts.
+    const shown = started && sort === 'position' && desc ? ordered.toReversed() : ordered
+    return shown.map((player) => ({
       ...player,
       position: positions.get(player.id) ?? 0,
     }))
