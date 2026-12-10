@@ -8,7 +8,14 @@ import {
   getParticipantNames,
   isBlocked,
 } from './support/participants'
-import { byRole, clickButton, expectNoText, expectText, getPageText } from './support/queries'
+import {
+  byRole,
+  defaultWaitMs,
+  clickButton,
+  expectNoText,
+  expectText,
+  getPageText,
+} from './support/queries'
 import { changeSettings, chooseSetting } from './support/settings'
 import { useE2eSession } from './support/session'
 import {
@@ -39,14 +46,13 @@ const startFirstBracketRound = async (page: Page) => {
   const countStartButtons = async () => (await page.$$(byRole('button', 'Runde starten'))).length
   const before = await countStartButtons()
   await clickButton(page, 'Runde starten')
-  await page.waitForFunction(
-    (expected: number) => {
-      const buttons = document.querySelectorAll('main button[aria-label="Runde starten"]')
-      return buttons.length === expected
-    },
-    {},
-    before - 1,
-  )
+  const deadline = Date.now() + defaultWaitMs
+  while ((await countStartButtons()) !== before - 1) {
+    if (Date.now() > deadline) {
+      throw new Error('The first bracket round did not start')
+    }
+    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
+  }
 }
 
 const seedHandle = (name: string) => `Setzplatz verschieben: ${name}`
@@ -101,10 +107,11 @@ describe('moving seeds with the seed handle', () => {
     await addParticipants(page, players)
 
     await clickButton(page, 'Mischen')
+    // The undo message proves that shuffling changed the seeding (it may keep the order).
+    await expectText(page, 'Teilnehmer gemischt oder umsortiert')
     await clickButton(page, 'Rückgängig')
 
     await expectParticipantNames(page, players)
-    expect((await getParticipantNames(page)).toSorted()).toEqual(players)
   })
 
   it('locks the seeding of a Swiss tournament once a result is entered', async () => {

@@ -150,14 +150,13 @@ describe('sorting the standings', () => {
     expect(rows.filter((row) => row['spiele'] === '1')).toHaveLength(4)
   })
 
-  // Product decision needed: before the first round starts the table is the seeding list and
-  // ignores the chosen sort, but the headers still look and announce as sorted (aria-sort).
-  it.skip('sorts before the tournament has started', async () => {
+  it('offers no sorting while the table is the seeding list before the start', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, ['Dieter', 'Anna', 'Clara'])
 
-    await clickHeader(page, 'Spieler')
-
-    await expectParticipantNames(page, ['Anna', 'Clara', 'Dieter'])
+    expect(await page.$(byRole('button', 'Spieler'))).toBeNull()
+    expect(await page.$(byRole('button', 'SIEGE'))).toBeNull()
+    expect(await page.$$('main thead th[aria-sort]')).toHaveLength(0)
+    expect(await getTableColumn(page, 'Spieler')).toEqual(['Dieter', 'Anna', 'Clara'])
   })
 })

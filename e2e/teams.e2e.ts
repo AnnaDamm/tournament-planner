@@ -43,6 +43,22 @@ const addTeamEntries = async (page: Page, lines: string[]) => {
   await waitForDialogClosed(page)
 }
 
+/** Adds people (before a team draw the page asks for players). */
+const addPeople = async (page: Page, names: string[]) => {
+  await openAddDialog(page, 'Spieler hinzufügen')
+  await fillLabelled(page, 'Spielernamen', names.join('\n'))
+  await clickButton(page, 'Hinzufügen')
+  await waitForDialogClosed(page)
+}
+
+/** Expects five people drawn into teams of 2, 2 and 1, each person exactly once. */
+const expectDrawnTeams = async (page: Page, people: string[]) => {
+  const members = await getTableColumn(page, 'Mitglieder')
+  const sizes = members.map((list) => list.split(', ').length).toSorted()
+  expect(sizes).toEqual([1, 2, 2])
+  expect(members.flatMap((list) => list.split(', ')).toSorted()).toEqual(people)
+}
+
 const memberField = (number: number) => byRole('textbox', `Mitglied ${number}`)
 
 describe('participant type', () => {
@@ -151,21 +167,17 @@ describe('teams drawn once', () => {
     const page = await openOrganiser(session.context, session.host)
     await useTeams(page, 'drawOnce')
     const people = ['Anna', 'Bernd', 'Clara', 'Dieter', 'Emil']
-    await addTeamEntries(page, people)
+    await addPeople(page, people)
     await expectNoText(page, 'Trage zuerst mindestens 2 Personen ein.')
 
     await clickButton(page, 'Teams auslosen')
 
     await findByName(page, 'Neu auslosen', 'button')
     await expectText(page, '3 Teams ausgelost')
-    const members = await getTableColumn(page, 'Mitglieder')
-    expect(members).toHaveLength(3)
-    const sizes = members.map((list) => list.split(', ').length).toSorted()
-    expect(sizes).toEqual([1, 2, 2])
-    expect(members.flatMap((list) => list.split(', ')).toSorted()).toEqual(people)
+    await expectDrawnTeams(page, people)
 
     await clickButton(page, 'Neu auslosen')
-    expect(await getTableColumn(page, 'Mitglieder')).toHaveLength(3)
+    await expectDrawnTeams(page, people)
 
     await clickButton(page, 'Auslosung rückgängig')
     // The people come back one per row; the draw does not keep their earlier order.
@@ -174,14 +186,30 @@ describe('teams drawn once', () => {
     expect(await page.$(byRole('button', 'Auslosung rückgängig'))).toBeNull()
   })
 
-  // Product decision needed: before the draw the rows are people, but the page still says
-  // "Alle Teams", "Teams hinzufügen" and "Teamnamen" (docs: "Du trägst die Personen ein").
-  it.skip('asks for people, not teams, before the draw', async () => {
+  it('asks for people before the draw and shows teams after it', async () => {
     const page = await openOrganiser(session.context, session.host)
     await useTeams(page, 'drawOnce')
 
+    await expectText(page, 'Alle Spieler')
     await expectNoText(page, 'Alle Teams')
     expect(await page.$(byRole('button', 'Teams hinzufügen'))).toBeNull()
+    await addPeople(page, ['Anna', 'Bernd', 'Clara', 'Dieter'])
+    expect(await page.$(byRole('button', 'Mitglieder bearbeiten: Anna'))).toBeNull()
+
+    await clickButton(page, 'Teams auslosen')
+    await expectText(page, 'Alle Teams')
+    await findByName(page, 'Teams hinzufügen', 'button')
+    expect(await getTableColumn(page, 'Teams')).toHaveLength(2)
+
+    await clickButton(page, 'Auslosung rückgängig')
+    await expectText(page, 'Alle Spieler')
+    await findByName(page, 'Spieler hinzufügen', 'button')
+    expect((await getParticipantNames(page)).toSorted()).toEqual([
+      'Anna',
+      'Bernd',
+      'Clara',
+      'Dieter',
+    ])
   })
 })
 

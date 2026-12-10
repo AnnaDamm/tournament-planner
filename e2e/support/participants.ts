@@ -18,9 +18,10 @@ export const waitForDialogClosed = async (page: Page) => {
 }
 
 // Runs in the page. The participant table is the one captioned "Turnierrangliste"; phases with
-// their own standings (bracket, groups) show another table before it. The name is the participant's history button (the only button of the cell
-// without an aria-label; seed handle and check-in toggle have one) or, in edit mode, the value of
-// the name field. Small labels such as "aufgegeben" are not part of it.
+// their own standings (bracket, groups) show another table before it. The name is the
+// participant's history button (the only button of the cell without an aria-label; seed handle
+// and check-in toggle have one) or, in edit mode, the value of the name field. Small labels such
+// as "aufgegeben" are not part of it.
 const readParticipantNamesInPage = () => {
   const tables = [...document.querySelectorAll<HTMLTableElement>('main table')]
   const table = tables.find((candidate) => candidate.caption?.textContent === 'Turnierrangliste')
