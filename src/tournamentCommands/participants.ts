@@ -89,10 +89,15 @@ export const deleteParticipant =
     dispatch(revokeRemovedParticipantDevices())
   }
 
+/** Renames a participant; the name is trimmed, and an empty name keeps the old one. */
 export const renameParticipant =
   (id: string, name: string): TournamentCommand =>
   (dispatch) => {
-    dispatch(participantRenamed({ id, name }))
+    const trimmed = name.trim()
+    if (!trimmed) {
+      return
+    }
+    dispatch(participantRenamed({ id, name: trimmed }))
   }
 
 /**

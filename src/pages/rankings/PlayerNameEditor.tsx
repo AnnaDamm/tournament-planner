@@ -25,9 +25,13 @@ export function PlayerNameEditor({ player }: Props) {
       cancelled.current = false
       return
     }
-    if (draft !== player.name) {
-      dispatch(renameParticipant(player.id, draft))
+    const name = draft.trim()
+    if (name && name !== player.name) {
+      dispatch(renameParticipant(player.id, name))
+      return
     }
+    // An empty name would leave a row nobody can identify, so the old name comes back.
+    setDraft(player.name)
   }
 
   return (
