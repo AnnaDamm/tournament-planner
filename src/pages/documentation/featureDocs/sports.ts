@@ -11,7 +11,7 @@ export const sportsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Sports',
           text: [
-            'The sport in Tournament settings sets the defaults, the way results are entered and the terms (set, goal, map, frame, leg). It is locked once the first round has started.',
+            'The sport in Tournament settings sets the defaults, the way results are entered and the terms (set, goal, map, frame, leg). It is locked while rounds exist; delete planned rounds without results to change it.',
           ],
           items: [
             'Volleyball and badminton: best-of-N sets with a point target per set.',
@@ -41,7 +41,7 @@ export const sportsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Sportarten',
           text: [
-            'Die Sportart in den Turniereinstellungen legt Standardwerte, die Ergebniseingabe und die Begriffe (Satz, Tor, Map, Frame, Leg) fest. Sie ist gesperrt, sobald die erste Runde gestartet wurde.',
+            'Die Sportart in den Turniereinstellungen legt Standardwerte, die Ergebniseingabe und die Begriffe (Satz, Tor, Map, Frame, Leg) fest. Sie ist gesperrt, solange Runden existieren; lösche geplante Runden ohne Ergebnisse, um sie zu ändern.',
           ],
           items: [
             'Volleyball und Badminton: Gewinnsätze mit einer Punktzahl pro Satz.',

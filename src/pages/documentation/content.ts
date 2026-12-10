@@ -42,7 +42,7 @@ const en: DocPage[] = [
         title: 'Create and start a round',
         text: [
           'Open Rounds and select Create round. This creates an empty round without calculating pairings.',
-          'Select Calculate pairings to generate the first randomized round or the ranking-based later round. With an odd participant count, one participant receives a bye. Before entering scores, you may reroll, swap participants or the bye using drag and drop, and override round settings.',
+          'Select Calculate pairings to pair the first round from the seeding or a later round by the ranking. With an odd participant count, one participant receives a bye. Before entering scores, you may reroll, swap participants or the bye using drag and drop, and override round settings.',
         ],
         links: [{ label: 'Open Rounds', to: '/rounds' }],
       },
@@ -272,7 +272,7 @@ const en: DocPage[] = [
           'Fewer opponent points conceded',
           'Name alphabetically',
         ],
-        note: 'This is the default order. In the tournament settings you can change the tie-breakers and add head-to-head, game difference, point difference, number of wins, Sonneborn-Berger and rating. Buchholz score and strength of schedule are not available.',
+        note: "This is the default order. In the tournament settings you can change the tie-breakers and add Buchholz, Median Buchholz, opponents' performance, head-to-head, game difference, point difference, number of wins, Sonneborn-Berger and rating (see Tie-breakers).",
       },
       {
         title: 'Sorting',
@@ -1005,7 +1005,7 @@ const de: DocPage[] = [
           'Weniger gegnerische Punkte',
           'Name alphabetisch',
         ],
-        note: 'Das ist die Standardreihenfolge. In den Turniereinstellungen kannst du die Kriterien ändern und direkten Vergleich, Satzdifferenz, Punktdifferenz, Anzahl Siege, Sonneborn-Berger und Rating ergänzen. Buchholz und Gegnerstärke gibt es nicht.',
+        note: 'Das ist die Standardreihenfolge. In den Turniereinstellungen kannst du die Kriterien ändern und direkten Vergleich, Satzdifferenz, Punktdifferenz, Anzahl Siege, Sonneborn-Berger und Rating ergänzen, außerdem Buchholz, Median-Buchholz und Gegnerleistung (siehe Tie-Breaker).',
       },
       {
         title: 'Sortierung',
