@@ -38,11 +38,6 @@
 - The file button for the CSV import looks like the other buttons of the app.
 - No scrollbar is shown when the page content fits the window.
 - Opening a file such as the web app manifest directly in a browser tab no longer replaces the offline start page of the installed app: only HTML pages of the app are stored as the offline shell.
-- Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
-- Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.
-- The withdraw button of every table row names the participant for screen readers (for example "Withdraw participant: Anna"), like the delete button.
-- Renaming a participant to an empty name in the table edit mode keeps the old name instead of leaving a row without a name, and spaces around a new name are removed.
-- The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - A Swiss pairing in a late round of a large field no longer risks freezing the app when no rematch-free pairing exists: the search is now limited and falls back to the pairing with the fewest rematches.
 - Deleting a round and changing the sport or scoring rules are now also refused by the app itself, not only hidden in the interface: a round with entered scores (sets, points or an outcome) and the rounds of a bracket or groups can no longer be deleted, and the sport and scoring rules are locked with an explanation once rounds exist that cannot be rebuilt or deleted, and changing them while a generated bracket or groups have no results rebuilds them with the formats of the new sport.
 - Unsaved edits in the settings are no longer discarded when the stored settings change in the meantime (for example in another tab, after an import or when the scheduled start passes): your changes are kept, untouched fields take the new values and a notice explains that your changes are applied when you save.
@@ -57,6 +52,11 @@
 - Swiss pairings count results against participants who withdrew later, matching the table.
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
 - With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
+- Renaming a participant to an empty name in the table edit mode keeps the old name instead of leaving a row without a name, and spaces around a new name are removed.
+- Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
+- The withdraw button of every table row names the participant for screen readers (for example "Withdraw participant: Anna"), like the delete button.
+- Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.
+- The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
 
 ## v4.0.0
