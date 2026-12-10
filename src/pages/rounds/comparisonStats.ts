@@ -5,6 +5,8 @@ import {
   getRankingParticipants,
 } from '../../tournament'
 import { getParticipantSide } from '../../domain/participants'
+import { locale } from '../../i18n'
+import { formatTableDifference, formatTableNumber } from '../rankings/formatTableNumber'
 import type { Match, Participant, Round } from '../../tournamentTypes'
 
 export type ComparisonPlayer = {
@@ -116,11 +118,11 @@ export const getDirectStats = (
   return stats
 }
 
-export const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(value))
+export const formatDifference = (value: number) => formatTableDifference(value, locale)
 
 export const formatRecord = (player: ComparisonPlayer | DirectStats) =>
   `${player.wins}:${player.losses}`
 export const formatSets = (player: ComparisonPlayer | DirectStats) =>
   `${player.setsWon}:${player.setsLost}`
 export const formatPoints = (player: ComparisonPlayer | DirectStats) =>
-  `${player.scored}:${player.conceded}`
+  `${formatTableNumber(player.scored, locale)}:${formatTableNumber(player.conceded, locale)}`

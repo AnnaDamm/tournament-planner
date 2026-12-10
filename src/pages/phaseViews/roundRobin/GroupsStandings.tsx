@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import styles from './GroupsStandings.module.css'
-import { t, tf } from '../../../i18n'
+import { locale, t, tf } from '../../../i18n'
+import { formatTableDifference, formatTableNumber } from '../../rankings/formatTableNumber'
 import { useTerm } from '../../../i18n/useTerm'
 import { getGroupStandings } from '../../../domain/phases/roundRobin/groups'
 import { canHaveDraws } from '../../../domain/scoring/draws'
@@ -10,7 +11,8 @@ import { buildPhaseContext } from '../../../domain/phases/phaseState'
 import { useAppSelector } from '../../../storeHooks'
 import { selectTournamentSnapshot } from '../../../tournamentSelectors'
 
-const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(value))
+const formatDifference = (value: number) => formatTableDifference(value, locale)
+const formatNumber = (value: number) => formatTableNumber(value, locale)
 
 /** One table per group, ranked with the tie-breakers of the phase. */
 export function GroupsStandings({ phaseId }: { phaseId: string }) {
@@ -67,12 +69,13 @@ export function GroupsStandings({ phaseId }: { phaseId: string }) {
                   )}
                   {showPoints && (
                     <td>
-                      {row.scored}:{row.conceded} ({formatDifference(row.scored - row.conceded)})
+                      {formatNumber(row.scored)}:{formatNumber(row.conceded)} (
+                      {formatDifference(row.scored - row.conceded)})
                     </td>
                   )}
                   {drawsPossible && (
                     <td>
-                      <b>{row.matchPoints}</b>
+                      <b>{formatNumber(row.matchPoints)}</b>
                     </td>
                   )}
                 </tr>
