@@ -20,7 +20,7 @@ import {
 import { getCheckInCounts, isCheckInOpen } from './domain/checkIn'
 import { getSportLock } from './domain/sports/lock'
 import { getMatchParticipantIds } from './domain/participants'
-import { getMatchesPerRound } from './domain/teams/draw'
+import { areParticipantsTeams, getMatchesPerRound } from './domain/teams/draw'
 import { getPhaseScope } from './domain/phases/scope'
 import {
   createParticipantOrderCache,
@@ -60,9 +60,9 @@ export const selectScoring = (state: RootState) => state.tournament.scoring
 export const selectTieBreakers = (state: RootState) => state.tournament.tieBreakers
 export const selectRatingDirection = (state: RootState) => state.tournament.ratingDirection
 export const selectTeams = (state: RootState) => state.tournament.teams
-/** Participants are teams; with new teams every round they are people ranked individually. */
+/** The rows are teams: fixed teams, or teams drawn once after the draw. */
 export const selectParticipantsAreTeams = (state: RootState) =>
-  state.tournament.participantType === 'teams' && state.tournament.teams.mode !== 'drawEachRound'
+  areParticipantsTeams(state.tournament)
 export const selectPhases = (state: RootState) => state.tournament.phases
 export const selectDefaultWinningGames = (state: RootState) =>
   state.tournament.scoring.format.winningGames

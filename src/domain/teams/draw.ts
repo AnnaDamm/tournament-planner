@@ -53,6 +53,22 @@ export const hasDrawnTeams = (players: Participant[]) =>
   players.some((player) => player.members?.length)
 
 /**
+ * Whether the rows of the table are teams. With new teams every round they are people ranked
+ * one by one, and with teams drawn once they are people until the draw has formed the teams.
+ */
+export const areParticipantsTeams = (
+  state: Pick<TournamentSnapshot, 'participantType' | 'teams' | 'players'>,
+) => {
+  if (state.participantType !== 'teams') {
+    return false
+  }
+  if (state.teams.mode === 'drawEachRound') {
+    return false
+  }
+  return state.teams.mode !== 'drawOnce' || hasDrawnTeams(state.players)
+}
+
+/**
  * Draws random teams of `size` out of the people for the whole tournament ("draw once").
  * Existing drawn teams are dissolved first, withdrawn people are not drawn and stay as they
  * are. When the number of people is not a multiple of the size, the leftover forms one smaller

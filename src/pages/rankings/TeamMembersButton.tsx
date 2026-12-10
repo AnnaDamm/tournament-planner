@@ -5,18 +5,17 @@ import { Users } from 'lucide-react'
 import { t } from '../../i18n'
 import type { Participant } from '../../tournamentTypes'
 import { useAppSelector } from '../../storeHooks'
-import { selectParticipantType, selectTeams } from '../../tournamentSelectors'
+import { selectParticipantsAreTeams } from '../../tournamentSelectors'
 
 type Props = {
   player: Participant
   onOpen: (player: Participant) => void
 }
 
-/** Opens the members editor of a team row (not for people drawn anew every round). */
+/** Opens the members editor of a team row (not for people before or without a team draw). */
 export function TeamMembersButton({ player, onOpen }: Props) {
-  const participantType = useAppSelector(selectParticipantType)
-  const { mode } = useAppSelector(selectTeams)
-  if (participantType !== 'teams' || mode === 'drawEachRound') {
+  const participantsAreTeams = useAppSelector(selectParticipantsAreTeams)
+  if (!participantsAreTeams) {
     return null
   }
   const label = `${t('teamsEditMembers')}: ${player.name}`
