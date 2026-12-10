@@ -17,6 +17,8 @@ type Props = {
   updateSet: (setIndex: number, side: 'a' | 'b', value: string) => void
   scheduleCommit: () => void
   keyboardMoveActive?: boolean
+  /** Number the games ("Satz 1"); a single score line such as football's goals has no number. */
+  numbered?: boolean
 }
 
 export function SetScores({
@@ -30,8 +32,11 @@ export function SetScores({
   updateSet,
   scheduleCommit,
   keyboardMoveActive = false,
+  numbered = true,
 }: Props) {
   const term = useTerm()
+  const gameLabel = (index: number) =>
+    numbered ? `${term('gameScore')} ${index + 1}` : term('gameScore')
   const errorId = useId()
   const setScoresStyle = { '--set-count': setCount } as CSSProperties
 
@@ -55,7 +60,7 @@ export function SetScores({
             <input
               type="number"
               min="0"
-              aria-label={`${term('gameScore')} ${setIndex + 1}: ${playerA}`}
+              aria-label={`${gameLabel(setIndex)}: ${playerA}`}
               aria-invalid={gameErrors[setIndex] ? true : undefined}
               aria-describedby={gameErrors[setIndex] ? `${errorId}-${setIndex}` : undefined}
               value={set.a}
@@ -71,7 +76,7 @@ export function SetScores({
             <input
               type="number"
               min="0"
-              aria-label={`${term('gameScore')} ${setIndex + 1}: ${playerB}`}
+              aria-label={`${gameLabel(setIndex)}: ${playerB}`}
               aria-invalid={gameErrors[setIndex] ? true : undefined}
               aria-describedby={gameErrors[setIndex] ? `${errorId}-${setIndex}` : undefined}
               value={set.b}
@@ -91,7 +96,7 @@ export function SetScores({
               className={classNames(sharedStyles, styles, 'score-error')}
               role="alert"
             >
-              {term('gameScore')} {index + 1}: {error}
+              {gameLabel(index)}: {error}
             </p>
           ),
       )}

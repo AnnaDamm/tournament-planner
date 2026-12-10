@@ -226,6 +226,7 @@ export const MatchRow = memo(function MatchRow({
         playerA={nameA}
         playerB={nameB}
         gameErrors={gameErrors}
+        numbered={rules.entry !== 'single'}
         updateSet={updateSet}
         scheduleCommit={scheduleCommit}
         keyboardMoveActive={keyboardMoveActive}

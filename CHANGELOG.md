@@ -63,6 +63,7 @@
 - The table shows decimal numbers in the notation of the language, for example the table points of a draw as "0,5" and half points as "10,5" in German instead of with a decimal point.
 - On narrow screens the bye of a round moves below the round title, and a long name no longer makes the page wider than the screen.
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
+- The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 
 ## v4.0.0
 
