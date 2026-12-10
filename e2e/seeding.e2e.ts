@@ -46,13 +46,13 @@ const startFirstBracketRound = async (page: Page) => {
   const countStartButtons = async () => (await page.$$(byRole('button', 'Runde starten'))).length
   const before = await countStartButtons()
   await clickButton(page, 'Runde starten')
-  const deadline = Date.now() + defaultWaitMs
-  while ((await countStartButtons()) !== before - 1) {
-    if (Date.now() > deadline) {
-      throw new Error('The first bracket round did not start')
-    }
-    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
-  }
+  // Every round has an icon button "Runde starten" (aria-label); the started one loses it.
+  await page.waitForFunction(
+    (expected: number) =>
+      document.querySelectorAll('main button[aria-label="Runde starten"]').length === expected,
+    { timeout: defaultWaitMs },
+    before - 1,
+  )
 }
 
 const seedHandle = (name: string) => `Setzplatz verschieben: ${name}`

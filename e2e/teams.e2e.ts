@@ -213,6 +213,27 @@ describe('teams drawn once', () => {
   })
 })
 
+describe('CSV import before a team draw', () => {
+  it('adds people and ignores members while the teams are not drawn yet', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await useTeams(page, 'drawOnce')
+    await openAddDialog(page, 'Spieler hinzufügen')
+
+    await fillLabelled(page, 'Spielernamen', 'Name;Mitglieder\nX;A|B')
+    await page.locator(byName('Text als CSV lesen')).click()
+    await expectText(page, '1 Eintrag wird hinzugefügt.')
+    await expectText(
+      page,
+      'Mitglieder werden ignoriert, weil die Personen erst später in Teams ausgelost werden.',
+    )
+    await clickButton(page, 'Hinzufügen')
+    await waitForDialogClosed(page)
+
+    await expectParticipantNames(page, ['X'])
+    await expect(getTableColumn(page, 'Mitglieder')).rejects.toThrow('No column')
+  })
+})
+
 describe('new teams every round', () => {
   it('lists people without team members or a members button', async () => {
     const page = await openOrganiser(session.context, session.host)

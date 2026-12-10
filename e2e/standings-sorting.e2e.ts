@@ -142,6 +142,7 @@ describe('sorting the standings', () => {
     const rows = await readTable(page)
     const emil = rows.find((row) => row['spieler'] === 'Emil')
     expect(emil?.['spiele']).toBe('0(-1)')
+    // The marker is a plain <small> with a tooltip; it has no role or accessible name to query.
     const marker = await page.$$eval('main tbody tr', (tableRows) => {
       const emilRow = tableRows.find((row) => (row as HTMLElement).innerText.includes('Emil'))
       return emilRow?.querySelector('small')?.title
