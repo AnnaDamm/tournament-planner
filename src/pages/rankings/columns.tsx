@@ -9,6 +9,7 @@ import type { TermKey } from '../../domain/sports/types'
 import type { TieBreakerId } from '../../domain/ranking/types'
 import type { Participant, PhaseModeId } from '../../domain/types'
 import type { SortValue } from '../../tournamentStats'
+import { formatTableDifference, formatTableNumber } from './formatTableNumber'
 
 export type RankingRow = Participant & {
   wins: number
@@ -58,8 +59,8 @@ export type RankingColumn = {
 
 const roundDecimal = (value: number) => Math.round(value * 100) / 100
 const roundPercent = (value: number) => Math.round(value * 1000) / 10
-const formatDecimal = (value: number) => String(roundDecimal(value))
-const formatPercent = (value: number) => `${roundPercent(value)} %`
+const formatDecimal = (value: number) => formatTableNumber(roundDecimal(value), locale)
+const formatPercent = (value: number) => `${formatTableNumber(roundPercent(value), locale)} %`
 
 const tieBreakerColumn = (
   id: TieBreakerId,
@@ -75,7 +76,8 @@ const tieBreakerColumn = (
   visible: (env) => env.tieBreakers.includes(id),
 })
 
-const formatDifference = (value: number) => (value > 0 ? `+${value}` : String(value))
+const formatDifference = (value: number) => formatTableDifference(value, locale)
+const formatNumber = (value: number) => formatTableNumber(value, locale)
 
 // Append-only: one entry line per column (a later package adds Buchholz, ...).
 export const rankingColumns: RankingColumn[] = [
@@ -131,7 +133,8 @@ export const rankingColumns: RankingColumn[] = [
   {
     id: 'matchPoints',
     header: () => t('sportsMatchPointsHeader'),
-    value: (row) => row.matchPoints,
+    value: (row) => formatNumber(row.matchPoints),
+    exportValue: (row) => row.matchPoints,
     strong: true,
     visible: (env) => env.drawsPossible,
   },
@@ -142,7 +145,7 @@ export const rankingColumns: RankingColumn[] = [
     // One score line (football): the goals are already shown as the games column.
     visible: (env) => env.rules.entry !== 'single' && env.rules.entry !== 'outcome',
     value: (row) =>
-      `${row.scored}:${row.conceded} (${formatDifference(row.scored - row.conceded)})`,
+      `${formatNumber(row.scored)}:${formatNumber(row.conceded)} (${formatDifference(row.scored - row.conceded)})`,
   },
   tieBreakerColumn('buchholz', 'tieBreakersBuchholz', formatDecimal, roundDecimal),
   tieBreakerColumn('medianBuchholz', 'tieBreakersMedianBuchholz', formatDecimal, roundDecimal),

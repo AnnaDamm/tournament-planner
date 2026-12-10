@@ -60,6 +60,7 @@
 - Buttons with a visible text no longer read their name twice to screen readers (for example "Done Done") while their tooltip shows on hover or keyboard focus.
 - The question before the start names a single participant who is not checked in in correct German ("1 Person ist nicht eingecheckt").
 - The seeding order can be changed with the keyboard and on touch devices, and the delete icon in the table has sufficient contrast.
+- The table shows decimal numbers in the notation of the language, for example the table points of a draw as "0,5" and half points as "10,5" in German instead of with a decimal point.
 
 ## v4.0.0
 
