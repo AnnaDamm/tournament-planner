@@ -2,10 +2,10 @@ import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { defaultWaitMs } from './support/queries'
+import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import {
+  expectMatchResult,
   getFieldValue,
-  getMatchResult,
   getScoreFieldNames,
   openRoundSettings,
   typeIntoField,
@@ -19,7 +19,6 @@ import {
   startRound,
   typeScores,
 } from './support/tournament'
-import { byRole, clickButton } from './support/queries'
 
 const session = useE2eSession()
 
@@ -40,23 +39,8 @@ const openMatch = async (winningGames = 1) => {
   return page
 }
 
-/** Waits until the match shows this result label, or "VS" (null). */
-const expectResult = async (page: Page, expected: string | null) => {
-  await page.waitForFunction(
-    (description: string, wanted: string | null) => {
-      const legend = [...document.querySelectorAll('fieldset > legend')].find((item) =>
-        (item.textContent ?? '').startsWith(description),
-      )
-      const labelled = [...(legend?.parentElement?.querySelectorAll('span[aria-label]') ?? [])]
-      const score = labelled.find((element) => /^\d/.test(element.getAttribute('aria-label') ?? ''))
-      return (score?.getAttribute('aria-label') ?? null) === wanted
-    },
-    { timeout: defaultWaitMs },
-    annaVsBernd,
-    expected,
-  )
-  expect(await getMatchResult(page, annaVsBernd)).toBe(expected)
-}
+const expectResult = (page: Page, expected: string | null) =>
+  expectMatchResult(page, annaVsBernd, expected)
 
 const readRow = async (page: Page, name: string) => {
   await openSection(page, 'Tabelle')
@@ -112,8 +96,11 @@ describe('entering results', () => {
 
     await expectResult(page, '1:0')
     const anna = await readRow(page, 'Anna')
-    // German uses a decimal comma.
+    // German uses a decimal comma, also in the player comparison.
     expect(anna?.['punkte']).toBe('10,5:9 (+1,5)')
+    await openSection(page, 'Runden')
+    await clickButton(page, 'Spieler vergleichen: Anna gegen Bernd')
+    await expectText(page, '10,5:9')
   })
 
   it('lets the loser of the first set still win a best of three', async () => {

@@ -272,7 +272,17 @@ describe('narrow screens', () => {
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       { timeout: defaultWaitMs },
     )
-    expect(await getByeNames(page)).toHaveLength(1)
+    const [bye] = await getByeNames(page)
+    // The bye sits below the start time in the round title, not beside it.
+    const layout = await page.$eval(byRole('button', `Freilos: ${bye}`), (byeButton) => {
+      const section = byeButton.closest('section')
+      const startTime = section?.querySelector('time[title="Gestartet um"]')
+      return {
+        byeTop: byeButton.getBoundingClientRect().top,
+        titleBottom: startTime?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      }
+    })
+    expect(layout.byeTop).toBeGreaterThanOrEqual(layout.titleBottom)
   })
 })
 

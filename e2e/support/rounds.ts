@@ -1,4 +1,4 @@
-import type { Page } from 'puppeteer'
+import type { Page, SerializedAXNode } from 'puppeteer'
 import { openSection } from './navigation'
 import { button, byName, byRole, clickButton, defaultWaitMs } from './queries'
 
@@ -36,16 +36,25 @@ export const getMatchDescriptions = (page: Page): Promise<string[]> =>
   )
 
 /**
- * The names of the participants with a bye, one per round that has one, in page order. A bye
- * is shown as the history button "Freilos: <name>".
+ * The names of the participants with a bye, one per round that has one, in page order: the
+ * buttons whose accessible name starts with "Freilos: ".
  */
-export const getByeNames = (page: Page): Promise<string[]> =>
-  page.$$eval('main section[aria-labelledby] button:not([aria-label])', (buttons) =>
-    buttons.flatMap((element) => {
-      const text = (element.textContent ?? '').trim()
-      return text.startsWith('Freilos: ') ? [text.slice('Freilos: '.length)] : []
-    }),
-  )
+export const getByeNames = async (page: Page): Promise<string[]> => {
+  const tree = await page.accessibility.snapshot({ interestingOnly: true })
+  const prefix = 'Freilos: '
+  const names: string[] = []
+  const visit = (node: SerializedAXNode | null | undefined) => {
+    if (!node) {
+      return
+    }
+    if (node.role === 'button' && node.name?.startsWith(prefix)) {
+      names.push(node.name.slice(prefix.length))
+    }
+    node.children?.forEach(visit)
+  }
+  visit(tree)
+  return names
+}
 
 /**
  * Swaps two participants of a round with the keyboard alternative to drag and drop: the move
@@ -87,7 +96,7 @@ export const typeIntoField = async (page: Page, field: string, value: string) =>
   if (!handle) {
     throw new Error(`No field ${field}`)
   }
-  await handle.click({ count: 3 })
+  await handle.click()
   await page.keyboard.down('Control')
   await page.keyboard.press('KeyA')
   await page.keyboard.up('Control')
@@ -135,3 +144,36 @@ export const getMatchResult = (page: Page, description: string) =>
     },
     description,
   )
+
+/**
+ * Waits until the match whose description starts with `description` (for example
+ * `Begegnung 1: Anna gegen Bernd`) shows this result label, or "VS" when `expected` is null.
+ */
+export const expectMatchResult = async (
+  page: Page,
+  description: string,
+  expected: string | null,
+) => {
+  try {
+    await page.waitForFunction(
+      (wanted: string, label: string | null) => {
+        const legend = [...document.querySelectorAll('fieldset > legend')].find((item) =>
+          (item.textContent ?? '').startsWith(wanted),
+        )
+        const labelled = [...(legend?.parentElement?.querySelectorAll('span[aria-label]') ?? [])]
+        const score = labelled.find((element) =>
+          /^\d/.test(element.getAttribute('aria-label') ?? ''),
+        )
+        return (score?.getAttribute('aria-label') ?? null) === label
+      },
+      { timeout: defaultWaitMs },
+      description,
+      expected,
+    )
+  } catch (error) {
+    const shown = await getMatchResult(page, description)
+    throw new Error(`Expected ${description} to show ${String(expected)}, saw ${String(shown)}`, {
+      cause: error,
+    })
+  }
+}

@@ -4,7 +4,7 @@ import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { getPressed } from './support/participants'
 import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
-import { getAlerts, getMatchResult, getScoreFieldNames, typeIntoField } from './support/rounds'
+import { expectMatchResult, getAlerts, getScoreFieldNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
 import { changeSettings, chooseSetting, openSettings, setSettingChecked } from './support/settings'
 import { readTable } from './support/tables'
@@ -20,6 +20,8 @@ const session = useE2eSession()
 
 const match = 'Begegnung 1: Anna gegen Bernd'
 
+const firstPhaseMode = 'fieldset[aria-labelledby^="phase-"] select[id$="-mode"]'
+
 /** Anna against Bernd in a started round 1, after `configure` changed the settings. */
 const openMatch = async (configure: (page: Page) => Promise<void>) => {
   const page = await openOrganiser(session.context, session.host)
@@ -32,23 +34,8 @@ const openMatch = async (configure: (page: Page) => Promise<void>) => {
 
 const chooseSport = (sport: string) => (page: Page) => chooseSetting(page, '#sport', sport)
 
-/** Waits until the match of Anna and Bernd shows this result label ("VS" is null). */
-const expectResult = async (page: Page, expected: string | null) => {
-  await page.waitForFunction(
-    (description: string, wanted: string | null) => {
-      const legend = [...document.querySelectorAll('fieldset > legend')].find((item) =>
-        (item.textContent ?? '').startsWith(description),
-      )
-      const labelled = [...(legend?.parentElement?.querySelectorAll('span[aria-label]') ?? [])]
-      const score = labelled.find((element) => /^\d/.test(element.getAttribute('aria-label') ?? ''))
-      return (score?.getAttribute('aria-label') ?? null) === wanted
-    },
-    { timeout: defaultWaitMs },
-    match,
-    expected,
-  )
-  expect(await getMatchResult(page, match)).toBe(expected)
-}
+const expectResult = (page: Page, expected: string | null) =>
+  expectMatchResult(page, match, expected)
 
 /** Types the goals of Anna and Bernd and leaves the fields, which commits them. */
 const enterGoals = async (page: Page, anna: number, bernd: number) => {
@@ -293,6 +280,36 @@ describe('sport presets', () => {
 
     await expectResult(page, '1:1, Unentschieden')
     const rows = await readStandings(page)
+    expect(rows.map((row) => row['tabellenpunkte'])).toEqual(['0,5', '0,5'])
+  })
+})
+
+describe('group phase', () => {
+  it('shows half a table point for a 1:1 draw in the group table', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await addParticipants(page, ['Anna', 'Bernd'])
+    await changeSettings(page, async () => {
+      await setSettingChecked(page, '#default-format-fixed-toggle', true)
+      await chooseSetting(page, firstPhaseMode, 'roundRobin')
+    })
+    await openSection(page, 'Runden')
+    await clickButton(page, 'Gruppen erstellen')
+    await startRound(page)
+
+    await fillScores(page, {
+      first: 'Anna',
+      second: 'Bernd',
+      sets: [
+        [11, 5],
+        [7, 11],
+      ],
+    })
+
+    await expectResult(page, '1:1, Unentschieden')
+    await openSection(page, 'Tabelle')
+    const groupTable = 'table:has(> caption)'
+    await page.waitForSelector(groupTable, { timeout: defaultWaitMs })
+    const rows = await readTable(page, groupTable)
     expect(rows.map((row) => row['tabellenpunkte'])).toEqual(['0,5', '0,5'])
   })
 })
