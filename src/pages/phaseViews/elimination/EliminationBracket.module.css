@@ -95,6 +95,15 @@
     text-align: left;
   }
 
+  /* Row headers name the participant: body text, not the small caption style of column headers. */
+  .standings tbody th {
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: normal;
+  }
+
   .standings td {
     width: 90px;
     font-variant-numeric: tabular-nums;
