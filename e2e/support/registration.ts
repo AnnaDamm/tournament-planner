@@ -1,18 +1,28 @@
-import type { Page } from 'puppeteer'
+import type { HTTPResponse, Page } from 'puppeteer'
 import { openSection } from './navigation'
 import { byName, clickButton, defaultWaitMs, expectText } from './queries'
 
+const isEnabledSnapshotUpload = (response: HTTPResponse) =>
+  response.url().endsWith('/api/snapshot') &&
+  response.ok() &&
+  (response.request().postData() ?? '').includes('"selfReportingEnabled":true')
+
 /**
- * Opens the registration page and switches self-reporting on, unless it is on already. Phones
- * can only pair while it is on.
+ * Opens the registration page and switches self-reporting on, unless it is on already, and
+ * waits until the server has received the snapshot with it. The organiser publishes changes
+ * after a short delay; a phone pairing before that is refused because the server still sees
+ * self-reporting switched off.
  */
 export const enableRegistration = async (page: Page) => {
   await openSection(page, 'Registrierung')
   const enableButton = await page.$(byName('Einschalten'))
-  if (enableButton) {
-    await enableButton.click()
+  if (!enableButton) {
+    return
   }
+  const published = page.waitForResponse(isEnabledSnapshotUpload, { timeout: defaultWaitMs })
+  await enableButton.click()
   await page.waitForSelector(byName('Einschalten'), { hidden: true, timeout: defaultWaitMs })
+  await published
 }
 
 /**
