@@ -53,6 +53,7 @@
 - Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.
 - With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.
 - In the phase settings, the check boxes for an own format of the final, the semifinals, the quarterfinals or the last rounds of a bracket can be seen and ticked again (they were squeezed to zero width), and "Play a grand final reset" shows its check box next to its label with the explanation below.
+- The table tab of a later phase that has not started yet only says so, instead of an empty participant table with "0 registered".
 - Renaming a participant to an empty name in the table edit mode keeps the old name instead of leaving a row without a name, and spaces around a new name are removed.
 - Sorting the table by position works in both directions, and the position column is announced as sorted ascending in the official order (it said descending before).
 - Before the first round starts, the column headers of the table are plain text: the table is the seeding list then, and the headers no longer look sortable or are announced as sorted.
