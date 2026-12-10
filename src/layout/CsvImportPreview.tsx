@@ -13,6 +13,8 @@ type Props = {
   preview: ParticipantCsvPreview | null
   existingNames: string[]
   participantsAreTeams: boolean
+  /** The people are drawn into teams later, so members cannot be kept yet. */
+  waitingForTeamDraw: boolean
 }
 
 const getCountMessage = (preview: ParticipantCsvPreview) => {
@@ -40,7 +42,21 @@ const getSkippedWarnings = (skippedLineCount: number) => {
   ]
 }
 
-const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<Props>) => {
+type WarningInput = Props & { preview: ParticipantCsvPreview }
+
+const getMembersWarning = ({
+  preview,
+  participantsAreTeams,
+  waitingForTeamDraw,
+}: WarningInput): string[] => {
+  if (!preview.hasMembers || participantsAreTeams) {
+    return []
+  }
+  return [t(waitingForTeamDraw ? 'csvMembersIgnoredBeforeDraw' : 'csvMembersIgnored')]
+}
+
+const getWarnings = (props: WarningInput) => {
+  const { preview, existingNames } = props
   const names = preview.entries.map((entry) => entry.name)
   const warnings: string[] = []
   warnings.push(...getSkippedWarnings(preview.skippedLineCount))
@@ -61,9 +77,7 @@ const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<
   if (preview.ignoredColumns.length > 0) {
     warnings.push(tf('csvIgnoredColumns', { columns: preview.ignoredColumns.join(', ') }))
   }
-  if (preview.hasMembers && !participantsAreTeams) {
-    warnings.push(t('csvMembersIgnored'))
-  }
+  warnings.push(...getMembersWarning(props))
   return warnings
 }
 
@@ -71,8 +85,9 @@ const getWarnings = ({ preview, existingNames, participantsAreTeams }: Required<
  * What the CSV text would add. The output element stays mounted so that screen readers
  * announce its changing count; the warnings are read on demand.
  */
-export function CsvImportPreview({ preview, existingNames, participantsAreTeams }: Props) {
-  const warnings = preview ? getWarnings({ preview, existingNames, participantsAreTeams }) : []
+export function CsvImportPreview(props: Props) {
+  const { preview } = props
+  const warnings = preview ? getWarnings({ ...props, preview }) : []
   return (
     <>
       <output className={classNames(sharedStyles, styles, 'csv-preview')}>

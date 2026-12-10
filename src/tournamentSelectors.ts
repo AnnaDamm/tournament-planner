@@ -63,6 +63,11 @@ export const selectTeams = (state: RootState) => state.tournament.teams
 /** The rows are teams: fixed teams, or teams drawn once after the draw. */
 export const selectParticipantsAreTeams = (state: RootState) =>
   areParticipantsTeams(state.tournament)
+/** Teams are drawn once and the draw has not happened yet: the rows are still people. */
+export const selectIsWaitingForTeamDraw = (state: RootState) =>
+  state.tournament.participantType === 'teams' &&
+  state.tournament.teams.mode === 'drawOnce' &&
+  !areParticipantsTeams(state.tournament)
 export const selectPhases = (state: RootState) => state.tournament.phases
 export const selectDefaultWinningGames = (state: RootState) =>
   state.tournament.scoring.format.winningGames
