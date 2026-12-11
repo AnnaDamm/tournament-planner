@@ -45,7 +45,7 @@ export function PhaseTabs({ phases, phaseId, onPhaseChange }: Props) {
           onClick={() => onPhaseChange(item.id)}
           onKeyDown={(event) => handleTabKey(event, index)}
         >
-          {getPhaseName(item)}
+          {getPhaseName(item, phases)}
         </button>
       ))}
     </div>

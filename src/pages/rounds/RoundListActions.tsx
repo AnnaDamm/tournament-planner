@@ -6,7 +6,7 @@ import { t, tf } from '../../i18n'
 import { getPhaseName } from '../phaseViews/phaseName'
 import { createRound, startNextPhase } from '../../tournamentCommands'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
-import { selectCanCreateRound, selectStartablePhase } from '../../tournamentSelectors'
+import { selectCanCreateRound, selectPhases, selectStartablePhase } from '../../tournamentSelectors'
 
 type Props = {
   readOnly: boolean
@@ -18,6 +18,7 @@ type Props = {
 export function RoundListActions({ readOnly, manualRounds, keyboardMoveActive }: Props) {
   const dispatch = useAppDispatch()
   const startablePhase = useAppSelector(selectStartablePhase)
+  const phases = useAppSelector(selectPhases)
   // A Swiss phase with all its planned rounds offers no further round.
   const canCreate = useAppSelector(selectCanCreateRound)
   return (
@@ -29,7 +30,7 @@ export function RoundListActions({ readOnly, manualRounds, keyboardMoveActive }:
           onClick={() => dispatch(startNextPhase())}
         >
           <ArrowRight size={16} aria-hidden="true" />{' '}
-          {tf('phasesStartNext', { name: getPhaseName(startablePhase) })}
+          {tf('phasesStartNext', { name: getPhaseName(startablePhase, phases) })}
         </button>
       )}
       {!readOnly && manualRounds && canCreate && (

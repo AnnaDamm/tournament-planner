@@ -46,7 +46,7 @@ export const usePrintRound = (roundNumber: number) => {
   const progress = getRoundProgress(phases, rounds).get(roundNumber)
   const displayedNumber = progress?.position ?? roundNumber
   const phase = phases.find((item) => item.id === round?.phaseId)
-  const phaseName = phases.length >= 2 && phase ? getPhaseName(phase) : ''
+  const phaseName = phases.length >= 2 && phase ? getPhaseName(phase, phases) : ''
   const roundTitle = round?.title ? tf(round.title.key, round.title.params) : ''
   const roundHeading = [tf('printRound', { number: displayedNumber }), roundTitle]
     .filter(Boolean)
