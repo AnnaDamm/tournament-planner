@@ -69,6 +69,7 @@
 - In a placement bracket, sides that wait for an earlier match read "Winner of M3" or "Loser of M3" as documented, without the places of that match ("Winner of M3 · 1–4").
 - Screen readers name the round lists of a double elimination bracket with their bracket ("Winners bracket Round 1", "Losers bracket Final") instead of the same "Round 1" twice.
 - Two unnamed phases of the same mode are told apart by their number ("Swiss system (Phase 2)") in the phase tabs, the "Start next phase" button, the results export and the print view.
+- Rounds of a placement bracket are titled "Placement round 1" instead of repeating "Round 1 – Round 1".
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".

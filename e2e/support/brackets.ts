@@ -15,7 +15,7 @@ export type BracketMatch = { label: string; sides: BracketSide[] }
 
 /**
  * One list of match boxes: a round of a bracket ("Halbfinale"), or a group of places of a round
- * of the placement bracket ("Runde 2 Plätze 1–3"). The title is the accessible name of the list.
+ * of the placement bracket ("Platzierungsrunde 2 Plätze 1–3"). The title is the accessible name of the list.
  */
 export type BracketList = { title: string; matches: BracketMatch[] }
 

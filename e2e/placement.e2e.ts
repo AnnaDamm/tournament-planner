@@ -44,12 +44,22 @@ describe('placement bracket', () => {
 
     // 5 participants need ceil(log2 5) = 3 rounds.
     const roundNames = await getRoundNames(page)
-    expect(roundNames.filter((name) => name.startsWith('RUNDE'))).toHaveLength(3)
+    expect(roundNames.filter((name) => name.startsWith('RUNDE'))).toEqual([
+      'RUNDE 1 – Platzierungsrunde 1',
+      'RUNDE 2 – Platzierungsrunde 2',
+      'RUNDE 3 – Platzierungsrunde 3',
+    ])
     expect(describeBracket(await readBracket(page, 'Platzierungsturnier'))).toEqual([
-      { title: 'Runde 1 Plätze 1–5', matches: ['M1: Anna – Emil', 'M2: Bernd – Dieter'] },
-      { title: 'Runde 2 Plätze 1–3', matches: ['M3: Sieger von M1 – Clara'] },
-      { title: 'Runde 2 Plätze 4–5', matches: ['M4: Verlierer von M1 – Verlierer von M2'] },
-      { title: 'Runde 3 Plätze 1–2', matches: ['M5: Sieger von M3 – Sieger von M2'] },
+      {
+        title: 'Platzierungsrunde 1 Plätze 1–5',
+        matches: ['M1: Anna – Emil', 'M2: Bernd – Dieter'],
+      },
+      { title: 'Platzierungsrunde 2 Plätze 1–3', matches: ['M3: Sieger von M1 – Clara'] },
+      {
+        title: 'Platzierungsrunde 2 Plätze 4–5',
+        matches: ['M4: Verlierer von M1 – Verlierer von M2'],
+      },
+      { title: 'Platzierungsrunde 3 Plätze 1–2', matches: ['M5: Sieger von M3 – Sieger von M2'] },
     ])
     await expectText(page, 'Freilos (kein Gegner): Clara')
     await expectText(page, 'Freilos (kein Gegner): Sieger von M2')
