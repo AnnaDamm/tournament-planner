@@ -125,3 +125,19 @@ export const findByName = async (
   }
   return handle
 }
+
+/**
+ * Calls `read` again every 50 ms until its result equals `expected` (compared as JSON) or the
+ * default wait is over, and returns the last result. Assert on the result, so a failure shows the
+ * expected and the last read value.
+ */
+export const waitUntilEqual = async <T>(read: () => Promise<T>, expected: T): Promise<T> => {
+  const wanted = JSON.stringify(expected)
+  const deadline = Date.now() + defaultWaitMs
+  let shown = await read()
+  while (JSON.stringify(shown) !== wanted && Date.now() < deadline) {
+    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
+    shown = await read()
+  }
+  return shown
+}

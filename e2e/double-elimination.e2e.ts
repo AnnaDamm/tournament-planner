@@ -150,7 +150,8 @@ describe('double elimination bracket', () => {
       expect(isOnByDefault).toBe(true)
       await setSettingChecked(settingsPage, reset, false)
     })
-    expect(await roundTitles(page)).not.toContain('RUNDE 6 – Großes Finale, Rückspiel')
+    const titles = await roundTitles(page)
+    expect(titles.filter((title) => title.includes('Rückspiel'))).toEqual([])
 
     await playOpenMatches(page, losersChampionWinsGrandFinal())
 

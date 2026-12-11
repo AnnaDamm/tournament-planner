@@ -152,11 +152,23 @@ describe('phases in the settings', () => {
 
     await choosePhaseMode(page, 1, 'doubleElimination')
 
-    const reset = await page.$eval(
-      phaseField(1, '-config-reset'),
-      (input) => (input as HTMLInputElement).checked,
-    )
-    expect(reset).toBe(true)
+    const reset = await page.$eval(phaseField(1, '-config-reset'), (input) => {
+      const box = input.getBoundingClientRect()
+      const label = input.closest('label')?.getBoundingClientRect()
+      const help = document.getElementById(input.getAttribute('aria-describedby') ?? '')
+      return {
+        checked: (input as HTMLInputElement).checked,
+        box: { top: box.top, bottom: box.bottom },
+        label: { top: label?.top ?? 0, bottom: label?.bottom ?? 0 },
+        helpTop: help?.getBoundingClientRect().top ?? 0,
+      }
+    })
+    expect(reset.checked).toBe(true)
+    // The check box sits on the line of its label (one short row), the explanation below it.
+    expect(reset.label.bottom - reset.label.top).toBeLessThan(30)
+    expect(reset.box.top).toBeGreaterThanOrEqual(reset.label.top)
+    expect(reset.box.bottom).toBeLessThanOrEqual(reset.label.bottom)
+    expect(reset.helpTop).toBeGreaterThanOrEqual(reset.label.bottom)
   })
 
   it('keeps the fields of two placement phases apart', async () => {

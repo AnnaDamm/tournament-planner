@@ -1,6 +1,6 @@
 import type { ElementHandle, Page } from 'puppeteer'
 import { openSection } from './navigation'
-import { byRole, clickButton, defaultWaitMs } from './queries'
+import { byRole, clickButton, defaultWaitMs, waitUntilEqual } from './queries'
 import { chooseSetting } from './settings'
 import { readTable } from './tables'
 import { fillScores, type MatchSides } from './tournament'
@@ -191,15 +191,11 @@ export const readPlacements = async (page: Page) => {
 
 /** Waits until the placements of the table page are exactly these "place name" texts. */
 export const expectPlacements = async (page: Page, expected: string[]) => {
-  const wanted = JSON.stringify(expected)
-  const deadline = Date.now() + defaultWaitMs
-  let shown = await readPlacements(page)
-  while (JSON.stringify(shown) !== wanted && Date.now() < deadline) {
-    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
-    shown = await readPlacements(page)
-  }
-  if (JSON.stringify(shown) !== wanted) {
-    throw new Error(`Expected the placements ${wanted}, saw ${JSON.stringify(shown)}`)
+  const shown = await waitUntilEqual(() => readPlacements(page), expected)
+  if (JSON.stringify(shown) !== JSON.stringify(expected)) {
+    throw new Error(
+      `Expected the placements ${JSON.stringify(expected)}, saw ${JSON.stringify(shown)}`,
+    )
   }
 }
 

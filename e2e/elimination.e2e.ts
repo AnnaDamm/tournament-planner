@@ -13,7 +13,14 @@ import {
   startRoundNumber,
   strongerWins,
 } from './support/phases'
-import { byRole, clickButton, defaultWaitMs, expectText, getPageText } from './support/queries'
+import {
+  byRole,
+  clickButton,
+  defaultWaitMs,
+  expectText,
+  getPageText,
+  waitUntilEqual,
+} from './support/queries'
 import { expectMatchResult, getRoundNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
 import { changeSettings, chooseSetting, setSettingChecked } from './support/settings'
@@ -85,7 +92,8 @@ describe('creating a knock-out bracket', () => {
 
     expect(await page.$(byRole('button', 'Paarungen neu berechnen'))).toBeNull()
     expect(await page.$$('button[aria-label^="Teilnehmenden verschieben"]')).toHaveLength(0)
-    // Anna waits for the winner of M1: no score can be entered and no court is assigned yet.
+    // Anna waits for the winner of M1: no score can be entered and no court is assigned yet, so
+    // the legend names no court (a match on a court reads "…, Feld 1, Läuft gerade").
     expect(await page.$('input[aria-label="Satz 1: Anna"]:not([disabled])')).toBeNull()
     const legends = await page.$$eval('fieldset > legend', (items) =>
       items.map((item) => item.textContent ?? ''),
@@ -106,8 +114,9 @@ describe('creating a knock-out bracket', () => {
     await addParticipants(page, ['Emil'])
 
     await openSection(page, 'Runden')
-    const rebuilt = await bracketOf(page)
-    expect(rebuilt[0]).toEqual({ title: 'Viertelfinale', matches: ['M1: Dieter – Emil'] })
+    const quarterfinal = { title: 'Viertelfinale', matches: ['M1: Dieter – Emil'] }
+    const rebuilt = await waitUntilEqual(async () => (await bracketOf(page))[0], quarterfinal)
+    expect(rebuilt).toEqual(quarterfinal)
   })
 
   it('locks the participants and the seeding once the first round started', async () => {

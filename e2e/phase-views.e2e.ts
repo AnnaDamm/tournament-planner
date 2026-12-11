@@ -13,11 +13,11 @@ import {
   selectPhaseTab,
   startRoundNumber,
 } from './support/phases'
-import { byRole, defaultWaitMs, expectText } from './support/queries'
+import { byRole, defaultWaitMs, expectText, waitUntilEqual } from './support/queries'
 import { typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
 import { changeSettings } from './support/settings'
-import { addParticipants, fillScores } from './support/tournament'
+import { addParticipants, createRound, fillScores, startRound } from './support/tournament'
 
 const session = useE2eSession()
 
@@ -40,17 +40,11 @@ const focusedText = (page: Page) =>
 
 /** Waits until the bracket overview of the page reads exactly as expected. */
 const expectBracket = async (page: Page, expected: ReturnType<typeof describeBracket>) => {
-  const wanted = JSON.stringify(expected)
-  const deadline = Date.now() + defaultWaitMs
-  let shown = describeBracket(await readBracket(page))
-  while (JSON.stringify(shown) !== wanted && Date.now() < deadline) {
-    await new Promise((resolveWait) => setTimeout(resolveWait, 50))
-    shown = describeBracket(await readBracket(page))
-  }
+  const shown = await waitUntilEqual(async () => describeBracket(await readBracket(page)), expected)
   expect(shown).toEqual(expected)
 }
 
-/** Font size and weight of the first row header and the first data cell of a table. */
+/** Font size and colour of the first row header and the first data cell of a table. */
 const readCellStyles = (page: Page, table: string) =>
   page.$eval(table, (element) => {
     const styleOf = (selector: string) => {
@@ -73,19 +67,27 @@ describe('phase tabs on the table page', () => {
     await page.focus(byRole('tab', 'K.-o.-System'))
     await page.keyboard.press('ArrowRight')
 
-    await page.waitForSelector(`${byRole('tab', 'Platzierungsturnier')}[aria-selected="true"]`)
+    await page.waitForSelector(`${byRole('tab', 'Platzierungsturnier')}[aria-selected="true"]`, {
+      timeout: defaultWaitMs,
+    })
     expect(await focusedText(page)).toBe('Platzierungsturnier')
-    await page.waitForSelector(byRole('tabpanel', 'Platzierungsturnier'))
+    await page.waitForSelector(byRole('tabpanel', 'Platzierungsturnier'), {
+      timeout: defaultWaitMs,
+    })
     await expectText(page, 'Diese Phase hat noch nicht begonnen.')
 
     await page.keyboard.press('Home')
-    await page.waitForSelector(`${byRole('tab', 'K.-o.-System')}[aria-selected="true"]`)
+    await page.waitForSelector(`${byRole('tab', 'K.-o.-System')}[aria-selected="true"]`, {
+      timeout: defaultWaitMs,
+    })
     expect(await focusedText(page)).toBe('K.-o.-System')
     await page.keyboard.press('ArrowLeft')
-    await page.waitForSelector(`${byRole('tab', 'Platzierungsturnier')}[aria-selected="true"]`)
+    await page.waitForSelector(`${byRole('tab', 'Platzierungsturnier')}[aria-selected="true"]`, {
+      timeout: defaultWaitMs,
+    })
 
     await selectPhaseTab(page, 'K.-o.-System')
-    await page.waitForSelector(byRole('table', 'Turnierrangliste'))
+    await page.waitForSelector(byRole('table', 'Turnierrangliste'), { timeout: defaultWaitMs })
   })
 
   it('names a phase by its own name in the tabs and the round list', async () => {
@@ -97,6 +99,27 @@ describe('phase tabs on the table page', () => {
     await expectText(page, 'Phase 1: Hauptrunde')
     await openSection(page, 'Tabelle')
     expect((await getPhaseTabs(page)).names).toEqual(['Hauptrunde', 'Platzierungsturnier'])
+  })
+
+  it('numbers unnamed phases of the same mode so their tabs and buttons differ', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await addParticipants(page, ['Anna', 'Bernd'])
+    await changeSettings(page, () => addPhase(page))
+
+    await openSection(page, 'Tabelle')
+    expect((await getPhaseTabs(page)).names).toEqual([
+      'Schweizer System (Phase 1)',
+      'Schweizer System (Phase 2)',
+    ])
+    await createRound(page)
+    await startRound(page)
+    await fillScores(page, { first: 'Anna', second: 'Bernd', sets: [[11, 5]] })
+    await page.waitForSelector(
+      byRole('button', 'Nächste Phase starten: Schweizer System (Phase 2)'),
+      {
+        timeout: defaultWaitMs,
+      },
+    )
   })
 
   it('shows participant names in the standings as body text, not as column headings', async () => {
