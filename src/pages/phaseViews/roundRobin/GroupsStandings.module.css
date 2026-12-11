@@ -40,6 +40,15 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Row headers name the participant: body text, not the small caption style of column headers. */
+  .standings tbody th {
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: normal;
+  }
+
   :global(.readonly-focus-mode) .standings {
     font-size: clamp(14px, 1.3cqw, 30px);
   }

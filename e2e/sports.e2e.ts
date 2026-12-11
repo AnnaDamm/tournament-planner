@@ -2,7 +2,6 @@ import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { getPressed } from './support/participants'
 import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import { expectMatchResult, getAlerts, getScoreFieldNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
@@ -12,6 +11,7 @@ import {
   addParticipants,
   createRound,
   fillScores,
+  findMatchRow,
   startRound,
   typeScores,
 } from './support/tournament'
@@ -51,6 +51,17 @@ const readStandings = async (page: Page) => {
 
 const rowOf = (rows: Awaited<ReturnType<typeof readTable>>, name: string) =>
   rows.find((row) => row['spieler'] === name)
+
+/**
+ * Waits until the button with this accessible name in the match of Anna and Bernd reports
+ * `aria-pressed` as `pressed`. Only that match is searched, so a button of the same name
+ * elsewhere cannot answer.
+ */
+const expectPressed = async (page: Page, name: string, pressed: boolean) => {
+  const row = await findMatchRow(page, { first: 'Anna', second: 'Bernd' })
+  const selector = `button[aria-label=${JSON.stringify(name)}][aria-pressed="${String(pressed)}"]`
+  await row.waitForSelector(selector, { timeout: defaultWaitMs })
+}
 
 const waitForAlert = async (page: Page, text: string) => {
   await page.waitForFunction(
@@ -135,7 +146,7 @@ describe('sport presets', () => {
     const annaMapOne = '1 : 0 – Map 1: Anna gewinnt'
 
     await clickButton(page, annaMapOne)
-    expect(await getPressed(page, annaMapOne)).toBe('true')
+    await expectPressed(page, annaMapOne, true)
     await clickButton(page, '0 : 1 – Map 2: Bernd gewinnt')
     await page.waitForSelector(byRole('button', '1 : 0 – Map 3: Anna gewinnt'), {
       timeout: defaultWaitMs,
@@ -152,11 +163,11 @@ describe('sport presets', () => {
     const page = await openMatch(chooseSport('esports'))
     const annaMapOne = '1 : 0 – Map 1: Anna gewinnt'
     await clickButton(page, annaMapOne)
-    expect(await getPressed(page, annaMapOne)).toBe('true')
+    await expectPressed(page, annaMapOne, true)
 
     await clickButton(page, annaMapOne)
 
-    expect(await getPressed(page, annaMapOne)).toBe('false')
+    await expectPressed(page, annaMapOne, false)
     await expectResult(page, null)
   })
 
@@ -251,15 +262,10 @@ describe('sport presets', () => {
     expect(await getScoreFieldNames(page)).toEqual([])
     await clickButton(page, 'Unentschieden')
 
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[aria-pressed="true"]')?.getAttribute('aria-label') ===
-        'Unentschieden',
-      { timeout: defaultWaitMs },
-    )
+    await expectPressed(page, 'Unentschieden', true)
     await clickButton(page, '1 – Anna gewinnt')
-    expect(await getPressed(page, '1 – Anna gewinnt')).toBe('true')
-    expect(await getPressed(page, 'Unentschieden')).toBe('false')
+    await expectPressed(page, '1 – Anna gewinnt', true)
+    await expectPressed(page, 'Unentschieden', false)
     const anna = rowOf(await readStandings(page), 'Anna')
     expect(anna?.['siege']).toBe('1')
   })

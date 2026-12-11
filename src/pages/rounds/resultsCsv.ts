@@ -119,7 +119,7 @@ export const getResultsCsvRows = ({
   labels,
   gameLabel,
 }: ResultsCsvInput): CsvRow[] => {
-  const phaseNames = new Map(phases.map((phase) => [phase.id, getPhaseName(phase)]))
+  const phaseNames = new Map(phases.map((phase) => [phase.id, getPhaseName(phase, phases)]))
   const exported = rounds.flatMap((round) =>
     getRoundRows(round, { ctx, labels, phaseName: phaseNames.get(round.phaseId) ?? '' }),
   )

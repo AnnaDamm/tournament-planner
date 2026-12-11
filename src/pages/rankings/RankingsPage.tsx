@@ -173,14 +173,9 @@ export function RankingsPage({
         )}
       </PageTitle>
       {!readOnly && <AutoStartNotice />}
-      {!hasStandings && participantsHeader}
+      {!hasStandings && !phaseNotStarted && participantsHeader}
       {phases.length >= 2 && (
         <PhaseTabs phases={phases} phaseId={phaseId} onPhaseChange={onPhaseChange} />
-      )}
-      {phaseNotStarted && (
-        <p className={classNames(sharedStyles, styles, 'setting-status')}>
-          {t('phasesNotStarted')}
-        </p>
       )}
       <PhasePanel
         phaseInfo={phaseInfo}

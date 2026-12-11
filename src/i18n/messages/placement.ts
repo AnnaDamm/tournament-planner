@@ -1,7 +1,7 @@
 // Messages of the placement feature. Keys are prefixed with "placement"; edit only this file for that feature.
 export const placementEn = {
   placementMode: 'Placement bracket',
-  placementRound: 'Round {number}',
+  placementRound: 'Placement round {number}',
   placementPlaces: 'Places {places}',
   placementBracket: 'Placement bracket',
   placementByes: 'Bye (no opponent): {names}',
@@ -18,7 +18,7 @@ export const placementEn = {
 
 export const placementDe: { [Key in keyof typeof placementEn]: string } = {
   placementMode: 'Platzierungsturnier',
-  placementRound: 'Runde {number}',
+  placementRound: 'Platzierungsrunde {number}',
   placementPlaces: 'Plätze {places}',
   placementBracket: 'Platzierungsturnier',
   placementByes: 'Freilos (kein Gegner): {names}',

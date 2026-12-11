@@ -45,6 +45,17 @@ describe('getSideLabel', () => {
     ).toBe('Group A #1')
   })
 
+  it('refers to a placement match by its number, without the places it decides', () => {
+    const placementContext = { ...context, matchLabel: () => 'M3 · 1–4' }
+    const open = match({
+      sourceA: { kind: 'winner', matchId: 'm3' },
+      sourceB: { kind: 'loser', matchId: 'm3' },
+      a: '__unknown__:3:1',
+    })
+    expect(getSideLabel(open, 'a', placementContext)).toBe('Winner of M3')
+    expect(getSideLabel(open, 'b', placementContext)).toBe('Loser of M3')
+  })
+
   it('joins the names of a drawn lineup', () => {
     expect(getSideLabel(match({ lineupA: ['p1', 'p2'] }), 'a', context)).toBe('Anna & Ben')
   })

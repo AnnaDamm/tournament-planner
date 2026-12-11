@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t, tf } from '../../../i18n'
@@ -18,6 +19,8 @@ type Props = {
   config: unknown
   onChange: (config: unknown) => void
   disabled: boolean
+  /** Prefix for the element ids; unique per phase card, so several placement phases can coexist. */
+  idPrefix?: string
 }
 
 /** The rounds counted from the end that can have an own format; the rest uses the phase format. */
@@ -27,7 +30,8 @@ const formatRounds: MessageKey[] = [
   'placementThirdLastRound',
 ]
 
-export function PlacementConfigEditor({ config, onChange, disabled }: Props) {
+export function PlacementConfigEditor({ config, onChange, disabled, idPrefix: given }: Props) {
+  const generated = useId()
   const term = useTerm()
   const hasGames = useAppSelector(selectEvaluationContext).rules.entry === 'games'
   const value = parseEliminationConfig(config) ?? defaultEliminationConfig()
@@ -41,7 +45,7 @@ export function PlacementConfigEditor({ config, onChange, disabled }: Props) {
     formats[index] = override
     update({ formatByRoundFromEnd: trimFormatOverrides(formats) })
   }
-  const idPrefix = 'placement-config'
+  const idPrefix = given ?? `placement-${generated}`
   return (
     <>
       <div className={classNames(sharedStyles, 'settings-field')}>
@@ -62,7 +66,7 @@ export function PlacementConfigEditor({ config, onChange, disabled }: Props) {
         </select>
       </div>
       {hasGames && (
-        <fieldset className={classNames(sharedStyles, 'settings-field')} disabled={disabled}>
+        <fieldset className={classNames(sharedStyles, 'round-settings-fields')} disabled={disabled}>
           <legend>
             <b>{t('placementFormats')}</b>
           </legend>

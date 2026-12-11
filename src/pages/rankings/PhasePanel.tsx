@@ -14,10 +14,20 @@ type Props = {
 
 /**
  * The phase panel. Phases with their own standings show them first and the participant table
- * with its controls after them, both inside the one tab panel.
+ * with its controls after them, both inside the one tab panel. A later phase that has not started
+ * has no participants yet, so it only says so instead of an empty table with "0 registered".
  */
 export function PhasePanel({ phaseInfo, participantsHeader, participantTable }: Props) {
-  const { phase, standingsView, panelRole, panelLabelledBy } = phaseInfo
+  const { phase, standingsView, panelRole, panelLabelledBy, phaseNotStarted } = phaseInfo
+  if (phaseNotStarted) {
+    return (
+      <div role={panelRole} id="ranking-phase-panel" aria-labelledby={panelLabelledBy}>
+        <p className={classNames(sharedStyles, styles, 'setting-status')}>
+          {t('phasesNotStarted')}
+        </p>
+      </div>
+    )
+  }
   const hasStandings = Boolean(standingsView && phase)
   const standings =
     standingsView && phase ? createElement(standingsView, { phaseId: phase.id }) : null
