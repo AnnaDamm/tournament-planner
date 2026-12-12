@@ -60,7 +60,7 @@
   th {
     background: var(--color-surface-table-head);
     text-align: left;
-    color: #9aa49f;
+    color: var(--color-text-player-detail);
     font-size: 10px;
     letter-spacing: 0.1em;
     padding: 14px 18px;

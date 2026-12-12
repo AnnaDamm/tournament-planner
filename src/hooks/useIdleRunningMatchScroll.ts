@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
-const idleDelayMs = 5_000
+// Documented in the data and backups page: ten seconds without interaction.
+const idleDelayMs = 10_000
 
 const getScrollBehavior = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'

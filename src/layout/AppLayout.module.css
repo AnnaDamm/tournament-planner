@@ -198,7 +198,7 @@
   }
 
   .app-footer-name .app-footer-version {
-    color: #87948c;
+    color: var(--color-text-meta);
     font-weight: 500;
   }
 
@@ -682,6 +682,7 @@
 
       /* Takes what the buttons leave and is cut off with an ellipsis. */
       .brand-title {
+        max-width: none;
         font-size: 15px;
       }
     }

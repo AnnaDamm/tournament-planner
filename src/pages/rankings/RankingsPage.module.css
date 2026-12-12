@@ -113,7 +113,7 @@
     height: 23px;
     border-radius: 50%;
     font-size: 11px;
-    color: #8a9590;
+    color: var(--color-text-player-detail);
   }
 
   .rank-1 {
@@ -122,12 +122,15 @@
     font-weight: 700;
   }
 
+  /* The medal backgrounds are light in both themes, so their text is fixed dark. */
   .rank-2 {
     background: #e8ece9;
+    color: #26331d;
   }
 
   .rank-3 {
     background: #f2e3cd;
+    color: #26331d;
   }
 
   .player-name-button {
@@ -142,7 +145,7 @@
   }
 
   .player-name-button:hover {
-    color: #5d9e45;
+    color: var(--color-text-accent);
     text-decoration: underline;
   }
 
@@ -151,7 +154,7 @@
   }
 
   .games-behind {
-    color: #a0aaa5;
+    color: var(--color-text-meta);
     font-size: 10px;
     margin-left: 4px;
     white-space: nowrap;

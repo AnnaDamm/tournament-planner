@@ -64,7 +64,7 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 
 - Puppeteer tests live in `e2e/**/*.e2e.ts` and use the helpers in `e2e/support/` (host, browser,
   pages, queries, domain steps). Each file calls `useE2eSession()`, which starts its own server
-  and browser and fails a test on any page error or `console.error`. Up to three files run in
+  and browser and fails a test on any page error or `console.error`. Up to four files run in
   parallel workers (`vitest.e2e.config.ts`), so a file must not depend on another one or on
   fixed ports; the tests inside a file run one after the other.
 - Run them with `./scripts/e2e` (builds the `e2e` Docker stage and runs `pnpm test:e2e` with

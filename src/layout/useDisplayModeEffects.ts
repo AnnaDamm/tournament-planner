@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
+// Documented: the cursor hides after five seconds without a pointer move in full screen.
+const cursorIdleDelayMs = 5_000
+
 // Syncs fullscreen/focus-mode classes on <html>, the idle cursor hiding and the scroll state.
 export function useDisplayModeEffects(readonlyFocusMode: boolean) {
   const fullscreenIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -37,7 +40,7 @@ export function useDisplayModeEffects(readonlyFocusMode: boolean) {
       if (!isFullscreenMode()) {
         return
       }
-      fullscreenIdleTimerRef.current = setTimeout(() => setCursorHidden(true), 3_000)
+      fullscreenIdleTimerRef.current = setTimeout(() => setCursorHidden(true), cursorIdleDelayMs)
     }
     const handleDisplayModeChange = () => {
       clearIdleTimer()

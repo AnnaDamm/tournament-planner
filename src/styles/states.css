@@ -1,11 +1,11 @@
 @layer states {
   th button.sort-active {
-    color: #557238;
+    color: var(--color-text-accent);
     font-weight: 700;
   }
 
   .positive {
-    color: #5d9e45;
+    color: var(--color-text-accent);
   }
 
   .negative {

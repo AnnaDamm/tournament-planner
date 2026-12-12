@@ -50,6 +50,16 @@ export const fillLabelled = async (page: Page, label: string, value: string) => 
   await handle.type(value)
 }
 
+/**
+ * The name of the element that has the keyboard focus: its `aria-label`, else its text, so a
+ * test can assert where the focus lands after a dialog closes.
+ */
+export const getFocusedName = (page: Page): Promise<string> =>
+  page.evaluate(() => {
+    const focused = document.activeElement
+    return focused?.getAttribute('aria-label') ?? (focused?.textContent ?? '').trim()
+  })
+
 /** The visible text of the page's `<main>` element, or of the body when there is none. */
 export const getMainText = (page: Page): Promise<string> =>
   page.evaluate(() => (document.querySelector('main') ?? document.body).innerText)

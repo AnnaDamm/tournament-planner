@@ -1,7 +1,7 @@
 import styles from './TournamentsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Upload } from 'lucide-react'
 import { t, tf } from '../../i18n'
@@ -15,21 +15,18 @@ import {
   hasUnsavedState,
   listTournaments,
   renameTournament,
-  subscribeToLibrary,
   switchTournament,
 } from '../../storage'
 import { downloadTournament } from '../../tournamentExport'
 import { parseTournamentSnapshot } from '../../tournamentSnapshot'
 import type { TournamentSnapshot } from '../../tournamentTypes'
 import { renameActiveTournament } from '../../tournamentCommands'
-import { selectTournamentName } from '../../tournamentSelectors'
-import { useAppDispatch, useAppSelector, useAppStore } from '../../storeHooks'
+import { useAppDispatch, useAppStore } from '../../storeHooks'
 import { DeleteTournamentDialog } from './DeleteTournamentDialog'
+import { rememberNoticeForRemount, takeRememberedNotice } from './pendingNotice'
 import { RenameTournamentDialog } from './RenameTournamentDialog'
 import { TournamentRow } from './TournamentRow'
-
-// Switching or deleting the active tournament remounts the app; the notice survives that remount.
-let pendingNotice: string | null = null
+import { useLibraryList } from './useLibraryList'
 
 type Target = { id: string; name: string }
 
@@ -38,8 +35,6 @@ export function TournamentsPage() {
   const dispatch = useAppDispatch()
   const store = useAppStore()
   const navigate = useNavigate()
-  const activeName = useAppSelector(selectTournamentName)
-  const [version, setVersion] = useState(0)
   const [newName, setNewName] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -50,8 +45,7 @@ export function TournamentsPage() {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    const message = pendingNotice
-    pendingNotice = null
+    const message = takeRememberedNotice()
     if (!message) {
       return
     }
@@ -61,10 +55,7 @@ export function TournamentsPage() {
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  // The library lives in localStorage: re-read it after changes (also renames in the settings).
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const library = useMemo(() => listTournaments(), [version, activeName])
-  useEffect(() => subscribeToLibrary(() => setVersion((value) => value + 1)), [])
+  const { library, refreshLibrary } = useLibraryList()
   // A waiting (debounced) write of the active tournament is stored now. This runs after the
   // subscription above, so the library notification of that write refreshes the list.
   useEffect(() => flushPendingPersist(), [])
@@ -77,7 +68,7 @@ export function TournamentsPage() {
   const announce = (message: string, remounts = false) => {
     setError('')
     if (remounts) {
-      pendingNotice = message
+      rememberNoticeForRemount(message)
     } else {
       setNotice(message)
     }
@@ -125,7 +116,7 @@ export function TournamentsPage() {
       dispatch(renameActiveTournament(to))
     }
     announce(tf('libraryRenamed', { from: renaming.name, to }))
-    setVersion((value) => value + 1)
+    refreshLibrary()
   }
   const remove = () => {
     if (!deleting) {
@@ -136,7 +127,7 @@ export function TournamentsPage() {
       return fail(t('libraryCreateError'))
     }
     announce(tf('libraryDeleted', { name: deleting.name }), wasActive)
-    setVersion((value) => value + 1)
+    refreshLibrary()
   }
   const openSettings = (id: string) => {
     // The open tournament uses the regular settings; the others are edited where they are stored.
@@ -169,7 +160,7 @@ export function TournamentsPage() {
       return fail(t('libraryImportStorageError'))
     }
     announce(tf('libraryCreated', { name: snapshot.tournamentName }))
-    setVersion((value) => value + 1)
+    refreshLibrary()
   }
   const closeRename = (id: string) => {
     focusLater('tournament-rename-' + id)
