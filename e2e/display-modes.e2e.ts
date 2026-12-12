@@ -78,6 +78,10 @@ describe('the large view', () => {
 
     // The navigation slides in at the left edge of the screen.
     await viewer.mouse.move(1, 450)
+    await viewer.waitForFunction(
+      () => (document.querySelector('nav')?.getBoundingClientRect().left ?? -1) >= 0,
+      { timeout: defaultWaitMs },
+    )
     await openSection(viewer, 'Runden')
 
     expect(new URL(viewer.url()).pathname).toBe('/rounds')
