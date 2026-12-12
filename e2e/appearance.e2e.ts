@@ -24,26 +24,30 @@ describe('colour themes', () => {
     async (scheme) => {
       const page = await openOrganiser(session.context, session.host)
       await emulateColorScheme(page, scheme)
-      await addParticipants(page, ['Anna', 'Bernd', 'Clara', 'Dieter'])
-      // The rounds page is scanned empty; its match rows have their own colours to review.
-      await openSection(page, 'Runden')
-      const rounds = await findLowContrast(page)
-      // A played round gives the table the medal ranks 1 to 3.
+      // Five participants: after a round one of them has played less (shown as "(-1)").
+      await addParticipants(page, ['Anna', 'Bernd', 'Clara', 'Dieter', 'Emil'])
       await createRound(page)
       await startRound(page)
+      const runningRound = await findLowContrast(page)
       for (const match of await getMatches(page)) {
         await fillScores(page, { ...match, sets: [[11, 5]] })
       }
+      const playedRound = await findLowContrast(page)
+      // The played round gives the table the medal ranks 1 to 3 and a trailing participant.
       await openSection(page, 'Tabelle')
       const table = await findLowContrast(page)
+      await openSection(page, 'Teilen')
+      const share = await findLowContrast(page)
       await openLibrary(page)
       const library = await findLowContrast(page)
       await openSettings(page)
       const settings = await findLowContrast(page)
 
-      expect({ table, rounds, library, settings }).toEqual({
+      expect({ runningRound, playedRound, table, share, library, settings }).toEqual({
+        runningRound: [],
+        playedRound: [],
         table: [],
-        rounds: [],
+        share: [],
         library: [],
         settings: [],
       })

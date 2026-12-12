@@ -6,7 +6,7 @@
   }
 
   .match-court {
-    color: #aab3ae;
+    color: var(--color-text-meta);
     font-size: 14px;
     grid-area: court;
     width: 100%;
@@ -20,7 +20,7 @@
     gap: 4px;
     grid-area: start;
     justify-self: start;
-    color: #7d8981;
+    color: var(--color-text-meta);
     font-size: 11px;
     white-space: nowrap;
   }

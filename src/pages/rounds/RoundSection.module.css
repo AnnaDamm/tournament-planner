@@ -10,7 +10,7 @@
 
   .round-status {
     font-size: 12px;
-    color: #718078;
+    color: var(--color-text-meta);
   }
 
   :global(.round-card).current-round {
@@ -20,7 +20,7 @@
 
   .current-round-label {
     margin-bottom: 8px;
-    color: #5d9e45;
+    color: var(--color-text-accent);
     font-size: clamp(15px, 1vw, 21px);
     font-weight: 900;
     letter-spacing: 0.13em;
@@ -52,7 +52,7 @@
     margin: 0;
     font-size: 11px;
     background: #fff4d7;
-    color: #a27b31;
+    color: #7a5a14;
     padding: 5px 9px;
     border-radius: 14px;
   }
@@ -70,7 +70,7 @@
   .round-pairings-pending {
     border-top: 1px solid #edf1ee;
     padding: 18px 0 2px;
-    color: #718078;
+    color: var(--color-text-meta);
     font-size: 14px;
   }
 

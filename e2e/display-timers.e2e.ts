@@ -84,8 +84,8 @@ describe('a display that nobody touches', () => {
       () =>
         (window as unknown as { idleScroll: { started: number; firstScroll: number } }).idleScroll,
     )
-    // Documented: 10 seconds. The page loaded a moment before the listener, so the limit between
-    // 5 and 10 seconds is used.
+    // Documented: 10 seconds, the old code used 5. The listener starts a moment after the page timer,
+    // so the bound is only required to be clearly above the old delay.
     expect(firstScroll - started).toBeGreaterThan(7_500)
     expect(await viewer.evaluate(() => window.scrollY)).toBeGreaterThan(0)
   }, 90_000)
@@ -119,8 +119,8 @@ describe('a display that nobody touches', () => {
       () =>
         (window as unknown as { cursorTimes: { resizedAt: number; hiddenAt: number } }).cursorTimes,
     )
-    // Documented: 5 seconds. The limit between 3 and 5 seconds is used because the resize event
-    // comes a moment after the change.
+    // Documented: 5 seconds, the old code used 3. The bound must be above the old delay; it is
+    // lower than 5 seconds because the resize event comes a moment after the change.
     expect(hiddenAt - resizedAt).toBeGreaterThan(4_500)
     expect(await viewer.evaluate(() => getComputedStyle(document.body).cursor)).toBe('none')
     await viewer.mouse.move(100, 100)

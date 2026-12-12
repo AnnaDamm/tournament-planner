@@ -145,7 +145,7 @@
   }
 
   .player-name-button:hover {
-    color: #5d9e45;
+    color: var(--color-text-accent);
     text-decoration: underline;
   }
 
@@ -154,7 +154,7 @@
   }
 
   .games-behind {
-    color: #a0aaa5;
+    color: var(--color-text-meta);
     font-size: 10px;
     margin-left: 4px;
     white-space: nowrap;
