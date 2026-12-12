@@ -483,6 +483,8 @@ const en: DocPage[] = [
           {
             title: 'Bugfixes',
             items: [
+              'The tournament list updates at once after renaming or deleting a tournament that is not open: it kept showing the old name or the deleted tournament until the page was reloaded.',
+              'Creating a tournament, opening another one and deleting the open one show their confirmation message in the tournament list again; it was never shown.',
               'In the header of the organiser on the local network host, narrow screens no longer push buttons out of the window or hide the logo under the search button: below 520 px the buttons move closer together and the documentation moves into the menu, the tournament name is shortened to the room that is left, and below 380 px only the logo (still the link to the table) is shown.',
               'Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.',
               'Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.',
@@ -531,6 +533,7 @@ const en: DocPage[] = [
               'Screen readers name a round without a title "Round 1" instead of "Round 1 –".',
               'The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".',
               'Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".',
+              'The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".',
             ],
           },
         ],
@@ -1230,6 +1233,8 @@ const de: DocPage[] = [
           {
             title: 'Fehlerbehebungen',
             items: [
+              'Die Turnierliste aktualisiert sich sofort, wenn ein nicht geöffnetes Turnier umbenannt oder gelöscht wird: Bisher zeigte sie den alten Namen oder das gelöschte Turnier bis zum Neuladen der Seite weiter an.',
+              'Das Anlegen eines Turniers, das Öffnen eines anderen und das Löschen des geöffneten Turniers zeigen ihre Bestätigung in der Turnierliste wieder an; sie erschien bisher nie.',
               'In der Kopfzeile der Turnierleitung auf dem Host im lokalen Netzwerk schieben schmale Bildschirme keine Schaltflächen mehr aus dem Fenster und verdecken das Logo nicht mehr mit der Suche: Unter 520 px rücken die Schaltflächen zusammen und die Dokumentation wandert ins Menü, der Turniername wird auf den verbleibenden Platz gekürzt, und unter 380 px ist nur das Logo (weiterhin der Link zur Tabelle) zu sehen.',
               'Das Bestätigen einer Eingabemethode (z. B. Japanisch) mit Enter löst keine Suche, Umbenennung, Wertungsänderung oder das Hinzufügen von Teilnehmenden mehr aus.',
               'Das Importieren einer Datei in den Einstellungen ersetzt das aktuelle Turnier nicht mehr ohne Rückfrage: Ein Dialog bietet an, sie als neues Turnier zu importieren (Standard), das aktuelle zu ersetzen oder abzubrechen, und die Seiten Tabelle und Runden zeigen einen Hinweis mit Link zu den Einstellungen, solange Runde 1 noch automatisch zum geplanten Zeitpunkt starten wird.',
@@ -1278,6 +1283,7 @@ const de: DocPage[] = [
               'Screenreader nennen eine Runde ohne Titel „Runde 1“ statt „Runde 1 –“.',
               'Die Torfelder einer Fußball-Begegnung heißen für Screenreader „Tore: Anna“ statt „Tore 1: Anna“.',
               'Das erste Berechnen der Paarungen einer Runde meldet neben der Rückgängig-Schaltfläche „Paarungen von Runde 1 berechnet“ statt „neu berechnet“.',
+              'Der Button zum Löschen aller Daten heißt „Alles löschen“ wie seine Rückfrage, statt „Lösche alles“.',
             ],
           },
         ],

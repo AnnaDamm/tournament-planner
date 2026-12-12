@@ -25,6 +25,8 @@
 
 ### Bugfixes
 
+- The tournament list updates at once after renaming or deleting a tournament that is not open: it kept showing the old name or the deleted tournament until the page was reloaded.
+- Creating a tournament, opening another one and deleting the open one show their confirmation message in the tournament list again; it was never shown.
 - In the header of the organiser on the local network host, narrow screens no longer push buttons out of the window or hide the logo under the search button: below 520 px the buttons move closer together and the documentation moves into the menu, the tournament name is shortened to the room that is left, and below 380 px only the logo (still the link to the table) is shown.
 - Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
@@ -73,6 +75,7 @@
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
+- The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".
 
 ## v4.0.0
 

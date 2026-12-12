@@ -314,7 +314,7 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   roundSettings: 'Rundeneinstellungen',
   running: 'Läuft gerade',
   winningGames: 'Gewinnsätze',
-  deleteAll: 'Lösche alles',
+  deleteAll: 'Alles löschen',
   deleteEverything: 'Alles löschen?',
   deleteDescription: 'Alle Teilnehmenden, Runden und Ergebnisse werden entfernt.',
   selected: 'ausgewählt',
