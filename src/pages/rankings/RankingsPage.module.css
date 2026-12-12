@@ -122,12 +122,15 @@
     font-weight: 700;
   }
 
+  /* The medal backgrounds are light in both themes, so their text is fixed dark. */
   .rank-2 {
     background: #e8ece9;
+    color: #26331d;
   }
 
   .rank-3 {
     background: #f2e3cd;
+    color: #26331d;
   }
 
   .player-name-button {

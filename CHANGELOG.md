@@ -27,8 +27,9 @@
 
 - The tournament list updates at once after renaming or deleting a tournament that is not open: it kept showing the old name or the deleted tournament until the page was reloaded.
 - Display addresses without a page, such as ?readonly=1&focus=1&rotate=1 on the root address, keep their parameters when they are redirected to the table: before, the large view and the automatic rotation were not switched on, and reloading a read-only tab opened the tournament for editing. The same applies to the addresses of pages that are not available (settings, tournament list, registration and sharing in a read-only tab or for viewers).
-- Creating a tournament, opening another one and deleting the open one show their confirmation message in the tournament list again; it was never shown.
+- Creating a tournament, opening another one and deleting the open one show their confirmation message in the tournament list; it was never shown.
 - In the header of the organiser on the local network host, narrow screens no longer push buttons out of the window or hide the logo under the search button: below 520 px the buttons move closer together and the documentation moves into the menu, the tournament name is shortened to the room that is left, and below 380 px only the logo (still the link to the table) is shown.
+- In the light theme, muted texts (navigation, help and hint texts, dates, table headers, the version in the footer) and the button to delete all data have enough contrast.
 - Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
 - In dark mode, native browser controls and scrollbars (check boxes, drop-down lists, file buttons and input fields) are dark too, the player comparison no longer shows white table cells, and the print view stays light, so its headings are readable.
@@ -80,7 +81,6 @@
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
 - An unknown address of the app shows the table instead of an empty page.
 - A long tournament name no longer makes the header of the organiser on the local network host wider than a phone screen: the name is cut off with an ellipsis.
-- In the light theme, muted texts (navigation, help and hint texts, dates, table headers, the version in the footer) and the button to delete all data have enough contrast.
 - The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).
 - The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".
 - The documentation describes the read-only tab (it follows the changes of the live tab of the browser) and the JSON import in the settings (new tournament or replace) as they work.

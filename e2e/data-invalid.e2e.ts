@@ -76,8 +76,18 @@ describe('importing an invalid file from the list', () => {
   })
 })
 
+// The settings use the same parser as the list, so a few typical files are enough here.
+const typicalInvalidFiles = invalidFiles.filter(({ title }) =>
+  [
+    'plain text',
+    'an empty object',
+    'an unknown format version',
+    'participants that are no list',
+  ].includes(title),
+)
+
 describe('importing an invalid file from the settings', () => {
-  it.each(invalidFiles)('rejects $title without asking', async ({ file }) => {
+  it.each(typicalInvalidFiles)('rejects $title without asking', async ({ file }) => {
     const page = await openOrganiser(session.context, session.host, { knownErrors })
     await addParticipants(page, ['Anna'])
 

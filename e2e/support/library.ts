@@ -18,13 +18,16 @@ export const openLibrary = async (page: Page) => {
   await page.waitForSelector(`${listSelector} > li`, { visible: true, timeout: defaultWaitMs })
 }
 
-/** The tournaments of the open list in page order, each with its name and active badge. */
+/**
+ * The tournaments of the open list in page order, each with its name and active badge. A row
+ * reads as its visible lines: the name first, then the badge "Aktiv" (or "Active") if there is one.
+ */
 export const readLibrary = (page: Page): Promise<LibraryEntry[]> =>
   page.$$eval(`${listSelector} > li`, (rows) =>
-    rows.map((row) => ({
-      name: (row.querySelector('b')?.textContent ?? '').trim(),
-      active: row.querySelector('b + span') !== null,
-    })),
+    rows.map((row) => {
+      const [name = '', badge = ''] = (row as HTMLElement).innerText.split('\n')
+      return { name: name.trim(), active: /^(aktiv|active)$/i.test(badge.trim()) }
+    }),
   )
 
 /** The names of the listed tournaments in page order. */

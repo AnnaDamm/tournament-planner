@@ -11,6 +11,11 @@ describe('fileSlug', () => {
     expect(fileSlug('ÄÖÜ')).toBe('aeoeue')
   })
 
+  it('writes umlauts out that are typed as a letter and a combining mark', () => {
+    const decomposed = 'Mu' + String.fromCodePoint(0x308) + 'ller'
+    expect(fileSlug(decomposed)).toBe('mueller')
+  })
+
   it('drops other accents', () => {
     expect(fileSlug('Café Zoë')).toBe('cafe-zoe')
   })

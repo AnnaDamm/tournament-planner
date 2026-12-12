@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { openLibrary } from './support/library'
+import { openLibrary, readLibraryNames } from './support/library'
 import { openSection } from './support/navigation'
 import { openDisplay, openOrganiser } from './support/pages'
 import { byRole, expectText, getMainText } from './support/queries'
@@ -134,6 +134,6 @@ describe('the read-only tab', () => {
     await openLibrary(page)
 
     await expectText(page, 'Tourny')
-    expect(await page.$$eval('main li', (items) => items.length)).toBe(1)
+    expect(await readLibraryNames(page)).toEqual(['Tourny'])
   })
 })

@@ -66,12 +66,12 @@ export const findLowContrast = (page: Page): Promise<LowContrast[]> =>
         const layer = toRgba(style.backgroundColor)
         layers.push(layer)
         if (layer[3] === 1) {
-          break
+          // The first opaque layer hides everything below it: paint the ones above it.
+          const transparent: Rgba = [0, 0, 0, 0]
+          return layers.toReversed().reduce((below, above) => blend(above, below), transparent)
         }
       }
-      const base: Rgba = layers.at(-1)?.[3] === 1 ? [0, 0, 0, 0] : [255, 255, 255, 1]
-      const painted = layers.toReversed().reduce((below, layer) => blend(layer, below), base)
-      return layers.at(-1)?.[3] === 1 ? painted : null
+      return null
     }
     const opacityOf = (element: Element) => {
       let opacity = 1

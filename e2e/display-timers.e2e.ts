@@ -1,0 +1,130 @@
+import type { Page } from 'puppeteer'
+import { describe, expect, it } from 'vitest'
+import { openDisplay, openOrganiser } from './support/pages'
+import { expectText, findByName } from './support/queries'
+import { useE2eSession } from './support/session'
+import {
+  addParticipants,
+  createRound,
+  fillScores,
+  getMatches,
+  startRound,
+} from './support/tournament'
+import { waitForLiveConnection } from './support/viewers'
+
+// The displays wait for the times the documentation names (30, 10 and 5 seconds). Their tests
+// are in a file of their own so that they run beside the other files and not behind them.
+const session = useE2eSession()
+
+const openViewer = async (path: string) =>
+  openDisplay(await session.newDevice(), new URL(path, session.host.viewerUrl).href)
+
+const currentSearch = (page: Page) => new URL(page.url()).search
+
+describe('the automatic change between table and rounds', () => {
+  it('switches from the table to the rounds after 30 seconds', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    await addParticipants(organiser, ['Anna', 'Bernd'])
+    await waitForLiveConnection(organiser)
+    const viewer = await openViewer('table?rotate=1')
+    const thirtySecondsAndMore = 45_000
+
+    await viewer.waitForFunction(() => location.pathname === '/rounds', {
+      timeout: thirtySecondsAndMore,
+    })
+
+    expect(currentSearch(viewer)).toBe('?rotate=1')
+    await findByName(viewer, 'Automatischen Ansichtswechsel deaktivieren', 'button')
+  }, 90_000)
+})
+
+describe('a display that nobody touches', () => {
+  it('scrolls to the running match after 10 seconds without interaction', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    await addParticipants(organiser, [
+      'Anna',
+      'Bernd',
+      'Clara',
+      'Dieter',
+      'Emil',
+      'Frieda',
+      'Gustav',
+      'Hanna',
+      'Ida',
+      'Jonas',
+      'Klara',
+      'Leon',
+    ])
+    await createRound(organiser)
+    await startRound(organiser)
+    for (const match of await getMatches(organiser)) {
+      await fillScores(organiser, { ...match, sets: [[11, 5]] })
+    }
+    await createRound(organiser)
+    await waitForLiveConnection(organiser)
+    // A short screen, so the running matches of round 2 are below the visible part.
+    const viewer = await openViewer('rounds')
+    await viewer.setViewport({ width: 1280, height: 400 })
+    await expectText(viewer, 'Läuft gerade')
+    await viewer.evaluate(() => {
+      const state = { started: performance.now(), firstScroll: 0 }
+      Object.assign(window, { idleScroll: state })
+      window.addEventListener('scroll', () => {
+        state.firstScroll ||= performance.now()
+      })
+    })
+
+    await viewer.waitForFunction(
+      () =>
+        (window as unknown as { idleScroll: { firstScroll: number } }).idleScroll.firstScroll > 0,
+      { timeout: 25_000 },
+    )
+
+    const { started, firstScroll } = await viewer.evaluate(
+      () =>
+        (window as unknown as { idleScroll: { started: number; firstScroll: number } }).idleScroll,
+    )
+    // Documented: 10 seconds. The page loaded a moment before the listener, so the limit between
+    // 5 and 10 seconds is used.
+    expect(firstScroll - started).toBeGreaterThan(7_500)
+    expect(await viewer.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  }, 90_000)
+
+  it('hides the mouse pointer in full screen after 5 seconds and shows it again on a move', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    await waitForLiveConnection(organiser)
+    const viewer = await openViewer('table')
+    const screen = await viewer.evaluate(() => ({ width: screen.width, height: screen.height }))
+    await viewer.evaluate(() => {
+      const state = { resizedAt: 0, hiddenAt: 0 }
+      Object.assign(window, { cursorTimes: state })
+      window.addEventListener('resize', () => {
+        state.resizedAt ||= performance.now()
+      })
+      new MutationObserver(() => {
+        if (document.documentElement.classList.contains('fullscreen-cursor-hidden')) {
+          state.hiddenAt ||= performance.now()
+        }
+      }).observe(document.documentElement, { attributeFilter: ['class'] })
+    })
+
+    // A window as big as the screen counts as full screen.
+    await viewer.setViewport(screen)
+
+    await viewer.waitForFunction(
+      () => (window as unknown as { cursorTimes: { hiddenAt: number } }).cursorTimes.hiddenAt > 0,
+      { timeout: 15_000 },
+    )
+    const { resizedAt, hiddenAt } = await viewer.evaluate(
+      () =>
+        (window as unknown as { cursorTimes: { resizedAt: number; hiddenAt: number } }).cursorTimes,
+    )
+    // Documented: 5 seconds. The limit between 3 and 5 seconds is used because the resize event
+    // comes a moment after the change.
+    expect(hiddenAt - resizedAt).toBeGreaterThan(4_500)
+    expect(await viewer.evaluate(() => getComputedStyle(document.body).cursor)).toBe('none')
+    await viewer.mouse.move(100, 100)
+    await viewer.mouse.move(120, 120)
+    await viewer.waitForFunction(() => getComputedStyle(document.body).cursor !== 'none')
+  }, 60_000)
+})

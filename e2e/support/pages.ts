@@ -20,11 +20,6 @@ export type OpenPageOptions = {
   knownErrors?: KnownErrors
 }
 
-export type OpenDisplayOptions = OpenPageOptions & {
-  /** The width of the page in pixels. Default 1280, a desktop screen or projector. */
-  width?: number
-}
-
 export type OpenOrganiserOptions = OpenPageOptions & {
   /**
    * Keeps the automatic start of round 1 at the next full hour. By default it is switched off
@@ -94,10 +89,10 @@ export const openOrganiser = async (
 export const openDisplay = async (
   context: BrowserContext,
   url: string,
-  options: OpenDisplayOptions = {},
+  options: OpenPageOptions = {},
 ): Promise<Page> => {
   const page = await preparePage(context, 'display', options)
-  await page.setViewport({ width: options.width ?? 1280, height: 900 })
+  await page.setViewport({ width: 1280, height: 900 })
   await page.goto(url, { waitUntil: 'load' })
   // The header's link to the table is there at every width; the navigation hides in a menu.
   await page.waitForSelector('header a[href]', { visible: true, timeout: defaultWaitMs })

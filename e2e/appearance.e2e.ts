@@ -7,7 +7,13 @@ import { openDisplay, openOrganiser } from './support/pages'
 import { typeIntoField } from './support/rounds'
 import { changeSettings, openSettings } from './support/settings'
 import { useE2eSession } from './support/session'
-import { addParticipants } from './support/tournament'
+import {
+  addParticipants,
+  createRound,
+  fillScores,
+  getMatches,
+  startRound,
+} from './support/tournament'
 import { waitForLiveConnection } from './support/viewers'
 
 const session = useE2eSession()
@@ -18,12 +24,18 @@ describe('colour themes', () => {
     async (scheme) => {
       const page = await openOrganiser(session.context, session.host)
       await emulateColorScheme(page, scheme)
-      await addParticipants(page, ['Anna', 'Bernd'])
-
-      await openSection(page, 'Tabelle')
-      const table = await findLowContrast(page)
+      await addParticipants(page, ['Anna', 'Bernd', 'Clara', 'Dieter'])
+      // The rounds page is scanned empty; its match rows have their own colours to review.
       await openSection(page, 'Runden')
       const rounds = await findLowContrast(page)
+      // A played round gives the table the medal ranks 1 to 3.
+      await createRound(page)
+      await startRound(page)
+      for (const match of await getMatches(page)) {
+        await fillScores(page, { ...match, sets: [[11, 5]] })
+      }
+      await openSection(page, 'Tabelle')
+      const table = await findLowContrast(page)
       await openLibrary(page)
       const library = await findLowContrast(page)
       await openSettings(page)

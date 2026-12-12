@@ -11,13 +11,8 @@ import { addParticipants } from './support/tournament'
 
 const session = useE2eSession()
 
-// The browser logs a failed write itself; the app reports it as a console error as well.
-const storageErrors = ['Quota', 'quota', 'storage', 'Storage']
-
-const openOrganiserWithFullStorage = async () => {
-  const page = await openOrganiser(session.context, session.host, { knownErrors: storageErrors })
-  return page
-}
+// A failed write is reported in the page, not as a console error, so nothing is expected here.
+const openOrganiserWithFullStorage = () => openOrganiser(session.context, session.host)
 
 /** Makes every write to the storage of the page fail, as a full browser storage does. */
 const fillStorage = (page: Page) =>
