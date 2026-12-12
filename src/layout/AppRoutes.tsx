@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import type { LocalMasterConfig } from '../liveSharing'
 import { t } from '../i18n'
 import { downloadTournament } from '../tournamentExport'
@@ -35,6 +35,7 @@ import { SettingsPage } from '../pages/settings/SettingsPage'
 import { StoredSettingsPage } from '../pages/settings/StoredSettingsPage'
 import { SharePage } from '../pages/share/SharePage'
 import { TournamentsPage } from '../pages/tournaments/TournamentsPage'
+import { RedirectToTable } from './RedirectToTable'
 
 export type AppRoutesProps = {
   localMaster: LocalMasterConfig | null
@@ -132,8 +133,8 @@ export function AppRoutes({
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/table" replace />} />
-      <Route path="/participants" element={<Navigate to="/table" replace />} />
+      <Route path="/" element={<RedirectToTable />} />
+      <Route path="/participants" element={<RedirectToTable />} />
       <Route
         path="/table"
         element={
@@ -161,10 +162,10 @@ export function AppRoutes({
       <Route
         path="/share"
         element={
-          localMaster ? (
+          localMaster && !readOnly ? (
             <SharePage viewerUrl={localMaster.viewerUrl} />
           ) : (
-            <Navigate to="/table" replace />
+            <RedirectToTable />
           )
         }
       />
@@ -174,12 +175,12 @@ export function AppRoutes({
           localMaster && !readOnly ? (
             <RegistrationPage session={localMaster} />
           ) : (
-            <Navigate to="/table" replace />
+            <RedirectToTable />
           )
         }
       />
       {/* The players' page only exists for phones on the viewer address. */}
-      <Route path="/player" element={<Navigate to="/table" replace />} />
+      <Route path="/player" element={<RedirectToTable />} />
       <Route
         path="/rounds"
         element={
@@ -200,7 +201,7 @@ export function AppRoutes({
         path="/settings"
         element={
           readOnly ? (
-            <Navigate to="/table" replace />
+            <RedirectToTable />
           ) : (
             <SettingsPage
               onExport={exportTournament}
@@ -217,14 +218,12 @@ export function AppRoutes({
       />
       <Route
         path="/tournaments/:id/settings"
-        element={readOnly ? <Navigate to="/table" replace /> : <StoredSettingsPage />}
+        element={readOnly ? <RedirectToTable /> : <StoredSettingsPage />}
       />
-      <Route
-        path="/tournaments"
-        element={readOnly ? <Navigate to="/table" replace /> : <TournamentsPage />}
-      />
+      <Route path="/tournaments" element={readOnly ? <RedirectToTable /> : <TournamentsPage />} />
       <Route path="/docs" element={<DocumentationPage />} />
       <Route path="/docs/:slug" element={<DocumentationPage />} />
+      <Route path="*" element={<RedirectToTable />} />
     </Routes>
   )
 }

@@ -390,7 +390,7 @@ const en: DocPage[] = [
       {
         title: 'Live sharing, viewers and phones',
         items: [
-          'Live sharing, the QR code for viewers and player reports need the local network server (start script, see the README). The live version in the browser and the installed app are stand-alone and do not synchronise devices.',
+          'Live sharing, the QR code for viewers and player reports need the local network server (start script, see the README). With it the organiser has a Share page in the navigation that shows the viewer address and its QR code. The live version in the browser and the installed app are stand-alone and do not synchronise devices.',
           'Only one organiser page exists, at localhost on the tournament computer; it is not reachable from other devices. Viewers are read-only and cannot change anything.',
           'The organiser page must stay open: it publishes every change and repeats the publication every 5 seconds. The server keeps only the latest state in memory and forgets it when it stops; the tournament stays in the browser of the organiser.',
           'The connection in the local network is plain HTTP and not encrypted. Use a password-protected network or your own hotspot. Because of this, viewers and phones cannot install the app or use it offline from that address.',
@@ -484,6 +484,7 @@ const en: DocPage[] = [
             title: 'Bugfixes',
             items: [
               'The tournament list updates at once after renaming or deleting a tournament that is not open: it kept showing the old name or the deleted tournament until the page was reloaded.',
+              'Display addresses without a page, such as ?readonly=1&focus=1&rotate=1 on the root address, keep their parameters when they are redirected to the table: before, the large view and the automatic rotation were not switched on, and reloading a read-only tab opened the tournament for editing. The same applies to the addresses of pages that are not available (settings, tournament list, registration and sharing in a read-only tab or for viewers).',
               'Creating a tournament, opening another one and deleting the open one show their confirmation message in the tournament list again; it was never shown.',
               'In the header of the organiser on the local network host, narrow screens no longer push buttons out of the window or hide the logo under the search button: below 520 px the buttons move closer together and the documentation moves into the menu, the tournament name is shortened to the room that is left, and below 380 px only the logo (still the link to the table) is shown.',
               'Confirming an input method (e.g. Japanese) with Enter no longer triggers search, renaming, rating changes or adding participants.',
@@ -511,6 +512,8 @@ const en: DocPage[] = [
               'The local network host limits live connections, drops stalled viewers and sends security headers.',
               'Swiss pairings count results against participants who withdrew later, matching the table.',
               'Participants who are already part of a round can no longer be deleted (which silently changed the results and ranking of their opponents); withdrawing remains possible.',
+              'The page for sharing the tournament with the address and the QR code for viewers can be opened again: it was only reachable by typing its address and is now in the navigation of the organiser on the local network host. A read-only tab no longer opens it.',
+              'The timings of the read-only display match the documentation: the rounds page scrolls to the running match after 10 seconds without interaction (it did after 5 seconds), and in full screen the mouse pointer hides after 5 seconds (it did after 3 seconds).',
               'With a knock-out, double knock-out, placement or groups phase the table page now also lists the participants with all their controls (seeding order, rename, delete, withdraw, team members) below the phase standings, so participants can be managed before and after the bracket exists.',
               'In the phase settings, the check boxes for an own format of the final, the semifinals, the quarterfinals or the last rounds of a bracket can be seen and ticked again (they were squeezed to zero width), and "Play a grand final reset" shows its check box next to its label with the explanation below.',
               'The table tab of a later phase that has not started yet only says so, instead of an empty participant table with "0 registered".',
@@ -533,6 +536,7 @@ const en: DocPage[] = [
               'Screen readers name a round without a title "Round 1" instead of "Round 1 –".',
               'The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".',
               'Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".',
+              'An unknown address of the app shows the table instead of an empty page.',
               'The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).',
               'The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".',
             ],
@@ -1141,7 +1145,7 @@ const de: DocPage[] = [
       {
         title: 'Live-Freigabe, Zuschauende und Handys',
         items: [
-          'Live-Freigabe, der QR-Code für Zuschauende und Meldungen der Spieler brauchen den lokalen Netzwerk-Server (Startskript, siehe README). Die Live-Version im Browser und die installierte App arbeiten eigenständig und synchronisieren keine Geräte.',
+          'Live-Freigabe, der QR-Code für Zuschauende und Meldungen der Spieler brauchen den lokalen Netzwerk-Server (Startskript, siehe README). Mit ihm hat die Turnierleitung in der Navigation die Seite Teilen, die die Zuschaueradresse und ihren QR-Code zeigt. Die Live-Version im Browser und die installierte App arbeiten eigenständig und synchronisieren keine Geräte.',
           'Es gibt nur eine Seite der Turnierleitung, unter localhost auf dem Turnierrechner; von anderen Geräten ist sie nicht erreichbar. Zuschauende sind schreibgeschützt und können nichts ändern.',
           'Die Seite der Turnierleitung muss geöffnet bleiben: Sie veröffentlicht jede Änderung und wiederholt die Veröffentlichung alle 5 Sekunden. Der Server hält nur den letzten Stand im Arbeitsspeicher und vergisst ihn beim Beenden; das Turnier bleibt im Browser der Turnierleitung.',
           'Die Verbindung im lokalen Netz ist einfaches HTTP und nicht verschlüsselt. Nutze ein passwortgeschütztes Netz oder einen eigenen Hotspot. Deshalb lässt sich die App auf Zuschauer-Geräten und Handys von dieser Adresse nicht installieren oder offline nutzen.',
@@ -1235,6 +1239,7 @@ const de: DocPage[] = [
             title: 'Fehlerbehebungen',
             items: [
               'Die Turnierliste aktualisiert sich sofort, wenn ein nicht geöffnetes Turnier umbenannt oder gelöscht wird: Bisher zeigte sie den alten Namen oder das gelöschte Turnier bis zum Neuladen der Seite weiter an.',
+              'Anzeige-Adressen ohne Seite, etwa ?readonly=1&focus=1&rotate=1 an der Startadresse, behalten ihre Parameter bei der Weiterleitung zur Tabelle: Bisher wurden die große Ansicht und der automatische Wechsel nicht eingeschaltet, und das Neuladen eines Read-only-Tabs öffnete das Turnier zum Bearbeiten. Dasselbe gilt für Adressen von Seiten, die nicht verfügbar sind (Einstellungen, Turnierliste, Registrierung und Teilen in einem Read-only-Tab oder für Zuschauende).',
               'Das Anlegen eines Turniers, das Öffnen eines anderen und das Löschen des geöffneten Turniers zeigen ihre Bestätigung in der Turnierliste wieder an; sie erschien bisher nie.',
               'In der Kopfzeile der Turnierleitung auf dem Host im lokalen Netzwerk schieben schmale Bildschirme keine Schaltflächen mehr aus dem Fenster und verdecken das Logo nicht mehr mit der Suche: Unter 520 px rücken die Schaltflächen zusammen und die Dokumentation wandert ins Menü, der Turniername wird auf den verbleibenden Platz gekürzt, und unter 380 px ist nur das Logo (weiterhin der Link zur Tabelle) zu sehen.',
               'Das Bestätigen einer Eingabemethode (z. B. Japanisch) mit Enter löst keine Suche, Umbenennung, Wertungsänderung oder das Hinzufügen von Teilnehmenden mehr aus.',
@@ -1262,6 +1267,8 @@ const de: DocPage[] = [
               'Der Host im lokalen Netzwerk begrenzt Live-Verbindungen, trennt hängende Zuschauergeräte und sendet Sicherheits-Header.',
               'Die Swiss-Paarung berücksichtigt Ergebnisse gegen später zurückgezogene Teilnehmende, passend zur Tabelle.',
               'Teilnehmende, die schon in einer Runde eingeplant sind, können nicht mehr gelöscht werden (das änderte unbemerkt Ergebnisse und Rangfolge ihrer Gegner); Zurückziehen bleibt möglich.',
+              'Die Seite zum Teilen des Turniers mit der Adresse und dem QR-Code für Zuschauende lässt sich wieder öffnen: Sie war nur über ihre Adresse erreichbar und steht jetzt in der Navigation der Turnierleitung am lokalen Netzwerkserver. Ein Read-only-Tab öffnet sie nicht mehr.',
+              'Die Zeiten der Read-only-Anzeige entsprechen der Dokumentation: Die Rundenseite scrollt nach 10 Sekunden ohne Bedienung zur laufenden Begegnung (bisher nach 5 Sekunden), und im Vollbild verschwindet der Mauszeiger nach 5 Sekunden (bisher nach 3 Sekunden).',
               'Bei einer K.-o.-, Doppel-K.-o.-, Platzierungs- oder Gruppenphase listet die Tabelle jetzt unter der Phasenwertung auch die Teilnehmenden mit allen Steuerungen (Setzliste, Umbenennen, Löschen, Zurückziehen, Teammitglieder), sodass sich Teilnehmende vor und nach dem Erzeugen des Turnierbaums verwalten lassen.',
               'In den Phaseneinstellungen sind die Kontrollkästchen für ein eigenes Format von Finale, Halbfinale, Viertelfinale oder den letzten Runden eines Turnierbaums wieder sichtbar und anklickbar (sie waren auf null Breite gestaucht), und bei „Rückspiel im Großen Finale austragen“ steht das Kontrollkästchen neben seiner Beschriftung mit der Erklärung darunter.',
               'Der Tabellen-Tab einer späteren Phase, die noch nicht begonnen hat, sagt nur das, statt einer leeren Teilnehmertabelle mit „0 registriert“.',
@@ -1284,6 +1291,7 @@ const de: DocPage[] = [
               'Screenreader nennen eine Runde ohne Titel „Runde 1“ statt „Runde 1 –“.',
               'Die Torfelder einer Fußball-Begegnung heißen für Screenreader „Tore: Anna“ statt „Tore 1: Anna“.',
               'Das erste Berechnen der Paarungen einer Runde meldet neben der Rückgängig-Schaltfläche „Paarungen von Runde 1 berechnet“ statt „neu berechnet“.',
+              'Eine unbekannte Adresse der App zeigt die Tabelle statt einer leeren Seite.',
               'Die Dateinamen von Exporten schreiben Umlaute aus („Frühjahrs-Cup“ wird zu fruehjahrs-cup.json), statt sie wegzulassen (fr-hjahrs-cup.json).',
               'Der Button zum Löschen aller Daten heißt „Alles löschen“ wie seine Rückfrage, statt „Lösche alles“.',
             ],

@@ -2,7 +2,7 @@ import styles from './AppLayout.module.css'
 import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { useRef, type ReactNode } from 'react'
-import { BarChart3, BookOpen, Library, Menu, Smartphone, Trophy, X } from 'lucide-react'
+import { BarChart3, BookOpen, Library, Menu, Share2, Smartphone, Trophy, X } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AppFooter } from './AppFooter'
 import { HeaderActions } from './HeaderActions'
@@ -82,6 +82,8 @@ export function AppLayout({
     ...(localMaster && !readOnly
       ? [{ label: t('registrationNav'), target: '/registration', icon: Smartphone }]
       : []),
+    // The address and QR code for viewers only exist with the local network host.
+    ...(localMaster && !readOnly ? [{ label: t('shareNav'), target: '/share', icon: Share2 }] : []),
     ...(readOnly ? [] : [{ label: t('libraryNav'), target: '/tournaments', icon: Library }]),
   ]
   // A narrow header has no room for its documentation button, so the menu offers the page.

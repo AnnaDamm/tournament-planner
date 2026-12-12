@@ -10,8 +10,19 @@ export type Language = 'de' | 'en'
 export type OpenPageOptions = {
   /** The language the app sees in `navigator.language`. Default German. */
   language?: Language
+  /**
+   * The exact `navigator.language` of the browser, for example `de-AT` or `fr-FR`, which takes
+   * the place of `language`. The app picks German for every language that starts with `de` and
+   * English for all others.
+   */
+  locale?: string
   /** Error messages that do not fail the test on this page. */
   knownErrors?: KnownErrors
+}
+
+export type OpenDisplayOptions = OpenPageOptions & {
+  /** The width of the page in pixels. Default 1280, a desktop screen or projector. */
+  width?: number
 }
 
 export type OpenOrganiserOptions = OpenPageOptions & {
@@ -36,8 +47,8 @@ export const forgetOpenedPages = () => {
 
 // The app picks its language from navigator.language once at start, so it is fixed before any
 // script runs. The CDP override sets the matching default locale for Intl formatting.
-const applyLanguage = async (page: Page, language: Language) => {
-  const locale = browserLocales[language]
+const applyLanguage = async (page: Page, options: OpenPageOptions) => {
+  const locale = options.locale ?? browserLocales[options.language ?? 'de']
   await page.evaluateOnNewDocument((value: string) => {
     Object.defineProperty(navigator, 'language', { get: () => value })
     Object.defineProperty(navigator, 'languages', { get: () => [value] })
@@ -49,7 +60,7 @@ const applyLanguage = async (page: Page, language: Language) => {
 const preparePage = async (context: BrowserContext, label: string, options: OpenPageOptions) => {
   const page = await context.newPage()
   watchPageErrors(page, label, options.knownErrors)
-  await applyLanguage(page, options.language ?? 'de')
+  await applyLanguage(page, options)
   openedPages.push(page)
   return page
 }
@@ -71,6 +82,25 @@ export const openOrganiser = async (
   if (!options.keepAutoStart) {
     await disableAutoStart(page)
   }
+  return page
+}
+
+/**
+ * Opens an address as a display: a desktop-sized page for the viewer address of the host
+ * (`host.viewerUrl`, optionally with a path and the display modes in the query) or for a
+ * read-only address of the organiser's app (`host.organiserUrl` + `?readonly=1`). Waits until the
+ * header of the app is shown. Use a separate context for a viewer, like a separate device.
+ */
+export const openDisplay = async (
+  context: BrowserContext,
+  url: string,
+  options: OpenDisplayOptions = {},
+): Promise<Page> => {
+  const page = await preparePage(context, 'display', options)
+  await page.setViewport({ width: options.width ?? 1280, height: 900 })
+  await page.goto(url, { waitUntil: 'load' })
+  // The header's link to the table is there at every width; the navigation hides in a menu.
+  await page.waitForSelector('header a[href]', { visible: true, timeout: defaultWaitMs })
   return page
 }
 
