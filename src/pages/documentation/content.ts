@@ -184,7 +184,7 @@ const en: DocPage[] = [
       {
         title: 'Language, theme, and data',
         text: [
-          'A browser language beginning with de selects German; all others use English. Theme follows the system. Export JSON backs up, Import JSON replaces the tournament, and Delete all removes participants, rounds, and results while preserving general settings.',
+          'A browser language beginning with de selects German; all others use English. Theme follows the system. Export JSON backs up, Import JSON adds a file as a new tournament or replaces the open one, and Delete all removes participants, rounds, and results while preserving general settings.',
         ],
       },
     ],
@@ -298,7 +298,7 @@ const en: DocPage[] = [
       {
         title: 'Read-only tab',
         text: [
-          'Select the lock in the toolbar to reopen the current tab as read-only. The tab keeps its own local snapshot, cannot change or save tournament data, and the lock cannot be removed afterward. Open the live version in a second tab when you need a local read-only view.',
+          'Select the lock in the toolbar to reopen the current tab as read-only. The tab shows the tournament of this browser and follows the changes made in the live tab, but it cannot change or save tournament data, and the lock cannot be removed afterward. To change something, use the live tab. The read-only tab keeps the lock and the display modes in its address, also after a reload.',
           'Local server viewers are read-only automatically. The lock and documentation controls are hidden in every read-only or viewer tab.',
         ],
       },
@@ -318,7 +318,7 @@ const en: DocPage[] = [
         title: 'JSON export and import',
         text: [
           'Export downloads the complete state (format version 2) named after the tournament and may contain personal data. Import also accepts exports from older versions (format version 1).',
-          'Import validates and replaces all tournament data. It cannot merge; the replacement can be undone with the Undo button or Ctrl+Z as long as nothing else changed. Invalid files leave the current state unchanged.',
+          'Import validates the file and asks whether to import it as a new tournament (the default, the open tournament stays as it is) or to replace the open tournament; it cannot merge. A replacement can be undone with the Undo button or Ctrl+Z as long as nothing else changed. "Import as new" in the tournament list adds a file as an additional tournament without asking. Invalid files leave everything unchanged.',
         ],
       },
       {
@@ -541,6 +541,7 @@ const en: DocPage[] = [
               'In the light theme, muted texts (navigation, help and hint texts, dates, table headers, the version in the footer) and the button to delete all data have enough contrast.',
               'The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).',
               'The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".',
+              'The documentation describes the read-only tab (it follows the changes of the live tab of the browser) and the JSON import in the settings (new tournament or replace) as they work.',
             ],
           },
         ],
@@ -940,7 +941,7 @@ const de: DocPage[] = [
       {
         title: 'Sprache, Design und Daten',
         text: [
-          'Browsersprache de wählt Deutsch, sonst Englisch. Das Design folgt dem System. Export sichert, Import ersetzt, Alles löschen entfernt Turnierdaten, behält aber Einstellungen.',
+          'Browsersprache de wählt Deutsch, sonst Englisch. Das Design folgt dem System. Export sichert, Import legt eine Datei als neues Turnier an oder ersetzt das geöffnete, Alles löschen entfernt Turnierdaten, behält aber Einstellungen.',
         ],
       },
     ],
@@ -1054,7 +1055,7 @@ const de: DocPage[] = [
       {
         title: 'Read-only-Tab',
         text: [
-          'Über das Schloss in der Kopfleiste lässt sich der aktuelle Tab als Read-only-Ansicht neu öffnen. Der Tab nutzt einen eigenen lokalen Stand, kann keine Turnierdaten ändern oder speichern, und der Lock kann danach nicht mehr entfernt werden. Öffne die Live-Version dafür in einem zweiten Tab.',
+          'Über das Schloss in der Kopfleiste lässt sich der aktuelle Tab als Read-only-Ansicht neu öffnen. Der Tab zeigt das Turnier dieses Browsers und folgt den Änderungen im Live-Tab, kann aber keine Turnierdaten ändern oder speichern, und der Lock kann danach nicht mehr entfernt werden. Zum Ändern nutze den Live-Tab. Der Read-only-Tab behält Lock und Anzeigemodi in seiner Adresse, auch nach dem Neuladen.',
           'Viewer über den lokalen Server sind automatisch schreibgeschützt. Lock und Dokumentation sind in jedem Read-only- oder Viewer-Tab ausgeblendet.',
         ],
       },
@@ -1074,7 +1075,7 @@ const de: DocPage[] = [
         title: 'JSON-Export und -Import',
         text: [
           'Der Export enthält den vollständigen Stand im Format Version 2 und kann personenbezogene Daten enthalten. Der Import akzeptiert auch Exporte älterer Versionen (Format Version 1).',
-          'Der Import validiert und ersetzt alles. Zusammenführen ist unmöglich, das Ersetzen lässt sich mit „Rückgängig“ oder Strg+Z zurücknehmen, solange sich nichts anderes geändert hat; ungültige Dateien verändern nichts.',
+          'Der Import prüft die Datei und fragt, ob sie als neues Turnier angelegt (die Vorgabe, das geöffnete Turnier bleibt wie es ist) oder das geöffnete Turnier ersetzen soll; Zusammenführen ist unmöglich. Das Ersetzen lässt sich mit „Rückgängig“ oder Strg+Z zurücknehmen, solange sich nichts anderes geändert hat. „Als neu importieren“ in der Turnierliste fügt eine Datei ohne Rückfrage als zusätzliches Turnier hinzu. Ungültige Dateien verändern nichts.',
         ],
       },
       {
@@ -1298,6 +1299,7 @@ const de: DocPage[] = [
               'Im hellen Design haben abgeschwächte Texte (Navigation, Hilfe- und Hinweistexte, Datumsangaben, Tabellenköpfe, die Version in der Fußzeile) und der Button zum Löschen aller Daten genug Kontrast.',
               'Die Dateinamen von Exporten schreiben Umlaute aus („Frühjahrs-Cup“ wird zu fruehjahrs-cup.json), statt sie wegzulassen (fr-hjahrs-cup.json).',
               'Der Button zum Löschen aller Daten heißt „Alles löschen“ wie seine Rückfrage, statt „Lösche alles“.',
+              'Die Dokumentation beschreibt den Read-only-Tab (er folgt den Änderungen des Live-Tabs im Browser) und den JSON-Import in den Einstellungen (neues Turnier oder Ersetzen) so, wie sie funktionieren.',
             ],
           },
         ],

@@ -83,6 +83,7 @@
 - In the light theme, muted texts (navigation, help and hint texts, dates, table headers, the version in the footer) and the button to delete all data have enough contrast.
 - The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).
 - The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".
+- The documentation describes the read-only tab (it follows the changes of the live tab of the browser) and the JSON import in the settings (new tournament or replace) as they work.
 
 ## v4.0.0
 
