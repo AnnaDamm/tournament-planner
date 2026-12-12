@@ -75,6 +75,7 @@
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
+- The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).
 - The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".
 
 ## v4.0.0
