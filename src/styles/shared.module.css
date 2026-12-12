@@ -773,7 +773,7 @@
   }
 
   :global(.button):global(.danger) {
-    background: #d94b4b;
+    background: #c73e3e;
     color: #fff;
   }
 
@@ -1331,7 +1331,7 @@
     :global(.ranking-table) tbody td::before,
     .participants-table tbody td::before {
       content: attr(data-label);
-      color: #9aa49f;
+      color: var(--color-text-player-detail);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.1em;

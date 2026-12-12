@@ -79,6 +79,8 @@
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
 - An unknown address of the app shows the table instead of an empty page.
+- A long tournament name no longer makes the header of the organiser on the local network host wider than a phone screen: the name is cut off with an ellipsis.
+- In the light theme, muted texts (navigation, help and hint texts, dates, table headers, the version in the footer) and the button to delete all data have enough contrast.
 - The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).
 - The German button to delete all data reads "Alles löschen" like its question, instead of "Lösche alles".
 
