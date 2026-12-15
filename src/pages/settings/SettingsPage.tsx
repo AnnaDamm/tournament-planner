@@ -16,6 +16,7 @@ import { ImportConfirmDialog } from './ImportConfirmDialog'
 import { useImportFlow } from './useImportFlow'
 import { isOwnCancel } from './isOwnCancel'
 import { useDialogSurfaceClick } from '../../shared/lightDismiss'
+import { returnFocusTo } from '../../shared/returnFocus'
 import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
 /** Only the open tournament can be replaced by an import or deleted with all the others. */
@@ -44,6 +45,11 @@ const noImport: Omit<OpenTournamentActions, 'onDeleteAll'> = {
   replaceCurrent: () => undefined,
 }
 
+const readFocusedControl = () => {
+  const focused = document.activeElement
+  return focused instanceof HTMLElement && focused !== document.body ? focused : null
+}
+
 const sections = settingsSections.toSorted((first, second) => first.order - second.order)
 
 // oxlint-disable-next-line eslint/max-lines-per-function
@@ -63,6 +69,9 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     navigate({ pathname: parent, search: location.search, hash: location.hash }, { replace: true })
   }, [navigate, location.key, location.search, location.hash, hasStored])
   const dialogRef = useRef<HTMLDialogElement>(null)
+  // Read while rendering: once the route has changed, the old page and its focus are already gone.
+  // The router removes this page with its open dialog, which does not return the focus by itself.
+  const [opener] = useState(readFocusedControl)
   const importInputRef = useRef<HTMLInputElement>(null)
   const sportLocked = sportLock !== 'unlocked'
   const [saveFailed, setSaveFailed] = useState(false)
@@ -101,8 +110,15 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
       if (dialog.open) {
         dialog.close()
       }
+      returnFocusTo(opener)
+      // A list that this route leads back to may only be on the page a moment later.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) {
+          returnFocusTo(opener)
+        }
+      })
     }
-  }, [])
+  }, [opener])
 
   // The drawer's dialog covers the viewport, so the dimmed area beside it is the dialog itself.
   useDialogSurfaceClick(dialogRef, close)
