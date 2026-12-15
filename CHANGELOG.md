@@ -38,6 +38,8 @@
 - In dark mode, hovered icon buttons, the search controls, help, warning and error texts in dialogs, forms and lists are readable.
 - In dark mode, the secondary buttons (such as "Cancel"), the walkover, print and game winner options and the page footer use the colours of the theme and no longer look light and disabled.
 - Jumping to a search result highlights it with a pulse again, and the icon of the active view rotation spins again.
+- In dark mode, the "Conflict" button of a match with player reports has enough contrast, and in the light theme so do the "Reported" and "Corrected" buttons.
+- The German message template for a court now says "Bitte an Feld 1." like the rest of the German app instead of "Bitte an Court 1.".
 - Group tables stay inside their card: they no longer overlap or stick out, and their captions have some space to the edge.
 - Dialogs no longer show a scrollbar although their content fits, and the explanation in the match settings and the team member editor keep their distance from the edges.
 - The file button for the CSV import looks like the other buttons of the app.
