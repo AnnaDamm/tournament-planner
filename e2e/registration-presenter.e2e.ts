@@ -168,7 +168,10 @@ describe('the registration view for a projector', () => {
 
     await showCodeOf(organiser, 'Anna')
 
-    await expectText(organiser, 'Bereits registriert: Ein Scan ersetzt das zuvor registrierte Handy.')
+    await expectText(
+      organiser,
+      'Bereits registriert: Ein Scan ersetzt das zuvor registrierte Handy.',
+    )
     const options = await organiser.$$eval('dialog[open] option', (items) =>
       items.map((item) => item.textContent),
     )

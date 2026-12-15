@@ -13,6 +13,7 @@ import {
   getMainText,
   getPageText,
 } from './support/queries'
+import { advanceClock } from './support/reports'
 import { enableRegistration, expectRegistered, getPairingLink } from './support/registration'
 import { useE2eSession } from './support/session'
 import { addParticipants } from './support/tournament'
@@ -73,7 +74,10 @@ describe('the registration page', () => {
     const organiser = await openOrganiser(session.context, session.host)
     await enableRegistration(organiser)
 
-    await expectText(organiser, 'Es gibt noch keine Teilnehmenden. Füge sie auf der Tabellenseite hinzu.')
+    await expectText(
+      organiser,
+      'Es gibt noch keine Teilnehmenden. Füge sie auf der Tabellenseite hinzu.',
+    )
     expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(true)
   })
 })
@@ -128,7 +132,10 @@ describe('the QR code dialog', () => {
     const link = await getPairingLink(organiser, 'Anna')
     const first = await openPhone(await session.newDevice(), link)
     await expectRegistered(organiser, 'Anna')
-    await expectText(organiser, 'Das Handy von Anna ist registriert. Der Code kann nicht noch einmal benutzt werden.')
+    await expectText(
+      organiser,
+      'Das Handy von Anna ist registriert. Der Code kann nicht noch einmal benutzt werden.',
+    )
 
     const second = await openPhone(await session.newDevice(), link, refusedRequest)
 
@@ -151,7 +158,10 @@ describe('the QR code dialog', () => {
       {},
       oldLink,
     )
-    const newLink = await organiser.$eval('input[readonly]', (input) => (input as HTMLInputElement).value)
+    const newLink = await organiser.$eval(
+      'input[readonly]',
+      (input) => (input as HTMLInputElement).value,
+    )
     const oldPhone = await openPhone(await session.newDevice(), oldLink, refusedRequest)
     const newPhone = await openPhone(await session.newDevice(), newLink)
 
@@ -175,16 +185,7 @@ describe('the QR code dialog', () => {
     const organiser = await openRegistration()
     await getPairingLink(organiser, 'Anna')
 
-    await organiser.evaluate(() => {
-      const RealDate = Date
-      const shiftMs = 11 * 60_000
-      globalThis.Date = new Proxy(RealDate, {
-        construct: (target, args: [number]) =>
-          args.length === 0 ? new target(target.now() + shiftMs) : new target(...args),
-        get: (target, property) =>
-          property === 'now' ? () => target.now() + shiftMs : Reflect.get(target, property),
-      })
-    })
+    await advanceClock(organiser, 11)
 
     await expectText(organiser, 'Dieser Code ist abgelaufen. Erzeuge einen neuen.')
     await clickButton(organiser, 'Neuer Code')

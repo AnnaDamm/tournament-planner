@@ -1,12 +1,7 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { emulateColorScheme, findLowContrast, hasHorizontalOverflow } from './support/appearance'
-import {
-  answerOnPhone,
-  closeDialog,
-  reportOnPhone,
-  startReportingTournament,
-} from './support/phones'
+import { answerOnPhone, reportOnPhone, startReportingTournament } from './support/phones'
 import { openSection } from './support/navigation'
 import { openOrganiser, openPhone } from './support/pages'
 import { enableRegistration, getPairingLink } from './support/registration'
@@ -142,29 +137,32 @@ describe('the phone page', () => {
 })
 
 describe('the report buttons of the organiser', () => {
-  it.each(['light', 'dark'] as const)('have enough contrast in every status in %s mode', async (scheme) => {
-    const { organiser, phones } = await startReportingTournament(session, [
-      'Anna',
-      'Bernd',
-      'Clara',
-      'David',
-    ])
-    await emulateColorScheme(organiser, scheme)
-    await reportOnPhone(phones.Anna, 'Ergebnis eintragen', [[11, 7]])
-    await expectReportStatus(organiser, 'Anna gegen Clara', 'Gemeldet')
-    await expectAccessible(organiser)
+  it.each(['light', 'dark'] as const)(
+    'have enough contrast in every status in %s mode',
+    async (scheme) => {
+      const { organiser, phones } = await startReportingTournament(session, [
+        'Anna',
+        'Bernd',
+        'Clara',
+        'David',
+      ])
+      await emulateColorScheme(organiser, scheme)
+      await reportOnPhone(phones.Anna, 'Ergebnis eintragen', [[11, 7]])
+      await expectReportStatus(organiser, 'Anna gegen Clara', 'Gemeldet')
+      await expectAccessible(organiser)
 
-    await reportOnPhone(phones.Clara, 'Ergebnis korrigieren', [[9, 11]])
-    await expectReportStatus(organiser, 'Anna gegen Clara', 'Korrigiert')
-    await expectAccessible(organiser)
+      await reportOnPhone(phones.Clara, 'Ergebnis korrigieren', [[9, 11]])
+      await expectReportStatus(organiser, 'Anna gegen Clara', 'Korrigiert')
+      await expectAccessible(organiser)
 
-    await answerOnPhone(phones.Anna, 'Korrektur ablehnen', 'Ja, ablehnen')
-    await expectReportStatus(organiser, 'Anna gegen Clara', 'Konflikt, gesperrt')
-    await expectAccessible(organiser)
+      await answerOnPhone(phones.Anna, 'Korrektur ablehnen', 'Ja, ablehnen')
+      await expectReportStatus(organiser, 'Anna gegen Clara', 'Konflikt, gesperrt')
+      await expectAccessible(organiser)
 
-    await openReportDialog(organiser, 'Bernd gegen David', 'Noch keine Meldung')
-    await clickButton(organiser, 'Sperren')
-    await expectText(organiser, 'Status: Gesperrt')
-    await expectAccessible(organiser)
-  })
+      await openReportDialog(organiser, 'Bernd gegen David', 'Noch keine Meldung')
+      await clickButton(organiser, 'Sperren')
+      await expectText(organiser, 'Status: Gesperrt')
+      await expectAccessible(organiser)
+    },
+  )
 })

@@ -1,8 +1,18 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
-import { reportOnPhone, sendCheckedStep, startReportingTournament, type Phones } from './support/phones'
-import { byRole, clickButton, expectText, findByName, getPageText } from './support/queries'
-import { advanceClock, expectReportStatus, getDialogText, openReportDialog } from './support/reports'
+import {
+  reportOnPhone,
+  sendCheckedStep,
+  startReportingTournament,
+  type Phones,
+} from './support/phones'
+import { clickButton, expectText, findByName, getPageText } from './support/queries'
+import {
+  advanceClock,
+  expectReportStatus,
+  getDialogText,
+  openReportDialog,
+} from './support/reports'
 import { typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
 import { changeSettings } from './support/settings'
@@ -71,7 +81,11 @@ describe('time limit for answers', () => {
 
 describe('sending without a connection', () => {
   it('keeps the entry and sends it again by itself', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], offlinePhones)
+    const { organiser, phones } = await startReportingTournament(
+      session,
+      ['Anna', 'Bernd'],
+      offlinePhones,
+    )
     const { Anna: anna } = phones
     await anna.setOfflineMode(true)
 
@@ -92,7 +106,11 @@ describe('sending without a connection', () => {
   })
 
   it('gives the entry up when the organiser entered the result meanwhile', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], offlinePhones)
+    const { organiser, phones } = await startReportingTournament(
+      session,
+      ['Anna', 'Bernd'],
+      offlinePhones,
+    )
     const { Anna: anna } = phones
     await anna.setOfflineMode(true)
     await reportOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
@@ -110,7 +128,11 @@ describe('sending without a connection', () => {
   })
 
   it('gives the entry up when the organiser locked the match meanwhile', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], offlinePhones)
+    const { organiser, phones } = await startReportingTournament(
+      session,
+      ['Anna', 'Bernd'],
+      offlinePhones,
+    )
     const { Anna: anna } = phones
     await anna.setOfflineMode(true)
     await reportOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
@@ -128,7 +150,11 @@ describe('sending without a connection', () => {
   })
 
   it('gives an answer up when the report it answers changed meanwhile', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], offlinePhones)
+    const { organiser, phones } = await startReportingTournament(
+      session,
+      ['Anna', 'Bernd'],
+      offlinePhones,
+    )
     const { Anna: anna, Bernd: bernd } = phones
     await reportByAnna(phones)
     await bernd.setOfflineMode(true)
@@ -138,7 +164,10 @@ describe('sending without a connection', () => {
 
     await reportOnPhone(anna, 'Mein Ergebnis ändern', [[11, 9]])
 
-    await expectText(bernd, 'Das Spiel hat sich inzwischen geändert. Bitte prüfe den aktuellen Stand.')
+    await expectText(
+      bernd,
+      'Das Spiel hat sich inzwischen geändert. Bitte prüfe den aktuellen Stand.',
+    )
     await expectText(bernd, '9 : 11 (deine Zahl zuerst)')
     await findByName(bernd, 'Ergebnis bestätigen', 'button')
     await bernd.setOfflineMode(false)
@@ -176,7 +205,10 @@ describe('self-reporting switched off', () => {
       await organiser.click('#self-reporting')
     })
 
-    await expectText(phones.Bernd, 'Die Gegenseite hat ein Ergebnis gemeldet. Bestätige oder korrigiere es.')
+    await expectText(
+      phones.Bernd,
+      'Die Gegenseite hat ein Ergebnis gemeldet. Bestätige oder korrigiere es.',
+    )
     await findByName(phones.Bernd, 'Ergebnis bestätigen', 'button')
   })
 })

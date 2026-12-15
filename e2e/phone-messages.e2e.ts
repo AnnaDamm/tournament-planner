@@ -115,7 +115,10 @@ describe('messages from the organiser', () => {
 
     // The window opens again by itself, with the oldest message first.
     await expectText(phones.Anna, 'Weitere ungelesene Nachrichten: 1')
-    const first = await phones.Anna.$eval(phoneDialog, (dialog) => (dialog as HTMLElement).innerText)
+    const first = await phones.Anna.$eval(
+      phoneDialog,
+      (dialog) => (dialog as HTMLElement).innerText,
+    )
     expect(first).toContain('Erste Nachricht')
     expect(first).not.toContain('Zweite Nachricht')
     await clickButton(phones.Anna, 'Gelesen')
@@ -133,7 +136,9 @@ describe('messages from the organiser', () => {
 
     await expectText(anna, 'Ungelesene Nachrichten der Turnierleitung: 1')
     expect(await anna.$(phoneDialog)).toBeNull()
-    expect(await anna.$eval(byRole('textbox', 'Du'), (field) => (field as HTMLInputElement).value)).toBe('11')
+    expect(
+      await anna.$eval(byRole('textbox', 'Du'), (field) => (field as HTMLInputElement).value),
+    ).toBe('11')
 
     await clickButton(anna, 'Nachricht anzeigen')
 
@@ -168,9 +173,9 @@ describe('the message window of the organiser', () => {
     await expectText(organiser, '0 von 280 Zeichen')
     await clickButton(organiser, 'Bitte zur Turnierleitung.')
 
-    expect(await organiser.$eval(byName('Nachricht'), (field) => (field as HTMLTextAreaElement).value)).toBe(
-      'Bitte zur Turnierleitung.',
-    )
+    expect(
+      await organiser.$eval(byName('Nachricht'), (field) => (field as HTMLTextAreaElement).value),
+    ).toBe('Bitte zur Turnierleitung.')
     await expectText(organiser, '25 von 280 Zeichen')
     expect(await isBlocked(organiser, 'Senden')).toBe(false)
     for (const template of [

@@ -27,7 +27,10 @@ export const expectReportStatus = async (page: Page, match: string, status: Repo
 /** Opens the report dialog of a match whose report button shows this status. */
 export const openReportDialog = async (page: Page, match: string, status: ReportStatusName) => {
   await clickButton(page, reportButtonName(status, match))
-  await page.waitForSelector(byRole('dialog', 'Meldungen'), { visible: true, timeout: defaultWaitMs })
+  await page.waitForSelector(byRole('dialog', 'Meldungen'), {
+    visible: true,
+    timeout: defaultWaitMs,
+  })
 }
 
 /** The visible text of the open dialog. */
@@ -44,8 +47,8 @@ export const advanceClock = (page: Page, minutes: number) =>
   page.evaluate((shiftMs: number) => {
     const RealDate = Date
     globalThis.Date = new Proxy(RealDate, {
-      construct: (target, args: [number]) =>
-        args.length === 0 ? new target(target.now() + shiftMs) : new target(...args),
+      construct: (target, args: number[]) =>
+        args.length === 0 ? new target(target.now() + shiftMs) : new target(...(args as [number])),
       get: (target, property) =>
         property === 'now' ? () => target.now() + shiftMs : Reflect.get(target, property),
     })

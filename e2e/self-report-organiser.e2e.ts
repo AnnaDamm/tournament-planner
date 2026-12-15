@@ -1,6 +1,11 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
-import { closeDialog, reportOnPhone, answerOnPhone, startReportingTournament } from './support/phones'
+import {
+  closeDialog,
+  reportOnPhone,
+  answerOnPhone,
+  startReportingTournament,
+} from './support/phones'
 import { byRole, clickButton, expectNoText, expectText, findByName } from './support/queries'
 import { expectReportStatus, getDialogText, openReportDialog } from './support/reports'
 import { expectMatchResult, typeIntoField } from './support/rounds'
@@ -71,7 +76,9 @@ describe('the report dialog', () => {
     await organiser.keyboard.press('Escape')
 
     await organiser.waitForSelector('dialog[open]', { hidden: true })
-    const focused = await organiser.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+    const focused = await organiser.evaluate(() =>
+      document.activeElement?.getAttribute('aria-label'),
+    )
     expect(focused).toBe('Noch keine Meldung: Meldungen zu Anna gegen Bernd')
   })
 })

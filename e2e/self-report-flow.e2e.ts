@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { answerOnPhone, checkResultOnPhone, reportOnPhone, startReportingTournament } from './support/phones'
+import {
+  answerOnPhone,
+  checkResultOnPhone,
+  reportOnPhone,
+  startReportingTournament,
+} from './support/phones'
 import { byRole, clickButton, expectNoText, expectText, findByName } from './support/queries'
 import { expectReportStatus, getDialogText, openReportDialog } from './support/reports'
 import { closeDialog } from './support/phones'
@@ -98,7 +103,10 @@ describe('reporting and confirming a result', () => {
 
     await expectText(bernd, 'Registriert als')
     await expectText(bernd, 'Mit dem Turnier verbunden')
-    await expectText(bernd, 'Die Gegenseite hat ein Ergebnis gemeldet. Bestätige oder korrigiere es.')
+    await expectText(
+      bernd,
+      'Die Gegenseite hat ein Ergebnis gemeldet. Bestätige oder korrigiere es.',
+    )
     await findByName(bernd, 'Ergebnis bestätigen', 'button')
   })
 })
@@ -168,8 +176,14 @@ describe('one correction', () => {
 
     await reportOnPhone(bernd, 'Ergebnis korrigieren', [[9, 11]])
 
-    await expectText(bernd, 'Du hast das Ergebnis korrigiert. Warten auf die Antwort der Gegenseite.')
-    await expectText(anna, 'Bernd hat das Ergebnis korrigiert. Bitte nimm die Korrektur an oder lehne sie ab.')
+    await expectText(
+      bernd,
+      'Du hast das Ergebnis korrigiert. Warten auf die Antwort der Gegenseite.',
+    )
+    await expectText(
+      anna,
+      'Bernd hat das Ergebnis korrigiert. Bitte nimm die Korrektur an oder lehne sie ab.',
+    )
     await expectText(anna, 'Meldung der Gegenseite:')
     await expectText(anna, '11 : 9 (deine Zahl zuerst)')
     await expectReportStatus(organiser, annaVsBernd, 'Korrigiert')

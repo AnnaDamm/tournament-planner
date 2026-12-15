@@ -4,7 +4,7 @@ import { reportOnPhone, answerOnPhone, registerPhone } from './support/phones'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { isBlocked, openAddDialog, waitForDialogClosed } from './support/participants'
-import { byRole, clickButton, expectText, fillLabelled, findByName, getMainText } from './support/queries'
+import { clickButton, expectText, fillLabelled, findByName, getMainText } from './support/queries'
 import { enableRegistration } from './support/registration'
 import { expectMatchResult } from './support/rounds'
 import { useE2eSession } from './support/session'
@@ -30,7 +30,10 @@ describe('fixed teams', () => {
     await clickButton(organiser, 'Hinzufügen')
     await waitForDialogClosed(organiser)
     await enableRegistration(organiser)
-    await expectText(organiser, 'Jedes Team registriert ein Handy; jedes Mitglied kann seines nutzen.')
+    await expectText(
+      organiser,
+      'Jedes Team registriert ein Handy; jedes Mitglied kann seines nutzen.',
+    )
 
     const north = await registerPhone(session, organiser, 'Nordlichter')
     const south = await registerPhone(session, organiser, 'Südwind')
@@ -69,7 +72,10 @@ describe('teams drawn once', () => {
     await findByName(organiser, 'Neu auslosen', 'button')
     await openSection(organiser, 'Registrierung')
 
-    await expectText(organiser, 'Jedes Team registriert ein Handy; jedes Mitglied kann seines nutzen.')
+    await expectText(
+      organiser,
+      'Jedes Team registriert ein Handy; jedes Mitglied kann seines nutzen.',
+    )
     expect(await getMainText(organiser)).toContain('0 von 2 registriert')
     await findByName(organiser, 'QR-Codes präsentieren', 'button')
     expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(false)
