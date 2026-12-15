@@ -303,7 +303,7 @@ export const selfReportDe: { [Key in keyof typeof selfReportEn]: string } = {
     'Hier hat niemand ein registriertes Handy, deshalb kann keine Nachricht gesendet werden.',
   messageOpenRegistration: 'Zur Seite Registrierung',
   messageTemplates: 'Vorlagen',
-  messageTemplateCourt: 'Bitte an Court {court}.',
+  messageTemplateCourt: 'Bitte komm zu Feld {court}.',
   messageTemplateDesk: 'Bitte zur Turnierleitung.',
   messageTemplateStarting: 'Dein Spiel beginnt gleich.',
   messageTemplateReport: 'Bitte trag das Ergebnis deines Spiels ein.',

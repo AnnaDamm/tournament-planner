@@ -122,6 +122,21 @@ export const expectNoText = async (page: Page, text: string) => {
   }
 }
 
+/** Waits for a visible button whose accessible name starts with `prefix` and returns it. */
+export const findButtonByPrefix = async (
+  page: Page,
+  prefix: string,
+): Promise<ElementHandle<Element>> => {
+  const handle = await page.waitForSelector(`button[aria-label^=${JSON.stringify(prefix)}]`, {
+    timeout: defaultWaitMs,
+    visible: true,
+  })
+  if (!handle) {
+    throw new Error(`No button named "${prefix}…"`)
+  }
+  return handle
+}
+
 /** Waits for an element with this accessible name (and optional role) and returns it. */
 export const findByName = async (
   page: Page,

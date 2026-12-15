@@ -1,4 +1,5 @@
 import type { HTTPResponse, Page } from 'puppeteer'
+import type { TestHost } from './host'
 import { openSection } from './navigation'
 import { byName, byRole, clickButton, defaultWaitMs, expectText } from './queries'
 
@@ -88,4 +89,26 @@ export const getPairingLink = async (page: Page, participantName: string): Promi
 /** Waits until the organiser's registration page reports that this participant has paired. */
 export const expectRegistered = async (page: Page, participantName: string) => {
   await expectText(page, `${participantName} ist jetzt registriert.`)
+}
+
+const isPairingCodeResponse = (response: HTTPResponse) =>
+  response.url().endsWith('/api/master/pairing-codes') && response.ok()
+
+/**
+ * Runs `showCode` (the click that makes the host create a code, for example in the presenter)
+ * and returns the pairing link of the code the host made. The dialog of a single participant
+ * shows its link as text (`getPairingLink`); the full screen view shows the QR code only, so its
+ * link is read from the host's answer.
+ */
+export const capturePairingLink = async (
+  page: Page,
+  host: TestHost,
+  showCode: () => Promise<void>,
+): Promise<string> => {
+  const [response] = await Promise.all([
+    page.waitForResponse(isPairingCodeResponse, { timeout: defaultWaitMs }),
+    showCode(),
+  ])
+  const { token } = (await response.json()) as { token: string }
+  return `${host.viewerUrl}player#pair=${token}`
 }
