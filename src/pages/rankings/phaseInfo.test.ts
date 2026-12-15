@@ -23,6 +23,12 @@ describe('getPhaseInfo', () => {
     expect(getPhaseInfo([phases[0]], 'p1').panelRole).toBeUndefined()
   })
 
+  it('refers to a tab only when the tabs are shown', () => {
+    const phases = [makePhase('p1', 'swiss'), makePhase('p2', 'singleElimination')]
+    expect(getPhaseInfo(phases, 'p2').panelLabelledBy).toBe('ranking-phase-tab-p2')
+    expect(getPhaseInfo([phases[0]], 'p1').panelLabelledBy).toBeUndefined()
+  })
+
   it('marks a later phase as not started until it has a start time', () => {
     const first = makePhase('p1', 'roundRobin')
     const later = makePhase('p2', 'singleElimination')
