@@ -7,7 +7,13 @@ import {
   sendCheckedStep,
   startReportingTournament,
 } from './support/phones'
-import { clickButton, defaultWaitMs, expectText, findByName, getPageText } from './support/queries'
+import {
+  clickButton,
+  expectText,
+  findButtonByPrefix,
+  findByName,
+  getPageText,
+} from './support/queries'
 import { advanceClock } from './support/clock'
 import { expectReportStatus, getDialogText, openReportDialog } from './support/reports'
 import { typeIntoField } from './support/rounds'
@@ -88,14 +94,12 @@ describe('several organiser tabs', () => {
     await showTab(organiser)
     await expectText(organiser, 'Meldung überfällig: Anna gegen Bernd', checkIntervalWaitMs)
 
-    // Only one tab processes the reports of the phones; the notice must not appear twice in any tab.
+    // The notices live in the tab that processes the reports of the phones, so the other tab may
+    // list none; no tab may list the notice twice.
     for (const tab of [second, organiser]) {
       await showTab(tab)
-      await tab.waitForSelector('button[aria-label^="Benachrichtigungen"]', {
-        visible: true,
-        timeout: defaultWaitMs,
-      })
-      await tab.click('button[aria-label^="Benachrichtigungen"]')
+      const bell = await findButtonByPrefix(tab, 'Benachrichtigungen')
+      await bell.click()
       const inbox = await getDialogText(tab)
       const count = inbox.match(/Meldung überfällig/g)?.length ?? 0
       expect(count).toBeLessThanOrEqual(1)

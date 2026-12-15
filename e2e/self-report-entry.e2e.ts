@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   answerOnPhone,
-  checkResultOnPhone,
+  fillPhoneScores,
   closeDialog,
   reportOnPhone,
   sendCheckedStep,
@@ -104,10 +104,23 @@ describe('tapping twice', () => {
   it('ignores a tap on "Ergebnis senden" right after the check step opened', async () => {
     const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
     const { Anna: anna } = phones
-    await checkResultOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
+    await clickButton(anna, 'Ergebnis eintragen')
+    await fillPhoneScores(anna, [[11, 7]])
 
-    const sendButton = await findByName(anna, 'Ergebnis senden', 'button')
-    await sendButton.click()
+    // The tap happens inside the page in the moment the button appears, so it does not depend on
+    // how fast the test's connection to the browser answers.
+    const tapSend = anna.waitForFunction(
+      () => {
+        const send = [...document.querySelectorAll('button')].find(
+          (button) => button.textContent?.trim() === 'Ergebnis senden',
+        )
+        send?.click()
+        return send !== undefined
+      },
+      { polling: 'mutation' },
+    )
+    await clickButton(anna, 'Ergebnis prüfen')
+    await tapSend
 
     // The tap came within half a second of the check step opening, so it did nothing.
     await expect(
