@@ -144,6 +144,14 @@
   }
 
   @media print {
+    .docs-layout {
+      display: block;
+    }
+
+    .docs-nav {
+      display: none;
+    }
+
     .docs-article h2,
     .docs-article h3 {
       position: static;
