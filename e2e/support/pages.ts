@@ -100,6 +100,26 @@ export const openDisplay = async (
 }
 
 /**
+ * Opens any address of the app in a desktop-sized page of `context` and returns without waiting
+ * for the app. Use one page per address and close it afterwards: Chrome keeps the live
+ * connections of a page that navigates to another address, and after a few of them the next
+ * navigation to the same host hangs. `window.print` does nothing, so print views open no dialog.
+ */
+export const openAddress = async (
+  context: BrowserContext,
+  url: string,
+  options: OpenPageOptions = {},
+): Promise<Page> => {
+  const page = await preparePage(context, 'address', options)
+  await page.evaluateOnNewDocument(() => {
+    window.print = () => {}
+  })
+  await page.setViewport({ width: 1280, height: 900 })
+  await page.goto(url, { waitUntil: 'load' })
+  return page
+}
+
+/**
  * Opens a link (normally a pairing link from `getPairingLink`) on a phone: a 390×844 touch
  * screen. Use a separate context per phone so phones do not share their stored registration.
  */
