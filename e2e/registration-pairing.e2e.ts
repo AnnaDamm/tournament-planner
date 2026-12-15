@@ -6,6 +6,7 @@ import { openOrganiser, openPhone } from './support/pages'
 import {
   byRole,
   clickButton,
+  defaultWaitMs,
   expectNoText,
   expectText,
   findByName,
@@ -13,7 +14,7 @@ import {
   getMainText,
   getPageText,
 } from './support/queries'
-import { advanceClock } from './support/reports'
+import { advanceClock } from './support/clock'
 import { enableRegistration, expectRegistered, getPairingLink } from './support/registration'
 import { useE2eSession } from './support/session'
 import { addParticipants } from './support/tournament'
@@ -173,7 +174,12 @@ describe('the QR code dialog', () => {
   it('cancels the code when the dialog is closed', async () => {
     const organiser = await openRegistration()
     const link = await getPairingLink(organiser, 'Anna')
-    await closeDialog(organiser)
+    await Promise.all([
+      organiser.waitForResponse((response) => response.url().endsWith('/pairing-codes/cancel'), {
+        timeout: defaultWaitMs,
+      }),
+      closeDialog(organiser),
+    ])
 
     const phone = await openPhone(await session.newDevice(), link, refusedRequest)
 
@@ -189,6 +195,11 @@ describe('the QR code dialog', () => {
 
     await expectText(organiser, 'Dieser Code ist abgelaufen. Erzeuge einen neuen.')
     await clickButton(organiser, 'Neuer Code')
+    // The new code lasts ten minutes from the real time, so the shifted clock is set back.
+    await advanceClock(organiser, -11)
+
+    await expectText(organiser, /Gültig bis \d\d:\d\d/)
+    await expectNoText(organiser, 'Dieser Code ist abgelaufen')
   })
 })
 

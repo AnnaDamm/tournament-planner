@@ -75,6 +75,9 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - `openOrganiser` clears the scheduled start of the new tournament (`disableAutoStart`), which
   otherwise starts round 1 at the next full hour and makes tests flaky around hh:00. Pass
   `keepAutoStart: true` only in tests of that feature; never shift the clock instead.
+- Minute-long time limits (report time limit, pairing code expiry) may move the organiser page's
+  Date forward with `advanceClock`. It moves neither timers nor the host clock, so it cannot test
+  expiry on the server. Never use it to dodge the hh:00 auto-start.
 - With rootful Docker the failure screenshots in `e2e-artifacts/` are owned by root.
 - Chrome always runs headless inside the container or CI; never open visible browser windows and
   never connect the tests to a browser outside the container.

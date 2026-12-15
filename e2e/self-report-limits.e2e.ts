@@ -1,19 +1,17 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import {
+  closeDialog,
+  reportByAnna,
   reportOnPhone,
   sendCheckedStep,
   startReportingTournament,
-  type Phones,
 } from './support/phones'
-import { clickButton, expectText, findByName, getPageText } from './support/queries'
-import {
-  advanceClock,
-  expectReportStatus,
-  getDialogText,
-  openReportDialog,
-} from './support/reports'
+import { clickButton, defaultWaitMs, expectText, findByName, getPageText } from './support/queries'
+import { advanceClock } from './support/clock'
+import { expectReportStatus, getDialogText, openReportDialog } from './support/reports'
 import { typeIntoField } from './support/rounds'
+import { openAnotherTab, showTab } from './support/tabs'
 import { useE2eSession } from './support/session'
 import { changeSettings } from './support/settings'
 import { fillScores } from './support/tournament'
@@ -22,8 +20,11 @@ const session = useE2eSession()
 
 const annaVsBernd = 'Anna gegen Bernd'
 
-// The check of the time limit runs every ten seconds of real time.
-const checkIntervalWaitMs = 30_000
+// The check of the time limit runs every ten seconds of real time. A shift of a few seconds past
+// the one-minute limit keeps the check on its normal path: after a long jump it assumes the
+// computer was asleep and skips that round.
+const overdueShiftMinutes = 65 / 60
+const checkIntervalWaitMs = 15_000
 
 const start = () => startReportingTournament(session, ['Anna', 'Bernd'])
 
@@ -35,18 +36,13 @@ const switchedOffPhones = { phoneErrors: ['403 (Forbidden)'] }
 const setReportLimit = (organiser: Page, minutes: number) =>
   changeSettings(organiser, () => typeIntoField(organiser, '#report-overdue', String(minutes)))
 
-const reportByAnna = async (phones: Phones) => {
-  await reportOnPhone(phones.Anna, 'Ergebnis eintragen', [[11, 7]])
-  await expectText(phones.Bernd, 'Bitte bestätige oder korrigiere es.')
-}
-
 describe('time limit for answers', () => {
   it('marks an unanswered report as overdue and reminds the silent side', async () => {
     const { organiser, phones } = await start()
-    await setReportLimit(organiser, 5)
+    await setReportLimit(organiser, 1)
     await reportByAnna(phones)
 
-    await advanceClock(organiser, 6)
+    await advanceClock(organiser, overdueShiftMinutes)
 
     await expectText(organiser, 'Meldung überfällig: Anna gegen Bernd', checkIntervalWaitMs)
     await expectText(
@@ -66,16 +62,48 @@ describe('time limit for answers', () => {
     expect(await getPageText(phones.Anna)).not.toContain('Erinnerung')
   })
 
-  it('keeps counting from the arrival of the report across a reload', async () => {
+  it('still marks the report overdue after a reload', async () => {
     const { organiser, phones } = await start()
-    await setReportLimit(organiser, 5)
+    await setReportLimit(organiser, 1)
     await reportByAnna(phones)
     await expectReportStatus(organiser, annaVsBernd, 'Gemeldet')
 
     await organiser.reload({ waitUntil: 'load' })
-    await advanceClock(organiser, 6)
+    await advanceClock(organiser, overdueShiftMinutes)
 
     await expectText(organiser, 'Meldung überfällig: Anna gegen Bernd', checkIntervalWaitMs)
+  })
+})
+
+describe('several organiser tabs', () => {
+  it('lists an overdue report once although two organiser tabs are open', async () => {
+    const { organiser, phones } = await start()
+    await setReportLimit(organiser, 1)
+    await reportByAnna(phones)
+    const second = await openAnotherTab(session.context, session.host)
+    await advanceClock(organiser, overdueShiftMinutes)
+    await advanceClock(second, overdueShiftMinutes)
+
+    await expectText(second, 'Meldung überfällig: Anna gegen Bernd', checkIntervalWaitMs)
+    await showTab(organiser)
+    await expectText(organiser, 'Meldung überfällig: Anna gegen Bernd', checkIntervalWaitMs)
+
+    // Only one tab processes the reports of the phones; the notice must not appear twice in any tab.
+    for (const tab of [second, organiser]) {
+      await showTab(tab)
+      await tab.waitForSelector('button[aria-label^="Benachrichtigungen"]', {
+        visible: true,
+        timeout: defaultWaitMs,
+      })
+      await tab.click('button[aria-label^="Benachrichtigungen"]')
+      const inbox = await getDialogText(tab)
+      const count = inbox.match(/Meldung überfällig/g)?.length ?? 0
+      expect(count).toBeLessThanOrEqual(1)
+      if (tab === organiser) {
+        expect(count).toBe(1)
+      }
+      await closeDialog(tab)
+    }
   })
 })
 

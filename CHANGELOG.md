@@ -35,11 +35,9 @@
 - Importing a file in the settings no longer replaces the current tournament without asking: a dialog offers importing it as a new tournament (the default), replacing the current one or cancelling, and the table and rounds pages now show a notice with a link to the settings while round 1 is still waiting to start automatically at the scheduled time.
 - In dark mode, native browser controls and scrollbars (check boxes, drop-down lists, file buttons and input fields) are dark too, the player comparison no longer shows white table cells, and the print view stays light, so its headings are readable.
 - The settings dialogs of a round and a match show the "fixed number of games" check box with its full label and no horizontal scrollbar.
-- In dark mode, hovered icon buttons, the search controls, help, warning and error texts in dialogs, forms and lists are readable.
+- In dark mode, hovered icon buttons, the search controls, help, warning and error texts in dialogs, forms and lists (including the "Conflict" button of a match with player reports) are readable, and in the light theme so are the "Reported" and "Corrected" buttons.
 - In dark mode, the secondary buttons (such as "Cancel"), the walkover, print and game winner options and the page footer use the colours of the theme and no longer look light and disabled.
 - Jumping to a search result highlights it with a pulse again, and the icon of the active view rotation spins again.
-- In dark mode, the "Conflict" button of a match with player reports has enough contrast, and in the light theme so do the "Reported" and "Corrected" buttons.
-- The German message template for a court now says "Bitte an Feld 1." like the rest of the German app instead of "Bitte an Court 1.".
 - Group tables stay inside their card: they no longer overlap or stick out, and their captions have some space to the edge.
 - Dialogs no longer show a scrollbar although their content fits, and the explanation in the match settings and the team member editor keep their distance from the edges.
 - The file button for the CSV import looks like the other buttons of the app.

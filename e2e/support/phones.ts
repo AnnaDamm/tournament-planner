@@ -3,7 +3,9 @@ import type { KnownErrors } from './pageErrors'
 import type { E2eSession } from './session'
 import { openOrganiser, openPhone } from './pages'
 import { byRole, clickButton, defaultWaitMs, expectText } from './queries'
+import { expectReportStatus } from './reports'
 import { enableRegistration, expectRegistered, getPairingLink } from './registration'
+import { changeSettings } from './settings'
 import { addParticipants, createRound, startRound } from './tournament'
 
 /** The phones of a test by the name of the participant each one is registered as. */
@@ -38,6 +40,8 @@ export const registerPhone = async (
 export type ReportingOptions = {
   /** Browser messages the phones may log, such as the failed requests of a phone that is offline. */
   phoneErrors?: KnownErrors
+  /** Changes the tournament settings (open dialog) before the phones register, for example the sport. */
+  settings?: (organiser: Page) => Promise<void>
 }
 
 export type ReportingTournament = {
@@ -58,6 +62,10 @@ export const startReportingTournament = async (
 ): Promise<ReportingTournament> => {
   const organiser = await openOrganiser(session.context, session.host)
   await addParticipants(organiser, names)
+  const { settings } = options
+  if (settings) {
+    await changeSettings(organiser, () => settings(organiser))
+  }
   await enableRegistration(organiser)
   const phones: Phones = {}
   for (const name of names) {
@@ -122,7 +130,8 @@ export const sendCheckedStep = async (phone: Page, sendButton: string) => {
   const selector = byRole('button', sendButton)
   const deadline = Date.now() + defaultWaitMs
   while (Date.now() < deadline) {
-    await (await phone.waitForSelector(selector, { timeout: defaultWaitMs }))?.click()
+    const button = await phone.waitForSelector(selector, { timeout: defaultWaitMs })
+    await button?.click()
     try {
       await phone.waitForSelector(selector, { hidden: true, timeout: tapAttemptMs })
       return
@@ -147,4 +156,19 @@ export const reportOnPhone = async (phone: Page, startButton: string, games: Pho
 export const answerOnPhone = async (phone: Page, action: string, sendButton: string) => {
   await clickButton(phone, action)
   await sendCheckedStep(phone, sendButton)
+}
+
+/** Anna reports 11:7 and Bernd has the report in front of him. */
+export const reportByAnna = async (phones: Phones) => {
+  await reportOnPhone(phones.Anna, 'Ergebnis eintragen', [[11, 7]])
+  await expectText(phones.Bernd, 'Bitte bestätige oder korrigiere es.')
+}
+
+/** Anna and Bernd disagree: Anna 11:7, Bernd corrects to 9:11 and Anna rejects. */
+export const createConflict = async (organiser: Page, phones: Phones) => {
+  await reportByAnna(phones)
+  await reportOnPhone(phones.Bernd, 'Ergebnis korrigieren', [[9, 11]])
+  await expectText(phones.Anna, 'Bitte nimm die Korrektur an oder lehne sie ab.')
+  await answerOnPhone(phones.Anna, 'Korrektur ablehnen', 'Ja, ablehnen')
+  await expectReportStatus(organiser, 'Anna gegen Bernd', 'Konflikt, gesperrt')
 }

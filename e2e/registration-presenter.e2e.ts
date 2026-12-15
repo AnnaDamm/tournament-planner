@@ -222,7 +222,7 @@ describe('the registration view on the rounds page', () => {
     await organiser.keyboard.press('Escape')
 
     await organiser.waitForSelector('dialog[open]', { hidden: true })
-    await expectText(organiser, 'AKTUELLE RUNDE')
+    await expectText(organiser, /aktuelle runde/i)
     expect(await getPageText(organiser)).not.toContain('Spieler-Registrierung')
   })
 

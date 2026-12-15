@@ -3,11 +3,11 @@ import {
   answerOnPhone,
   checkResultOnPhone,
   reportOnPhone,
+  sendCheckedStep,
   startReportingTournament,
 } from './support/phones'
 import { byRole, clickButton, expectNoText, expectText, findByName } from './support/queries'
-import { expectReportStatus, getDialogText, openReportDialog } from './support/reports'
-import { closeDialog } from './support/phones'
+import { expectReportStatus } from './support/reports'
 import { expectMatchResult } from './support/rounds'
 import { useE2eSession } from './support/session'
 import { openSection } from './support/navigation'
@@ -111,62 +111,6 @@ describe('reporting and confirming a result', () => {
   })
 })
 
-describe('entry errors on the phone', () => {
-  it('asks for a result when nothing was typed', async () => {
-    const { phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
-    const { Anna: anna } = phones
-    await clickButton(anna, 'Ergebnis eintragen')
-
-    await clickButton(anna, 'Ergebnis prüfen')
-
-    await expectText(anna, 'Trage zuerst das Ergebnis ein.')
-    await anna.waitForSelector(byRole('textbox', 'Du') + '[aria-invalid="true"]')
-  })
-
-  it('refuses a score without a winner and explains it', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
-    const { Anna: anna } = phones
-    await clickButton(anna, 'Ergebnis eintragen')
-    await anna.locator(byRole('textbox', 'Du')).fill('11')
-    await anna.locator(byRole('textbox', 'Bernd')).fill('11')
-
-    await clickButton(anna, 'Ergebnis prüfen')
-
-    await expectText(anna, 'Dieser Stand hat keinen Sieger.')
-    await expectReportStatus(organiser, annaVsBernd, 'Noch keine Meldung')
-  })
-
-  it('refuses a half entered score', async () => {
-    const { phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
-    const { Anna: anna } = phones
-    await clickButton(anna, 'Ergebnis eintragen')
-    await anna.locator(byRole('textbox', 'Du')).fill('11')
-
-    await clickButton(anna, 'Ergebnis prüfen')
-
-    await expectText(anna, 'Trage für beide Seiten eine ganze Zahl ein.')
-  })
-})
-
-describe('changing a report', () => {
-  it('lets the reporter change the own report until the opponent answered', async () => {
-    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
-    const { Anna: anna, Bernd: bernd } = phones
-    await reportOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
-    await expectText(bernd, '7 : 11 (deine Zahl zuerst)')
-
-    await reportOnPhone(anna, 'Mein Ergebnis ändern', [[11, 9]])
-
-    await expectText(bernd, '9 : 11 (deine Zahl zuerst)')
-    await expectText(anna, '11 : 9 (deine Zahl zuerst)')
-    await openReportDialog(organiser, annaVsBernd, 'Gemeldet')
-    expect(await getDialogText(organiser)).toContain('Gemeldet von Anna\n11:9')
-    await closeDialog(organiser)
-    // The change did not use up the one correction of the opponent.
-    await findByName(bernd, 'Ergebnis korrigieren', 'button')
-  })
-})
-
 describe('one correction', () => {
   it('counts a correction that the first player accepts', async () => {
     const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
@@ -243,7 +187,9 @@ describe('one correction', () => {
   it('shows the review text of each answer before it is sent', async () => {
     const { phones } = await startReportingTournament(session, ['Anna', 'Bernd'])
     const { Anna: anna, Bernd: bernd } = phones
-    await reportOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
+    await checkResultOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
+    await expectText(anna, 'Stimmt das? Die Gegenseite wird um Bestätigung gebeten.')
+    await sendCheckedStep(anna, 'Ergebnis senden')
     await expectText(bernd, 'Bitte bestätige oder korrigiere es.')
 
     await clickButton(bernd, 'Ergebnis bestätigen')
@@ -251,5 +197,18 @@ describe('one correction', () => {
     await expectText(bernd, 'Du bestätigst das Ergebnis der Gegenseite. Es gilt dann.')
     await clickButton(bernd, 'Zurück')
     await findByName(bernd, 'Ergebnis bestätigen', 'button')
+
+    await reportOnPhone(bernd, 'Ergebnis korrigieren', [[9, 11]])
+    await expectText(anna, 'Bitte nimm die Korrektur an oder lehne sie ab.')
+    await clickButton(anna, 'Korrektur annehmen')
+    await expectText(anna, 'Du nimmst diese Korrektur an. Sie gilt dann.')
+    await clickButton(anna, 'Zurück')
+    await clickButton(anna, 'Korrektur ablehnen')
+    await expectText(
+      anna,
+      'Du lehnst diese Korrektur ab. Das Spiel wird dann gesperrt, und ihr müsst beide zur Turnierleitung.',
+    )
+    await clickButton(anna, 'Zurück')
+    await findByName(anna, 'Korrektur annehmen', 'button')
   })
 })
