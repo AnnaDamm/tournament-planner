@@ -20,8 +20,8 @@ const session = useE2eSession()
 
 const languages: Language[] = ['de', 'en']
 
-// The first page of the German test already switched the automatic round start off in the
-// storage of the context, so only the first page of a context needs to do it.
+// `disableAutoStart` only knows the German labels of the settings, so English pages keep the
+// automatic start. Nothing here depends on it: no round is created.
 const openDocumentation = async (language: Language) => {
   const page = await openOrganiser(session.context, session.host, {
     language,

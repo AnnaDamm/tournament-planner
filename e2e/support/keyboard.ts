@@ -10,35 +10,61 @@ export type FocusInfo = {
   inDialog: boolean
   /** The element's id, or an empty text. */
   id: string
-  /** The outline or shadow that shows where the focus is, or false when nothing shows it. */
+  /** The same number for the same element every time it is read, different for others. */
+  key: number
+  /** The look of the element changes when it has the focus (outline, shadow, colours). */
   hasIndicator: boolean
 }
 
-/** Reads the focused element: where it is and whether it shows a focus indicator. */
+type FocusWindow = Window & { focusKeys?: WeakMap<Element, number> }
+
+/**
+ * Reads the focused element: where it is and whether it looks different with the focus than
+ * without it. The element loses the focus for a moment to read its unfocused look.
+ */
 export const readFocus = (page: Page): Promise<FocusInfo> =>
   page.evaluate(() => {
     const element = document.activeElement
-    if (!element || element === document.body || element === document.documentElement) {
+    if (!(element instanceof HTMLElement) || element === document.body) {
       return {
         description: 'the page',
         isDocument: true,
         inDialog: false,
         id: '',
+        key: 0,
         hasIndicator: false,
       }
     }
-    const style = getComputedStyle(element)
-    const hasOutline =
-      style.outlineStyle !== 'none' &&
-      Number.parseFloat(style.outlineWidth) > 0 &&
-      !/rgba?\(.*,\s*0\)$/.test(style.outlineColor)
+    const keys = ((window as FocusWindow).focusKeys ??= new WeakMap())
+    if (!keys.has(element)) {
+      keys.set(element, document.querySelectorAll('*').length + Math.random())
+    }
+    const look = () => {
+      const style = getComputedStyle(element)
+      const properties = [
+        'outlineStyle',
+        'outlineWidth',
+        'outlineColor',
+        'boxShadow',
+        'borderColor',
+        'backgroundColor',
+        'color',
+        'textDecorationLine',
+      ] as const
+      return properties.map((property) => style[property]).join('|')
+    }
+    const focusedLook = look()
+    element.blur()
+    const unfocusedLook = look()
+    element.focus({ preventScroll: true })
     const label = element.getAttribute('aria-label') ?? (element.textContent ?? '').trim()
     return {
       description: `${element.tagName.toLowerCase()} "${label.replaceAll(/\s+/g, ' ').slice(0, 50)}"`,
       isDocument: false,
       inDialog: element.closest('dialog[open]') !== null,
       id: element.id,
-      hasIndicator: hasOutline || style.boxShadow !== 'none',
+      key: keys.get(element) ?? 0,
+      hasIndicator: focusedLook !== unfocusedLook,
     }
   })
 

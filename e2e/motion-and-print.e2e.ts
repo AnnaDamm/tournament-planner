@@ -62,7 +62,7 @@ describe('reduced motion', () => {
 
     await emulateMotion(page, 'no-preference')
     await page.waitForFunction(() =>
-      document.getAnimations().some((a) => a.playState === 'running'),
+      document.getAnimations().some((animation) => animation.playState === 'running'),
     )
     const usual = await readRunningAnimations(page)
     await emulateMotion(page, 'reduce')

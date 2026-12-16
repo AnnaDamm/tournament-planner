@@ -101,9 +101,11 @@ export const openDisplay = async (
 
 /**
  * Opens any address of the app in a desktop-sized page of `context` and returns without waiting
- * for the app. Use one page per address and close it afterwards: Chrome keeps the live
- * connections of a page that navigates to another address, and after a few of them the next
- * navigation to the same host hangs. `window.print` does nothing, so print views open no dialog.
+ * for the app. Use one page per address and close it afterwards: with several full navigations in
+ * the same page, the next navigation to the same host hung after about five of them. The cause
+ * is suspected to be that Chrome keeps the live connections of the page that navigated away;
+ * the app itself closes its connections when it is left. `window.print` does nothing, so print
+ * views open no dialog.
  */
 export const openAddress = async (
   context: BrowserContext,

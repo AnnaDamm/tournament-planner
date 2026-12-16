@@ -10,7 +10,9 @@ import {
 import { openOrganiser } from './support/pages'
 import { organiserPages, scenarios, type Scenario } from './support/scenarios'
 import { useE2eSession } from './support/session'
-import { changeSettings } from './support/settings'
+import { waitForDialogClosed } from './support/participants'
+import { clickButton } from './support/queries'
+import { changeSettings, openSettings } from './support/settings'
 import { typeIntoField } from './support/rounds'
 
 const session = useE2eSession()
@@ -56,9 +58,13 @@ describe('layout at phone, tablet and desktop widths', () => {
   it('does not scroll sideways in the settings and the add dialog', async () => {
     const page = await openOrganiser(session.context, session.host)
     const problems: string[] = []
-    await page.goto(new URL('settings', session.host.organiserUrl).href)
-    await page.waitForSelector('#participant-type', { visible: true })
+    await openSettings(page)
     problems.push(...(await checkWidths(page, 'settings')))
+    await page.keyboard.press('Escape')
+    await waitForDialogClosed(page)
+    await clickButton(page, 'Spieler hinzufügen')
+    await page.waitForSelector('dialog[open] textarea', { visible: true })
+    problems.push(...(await checkWidths(page, 'add dialog')))
 
     expect(problems).toEqual([])
   })
@@ -71,9 +77,17 @@ describe('the compact header', () => {
 
     await setWidth(page, 1280)
     const desktop = await readVisibleHeaderControls(page)
-    // The name is the last element of the home link; below 380px it is clipped to one pixel.
+    // The name (cut to 80 characters by the app) is text of the home link; below 380px it is clipped to one pixel.
     const readBrandWidth = () =>
-      page.$eval('header a[title] > :last-child', (title) => title.getBoundingClientRect().width)
+      page.evaluate(
+        (name: string) => {
+          const title = [...document.querySelectorAll('header a span')].find((element) =>
+            (element.textContent ?? '').trim().startsWith(name),
+          )
+          return title?.getBoundingClientRect().width ?? -1
+        },
+        longTournamentName.slice(0, 30),
+      )
     await setWidth(page, 500)
     const narrow = await readVisibleHeaderControls(page)
     const narrowBrandWidth = await readBrandWidth()
@@ -87,6 +101,7 @@ describe('the compact header', () => {
     expect(narrow.some((name) => name.includes('Frühjahrsmeisterschaft'))).toBe(true)
     expect(tiny.some((name) => name.includes('Frühjahrsmeisterschaft'))).toBe(true)
     // The link shows the name only while there is room; below 380px just its logo.
+    expect(tinyBrandWidth).toBeGreaterThanOrEqual(0)
     expect(tinyBrandWidth).toBeLessThanOrEqual(1)
     expect(narrowBrandWidth).toBeGreaterThan(50)
   })

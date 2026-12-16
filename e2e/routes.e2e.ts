@@ -103,6 +103,7 @@ const prepareTournament = async (context: Context) => {
   await german.waitForSelector('#tournament-name', { visible: true, timeout: defaultWaitMs })
   const settingsPath = await german.evaluate(() => location.pathname)
   await german.close()
+  // The first page already switched the automatic start off in the storage of this context.
   const tournament = await openOrganiser(context, session.host, { keepAutoStart: true })
   await addParticipants(tournament, ['Anna', 'Bernd', 'Clara', 'Dieter'])
   await createRound(tournament)

@@ -9,28 +9,34 @@ const session = useE2eSession()
 
 const [swissRound] = scenarios
 
-/** Every Tab stop of the page in order: the focus after each press until it leaves the page. */
+/**
+ * Tabs through the page, a few presses more than there are stops. The keyboard continues after
+ * the control that was clicked to open the page, so the run wraps around the page once and
+ * visits every stop, wherever it starts.
+ */
 const tabThroughPage = async (page: Page) => {
   const stops = await countTabStops(page)
-  // The press after the last control leaves the page; a few more show that it starts again.
-  return { stops, visited: await tabThrough(page, stops + 3) }
+  const visited = await tabThrough(page, stops + 3)
+  return {
+    stops,
+    left: visited.some((focus) => focus.isDocument),
+    visited: visited.filter((focus) => !focus.isDocument),
+  }
 }
 
-const describeProblems = (stops: number, visited: FocusInfo[]) => {
+const describeProblems = (stops: number, left: boolean, visited: FocusInfo[]) => {
   const problems: string[] = []
-  const inPage = visited.filter((focus) => !focus.isDocument)
-  const distinct = new Set(inPage.map((focus, index) => `${focus.description}#${focus.id}${index}`))
-  const leftThePage = visited.some((focus) => focus.isDocument)
-  if (!leftThePage) {
+  const reached = new Set(visited.map((focus) => focus.key))
+  if (!left) {
     problems.push(`the focus never leaves the page within ${stops + 3} presses (keyboard trap)`)
   }
-  if (inPage.length < stops) {
-    problems.push(`Tab reached ${inPage.length} of ${stops} controls`)
+  if (reached.size < stops) {
+    problems.push(`Tab reached ${reached.size} different elements of ${stops} controls`)
   }
-  for (const focus of inPage.filter((candidate) => !candidate.hasIndicator)) {
+  for (const focus of visited.filter((candidate) => !candidate.hasIndicator)) {
     problems.push(`no visible focus indicator on ${focus.description}`)
   }
-  return distinct.size === 0 ? ['nothing can be reached with Tab', ...problems] : problems
+  return problems
 }
 
 describe('the keyboard on the main pages', () => {
@@ -41,8 +47,8 @@ describe('the keyboard on the main pages', () => {
     for (const { name, open } of organiserPages) {
       await open(page)
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-      const { stops, visited } = await tabThroughPage(page)
-      const problems = describeProblems(stops, visited)
+      const { stops, left, visited } = await tabThroughPage(page)
+      const problems = describeProblems(stops, left, visited)
       if (problems.length > 0) {
         problemsByPage[name] = problems
       }

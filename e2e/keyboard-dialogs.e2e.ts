@@ -4,9 +4,10 @@ import { countTabStops, readFocus, tabThrough } from './support/keyboard'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { createTournament, openLibrary } from './support/library'
-import { expectText, findByName } from './support/queries'
+import { clickButton, defaultWaitMs, expectText, findByName } from './support/queries'
 import { scenarios } from './support/scenarios'
-import { getMatches } from './support/tournament'
+import { changeSettings, setSettingChecked } from './support/settings'
+import { addParticipants, createRound, getMatches } from './support/tournament'
 import { useE2eSession } from './support/session'
 
 const session = useE2eSession()
@@ -24,7 +25,7 @@ const countOpenDialogs = (page: Page) =>
 const waitForOpenDialogs = (page: Page, count: number) =>
   page.waitForFunction(
     (selector: string, wanted: number) => document.querySelectorAll(selector).length === wanted,
-    { timeout: 5000 },
+    { timeout: defaultWaitMs },
     dialogOpen,
     count,
   )
@@ -72,7 +73,7 @@ const checkDialog = async (page: Page, { name, section }: Opener) => {
   // A route that closes its dialog may hand the focus back a frame later; a page without any
   // focused element at all means it was lost.
   await page
-    .waitForFunction(() => document.activeElement !== document.body, { timeout: 1000 })
+    .waitForFunction(() => document.activeElement !== document.body, { timeout: defaultWaitMs })
     .catch(() => undefined)
   if (!(await isOpener(page, control))) {
     problems.push(
@@ -123,7 +124,6 @@ describe('dialogs and the keyboard', () => {
 
   it('open the confirmation of deleting everything from the settings', async () => {
     const page = await openOrganiser(session.context, session.host)
-    await page.keyboard.press('Tab')
     await findByName(page, 'Turniereinstellungen').then((link) => link.click())
     await page.waitForSelector('#participant-type', { visible: true })
 
@@ -139,6 +139,19 @@ describe('dialogs and the keyboard', () => {
     await expectText(page, '„Zweites“ angelegt.')
 
     const problems = await checkAll(page, [{ name: 'Einstellungen von Tourny öffnen' }])
+
+    expect(problems).toEqual({})
+  })
+
+  it('open the question about players who are not checked in when the round starts', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await addParticipants(page, ['Anna', 'Bernd', 'Clara'])
+    await changeSettings(page, () => setSettingChecked(page, '#check-in-before-start', true))
+    await openSection(page, 'Tabelle')
+    await clickButton(page, 'Anwesend: Anna')
+    await createRound(page)
+
+    const problems = await checkAll(page, [{ name: 'Runde starten' }])
 
     expect(problems).toEqual({})
   })
