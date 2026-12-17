@@ -1,7 +1,8 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openDisplay, openOrganiser } from './support/pages'
-import { expectText, findByName } from './support/queries'
+import { defaultWaitMs, expectText, findByName } from './support/queries'
+import { shortenIdleDelay } from './support/idle'
 import { useE2eSession } from './support/session'
 import {
   addParticipants,
@@ -38,30 +39,57 @@ describe('the automatic change between table and rounds', () => {
   }, 90_000)
 })
 
+/** Twelve players with a finished round 1 and a running round 2, on a short screen below the first matches. */
+const startRunningRoundForViewer = async (organiser: Page) => {
+  await addParticipants(organiser, [
+    'Anna',
+    'Bernd',
+    'Clara',
+    'Dieter',
+    'Emil',
+    'Frieda',
+    'Gustav',
+    'Hanna',
+    'Ida',
+    'Jonas',
+    'Klara',
+    'Leon',
+  ])
+  await createRound(organiser)
+  await startRound(organiser)
+  for (const match of await getMatches(organiser)) {
+    await fillScores(organiser, { ...match, sets: [[11, 5]] })
+  }
+  await createRound(organiser)
+  await waitForLiveConnection(organiser)
+}
+
+const readScrollBehaviors = (viewer: Page) =>
+  viewer.evaluate(() => (window as unknown as { scrollBehaviors: string[] }).scrollBehaviors)
+
+/**
+ * Opens the rounds as an untouched viewer whose ten seconds of idle time pass in a fraction of a
+ * second (see `shortenIdleDelay`), and returns the behaviours its automatic scrolls asked for.
+ */
+const scrollBehaviorOfIdleViewer = async (motion: 'reduce' | 'no-preference') => {
+  const viewer = await openViewer('table')
+  await viewer.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }])
+  // The script runs in the next page load, so the viewer navigates to the rounds afterwards.
+  await shortenIdleDelay(viewer)
+  await viewer.goto(new URL('rounds', session.host.viewerUrl).href, { waitUntil: 'load' })
+  await viewer.setViewport({ width: 1280, height: 400 })
+  await expectText(viewer, 'Läuft gerade')
+  await viewer.waitForFunction(
+    () => (window as unknown as { scrollBehaviors: string[] }).scrollBehaviors.length > 0,
+    { timeout: defaultWaitMs },
+  )
+  return readScrollBehaviors(viewer)
+}
+
 describe('a display that nobody touches', () => {
   it('scrolls to the running match after 10 seconds without interaction', async () => {
     const organiser = await openOrganiser(session.context, session.host)
-    await addParticipants(organiser, [
-      'Anna',
-      'Bernd',
-      'Clara',
-      'Dieter',
-      'Emil',
-      'Frieda',
-      'Gustav',
-      'Hanna',
-      'Ida',
-      'Jonas',
-      'Klara',
-      'Leon',
-    ])
-    await createRound(organiser)
-    await startRound(organiser)
-    for (const match of await getMatches(organiser)) {
-      await fillScores(organiser, { ...match, sets: [[11, 5]] })
-    }
-    await createRound(organiser)
-    await waitForLiveConnection(organiser)
+    await startRunningRoundForViewer(organiser)
     // A short screen, so the running matches of round 2 are below the visible part.
     const viewer = await openViewer('rounds')
     await viewer.setViewport({ width: 1280, height: 400 })
@@ -89,6 +117,24 @@ describe('a display that nobody touches', () => {
     expect(firstScroll - started).toBeGreaterThan(7_500)
     expect(await viewer.evaluate(() => window.scrollY)).toBeGreaterThan(0)
   }, 90_000)
+
+  it('scrolls smoothly to the running match when idle', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    await startRunningRoundForViewer(organiser)
+
+    const behaviors = await scrollBehaviorOfIdleViewer('no-preference')
+
+    expect(behaviors[0]).toBe('smooth')
+  })
+
+  it('scrolls without animation to the running match when reduced motion is requested', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    await startRunningRoundForViewer(organiser)
+
+    const behaviors = await scrollBehaviorOfIdleViewer('reduce')
+
+    expect(behaviors[0]).toBe('auto')
+  })
 
   it('hides the mouse pointer in full screen after 5 seconds and shows it again on a move', async () => {
     const organiser = await openOrganiser(session.context, session.host)

@@ -4,9 +4,17 @@ import { countTabStops, readFocus, tabThrough } from './support/keyboard'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { createTournament, openLibrary } from './support/library'
-import { clickButton, defaultWaitMs, expectText, findByName } from './support/queries'
+import {
+  clickButton,
+  defaultWaitMs,
+  expectText,
+  findByName,
+  getFocusedName,
+} from './support/queries'
 import { scenarios } from './support/scenarios'
-import { changeSettings, setSettingChecked } from './support/settings'
+import { toJsonFile } from './support/backup'
+import { changeSettings, openSettings, setSettingChecked } from './support/settings'
+import { uploadFile } from './support/uploads'
 import { addParticipants, createRound, getMatches } from './support/tournament'
 import { useE2eSession } from './support/session'
 
@@ -165,5 +173,53 @@ describe('dialogs and the keyboard', () => {
     ])
 
     expect(problems).toEqual({})
+  })
+})
+
+describe('the question how to import a file', () => {
+  const importQuestion = 'dialog[aria-labelledby="import-confirm-title"]'
+
+  /** The focus is inside the question itself, not only inside the settings dialog around it. */
+  const isFocusInQuestion = (page: Page) =>
+    page.evaluate(
+      (selector: string) => document.activeElement?.closest(selector) != null,
+      importQuestion,
+    )
+
+  it('keeps the focus inside, closes with Escape and returns the focus to the import button', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await openSettings(page)
+    const file = toJsonFile('import.json', {
+      version: 1,
+      tournamentName: 'Import',
+      participantType: 'players',
+      courtCount: 2,
+      defaultWinningGames: 2,
+      defaultSetPoints: 11,
+      expectedDurationMinutes: 20,
+      breakBetweenMatchesMinutes: 5,
+      scheduledStart: '',
+      players: [],
+      rounds: [],
+    })
+
+    await uploadFile(page, () => clickButton(page, 'JSON importieren'), file)
+    await page.waitForSelector(`${importQuestion}[open]`, { timeout: defaultWaitMs })
+
+    expect(await isFocusInQuestion(page)).toBe(true)
+    const stops = await countTabStops(page, importQuestion)
+    for (const backwards of [false, true]) {
+      for (let press = 0; press < stops + 2; press += 1) {
+        const [focus] = await tabThrough(page, 1, backwards)
+        // After the last control the focus passes the browser's own controls, which show as the page.
+        const isAllowed = focus?.isDocument || (await isFocusInQuestion(page))
+        expect(isAllowed).toBe(true)
+      }
+    }
+
+    await page.keyboard.press('Escape')
+
+    await page.waitForSelector('#import-confirm-title', { hidden: true, timeout: defaultWaitMs })
+    expect(await getFocusedName(page)).toBe('JSON importieren')
   })
 })
