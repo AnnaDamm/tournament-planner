@@ -137,6 +137,33 @@ describe('sending without a connection', () => {
     await expectText(phones.Bernd, 'Bitte bestätige oder korrigiere es.')
   })
 
+  it('gives the entry up when self-reporting was switched off meanwhile', async () => {
+    const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], {
+      phoneErrors: [...offlinePhones.phoneErrors, ...switchedOffPhones.phoneErrors],
+    })
+    const { Anna: anna } = phones
+    await anna.setOfflineMode(true)
+    await reportOnPhone(anna, 'Ergebnis eintragen', [[11, 7]])
+    await expectText(anna, 'Keine Verbindung.')
+    await changeSettings(organiser, async () => {
+      await organiser.click('#self-reporting')
+    })
+
+    await anna.setOfflineMode(false)
+
+    // The host refuses the entry with 403; the phone must not keep sending it.
+    await expectText(
+      anna,
+      'Die Turnierleitung hat die Selbsteintragung ausgeschaltet',
+      checkIntervalWaitMs,
+    )
+    // The refused entry never reached the organiser: with self-reporting on again, nothing is reported.
+    await changeSettings(organiser, async () => {
+      await organiser.click('#self-reporting')
+    })
+    await expectReportStatus(organiser, annaVsBernd, 'Noch keine Meldung')
+  })
+
   it('gives the entry up when the organiser entered the result meanwhile', async () => {
     const { organiser, phones } = await startReportingTournament(
       session,
