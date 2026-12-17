@@ -2,7 +2,7 @@ const baseUrl = new URL("/tournament-planner/", self.location.origin);
 const previewRoot = `${baseUrl.pathname}previews/`;
 const isPreviewWorker = /\/previews\/pr-\d+\/$/.test(baseUrl.pathname);
 const cachePrefix = `tourny-${encodeURIComponent(baseUrl.pathname)}-`;
-const cacheName = `${cachePrefix}v4.0.0-b0f925b840b4eeea`;
+const cacheName = `${cachePrefix}v5.0.0-73c3f628dfa25e10`;
 const offlineUrls = [
 	baseUrl.pathname,
 	`${baseUrl.pathname}index.html`,
@@ -16,13 +16,19 @@ self.addEventListener("activate", (event) => {
 	event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith(cachePrefix) && key !== cacheName).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("message", (event) => {
-	if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+	if (event.data?.type === "SKIP_WAITING") {
+		self.skipWaiting();
+	}
 });
 self.addEventListener("fetch", (event) => {
 	const request = event.request;
-	if (request.method !== "GET") return;
+	if (request.method !== "GET") {
+		return;
+	}
 	const requestUrl = new URL(request.url);
-	if (!isPreviewWorker && requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith(previewRoot)) return;
+	if (!isPreviewWorker && requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith(previewRoot)) {
+		return;
+	}
 	if (request.mode === "navigate") {
 		event.respondWith(networkFirst(request));
 		return;
@@ -37,11 +43,22 @@ self.addEventListener("fetch", (event) => {
 function isLiveRequest(request, url) {
 	return url.pathname.startsWith("/api/") || url.pathname.startsWith(`${baseUrl.pathname}api/`) || (request.headers.get("accept") ?? "").includes("text/event-stream");
 }
+// Only an HTML document of an app route may become the offline shell. Opening a file such as
+// the manifest or the worker script in a tab is a navigation too, but must not replace it.
+function isAppShellResponse(response, url) {
+	const lastSegment = url.pathname.split("/").pop() ?? "";
+	const isFile = lastSegment.includes(".") && lastSegment !== "index.html";
+	const mediaType = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+	const isHtml = mediaType === "text/html";
+	return response.ok && !response.redirected && response.type === "basic" && isHtml && url.origin === self.location.origin && url.pathname.startsWith(baseUrl.pathname) && !isFile;
+}
 async function networkFirst(request) {
 	const cache = await caches.open(cacheName);
 	try {
 		const response = await fetch(new Request(request, { cache: "no-store" }));
-		if (response.ok) await cache.put(`${baseUrl.pathname}index.html`, response.clone());
+		if (isAppShellResponse(response, new URL(request.url))) {
+			await cache.put(`${baseUrl.pathname}index.html`, response.clone());
+		}
 		return response;
 	} catch {
 		return await cache.match(request) ?? await cache.match(`${baseUrl.pathname}index.html`) ?? Response.error();
@@ -50,7 +67,9 @@ async function networkFirst(request) {
 async function cacheFirst(request) {
 	const cache = await caches.open(cacheName);
 	const cached = await cache.match(request);
-	if (cached) return cached;
+	if (cached) {
+		return cached;
+	}
 	const response = await fetch(request);
 	if (response.ok && response.type === "basic" && !(response.headers.get("cache-control") ?? "").includes("no-store")) {
 		await cache.put(request, response.clone());
