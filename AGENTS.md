@@ -86,6 +86,16 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Chrome always runs headless inside the container or CI; never open visible browser windows and
   never connect the tests to a browser outside the container.
 
+## Dependencies
+
+- **Dependabot pull requests come first.** Whenever one is open, handle it before any other work: check CI, browser-test
+  if the UI can be affected, review as usual, merge.
+- **Stay on the latest major versions** of dependencies, tools and base images. Do not park on an old major; plan the
+  upgrade, fix what breaks and say so in the changelog if users notice.
+- **Cooldown of 2 days against supply-chain attacks.** Never install or bump to a release younger than 2 days. This is
+  enforced by `minimumReleaseAge: 2880` in `pnpm-workspace.yaml` and `cooldown.default-days: 2` in
+  `.github/dependabot.yml`. Do not weaken either, and do not pin a newer version by hand to get around it.
+
 ## Release consistency
 
 - Every new version tag must update `package.json`, the version history on the documentation page, and `CHANGELOG.md` together.
