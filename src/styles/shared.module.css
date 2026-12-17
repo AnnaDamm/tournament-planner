@@ -1943,4 +1943,15 @@
       page-break-inside: avoid;
     }
   }
+
+  /* Every page prints without the frame of the app; the table and rounds have more rules above. */
+  @media print {
+    :global(.app-shell) :global(.top-menu-slot),
+    :global(.app-shell) :global(.skip-link),
+    :global(.app-shell) :global(.desktop-side-nav),
+    :global(.app-shell) :global(.mobile-side-nav),
+    :global(.app-shell) :global(.app-footer) {
+      display: none !important;
+    }
+  }
 }

@@ -95,8 +95,9 @@ describe('the registration view for a projector', () => {
 
     const bernd = await showCodeOf(organiser, 'Bernd')
 
-    expect(await organiser.$$('dialog[open] img')).toHaveLength(1)
+    // The image is drawn a moment after the link is shown; wait for it before counting.
     await findByName(organiser, 'QR-Code mit dem Registrierungslink für Bernd', 'image')
+    expect(await organiser.$$('dialog[open] img')).toHaveLength(1)
     const oldPhone = await openPhone(await session.newDevice(), annaLink, refusedRequest)
     await expectText(oldPhone, refusedCode)
     const newPhone = await openPhone(await session.newDevice(), bernd)

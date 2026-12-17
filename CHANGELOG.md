@@ -78,7 +78,10 @@
 - Rounds of a placement bracket are titled "Placement round 1" instead of repeating "Round 1 – Round 1".
 - Screen readers name a round without a title "Round 1" instead of "Round 1 –".
 - The goal fields of a football match are named "Goals: Anna" for screen readers instead of "Goals 1: Anna".
+- With a single phase the table page no longer refers to phase tabs that do not exist (an invalid reference for screen readers).
 - Calculating the pairings of a new round reports "Pairings of round 1 calculated" next to its undo button instead of "recalculated".
+- Closing the settings (also those of a tournament that is not open) with Escape or a button returns the keyboard focus to the control that opened them instead of dropping it to the page.
+- Printing any page no longer shows the header, navigation, footer and skip link of the app, and the printed documentation no longer has the page list beside the text; before, only the table and rounds pages left them out.
 - An unknown address of the app shows the table instead of an empty page.
 - A long tournament name no longer makes the header of the organiser on the local network host wider than a phone screen: the name is cut off with an ellipsis.
 - The file names of exports write umlauts out ("Frühjahrs-Cup" becomes fruehjahrs-cup.json) instead of dropping them (fr-hjahrs-cup.json).
