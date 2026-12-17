@@ -79,6 +79,9 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
 - Minute-long time limits (report time limit, pairing code expiry) may move the organiser page's
   Date forward with `advanceClock`. It moves neither timers nor the host clock, so it cannot test
   expiry on the server. Never use it to dodge the hh:00 auto-start.
+- Exception for fixed app delays that cannot be set: `shortenIdleDelay` (`e2e/support/idle.ts`)
+  shortens every 10 s timer of a page that is loaded afterwards (idle scroll of the viewers, also
+  the toasts). Use it only for such a case, before navigating.
 - With rootful Docker the failure screenshots in `e2e-artifacts/` are owned by root.
 - Chrome always runs headless inside the container or CI; never open visible browser windows and
   never connect the tests to a browser outside the container.

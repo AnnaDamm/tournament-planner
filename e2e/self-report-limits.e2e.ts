@@ -34,8 +34,8 @@ const checkIntervalWaitMs = 15_000
 
 const start = () => startReportingTournament(session, ['Anna', 'Bernd'])
 
-// The browser logs a failed request of a phone without a connection, and the refusal (403) of the
-// host while self-reporting is switched off, as console errors.
+// The browser logs a failed request of a phone without a connection, and a refusal (403) by the
+// host while self-reporting is switched off (probably of the live data stream), as console errors.
 const offlinePhones = { phoneErrors: ['ERR_INTERNET_DISCONNECTED'] }
 const switchedOffPhones = { phoneErrors: ['403 (Forbidden)'] }
 
@@ -137,7 +137,7 @@ describe('sending without a connection', () => {
     await expectText(phones.Bernd, 'Bitte bestätige oder korrigiere es.')
   })
 
-  it('gives the entry up when self-reporting was switched off meanwhile', async () => {
+  it('keeps the entry while self-reporting is switched off and sends it when it is back on', async () => {
     const { organiser, phones } = await startReportingTournament(session, ['Anna', 'Bernd'], {
       phoneErrors: [...offlinePhones.phoneErrors, ...switchedOffPhones.phoneErrors],
     })
@@ -151,17 +151,18 @@ describe('sending without a connection', () => {
 
     await anna.setOfflineMode(false)
 
-    // The host refuses the entry with 403; the phone must not keep sending it.
+    // The phone hides its matches while self-reporting is off (the "not sent yet" text of the entry
+    // shows only for a moment), but it keeps the entry and sends it when the setting is back on.
     await expectText(
       anna,
-      'Die Turnierleitung hat die Selbsteintragung ausgeschaltet',
+      'Die Turnierleitung hat die Selbsteintragung ausgeschaltet. Deine Registrierung bleibt erhalten.',
       checkIntervalWaitMs,
     )
-    // The refused entry never reached the organiser: with self-reporting on again, nothing is reported.
     await changeSettings(organiser, async () => {
       await organiser.click('#self-reporting')
     })
-    await expectReportStatus(organiser, annaVsBernd, 'Noch keine Meldung')
+
+    await expectReportStatus(organiser, annaVsBernd, 'Gemeldet', checkIntervalWaitMs)
   })
 
   it('gives the entry up when the organiser entered the result meanwhile', async () => {
