@@ -1,5 +1,7 @@
 # Puppeteer's install script would download Chrome on every install. This is the only guard
 # against that (no PUPPETEER_SKIP_DOWNLOAD needed): the e2e image and CI install the browser
 # explicitly with `pnpm exec puppeteer browsers install chrome`.
+# Supply-chain guard: do not install a package version younger than 2 days (value in minutes).
+minimumReleaseAge: 2880
 allowBuilds:
   puppeteer: false
