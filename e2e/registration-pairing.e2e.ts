@@ -47,7 +47,8 @@ describe('the registration page', () => {
       'Die Registrierung ist ausgeschaltet: Die Einstellung „Spieler können Ergebnisse melden“ ist für dieses Turnier nicht aktiv.',
     )
     expect(await isBlocked(organiser, 'QR-Code zeigen für Anna')).toBe(true)
-    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(true)
+    // The large view stays available for the sign-up code, which needs no self-reporting.
+    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(false)
     await clickButton(organiser, 'QR-Code zeigen für Anna')
     expect(await organiser.$('dialog[open]')).toBeNull()
 
@@ -79,7 +80,8 @@ describe('the registration page', () => {
       organiser,
       'Es gibt noch keine Teilnehmenden. Füge sie auf der Tabellenseite hinzu.',
     )
-    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(true)
+    // Nobody to show a code for, but the sign-up code is open for everybody.
+    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(false)
   })
 })
 
@@ -153,14 +155,14 @@ describe('the QR code dialog', () => {
     await clickButton(organiser, 'Neuer Code')
     await organiser.waitForFunction(
       (previous: string) => {
-        const field = document.querySelector<HTMLInputElement>('input[readonly]')
+        const field = document.querySelector<HTMLInputElement>('dialog[open] input[readonly]')
         return field !== null && field.value !== previous
       },
       {},
       oldLink,
     )
     const newLink = await organiser.$eval(
-      'input[readonly]',
+      'dialog[open] input[readonly]',
       (input) => (input as HTMLInputElement).value,
     )
     const oldPhone = await openPhone(await session.newDevice(), oldLink, refusedRequest)

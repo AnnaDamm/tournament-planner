@@ -26,10 +26,12 @@ type Props = {
   initialToken: string | null
   /** The tournament of a scanned sign-up link, or null. */
   signupTournamentId: string | null
+  /** Changes with every sign-up link opened in this tab. */
+  signupVisit: number
 }
 
 /** The page of a player's phone. It deliberately has none of the tournament navigation. */
-export function PlayerPage({ services, initialToken, signupTournamentId }: Props) {
+export function PlayerPage({ services, initialToken, signupTournamentId, signupVisit }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pairing = usePhonePairing(services, initialToken)
   // The request that was current when the phone was unregistered; a newer one hides the notice.
@@ -39,7 +41,7 @@ export function PlayerPage({ services, initialToken, signupTournamentId }: Props
   })
   const [isUnregistering, setIsUnregistering] = useState(false)
   const focusHeading = () => headingRef.current?.focus()
-  const signup = useSignupState(focusHeading)
+  const signup = useSignupState(focusHeading, signupVisit)
   const connection = usePhoneConnection(services, {
     isPaused: [pairing.isPairing, isUnregistering, signup.isSigningUp].some(Boolean),
     revision: `${pairing.request} ${unregistered.count} ${signup.count}`,
@@ -93,6 +95,7 @@ export function PlayerPage({ services, initialToken, signupTournamentId }: Props
         ))}
       </output>
       <SignupSection
+        key={signupVisit}
         services={services}
         tournamentId={signupTournamentId}
         onBusy={signup.setIsSigningUp}
