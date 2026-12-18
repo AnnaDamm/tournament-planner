@@ -5,9 +5,17 @@ import { openPhone } from './pages'
 import { byName, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
 import { enableRegistration } from './registration'
 
-/** The link of the sign-up code on the registration page, which also switches reporting on. */
-export const readSignupLink = async (organiser: Page): Promise<string> => {
-  await enableRegistration(organiser)
+/**
+ * The link of the sign-up code on the registration page. Unless told otherwise it switches
+ * reporting on first; the sign-up itself does not need it.
+ */
+export const readSignupLink = async (
+  organiser: Page,
+  { enablesReporting = true } = {},
+): Promise<string> => {
+  if (enablesReporting) {
+    await enableRegistration(organiser)
+  }
   await openSection(organiser, 'Registrierung')
   const field = await organiser.waitForSelector(byName('Anmeldelink'), {
     timeout: defaultWaitMs,

@@ -6,6 +6,7 @@ import { RefreshCw } from 'lucide-react'
 import { t } from '../../i18n'
 import { linkStatusMessages } from './phoneMessages'
 import { getPhoneNotices } from './phoneNotices'
+import { isAnyRunning, showsLinkStatus } from './phoneVisibility'
 import { PhoneRegistration } from './PhoneRegistration'
 import { SignupSection } from './SignupSection'
 import { PhoneAlerts } from './PhoneAlerts'
@@ -43,12 +44,14 @@ export function PlayerPage({ services, initialToken, signupTournamentId, signupV
   const focusHeading = () => headingRef.current?.focus()
   const signup = useSignupState(focusHeading, signupVisit)
   const connection = usePhoneConnection(services, {
-    isPaused: [pairing.isPairing, isUnregistering, signup.isSigningUp].some(Boolean),
+    isPaused: isAnyRunning(pairing.isPairing, isUnregistering, signup.isSigningUp),
     revision: `${pairing.request} ${unregistered.count} ${signup.count}`,
   })
   const { registration, status, ended, view } = connection
   // Matches of a switched-off or closed tournament would invite actions the host refuses.
   const showsMatches = status !== 'disabled' && status !== 'otherTournament'
+  // The confirmation of a sign-up already says that reporting is off.
+  const showsStatusLine = showsLinkStatus(registration !== null, signup.signedUp !== null, status)
   const tournamentName = registration?.tournamentName
   // Here, so that waiting entries are looked after also while no matches are shown.
   const progressOf = useMatchProgress(services, connection)
@@ -101,7 +104,7 @@ export function PlayerPage({ services, initialToken, signupTournamentId, signupV
         onBusy={signup.setIsSigningUp}
         onRegistered={signup.handleSignedUp}
         registration={registration}
-        signedUpName={signup.signedUpName}
+        signedUp={signup.signedUp}
       />
       {canRetry && (
         <button
@@ -113,7 +116,7 @@ export function PlayerPage({ services, initialToken, signupTournamentId, signupV
         </button>
       )}
       <output className={classNames(styles, `phone-link is-${status}`)}>
-        {registration && t(linkStatusMessages[status])}
+        {showsStatusLine && t(linkStatusMessages[status])}
       </output>
       {registration && shownView && (
         <PlayerMatches

@@ -1,0 +1,51 @@
+import { useEffect } from 'react'
+import { checkLateSignup, type SignupResult } from '../../live/playerSignup'
+import type { PhoneServices } from './phoneServices'
+import { getSignupServices } from './signupServices'
+
+/** The host has given up after 45 s; a late answer is looked for once things have settled. */
+const lateCheckDelayMs = 8000
+
+/**
+ * Looks once more for the answer of a sign-up that timed out, after a short while and whenever
+ * the page becomes visible again (a phone that was locked in the meantime).
+ */
+export const useLateSignup = (
+  services: PhoneServices,
+  signupId: string | null,
+  onFound: (result: Extract<SignupResult, { kind: 'registered' }>) => void,
+) => {
+  useEffect(() => {
+    if (signupId === null) {
+      return undefined
+    }
+    let isChecking = false
+    let isDone = false
+    const check = async () => {
+      if (isChecking || isDone) {
+        return
+      }
+      isChecking = true
+      const result = await checkLateSignup(getSignupServices(services), signupId)
+      isChecking = false
+      if (result?.kind === 'registered' && !isDone) {
+        isDone = true
+        onFound(result)
+      }
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void check()
+      }
+    }
+    const timer = setTimeout(() => void check(), lateCheckDelayMs)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      isDone = true
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+    // The services and the callback are stable for the life of the page.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [signupId])
+}

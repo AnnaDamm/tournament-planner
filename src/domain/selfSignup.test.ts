@@ -29,6 +29,19 @@ describe('self sign-up decisions', () => {
     })
   })
 
+  it('sees through invisible characters when looking for a taken name', () => {
+    const snapshot = makeSnapshot({ players: [{ id: 'a', name: 'An\u{200B}na' }] })
+
+    expect(decideSignup(snapshot, request('Anna\u{202E}'))).toEqual({
+      accepted: false,
+      reason: 'duplicate',
+    })
+    expect(decideSignup(makeSnapshot(), request('\u{200B}'))).toEqual({
+      accepted: false,
+      reason: 'empty-name',
+    })
+  })
+
   it('refuses a name that is taken, ignoring case', () => {
     const snapshot = makeSnapshot({ players: [{ id: 'a', name: 'Anna' }] })
 

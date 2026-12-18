@@ -14,6 +14,9 @@ const answerLifetimeMs = 5 * 60_000
 export const maxSignupsPerDevice = 3
 // Bounds the memory and the inbox, whatever the phones do.
 const maxRecords = 500
+/** Sign-ups nobody answered are taken back by a timer, not only when some phone asks. */
+const sweepIntervalMs = 5000
+const timeoutReason = 'timeout'
 
 export type PlayerRegistration = {
   tournamentId: string
@@ -82,8 +85,11 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
     if (record.eventId) {
       inbox.acknowledge([record.eventId])
     }
-    refuse(record, 'timeout')
+    refuse(record, timeoutReason)
   }
+
+  const isTimedOut = (record: SignupRecord) =>
+    record.state.status === 'refused' && record.state.reason === timeoutReason
 
   const sweep = () => {
     for (const [signupId, record] of records) {
@@ -133,15 +139,25 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
     record.expiresAt = now() + answerLifetimeMs
   }
 
+  // Nobody has to ask for the sweep: the organiser's inbox must be cleaned even when the phone is gone.
+  const timer = setInterval(sweep, sweepIntervalMs)
+  timer.unref()
+
   return {
+    /** Stops the timer that takes back sign-ups nobody answered. */
+    stop: () => clearInterval(timer),
+
     /** Starts a sign-up, or returns the one the same request already started. */
     start: (start: SignupStart): StartResult => {
       sweep()
       const submission = `${limitKeyOf(start)}\n${start.requestId}`
       const known = bySubmission.get(submission)
-      if (known && records.has(known)) {
+      const knownRecord = known ? records.get(known) : undefined
+      if (known && knownRecord && !isTimedOut(knownRecord)) {
         return { kind: 'started', signupId: known }
       }
+      // A new try after a timeout is a new sign-up; the old record stays for a late answer.
+      bySubmission.delete(submission)
       if (records.size >= maxRecords) {
         return { kind: 'refused', reason: 'busy' }
       }
@@ -174,18 +190,28 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
       return records.get(signupId)?.state
     },
 
-    /** Takes the organiser's answer. Only the first one counts, and an unknown one is ignored. */
+    /**
+     * Takes the organiser's answer. Only the first one counts, and an unknown one is ignored.
+     * A participant that was added just before the time ran out is still paired afterwards.
+     */
     answer: (answer: SignupAnswerInput, tournamentName: string) => {
       const record = records.get(answer.signupId)
-      if (!record || record.state.status !== 'pending') {
+      if (!record) {
         return
       }
       // `in` narrows also without strict mode.
       if ('reason' in answer) {
-        refuse(record, answer.reason)
-      } else {
-        register(record, answer, tournamentName)
+        if (record.state.status === 'pending') {
+          refuse(record, answer.reason)
+        }
+        return
       }
+      if (isTimedOut(record)) {
+        changeCount(record.limitKey, 1)
+      } else if (record.state.status !== 'pending') {
+        return
+      }
+      register(record, answer, tournamentName)
     },
   }
 }

@@ -19,8 +19,13 @@ export type SignupRequest = {
 
 export type SignupInputRefusal = 'empty-name' | 'name-too-long' | 'too-many-members'
 
-/** Line breaks and runs of spaces become a single space, as in the participant import. */
-const cleanName = (value: string) => value.replace(/\s+/g, ' ').trim()
+// The same as cleanName in src/domain/cleanName.ts: invisible characters are dropped, the rest of
+// the name is written in NFC, and runs of white space become one space.
+const invisibleCharacters =
+  /[\u{AD}\u{180E}\u{200B}\u{200E}\u{200F}\u{202A}-\u{202E}\u{2060}-\u{2064}\u{2066}-\u{2069}\u{FEFF}]/gu
+
+const cleanName = (value: string) =>
+  value.replace(invisibleCharacters, '').normalize('NFC').replace(/\s+/g, ' ').trim()
 
 const isText = (value: unknown): value is string => typeof value === 'string'
 

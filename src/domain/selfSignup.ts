@@ -1,4 +1,4 @@
-import { cleanName } from './csv/participantImport'
+import { cleanName } from './cleanName'
 import { createId } from './ids'
 import { MAX_PARTICIPANTS } from './snapshot/shape'
 import { canAddParticipants } from './phases/firstPhaseSeeding'
@@ -59,7 +59,7 @@ export const getSignupClosedReason = (snapshot: SignupSnapshot): SignupRefusal |
 
 const isDuplicate = (players: Participant[], name: string) => {
   const wanted = name.toLocaleLowerCase()
-  return players.some((player) => player.name.toLocaleLowerCase() === wanted)
+  return players.some((player) => cleanName(player.name).toLocaleLowerCase() === wanted)
 }
 
 const cleanMembers = (members: string[]) => members.map(cleanName).filter(Boolean)

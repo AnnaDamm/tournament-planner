@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keepRegistration } from './playerPairing'
-import { signUp, type SignupServices } from './playerSignup'
+import { checkLateSignup, signUp, type SignupServices } from './playerSignup'
 import type { PlayerRegistration } from './playerSession'
 import type { SignupStatusAnswer } from './signupApi'
 
@@ -61,22 +60,40 @@ describe('signing up on the phone', () => {
   it('gives up when the host forgot the sign-up', async () => {
     const { services } = setup([{ kind: 'unknown' }])
 
-    expect(await signUp(services, body)).toEqual({ kind: 'timeout' })
+    expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
   })
 
   it('gives up after several failed polls', async () => {
     const { services } = setup(Array.from({ length: 5 }, () => ({ kind: 'unreachable' as const })))
 
-    expect(await signUp(services, body)).toEqual({ kind: 'unreachable' })
+    expect(await signUp(services, body)).toEqual({ kind: 'unreachable', signupId: 's1' })
   })
 
   it('stops waiting when the organiser never answers', async () => {
     const { services } = setup([])
 
-    expect(await signUp(services, body)).toEqual({ kind: 'timeout' })
+    expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
   })
 
-  it('exposes the shared way of keeping a registration', () => {
-    expect(typeof keepRegistration).toBe('function')
+  it('hands out the id of a sign-up that timed out, so a late answer can be found', async () => {
+    const { services } = setup([{ kind: 'refused', reason: 'timeout' }])
+
+    expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
+  })
+
+  it('finds an answer that came after the time ran out', async () => {
+    const { services, saved } = setup([{ kind: 'registered', registration }])
+
+    const result = await checkLateSignup(services, 's1')
+
+    expect(result).toEqual({ kind: 'registered', isStored: true, participantName: 'Anna' })
+    expect(saved).toEqual([registration])
+  })
+
+  it('finds nothing while there is no answer', async () => {
+    const { services, saved } = setup([{ kind: 'refused', reason: 'timeout' }])
+
+    expect(await checkLateSignup(services, 's1')).toBeNull()
+    expect(saved).toEqual([])
   })
 })

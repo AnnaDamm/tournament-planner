@@ -23,16 +23,30 @@ export const signupRefusal = (snapshot: JsonRecord, tournamentId?: string): Refu
   return null
 }
 
+const hasDrawnTeams = (snapshot: JsonRecord) =>
+  asArray(snapshot.players).some((player) => asArray(asRecord(player).members).length > 0)
+
+/**
+ * Whether the rows of the table are teams, so members are asked for: fixed teams, or teams drawn
+ * once after the draw (before it the rows are people). The same rule as areParticipantsTeams.
+ */
+const areRowsTeams = (snapshot: JsonRecord) => {
+  if (snapshot.participantType !== 'teams') {
+    return false
+  }
+  const { mode } = asRecord(snapshot.teams)
+  return mode === 'fixed' || (mode === 'drawOnce' && hasDrawnTeams(snapshot))
+}
+
 /** What the sign-up page shows before anything is typed. */
 export const signupInfo = (snapshot: JsonRecord) => {
   const refusal = signupRefusal(snapshot)
-  // Members of a team are only asked for where the rows of the table are fixed teams.
-  const asksForTeams =
-    snapshot.participantType === 'teams' && asRecord(snapshot.teams).mode === 'fixed'
+  const asksForTeams = areRowsTeams(snapshot)
   return {
     tournamentId: textOf(snapshot.id),
     tournamentName: textOf(snapshot.tournamentName),
     status: refusal ? refusal.reason : 'open',
     asksForTeams,
+    reportsEnabled: snapshot.selfReportingEnabled === true,
   }
 }

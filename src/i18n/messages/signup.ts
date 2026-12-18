@@ -25,6 +25,8 @@ export const signupEn = {
   phoneSignupSubmit: 'Sign up',
   phoneSignupSending: 'Signing up …',
   phoneSignupDone: 'You are signed up as {name}. This phone is connected to the tournament.',
+  phoneSignupDoneNoReports:
+    'You are signed up as {name}. Reporting results is switched off for this tournament.',
   phoneSignupReplaces:
     'This phone is already registered as {name}. Signing up again replaces that.',
   phoneSignupFailEmptyName: 'Please type a name.',
@@ -78,6 +80,8 @@ export const signupDe = {
   phoneSignupSubmit: 'Anmelden',
   phoneSignupSending: 'Anmeldung läuft …',
   phoneSignupDone: 'Du bist als {name} angemeldet. Dieses Handy ist mit dem Turnier verbunden.',
+  phoneSignupDoneNoReports:
+    'Du bist als {name} angemeldet. Die Ergebnismeldung ist für dieses Turnier ausgeschaltet.',
   phoneSignupReplaces:
     'Dieses Handy ist schon als {name} registriert. Eine neue Anmeldung ersetzt das.',
   phoneSignupFailEmptyName: 'Bitte gib einen Namen ein.',

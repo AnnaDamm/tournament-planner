@@ -1,3 +1,4 @@
+import { cleanName } from '../cleanName'
 import { isRatingClamped, parseRatingText } from '../rating'
 import { detectDelimiter, parseCsv, type CsvDelimiter } from './csv'
 
@@ -54,9 +55,6 @@ const findColumn = (headers: string[], candidates: string[]) =>
 
 const lookupCell = (record: string[], column: number) =>
   column >= 0 ? (record[column] ?? '').trim() : ''
-
-/** Line breaks and runs of spaces inside a name become a single space. */
-export const cleanName = (value: string) => value.replace(/\s+/g, ' ').trim()
 
 /** Member names inside one cell are separated by a vertical bar or by line breaks. */
 export const splitMembers = (cell: string) =>
@@ -182,7 +180,7 @@ export const parseParticipantCsv = (text: string): ParticipantCsvPreview => {
   }
 }
 
-const nameKey = (name: string) => name.trim().toLocaleLowerCase()
+const nameKey = (name: string) => cleanName(name).toLocaleLowerCase()
 
 /** Names (first spelling) that occur more than once in the list, ignoring case. */
 export const findDuplicateNames = (names: string[]) => {

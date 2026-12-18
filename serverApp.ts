@@ -214,6 +214,7 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     services.hubs.players.closeAll()
     services.hubs.organiser.closeAll()
     services.hubs.viewers.closeAll()
+    services.signups.stop()
     await Promise.all(listeners.map(closeServer))
   }
 

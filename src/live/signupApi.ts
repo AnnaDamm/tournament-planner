@@ -8,6 +8,8 @@ export type SignupInfo = {
   status: string
   /** Fixed teams: the page asks for a team name and its members. */
   asksForTeams: boolean
+  /** Players can report results here; if not, signing up does not make the phone report. */
+  reportsEnabled: boolean
 }
 
 export type SignupInfoAnswer =
@@ -81,7 +83,8 @@ const isSignupInfo = (value: unknown): value is SignupInfo => {
     typeof info?.tournamentId === 'string' &&
     typeof info.tournamentName === 'string' &&
     typeof info.status === 'string' &&
-    typeof info.asksForTeams === 'boolean'
+    typeof info.asksForTeams === 'boolean' &&
+    typeof info.reportsEnabled === 'boolean'
   )
 }
 

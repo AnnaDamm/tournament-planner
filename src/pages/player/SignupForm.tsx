@@ -5,6 +5,8 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import { t, tf } from '../../i18n'
 import { signUp } from '../../live/playerSignup'
+import { getSignupServices } from './signupServices'
+import { useLateSignup } from './useLateSignup'
 import { getSignupClientId } from '../../live/signupClient'
 import type { SignupFailure, SignupInfo } from '../../live/signupApi'
 import { createSubmissionId } from '../../live/submissionId'
@@ -18,12 +20,10 @@ export type SignupFormProps = {
   /** Called with true while the sign-up runs: the old registration must not be reported meanwhile. */
   onBusy: (isBusy: boolean) => void
   /** The phone is registered now; the page connects it. */
-  onRegistered: (participantName: string) => void
+  onRegistered: (participantName: string, reportsEnabled: boolean) => void
   /** Who this phone is registered as for this tournament now, if anybody. */
   currentName: string | null
 }
-
-const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(resolve, delayMs))
 
 const splitLines = (text: string) => text.split('\n')
 
@@ -45,6 +45,13 @@ export function SignupForm({
   const [members, setMembers] = useState('')
   const [failure, setFailure] = useState<SignupFailure | null>(null)
   const [isSending, setIsSending] = useState(false)
+  // A sign-up that timed out may still have been added; its answer is looked for later.
+  const [lateSignupId, setLateSignupId] = useState<string | null>(null)
+  useLateSignup(services, lateSignupId, (result) => {
+    setLateSignupId(null)
+    setFailure(null)
+    onRegistered(result.participantName, info.reportsEnabled)
+  })
   // One id per attempt, so a request that is sent twice signs up once.
   const [requestId, setRequestId] = useState(createSubmissionId)
 
@@ -55,17 +62,18 @@ export function SignupForm({
     }
     setIsSending(true)
     setFailure(null)
+    setLateSignupId(null)
     onBusy(true)
     const clientId = getSignupClientId(() => window.localStorage)
     const body = { tournamentId, clientId, requestId, name, members: splitLines(members) }
-    const signupServices = { ...services, wait, now: Date.now }
-    const result = await signUp(signupServices, body)
+    const result = await signUp(getSignupServices(services), body)
     setIsSending(false)
     onBusy(false)
     if (result.kind === 'registered') {
-      onRegistered(result.participantName)
+      onRegistered(result.participantName, info.reportsEnabled)
       return
     }
+    setLateSignupId(result.signupId ?? null)
     setRequestId(createSubmissionId())
     setFailure(result.kind)
     if (isInputFailure(result.kind)) {

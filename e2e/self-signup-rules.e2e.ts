@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { importIntoSettings, exportFromSettings, toJsonFile } from './support/backup'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { getParticipantNames, openAddDialog, waitForDialogClosed } from './support/participants'
-import { clickButton, expectText, fillLabelled, findByName } from './support/queries'
+import { getParticipantNames } from './support/participants'
+import { clickButton, expectText, fillLabelled } from './support/queries'
 import { expectRegistered } from './support/registration'
 import { useE2eSession } from './support/session'
 import {
@@ -78,6 +78,23 @@ describe('the rules of signing up', () => {
     await openSection(organiser, 'Registrierung')
     await expectText(organiser, 'Die Selbstanmeldung ist ausgeschaltet.')
     await reloadUntilText(phone, 'Die Anmeldung per QR-Code ist ausgeschaltet.')
+  })
+
+  it('tells a phone one thing when reporting results is switched off', async () => {
+    const organiser = await openOrganiser(session.context, session.host)
+    const link = await readSignupLink(organiser, { enablesReporting: false })
+    const phone = await openSignupPhone(session, link)
+
+    await submitSignup(phone, 'Nora')
+
+    await expectText(
+      phone,
+      'Du bist als Nora angemeldet. Die Ergebnismeldung ist für dieses Turnier ausgeschaltet.',
+    )
+    const text = await phone.$eval('body', (body) => body.innerText)
+    expect(text).not.toContain('Mit dem Turnier verbunden')
+    expect(text).not.toContain('Selbstmeldung ausgeschaltet')
+    expect(await readNames(organiser)).toContain('Nora')
   })
 
   it('is closed once the first round has started', async () => {
