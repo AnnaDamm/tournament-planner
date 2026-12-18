@@ -8,6 +8,10 @@
 - Confirming sign-ups: the new setting "Confirm sign-ups" (off by default) holds every self sign-up until the organiser decides. The Registration page lists the waiting sign-ups with their name (and members) and the buttons Accept and Decline, headed by a count; the Registration entry of the navigation shows the count too, and screen readers are told when a sign-up arrives. The phone says that it waits for confirmation and keeps asking until the answer comes: the 45 seconds that apply to sign-ups added at once do not count here, the host keeps such a sign-up for an hour (at most 100 wait at the same time), and an organiser who is slow can still accept afterwards. Accepting adds the person like "Add players" does and registers the phone at once; declining tells the phone in a friendly message. The rules are checked again when you accept (a name taken in the meantime is refused and shown to you), and a sign-up that breaks a rule, such as an empty or taken name, is refused at once without asking you. The waiting list is kept in the browser of the organiser and rebuilt from the host after a reload.
 - Late registration: the new setting "Allow late sign-up after the start" (off by default) keeps self sign-up open after the first round has started, but only with the confirmation of the organiser, whatever the setting "Confirm sign-ups" says. An accepted person is added exactly like with "Add players" in a running tournament: in a Swiss phase they join from the next round that is created, with no results yet, and rounds that already exist keep their pairings; a bracket or groups that are already running cannot take anybody, so the phone is told that sign-up is closed, and check-in is over after the start. The phone says that the tournament has started and that the organiser has to confirm.
 
+### Bugfixes
+
+- Participants who are added while a Swiss phase is running (with "Add players", by CSV import or by late self sign-up) are now paired from the next round that is paired: before, they stood in the table but were never given an opponent or a bye, and the round showed an empty place instead.
+
 ## v5.0.0
 
 ### Features
