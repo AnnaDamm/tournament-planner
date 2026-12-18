@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.1.0
+
+### Features
+
+- Self sign-up by QR code: with the local network server, the Registration page and the large registration view show one QR code and link for the whole tournament, apart from the one-time codes of single players. Players scan it with their phone, type their name (for fixed teams the team name and optionally the members, one per line) and are added to the table like with "Add players", as checked in; the phone is registered at once, and if players may report results it can do so without a second scan (otherwise it says that reporting is switched off). The same rules as for adding by hand apply: names are trimmed, an empty name or one that is taken (ignoring case) is refused, names may have 80 characters, a team 20 members. The new setting "Self sign-up by QR code" is on by default, also for tournaments and backups of earlier versions. Signing up is only possible before the first round has started, and while a bracket or groups can still take participants; afterwards, or when the setting is off, the phone says so in a friendly message. Each phone can sign up 3 people per tournament; that limit only keeps things fair, because the phone chooses its own identifier. The real limits are those of the host: at most 20 attempts per minute per network address, 120 per minute in total and 500 open sign-ups. Everybody in the Wi-Fi who has the link can sign up, so switch the setting off when that is not wanted. Names without visible characters, or that differ only by invisible characters, count as empty or as taken.
+
 ## v5.0.0
 
 ### Features

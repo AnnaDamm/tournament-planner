@@ -67,6 +67,13 @@ export const getPairingLink = (viewerUrl: string, token: string) => {
   return link.toString()
 }
 
+/** The link in the sign-up QR code: the same for everybody, so nothing secret is in it. */
+export const getSignupLink = (viewerUrl: string, tournamentId: string) => {
+  const link = new URL('player', viewerUrl)
+  link.hash = `signup=${encodeURIComponent(tournamentId)}`
+  return link.toString()
+}
+
 /** Minutes and seconds until a time, such as "9:05"; null once it has passed. */
 export const formatRemaining = (expiresAt: string, now: number) => {
   const seconds = Math.ceil((Date.parse(expiresAt) - now) / 1000)

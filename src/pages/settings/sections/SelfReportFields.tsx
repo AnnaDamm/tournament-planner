@@ -1,6 +1,7 @@
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
+import { isSelfSignupEnabled } from '../../../domain/selfSignup'
 import { NumberField } from '../../../shared/form/NumberField'
 import { MAX_MINUTES } from '../../../domain/snapshot/shape'
 import type { SettingsSectionProps } from './types'
@@ -21,6 +22,21 @@ export function SelfReportFields({ draft, setDraft }: SettingsSectionProps) {
           onChange={(event) => {
             const { checked } = event.currentTarget
             setDraft((current) => ({ ...current, selfReportingEnabled: checked }))
+          }}
+        />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="self-signup">
+          <b>{t('selfSignupSetting')}</b>
+          <small>{t('selfSignupSettingHelp')}</small>
+        </label>
+        <input
+          id="self-signup"
+          type="checkbox"
+          checked={isSelfSignupEnabled(draft)}
+          onChange={(event) => {
+            const { checked } = event.currentTarget
+            setDraft((current) => ({ ...current, selfSignupEnabled: checked }))
           }}
         />
       </div>

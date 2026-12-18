@@ -15,6 +15,7 @@ import { ratingEn } from './messages/rating'
 import { printEn } from './messages/print'
 import { selfReportEn } from './messages/selfReport'
 import { playerEn } from './messages/player'
+import { signupEn } from './messages/signup'
 
 export const en = {
   ...coreEn,
@@ -34,4 +35,5 @@ export const en = {
   ...printEn,
   ...selfReportEn,
   ...playerEn,
+  ...signupEn,
 } as const

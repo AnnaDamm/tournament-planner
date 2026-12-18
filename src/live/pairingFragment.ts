@@ -14,6 +14,21 @@ export const takePairingToken = (location: Location, history: History) => {
   return token || null
 }
 
+/**
+ * The tournament of a sign-up link (`#signup=<tournament id>`). It is no secret, so it stays in
+ * the address bar and a reload shows the sign-up page again.
+ */
+export const readSignupTarget = (location: Pick<globalThis.Location, 'hash'>) => {
+  // URLSearchParams decodes the id.
+  const target = new URLSearchParams(location.hash.slice(1)).get('signup')
+  return target || null
+}
+
+/** Removes the sign-up link from the address once it has been used. */
+export const forgetSignupTarget = (location: Location, history: History) => {
+  history.replaceState(history.state, '', `${location.pathname}${location.search}`)
+}
+
 /** Whether the address is the players' page of an app served under `baseUrl`. */
 export const isPlayerPath = (pathname: string, baseUrl: string) =>
   pathname.replace(/\/$/, '') === `${baseUrl.replace(/\/$/, '')}/player`

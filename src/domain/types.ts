@@ -133,6 +133,8 @@ export type TournamentSettings = {
   roundTimeLimitMinutes?: number
   /** Players report the results of their own matches from their phones. Unset = off. */
   selfReportingEnabled?: boolean
+  /** Players sign themselves up by QR code before the first round starts. Unset = on. */
+  selfSignupEnabled?: boolean
   /** Minutes after which a report only one side acted on counts as overdue. Unset = never. */
   reportOverdueMinutes?: number
   scoring: ScoringSettings

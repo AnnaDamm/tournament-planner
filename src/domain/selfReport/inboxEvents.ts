@@ -5,6 +5,7 @@ import { MAX_DEVICE_LABEL_LENGTH } from './limits'
 import { emptySelfReport } from './merge'
 import { applyReceipt } from './messages'
 import { handleReport } from './reportEvents'
+import { handleSignup } from './signupEvent'
 import { revokeDevices } from './revoke'
 
 export type { InboxOutcome }
@@ -112,6 +113,9 @@ export const processInboxEvent = (
   }
   if (kind === 'report') {
     return handleReport(snapshot, data, now)
+  }
+  if (kind === 'signup') {
+    return handleSignup(snapshot, data)
   }
   if (kind === 'delivered' || kind === 'read') {
     return handleReceipt(snapshot, data, { kind, now })

@@ -6,12 +6,15 @@ import { RefreshCw } from 'lucide-react'
 import { t } from '../../i18n'
 import { linkStatusMessages } from './phoneMessages'
 import { getPhoneNotices } from './phoneNotices'
+import { isAnyRunning, showsLinkStatus } from './phoneVisibility'
 import { PhoneRegistration } from './PhoneRegistration'
+import { SignupSection } from './SignupSection'
 import { PhoneAlerts } from './PhoneAlerts'
 import { PhoneMessages } from './PhoneMessages'
 import { PlayerMatches } from './PlayerMatches'
 import type { PhoneServices } from './phoneServices'
 import { UnregisterPhone } from './UnregisterPhone'
+import { useSignupState } from './useSignupState'
 import { useMatchProgress } from './useMatchProgress'
 import { usePhoneAlerts } from './usePhoneAlerts'
 import { usePhoneConnection } from './usePhoneConnection'
@@ -22,10 +25,14 @@ type Props = {
   services: PhoneServices
   /** The code of the scanned link, already removed from the address bar. */
   initialToken: string | null
+  /** The tournament of a scanned sign-up link, or null. */
+  signupTournamentId: string | null
+  /** Changes with every sign-up link opened in this tab. */
+  signupVisit: number
 }
 
 /** The page of a player's phone. It deliberately has none of the tournament navigation. */
-export function PlayerPage({ services, initialToken }: Props) {
+export function PlayerPage({ services, initialToken, signupTournamentId, signupVisit }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const pairing = usePhonePairing(services, initialToken)
   // The request that was current when the phone was unregistered; a newer one hides the notice.
@@ -34,14 +41,17 @@ export function PlayerPage({ services, initialToken }: Props) {
     request: null,
   })
   const [isUnregistering, setIsUnregistering] = useState(false)
+  const focusHeading = () => headingRef.current?.focus()
+  const signup = useSignupState(focusHeading, signupVisit)
   const connection = usePhoneConnection(services, {
-    isPaused: pairing.isPairing || isUnregistering,
-    revision: `${pairing.request} ${unregistered.count}`,
+    isPaused: isAnyRunning(pairing.isPairing, isUnregistering, signup.isSigningUp),
+    revision: `${pairing.request} ${unregistered.count} ${signup.count}`,
   })
   const { registration, status, ended, view } = connection
   // Matches of a switched-off or closed tournament would invite actions the host refuses.
   const showsMatches = status !== 'disabled' && status !== 'otherTournament'
-  const focusHeading = () => headingRef.current?.focus()
+  // The confirmation of a sign-up already says that reporting is off.
+  const showsStatusLine = showsLinkStatus(registration !== null, signup.signedUp !== null, status)
   const tournamentName = registration?.tournamentName
   // Here, so that waiting entries are looked after also while no matches are shown.
   const progressOf = useMatchProgress(services, connection)
@@ -87,6 +97,15 @@ export function PlayerPage({ services, initialToken }: Props) {
           <p key={notice}>{notice}</p>
         ))}
       </output>
+      <SignupSection
+        key={signupVisit}
+        services={services}
+        tournamentId={signupTournamentId}
+        onBusy={signup.setIsSigningUp}
+        onRegistered={signup.handleSignedUp}
+        registration={registration}
+        signedUp={signup.signedUp}
+      />
       {canRetry && (
         <button
           type="button"
@@ -97,7 +116,7 @@ export function PlayerPage({ services, initialToken }: Props) {
         </button>
       )}
       <output className={classNames(styles, `phone-link is-${status}`)}>
-        {registration && t(linkStatusMessages[status])}
+        {showsStatusLine && t(linkStatusMessages[status])}
       </output>
       {registration && shownView && (
         <PlayerMatches

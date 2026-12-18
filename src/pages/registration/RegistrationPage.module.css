@@ -133,4 +133,37 @@
   .pairing-feedback {
     min-height: 1lh;
   }
+
+  .signup-panel {
+    display: grid;
+    gap: 10px;
+    border: 1px solid var(--color-border-card);
+    border-radius: 10px;
+    background: var(--color-surface);
+    padding: 14px 16px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    p {
+      max-width: 60ch;
+      margin: 0;
+      color: var(--color-text-intro);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+  }
+
+  .signup-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 16px;
+
+    .pairing-link {
+      flex: 1 1 24ch;
+    }
+  }
 }

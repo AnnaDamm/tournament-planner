@@ -2,6 +2,7 @@ import type { PlayerAction } from '../domain/selfReport/machineTypes'
 import type { ReportEntry } from '../domain/types'
 import { isPlayerRegistration, type PlayerRegistration } from './playerSession'
 import { retryAfterOf } from './retryDelay'
+import { createSignupApi } from './signupApi'
 
 export type PairingFailure =
   'badCode' | 'tooMany' | 'notReady' | 'otherTournament' | 'disabled' | 'unreachable'
@@ -93,6 +94,8 @@ const refusalOf = async (response: Response): Promise<StreamRefusal> => {
 
 /** The player endpoints of the local network host. */
 export const createPlayerApi = (send: typeof fetch) => ({
+  ...createSignupApi(send),
+
   pair: async (token: string): Promise<PairingAnswer> => {
     try {
       const response = await send('/api/player/pair', {

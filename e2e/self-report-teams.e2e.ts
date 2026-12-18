@@ -65,7 +65,8 @@ describe('teams drawn once', () => {
       'Lose zuerst die Teams aus: Jedes ausgeloste Team registriert ein Handy. Registrierungen vor der Auslosung gingen verloren.',
     )
     expect(await isBlocked(organiser, 'QR-Code zeigen für Anna')).toBe(true)
-    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(true)
+    // The large view stays available: it also shows the sign-up code.
+    expect(await isBlocked(organiser, 'QR-Codes präsentieren')).toBe(false)
 
     await openSection(organiser, 'Tabelle')
     await clickButton(organiser, 'Teams auslosen')

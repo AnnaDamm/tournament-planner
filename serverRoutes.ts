@@ -86,9 +86,33 @@ const createRoutes = ({ publication, organiser, player }: RouterOptions): Route[
   },
   {
     method: 'POST',
+    path: /^\/api\/master\/signups\/answer$/,
+    listener: 'master',
+    handle: ({ request, response }) => organiser.answerSignup(request, response),
+  },
+  {
+    method: 'POST',
     path: /^\/api\/player\/pair$/,
     listener: 'viewer',
     handle: ({ request, response }) => player.pair(request, response),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/player\/signup$/,
+    listener: 'viewer',
+    handle: ({ response }) => player.signupInfo(response),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/player\/signups$/,
+    listener: 'viewer',
+    handle: ({ request, response }) => player.signup(request, response),
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/player\/signups\/([\w-]{1,100})$/,
+    listener: 'viewer',
+    handle: ({ response, params }) => player.signupStatus(response, params[0]),
   },
   {
     method: 'GET',

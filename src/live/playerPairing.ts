@@ -1,5 +1,5 @@
 import type { PairingFailure, PlayerApi } from './playerApi'
-import type { RegistrationStore } from './playerSession'
+import type { PlayerRegistration, RegistrationStore } from './playerSession'
 
 export type PairingServices = {
   api: Pick<PlayerApi, 'pair' | 'unpair'>
@@ -9,15 +9,14 @@ export type PairingServices = {
 export type PairingResult =
   { kind: 'paired'; isStored: boolean } | { kind: PairingFailure; retryAfterMs?: number }
 
-export const redeemPairingCode = async (
+/**
+ * Remembers the registration of this phone for its tournament; false when the browser could not
+ * store it. A registration for another participant of the same tournament is given up at the host.
+ */
+export const keepRegistration = (
   { api, store }: PairingServices,
-  token: string,
-): Promise<PairingResult> => {
-  const answer = await api.pair(token)
-  if (answer.kind !== 'paired') {
-    return answer
-  }
-  const { registration } = answer
+  registration: PlayerRegistration,
+) => {
   const previous = store.list().find((item) => item.tournamentId === registration.tournamentId)
   const isStored = store.save(registration)
   // The host only replaces the phone of the same participant. A phone that changes hands must
@@ -25,5 +24,16 @@ export const redeemPairingCode = async (
   if (previous && previous.participantId !== registration.participantId) {
     void api.unpair(previous)
   }
-  return { kind: 'paired', isStored }
+  return isStored
+}
+
+export const redeemPairingCode = async (
+  services: PairingServices,
+  token: string,
+): Promise<PairingResult> => {
+  const answer = await services.api.pair(token)
+  if (answer.kind !== 'paired') {
+    return answer
+  }
+  return { kind: 'paired', isStored: keepRegistration(services, answer.registration) }
 }

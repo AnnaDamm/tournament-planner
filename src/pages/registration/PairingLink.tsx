@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 const feedbackMs = 4000
 
 /** The link of the QR code as text, for phones that cannot scan and for sending it on. */
-export function PairingLink({ link }: { link: string }) {
+export function PairingLink({ link, label }: { link: string; label?: string }) {
   const inputId = useId()
   const [feedback, setFeedback] = useState('')
 
@@ -31,7 +31,7 @@ export function PairingLink({ link }: { link: string }) {
 
   return (
     <div className={classNames(styles, 'pairing-link')}>
-      <label htmlFor={inputId}>{t('registrationLink')}</label>
+      <label htmlFor={inputId}>{label ?? t('registrationLink')}</label>
       <input id={inputId} readOnly value={link} onFocus={(event) => event.target.select()} />
       <button type="button" className={classNames(sharedStyles, 'button ghost')} onClick={copy}>
         <Copy size={16} aria-hidden="true" /> {t('registrationCopy')}

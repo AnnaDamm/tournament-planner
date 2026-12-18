@@ -12,6 +12,7 @@ import { createPairingCodes } from './serverPairingCodes.js'
 import { createPlayerEndpoints } from './serverPlayer.js'
 import { createPlayerStreams, maxStreamsPerDevice } from './serverPlayerStreams.js'
 import { createPublication } from './serverPublication.js'
+import { createSignups } from './serverSignups.js'
 import { canonicalHost, createRequestHandler } from './serverRoutes.js'
 import { accessRefusal, buildPlayerView } from './serverSelfReportView.js'
 
@@ -100,6 +101,7 @@ const createServices = (options: ServerAppOptions) => {
   const devices = createDeviceTable()
   const pairingCodes = createPairingCodes(now)
   const inbox = createInbox({ hub: hubs.organiser, ids, now })
+  const signups = createSignups({ inbox, devices, now })
   const streams = createPlayerStreams({
     hub: hubs.players,
     ids,
@@ -132,7 +134,7 @@ const createServices = (options: ServerAppOptions) => {
     },
   })
 
-  return { now, hubs, devices, pairingCodes, inbox, streams, publication }
+  return { now, hubs, devices, pairingCodes, inbox, signups, streams, publication }
 }
 
 const hostOfUrl = (url: string) => (URL.canParse(url) ? new URL(url).host : undefined)
@@ -212,6 +214,7 @@ export const createServerApp = (options: ServerAppOptions): ServerApp => {
     services.hubs.players.closeAll()
     services.hubs.organiser.closeAll()
     services.hubs.viewers.closeAll()
+    services.signups.stop()
     await Promise.all(listeners.map(closeServer))
   }
 
