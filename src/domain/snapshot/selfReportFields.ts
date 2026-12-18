@@ -70,13 +70,20 @@ export const parseSelfReportSettings = (
   raw: Record<string, unknown>,
 ): Pick<
   TournamentSettings,
-  'selfReportingEnabled' | 'selfSignupEnabled' | 'reportOverdueMinutes'
+  | 'selfReportingEnabled'
+  | 'selfSignupEnabled'
+  | 'selfSignupApproval'
+  | 'selfSignupAfterStart'
+  | 'reportOverdueMinutes'
 > => {
   const { selfReportingEnabled, selfSignupEnabled, reportOverdueMinutes } = raw
+  const { selfSignupApproval, selfSignupAfterStart } = raw
   return {
     ...(typeof selfReportingEnabled === 'boolean' ? { selfReportingEnabled } : {}),
     // Missing in files of earlier versions, which then get the default (on).
     ...(typeof selfSignupEnabled === 'boolean' ? { selfSignupEnabled } : {}),
+    ...(typeof selfSignupApproval === 'boolean' ? { selfSignupApproval } : {}),
+    ...(typeof selfSignupAfterStart === 'boolean' ? { selfSignupAfterStart } : {}),
     ...(isWholeNumberIn(reportOverdueMinutes, 1, MAX_MINUTES) ? { reportOverdueMinutes } : {}),
   }
 }

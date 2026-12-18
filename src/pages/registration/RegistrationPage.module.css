@@ -156,6 +156,32 @@
     }
   }
 
+  .pending-signups {
+    display: grid;
+    gap: 10px;
+    border: 2px solid var(--color-border-current-round);
+    border-radius: 10px;
+    background: var(--color-surface-running);
+    padding: 14px 16px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    p {
+      max-width: 60ch;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+  }
+
+  .registration-decision {
+    min-height: 1lh;
+    font-size: 14px;
+  }
+
   .signup-code {
     display: flex;
     flex-wrap: wrap;

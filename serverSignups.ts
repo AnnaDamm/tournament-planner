@@ -5,6 +5,13 @@ import type { SignupAnswerInput, SignupRequest } from './serverSignupInput.js'
 
 /** How long the organiser's browser has to answer before the phone is told it did not. */
 export const signupTimeoutMs = 45_000
+/**
+ * How long a sign-up may wait when a person has to decide (approval, late sign-up). The browser of
+ * the organiser answers a plain sign-up by itself, so 45 s are enough there; a person may be busy.
+ */
+export const approvalTimeoutMs = 60 * 60_000
+/** Sign-ups waiting for a person at the same time; the organiser has to look at each of them. */
+export const maxAwaitingApproval = 100
 /** How long a phone can still fetch its answer, in case the first one got lost on the way. */
 const answerLifetimeMs = 5 * 60_000
 /**
@@ -12,7 +19,14 @@ const answerLifetimeMs = 5 * 60_000
  * children), but not flood the table; the organiser can always add more by hand.
  */
 export const maxSignupsPerDevice = 3
-// Bounds the memory and the inbox, whatever the phones do.
+/**
+ * Sign-ups from one network address per tournament. The identifier of a phone is chosen by the
+ * phone, so this is what limits a flood of names from one device; a Wi-Fi has one address per
+ * phone, so honest groups stay far below it.
+ */
+export const maxSignupsPerAddress = 10
+// Bounds the memory and the inbox, whatever the phones do. It counts every record that is still
+// kept, so answered ones too, for the few minutes the phone may still fetch the answer.
 const maxRecords = 500
 /** Sign-ups nobody answered are taken back by a timer, not only when some phone asks. */
 const sweepIntervalMs = 5000
@@ -28,14 +42,16 @@ export type PlayerRegistration = {
 }
 
 export type SignupState =
-  | { status: 'pending' }
+  /** `awaitsApproval`: a person decides, so the phone waits without the usual time limit. */
+  | { status: 'pending'; awaitsApproval: boolean }
   | { status: 'registered'; registration: PlayerRegistration }
   | { status: 'refused'; reason: string }
 
 type SignupRecord = {
   signupId: string
   tournamentId: string
-  limitKey: string
+  /** The counters of the limits this sign-up is counted in. */
+  limitKeys: string[]
   /** Where the phone's request is in the inbox, so a sign-up nobody answered can be taken back. */
   eventId: string | undefined
   label: string | undefined
@@ -49,7 +65,13 @@ export type SignupOptions = {
   now: () => number
 }
 
-export type SignupStart = SignupRequest & { label: string | undefined }
+export type SignupStart = SignupRequest & {
+  label: string | undefined
+  /** The network address of the phone. */
+  address: string
+  /** The organiser has to decide: approval is on, or the tournament has started. */
+  needsApproval: boolean
+}
 
 export type StartResult =
   { kind: 'started'; signupId: string } | { kind: 'refused'; reason: string }
@@ -58,35 +80,49 @@ export type StartResult =
 export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
   const records = new Map<string, SignupRecord>()
   const bySubmission = new Map<string, string>()
-  const countPerDevice = new Map<string, number>()
+  // How many sign-ups each phone and each address has per tournament.
+  const counts = new Map<string, number>()
 
-  const limitKeyOf = ({
+  const submissionKeyOf = ({
     tournamentId,
     clientId,
   }: Pick<SignupRequest, 'tournamentId' | 'clientId'>) => `${tournamentId}\n${clientId}`
 
-  const changeCount = (key: string, change: number) => {
-    const next = Math.max(0, (countPerDevice.get(key) ?? 0) + change)
-    if (next === 0) {
-      countPerDevice.delete(key)
-    } else {
-      countPerDevice.set(key, next)
+  const deviceKeyOf = (start: SignupStart) => `device\n${submissionKeyOf(start)}`
+  const addressKeyOf = ({ tournamentId, address }: SignupStart) =>
+    `address\n${tournamentId}\n${address}`
+
+  const countOf = (key: string) => counts.get(key) ?? 0
+
+  const changeCounts = (record: SignupRecord, change: number) => {
+    for (const key of record.limitKeys) {
+      const next = Math.max(0, countOf(key) + change)
+      if (next === 0) {
+        counts.delete(key)
+      } else {
+        counts.set(key, next)
+      }
+    }
+  }
+
+  // The organiser has dealt with the request; the host must not send it again.
+  const acknowledge = (record: SignupRecord) => {
+    if (record.eventId) {
+      inbox.acknowledge([record.eventId])
+      record.eventId = undefined
     }
   }
 
   const refuse = (record: SignupRecord, reason: string) => {
-    changeCount(record.limitKey, -1)
+    changeCounts(record, -1)
+    acknowledge(record)
     record.state = { status: 'refused', reason }
     record.expiresAt = now() + answerLifetimeMs
   }
 
-  // A sign-up nobody answered must not be added later without its phone knowing.
-  const giveUp = (record: SignupRecord) => {
-    if (record.eventId) {
-      inbox.acknowledge([record.eventId])
-    }
-    refuse(record, timeoutReason)
-  }
+  const countAwaitingApproval = () =>
+    [...records.values()].filter(({ state }) => state.status === 'pending' && state.awaitsApproval)
+      .length
 
   const isTimedOut = (record: SignupRecord) =>
     record.state.status === 'refused' && record.state.reason === timeoutReason
@@ -97,7 +133,8 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
         continue
       }
       if (record.state.status === 'pending') {
-        giveUp(record)
+        // A sign-up nobody answered must not be added later without its phone knowing.
+        refuse(record, timeoutReason)
         continue
       }
       records.delete(signupId)
@@ -135,6 +172,7 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
       tournamentName,
       participantName,
     }
+    acknowledge(record)
     record.state = { status: 'registered', registration }
     record.expiresAt = now() + answerLifetimeMs
   }
@@ -150,7 +188,7 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
     /** Starts a sign-up, or returns the one the same request already started. */
     start: (start: SignupStart): StartResult => {
       sweep()
-      const submission = `${limitKeyOf(start)}\n${start.requestId}`
+      const submission = `${submissionKeyOf(start)}\n${start.requestId}`
       const known = bySubmission.get(submission)
       const knownRecord = known ? records.get(known) : undefined
       if (known && knownRecord && !isTimedOut(knownRecord)) {
@@ -161,9 +199,16 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
       if (records.size >= maxRecords) {
         return { kind: 'refused', reason: 'busy' }
       }
-      const limitKey = limitKeyOf(start)
-      if ((countPerDevice.get(limitKey) ?? 0) >= maxSignupsPerDevice) {
+      if (start.needsApproval && countAwaitingApproval() >= maxAwaitingApproval) {
+        return { kind: 'refused', reason: 'busy' }
+      }
+      const deviceKey = deviceKeyOf(start)
+      const addressKey = addressKeyOf(start)
+      if (countOf(deviceKey) >= maxSignupsPerDevice) {
         return { kind: 'refused', reason: 'device-limit' }
+      }
+      if (countOf(addressKey) >= maxSignupsPerAddress) {
+        return { kind: 'refused', reason: 'address-limit' }
       }
       const signupId = randomBytes(16).toString('base64url')
       const { tournamentId, clientId, name, members, label } = start
@@ -176,11 +221,22 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
         name,
         members,
       })
-      const expiresAt = now() + signupTimeoutMs
-      const state: SignupState = { status: 'pending' }
-      records.set(signupId, { signupId, tournamentId, limitKey, eventId, label, expiresAt, state })
+      const { needsApproval } = start
+      const expiresAt = now() + (needsApproval ? approvalTimeoutMs : signupTimeoutMs)
+      const state: SignupState = { status: 'pending', awaitsApproval: needsApproval }
+      const limitKeys = [deviceKey, addressKey]
+      const record: SignupRecord = {
+        signupId,
+        tournamentId,
+        limitKeys,
+        eventId,
+        label,
+        expiresAt,
+        state,
+      }
+      records.set(signupId, record)
       bySubmission.set(submission, signupId)
-      changeCount(limitKey, 1)
+      changeCounts(record, 1)
       return { kind: 'started', signupId }
     },
 
@@ -207,7 +263,7 @@ export const createSignups = ({ inbox, devices, now }: SignupOptions) => {
         return
       }
       if (isTimedOut(record)) {
-        changeCount(record.limitKey, 1)
+        changeCounts(record, 1)
       } else if (record.state.status !== 'pending') {
         return
       }

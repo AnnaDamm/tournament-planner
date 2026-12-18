@@ -29,6 +29,14 @@ const splitLines = (text: string) => text.split('\n')
 
 type FormProps = SignupFormProps & { info: SignupInfo }
 
+/** What the page tells before the person types: whether the organiser has to confirm. */
+const getApprovalHint = (info: SignupInfo) => {
+  if (info.hasStarted) {
+    return t('phoneSignupNeedsApprovalLate')
+  }
+  return info.needsApproval ? t('phoneSignupNeedsApproval') : null
+}
+
 /** The name field (and the members of a team) of the sign-up page. */
 export function SignupForm({
   services,
@@ -40,11 +48,14 @@ export function SignupForm({
 }: FormProps) {
   const nameId = useId()
   const membersId = useId()
+  const failureId = useId()
+  const hintId = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [members, setMembers] = useState('')
   const [failure, setFailure] = useState<SignupFailure | null>(null)
   const [isSending, setIsSending] = useState(false)
+  const [isAwaitingApproval, setIsAwaitingApproval] = useState(false)
   // A sign-up that timed out may still have been added; its answer is looked for later.
   const [lateSignupId, setLateSignupId] = useState<string | null>(null)
   useLateSignup(services, lateSignupId, (result) => {
@@ -62,18 +73,24 @@ export function SignupForm({
     }
     setIsSending(true)
     setFailure(null)
-    setLateSignupId(null)
     onBusy(true)
     const clientId = getSignupClientId(() => window.localStorage)
     const body = { tournamentId, clientId, requestId, name, members: splitLines(members) }
-    const result = await signUp(getSignupServices(services), body)
+    const hooks = { onAwaitingApproval: () => setIsAwaitingApproval(true) }
+    const result = await signUp(getSignupServices(services), body, hooks)
     setIsSending(false)
+    setIsAwaitingApproval(false)
     onBusy(false)
     if (result.kind === 'registered') {
+      setLateSignupId(null)
       onRegistered(result.participantName, info.reportsEnabled)
       return
     }
-    setLateSignupId(result.signupId ?? null)
+    // A failure without an id (a typo, no connection) must not forget an earlier sign-up that
+    // may still be answered.
+    if (result.signupId) {
+      setLateSignupId(result.signupId)
+    }
     setRequestId(createSubmissionId())
     setFailure(result.kind)
     if (isInputFailure(result.kind)) {
@@ -82,9 +99,13 @@ export function SignupForm({
   }
 
   const nameLabel = info.asksForTeams ? t('phoneSignupTeam') : t('phoneSignupName')
+  const approvalHint = getApprovalHint(info)
+  const describedBy = [approvalHint && hintId, failure && failureId].filter(Boolean).join(' ')
+  const buttonText = isAwaitingApproval ? t('phoneSignupWaitingButton') : t('phoneSignupSending')
   return (
     <form className={classNames(styles, 'phone-signup')} onSubmit={submit}>
       {currentName && <p>{tf('phoneSignupReplaces', { name: currentName })}</p>}
+      {approvalHint && <p id={hintId}>{approvalHint}</p>}
       <label htmlFor={nameId}>{nameLabel}</label>
       <input
         id={nameId}
@@ -92,9 +113,11 @@ export function SignupForm({
         type="text"
         value={name}
         maxLength={80}
-        autoComplete="name"
+        // A team name is not the name of a person, so the browser must not offer one.
+        autoComplete={info.asksForTeams ? 'off' : 'name'}
         required
         aria-invalid={failure !== null && isInputFailure(failure)}
+        aria-describedby={describedBy || undefined}
         onChange={(event) => setName(event.target.value)}
       />
       {info.asksForTeams && (
@@ -109,16 +132,19 @@ export function SignupForm({
         </>
       )}
       {/* Always rendered so screen readers announce the failure once it is filled in. */}
-      <div role="alert" className={classNames(styles, 'phone-signup-failure')}>
+      <div id={failureId} role="alert" className={classNames(styles, 'phone-signup-failure')}>
         {failure && <p>{t(signupFailureMessages[failure])}</p>}
       </div>
+      {/* Also always rendered, for the same reason. */}
+      <output className={classNames(styles, 'phone-signup-waiting')}>
+        {isAwaitingApproval && <p>{t('phoneSignupWaiting')}</p>}
+      </output>
       <button
         type="submit"
         className={classNames(sharedStyles, 'button primary')}
         aria-disabled={isSending}
       >
-        <UserPlus size={16} aria-hidden="true" />{' '}
-        {isSending ? t('phoneSignupSending') : t('phoneSignupSubmit')}
+        <UserPlus size={16} aria-hidden="true" /> {isSending ? buttonText : t('phoneSignupSubmit')}
       </button>
     </form>
   )

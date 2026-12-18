@@ -9,6 +9,8 @@ import { HeaderActions } from './HeaderActions'
 import { useDisplayModeEffects, useViewRotation } from './useDisplayModeEffects'
 import { t } from '../i18n'
 import type { LocalMasterConfig } from '../liveSharing'
+import { usePendingSignups } from '../live/usePendingSignups'
+import { useAppSelector } from '../storeHooks'
 
 type Props = {
   tournamentName: string
@@ -41,6 +43,8 @@ export function AppLayout({
 }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
+  const tournamentId = useAppSelector((state) => state.tournament.id)
+  const pendingSignupCount = usePendingSignups(tournamentId).length
   const isSettingsPage = location.pathname === '/settings'
   const locationSearchParams = new URLSearchParams(location.search)
   const isReadOnlyTab = locationSearchParams.get('readonly') === '1'
@@ -139,6 +143,13 @@ export function AppLayout({
         >
           <Icon size={18} aria-hidden="true" />
           {label}
+          {target === '/registration' && pendingSignupCount > 0 && (
+            // An output is a live region, so the count is announced when a sign-up arrives.
+            <output className={classNames(sharedStyles, styles, 'nav-badge')}>
+              {pendingSignupCount}
+              <span className={classNames(sharedStyles, 'sr-only')}> {t('pendingSignupsNav')}</span>
+            </output>
+          )}
           {target === '/rounds' && (
             <span className={classNames(sharedStyles, styles, 'nav-badge')}>
               {currentRound} / {roundCount}

@@ -135,6 +135,10 @@ export type TournamentSettings = {
   selfReportingEnabled?: boolean
   /** Players sign themselves up by QR code before the first round starts. Unset = on. */
   selfSignupEnabled?: boolean
+  /** Every sign-up waits for the organiser's decision before the person is added. Unset = off. */
+  selfSignupApproval?: boolean
+  /** Sign-ups are also taken after the first round has started, always with approval. Unset = off. */
+  selfSignupAfterStart?: boolean
   /** Minutes after which a report only one side acted on counts as overdue. Unset = never. */
   reportOverdueMinutes?: number
   scoring: ScoringSettings

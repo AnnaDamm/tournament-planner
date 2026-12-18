@@ -11,6 +11,8 @@ export const signupFailureMessages: Record<SignupFailure, MessageKey> = {
   disabled: 'phoneSignupFailDisabled',
   'other-tournament': 'phoneSignupFailOtherTournament',
   'device-limit': 'phoneSignupFailDeviceLimit',
+  'address-limit': 'phoneSignupFailAddressLimit',
+  declined: 'phoneSignupFailDeclined',
   timeout: 'phoneSignupFailTimeout',
   busy: 'phoneSignupFailBusy',
   tooMany: 'phoneSignupFailTooMany',

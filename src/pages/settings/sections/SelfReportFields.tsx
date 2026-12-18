@@ -1,7 +1,11 @@
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'
-import { isSelfSignupEnabled } from '../../../domain/selfSignup'
+import {
+  isSelfSignupEnabled,
+  isSignupAfterStartOn,
+  isSignupApprovalOn,
+} from '../../../domain/selfSignup'
 import { NumberField } from '../../../shared/form/NumberField'
 import { MAX_MINUTES } from '../../../domain/snapshot/shape'
 import type { SettingsSectionProps } from './types'
@@ -37,6 +41,36 @@ export function SelfReportFields({ draft, setDraft }: SettingsSectionProps) {
           onChange={(event) => {
             const { checked } = event.currentTarget
             setDraft((current) => ({ ...current, selfSignupEnabled: checked }))
+          }}
+        />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="self-signup-approval">
+          <b>{t('selfSignupApprovalSetting')}</b>
+          <small>{t('selfSignupApprovalSettingHelp')}</small>
+        </label>
+        <input
+          id="self-signup-approval"
+          type="checkbox"
+          checked={isSignupApprovalOn(draft)}
+          onChange={(event) => {
+            const { checked } = event.currentTarget
+            setDraft((current) => ({ ...current, selfSignupApproval: checked }))
+          }}
+        />
+      </div>
+      <div className={classNames(sharedStyles, 'settings-field')}>
+        <label htmlFor="self-signup-after-start">
+          <b>{t('selfSignupAfterStartSetting')}</b>
+          <small>{t('selfSignupAfterStartSettingHelp')}</small>
+        </label>
+        <input
+          id="self-signup-after-start"
+          type="checkbox"
+          checked={isSignupAfterStartOn(draft)}
+          onChange={(event) => {
+            const { checked } = event.currentTarget
+            setDraft((current) => ({ ...current, selfSignupAfterStart: checked }))
           }}
         />
       </div>

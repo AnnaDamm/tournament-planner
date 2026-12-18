@@ -54,7 +54,7 @@ describe('signing up by QR code', () => {
     await waitFor(() => inbox.events().some((event) => event.event === 'signup'))
     const event = inbox.events().find((item) => item.event === 'signup')
     expect(event?.data).toMatchObject({ tournamentId: 't1', name: 'Neu', signupId })
-    expect(await status(signupId)).toEqual({ status: 'pending' })
+    expect(await status(signupId)).toEqual({ status: 'pending', awaitsApproval: false })
 
     expect((await answerAccepted(signupId)).status).toBe(204)
 
@@ -192,7 +192,7 @@ describe('signing up by QR code', () => {
     const second = JSON.parse((await signUp({ requestId: 'same-request-xxxxxxxx' })).body)
 
     expect(second.signupId).not.toBe(first.signupId)
-    expect(await status(second.signupId)).toEqual({ status: 'pending' })
+    expect(await status(second.signupId)).toEqual({ status: 'pending', awaitsApproval: false })
   })
 
   it('ignores an answer to an unknown or an already answered sign-up', async () => {
@@ -208,18 +208,33 @@ describe('signing up by QR code', () => {
     expect(done.registration.participantId).toBe('first')
   })
 
-  it('limits the sign-ups of one address per minute', async () => {
+  it('limits the attempts of one address per minute, also the refused ones', async () => {
     server = await startServer()
     await openTournament()
     const answers = []
     for (let index = 0; index < 21; index += 1) {
+      answers.push(await signUp({ name: ' ' }))
+    }
+
+    expect(
+      answers.slice(0, 20).every((answer) => answer.status === 200 || answer.status === 400),
+    ).toBe(true)
+    expect(answers[20].status).toBe(429)
+    expect(Number(answers[20].headers['retry-after'])).toBeGreaterThan(0)
+  })
+
+  it('limits the people of one address per tournament, whatever identifiers they use', async () => {
+    server = await startServer()
+    await openTournament()
+    const answers = []
+    for (let index = 0; index < 11; index += 1) {
       const phone = String(index).padStart(2, '0').repeat(12)
       answers.push(await signUp({ clientId: phone, name: `Name ${index}` }))
     }
 
-    expect(answers.slice(0, 20).every((answer) => answer.status === 202)).toBe(true)
-    expect(answers[20].status).toBe(429)
-    expect(Number(answers[20].headers['retry-after'])).toBeGreaterThan(0)
+    expect(answers.slice(0, 10).every((answer) => answer.status === 202)).toBe(true)
+    expect(answers[10].status).toBe(429)
+    expect(JSON.parse(answers[10].body).reason).toBe('address-limit')
   })
 
   it('drops invisible characters from names', async () => {
@@ -262,5 +277,77 @@ describe('signing up by QR code', () => {
     })
 
     expect(answer.status).toBe(404)
+  })
+})
+
+describe('sign-ups that the organiser confirms', () => {
+  const runningRound = { number: 1, startedAt: '2026-01-01T10:00:00Z', matches: [] }
+
+  it('tells the phone that a person decides, and keeps the sign-up for a long time', async () => {
+    let time = 1_000_000
+    server = await startServer({ now: () => time })
+    await openTournament({ selfSignupApproval: true })
+    const info = JSON.parse((await server.player({ path: '/api/player/signup' })).body)
+    const { signupId } = JSON.parse((await signUp()).body)
+
+    time += 10 * 60_000
+
+    expect(info).toMatchObject({ status: 'open', needsApproval: true, hasStarted: false })
+    expect(await status(signupId)).toEqual({ status: 'pending', awaitsApproval: true })
+    expect((await answerAccepted(signupId)).status).toBe(204)
+    expect((await status(signupId)).status).toBe('registered')
+  })
+
+  it('tells the phone when the organiser declines', async () => {
+    server = await startServer()
+    await openTournament({ selfSignupApproval: true })
+    const { signupId } = JSON.parse((await signUp()).body)
+
+    await server.master({
+      method: 'POST',
+      path: '/api/master/signups/answer',
+      body: { signupId, accepted: false, reason: 'declined' },
+    })
+
+    expect(await status(signupId)).toEqual({ status: 'refused', reason: 'declined' })
+  })
+
+  it('takes late sign-ups after the start only when allowed, and always with approval', async () => {
+    server = await startServer()
+    await server.upload(tournament({ rounds: [runningRound] }))
+    expect(JSON.parse((await signUp()).body).reason).toBe('started')
+
+    await server.upload(tournament({ rounds: [runningRound], selfSignupAfterStart: true }))
+    const info = JSON.parse((await server.player({ path: '/api/player/signup' })).body)
+    const late = await signUp({ name: 'Spaet' })
+
+    expect(info).toMatchObject({ status: 'open', needsApproval: true, hasStarted: true })
+    expect(late.status).toBe(202)
+    const { signupId } = JSON.parse(late.body)
+    expect(await status(signupId)).toEqual({ status: 'pending', awaitsApproval: true })
+  })
+
+  it('does not ask for approval when it is off and the tournament has not started', async () => {
+    server = await startServer()
+    await openTournament({ selfSignupAfterStart: true })
+
+    const info = JSON.parse((await server.player({ path: '/api/player/signup' })).body)
+
+    expect(info).toMatchObject({ needsApproval: false, hasStarted: false })
+  })
+
+  it('forgets the event of the organiser when the sign-up is answered', async () => {
+    server = await startServer()
+    await openTournament({ selfSignupApproval: true })
+    const { signupId } = JSON.parse((await signUp()).body)
+    await answerAccepted(signupId)
+
+    const inbox = await server.inboxStream()
+    const marker = JSON.parse((await signUp({ clientId: 'd'.repeat(24) })).body)
+    await waitFor(() => inbox.events().some((event) => event.data.signupId === marker.signupId))
+
+    const signupIds = inbox.events().map((event) => event.data.signupId)
+    expect(signupIds).not.toContain(signupId)
+    inbox.close()
   })
 })

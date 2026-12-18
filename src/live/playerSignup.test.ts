@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkLateSignup, signUp, type SignupServices } from './playerSignup'
+import { checkLateSignup, signUp, storeRegistration, type SignupServices } from './playerSignup'
 import type { PlayerRegistration } from './playerSession'
 import type { SignupStatusAnswer } from './signupApi'
 
@@ -22,7 +22,8 @@ const setup = (answers: SignupStatusAnswer[]) => {
       pair: () => Promise.reject(new Error('unused')),
       unpair: () => Promise.resolve(true),
       startSignup: () => Promise.resolve({ kind: 'started' as const, signupId: 's1' }),
-      signupStatus: () => Promise.resolve(answers.shift() ?? { kind: 'pending' as const }),
+      signupStatus: () =>
+        Promise.resolve(answers.shift() ?? { kind: 'pending' as const, awaitsApproval: false }),
     },
     store: {
       list: () => [],
@@ -42,7 +43,10 @@ const setup = (answers: SignupStatusAnswer[]) => {
 
 describe('signing up on the phone', () => {
   it('waits for the organiser and keeps the registration', async () => {
-    const { services, saved } = setup([{ kind: 'pending' }, { kind: 'registered', registration }])
+    const { services, saved } = setup([
+      { kind: 'pending', awaitsApproval: false },
+      { kind: 'registered', registration },
+    ])
 
     const result = await signUp(services, body)
 
@@ -81,12 +85,17 @@ describe('signing up on the phone', () => {
     expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
   })
 
-  it('finds an answer that came after the time ran out', async () => {
+  it('finds an answer that came after the time ran out, without storing it yet', async () => {
     const { services, saved } = setup([{ kind: 'registered', registration }])
 
-    const result = await checkLateSignup(services, 's1')
+    expect(await checkLateSignup(services, 's1')).toEqual(registration)
+    expect(saved).toEqual([])
 
-    expect(result).toEqual({ kind: 'registered', isStored: true, participantName: 'Anna' })
+    expect(storeRegistration(services, registration)).toEqual({
+      kind: 'registered',
+      isStored: true,
+      participantName: 'Anna',
+    })
     expect(saved).toEqual([registration])
   })
 
@@ -95,5 +104,43 @@ describe('signing up on the phone', () => {
 
     expect(await checkLateSignup(services, 's1')).toBeNull()
     expect(saved).toEqual([])
+  })
+})
+
+describe('signing up when the organiser has to confirm', () => {
+  const waiting = { kind: 'pending' as const, awaitsApproval: true }
+
+  it('tells once that it waits, and waits far longer than the usual limit', async () => {
+    const answers: SignupStatusAnswer[] = Array.from({ length: 100 }, () => waiting)
+    answers.push({ kind: 'registered', registration })
+    const { services } = setup(answers)
+    let announced = 0
+
+    const result = await signUp(services, body, { onAwaitingApproval: () => (announced += 1) })
+
+    expect(result).toEqual({ kind: 'registered', isStored: true, participantName: 'Anna' })
+    expect(announced).toBe(1)
+  })
+
+  it('reports a decline as a refusal', async () => {
+    const { services, saved } = setup([waiting, { kind: 'refused', reason: 'declined' }])
+
+    expect(await signUp(services, body)).toEqual({ kind: 'declined' })
+    expect(saved).toEqual([])
+  })
+
+  it('bears a short outage of the network while it waits', async () => {
+    const outage = Array.from({ length: 10 }, () => ({ kind: 'unreachable' as const }))
+    const { services } = setup([waiting, ...outage, { kind: 'registered', registration }])
+
+    const result = await signUp(services, body)
+
+    expect(result).toMatchObject({ kind: 'registered' })
+  })
+
+  it('gives up after the host would have forgotten the sign-up', async () => {
+    const { services } = setup(Array.from({ length: 5000 }, () => waiting))
+
+    expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
   })
 })

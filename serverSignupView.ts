@@ -17,11 +17,19 @@ export const signupRefusal = (snapshot: JsonRecord, tournamentId?: string): Refu
   if (snapshot.selfSignupEnabled === false) {
     return { status: 403, reason: 'disabled', error: 'Self sign-up is switched off' }
   }
-  if (hasStarted(snapshot)) {
+  if (hasStarted(snapshot) && snapshot.selfSignupAfterStart !== true) {
     return { status: 409, reason: 'started', error: 'The tournament has started' }
   }
   return null
 }
+
+/**
+ * Whether the organiser has to decide on a sign-up: approval is on, or the tournament runs (late
+ * sign-ups are never added by themselves). The organiser's browser checks the same, and its
+ * answer is the one that counts.
+ */
+export const signupNeedsApproval = (snapshot: JsonRecord) =>
+  snapshot.selfSignupApproval === true || hasStarted(snapshot)
 
 const hasDrawnTeams = (snapshot: JsonRecord) =>
   asArray(snapshot.players).some((player) => asArray(asRecord(player).members).length > 0)
@@ -47,6 +55,8 @@ export const signupInfo = (snapshot: JsonRecord) => {
     tournamentName: textOf(snapshot.tournamentName),
     status: refusal ? refusal.reason : 'open',
     asksForTeams,
+    needsApproval: signupNeedsApproval(snapshot),
+    hasStarted: hasStarted(snapshot),
     reportsEnabled: snapshot.selfReportingEnabled === true,
   }
 }

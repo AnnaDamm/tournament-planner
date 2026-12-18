@@ -11,7 +11,11 @@ import { PageTitle } from '../../shared/PageTitle'
 import { useAppDispatch, useAppSelector } from '../../storeHooks'
 import { revokeRegistration, saveTournamentSettings } from '../../tournamentCommands'
 import { selectTournamentSnapshot } from '../../tournamentSelectors'
+import type { PendingSignup } from '../../live/pendingSignups'
+import { usePendingSignups } from '../../live/usePendingSignups'
 import { PairingCodeDialog } from './PairingCodeDialog'
+import { PendingSignups } from './PendingSignups'
+import { useSignupDecisions } from './useSignupDecisions'
 import { getRegistrationRows, getTeamNotice } from './registrationRows'
 import { RegistrationPresenterButton } from './RegistrationPresenterButton'
 import { RegistrationRow } from './RegistrationRow'
@@ -24,6 +28,8 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
   const api = useMemo(() => createOrganiserApi(session), [session])
   const [shownId, setShownId] = useState<string | null>(null)
   const closeCode = useCallback(() => setShownId(null), [])
+  const pending = usePendingSignups(snapshot.id)
+  const decisions = useSignupDecisions(api)
   const rows = getRegistrationRows(snapshot)
   const announcement = useStatusAnnouncement(rows)
   const teamNotice = getTeamNotice(snapshot)
@@ -48,6 +54,19 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
     const settings = pickTournamentSettings(snapshot)
     dispatch(saveTournamentSettings({ ...settings, selfSignupEnabled: true }))
   }
+  const keepFocusAfterLastDecision = () => {
+    if (pending.length === 1) {
+      participantsRef.current?.focus()
+    }
+  }
+  const acceptSignup = (signup: PendingSignup) => {
+    keepFocusAfterLastDecision()
+    decisions.accept(signup)
+  }
+  const declineSignup = (signup: PendingSignup) => {
+    keepFocusAfterLastDecision()
+    decisions.decline(signup)
+  }
   const revoke = (participantId: string) => {
     dispatch(revokeRegistration(participantId))
   }
@@ -63,6 +82,9 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
       </PageTitle>
       <p className={classNames(styles, 'registration-intro')}>{t('registrationIntro')}</p>
       <SignupPanel snapshot={snapshot} viewerUrl={session.viewerUrl} onEnable={enableSignup} />
+      <PendingSignups signups={pending} onAccept={acceptSignup} onDecline={declineSignup} />
+      {/* Always rendered so screen readers announce the result of a decision. */}
+      <output className={classNames(styles, 'registration-decision')}>{decisions.message}</output>
       {!isEnabled && (
         <div className={classNames(styles, 'registration-notice')}>
           <p id={disabledNoticeId}>{t('registrationDisabled')}</p>

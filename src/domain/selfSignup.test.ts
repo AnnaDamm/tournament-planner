@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { makePlayers } from '../test/fixtures'
-import { decideSignup, getSignupClosedReason, isSelfSignupEnabled } from './selfSignup'
+import {
+  decideSignup,
+  doesSignupNeedApproval,
+  getSignupClosedReason,
+  isSelfSignupEnabled,
+  isSignupAfterStartOn,
+  isSignupApprovalOn,
+} from './selfSignup'
 import { createEmptyTournamentSnapshot, parseTournamentSnapshot } from './snapshot'
-import type { TournamentSnapshot } from './types'
+import type { Round, TournamentSnapshot } from './types'
 
 const makeSnapshot = (extra: Partial<TournamentSnapshot> = {}): TournamentSnapshot => ({
   ...createEmptyTournamentSnapshot(),
@@ -107,5 +114,90 @@ describe('the self sign-up setting', () => {
     expect(old && isSelfSignupEnabled(old)).toBe(true)
     expect(off && isSelfSignupEnabled(off)).toBe(false)
     expect(damaged && isSelfSignupEnabled(damaged)).toBe(true)
+  })
+})
+
+const startedRound = (phaseId: string): Round => ({
+  number: 1,
+  phaseId,
+  format: { winningGames: 1 },
+  matches: [],
+  startedAt: '2026-01-01T10:00:00.000Z',
+})
+
+/** A tournament whose first round has started, with the phase the test chooses. */
+const makeRunning = (
+  extra: Partial<TournamentSnapshot> = {},
+  mode: 'swiss' | 'bracket' = 'swiss',
+) => {
+  const base = makeSnapshot()
+  const phase =
+    mode === 'bracket'
+      ? { ...base.phases[0], mode: 'singleElimination' as const, config: undefined }
+      : base.phases[0]
+  return makeSnapshot({
+    phases: [phase],
+    rounds: [startedRound(phase.id)],
+    ...extra,
+  })
+}
+
+describe('approval and late sign-up', () => {
+  it('are off when unset, also for data of earlier versions', () => {
+    expect(isSignupApprovalOn({})).toBe(false)
+    expect(isSignupAfterStartOn({})).toBe(false)
+    expect(doesSignupNeedApproval(makeSnapshot())).toBe(false)
+    const stored = JSON.parse(JSON.stringify(makeSnapshot()))
+    const old = parseTournamentSnapshot(stored)
+    expect(old && isSignupApprovalOn(old)).toBe(false)
+    expect(old && isSignupAfterStartOn(old)).toBe(false)
+  })
+
+  it('keeps a stored choice and ignores a damaged one', () => {
+    const stored = JSON.parse(JSON.stringify(makeSnapshot()))
+
+    const on = parseTournamentSnapshot({
+      ...stored,
+      selfSignupApproval: true,
+      selfSignupAfterStart: true,
+    })
+    const damaged = parseTournamentSnapshot({ ...stored, selfSignupApproval: 'yes' })
+
+    expect(on).toMatchObject({ selfSignupApproval: true, selfSignupAfterStart: true })
+    expect(damaged?.selfSignupApproval).toBeUndefined()
+  })
+
+  it('wait for the organiser when approval is on', () => {
+    const snapshot = makeSnapshot({ selfSignupApproval: true })
+
+    expect(doesSignupNeedApproval(snapshot)).toBe(true)
+    expect(getSignupClosedReason(snapshot)).toBeNull()
+  })
+
+  it('stay closed after the start while late sign-up is off', () => {
+    expect(getSignupClosedReason(makeRunning({ selfSignupApproval: true }))).toBe('started')
+  })
+
+  it('open a running Swiss tournament, always with approval', () => {
+    const snapshot = makeRunning({ selfSignupAfterStart: true })
+
+    expect(getSignupClosedReason(snapshot)).toBeNull()
+    expect(doesSignupNeedApproval(snapshot)).toBe(true)
+    expect(decideSignup(snapshot, request('Spaet'))).toMatchObject({ accepted: true })
+  })
+
+  it('keep a running bracket closed, like "Add participants"', () => {
+    const snapshot = makeRunning({ selfSignupAfterStart: true }, 'bracket')
+
+    expect(getSignupClosedReason(snapshot)).toBe('closed')
+    expect(decideSignup(snapshot, request('Spaet'))).toEqual({ accepted: false, reason: 'closed' })
+  })
+
+  it('keep the other rules for late sign-ups', () => {
+    const snapshot = makeRunning({ selfSignupAfterStart: true, selfSignupEnabled: false })
+
+    expect(getSignupClosedReason(snapshot)).toBe('disabled')
+    const taken = makeRunning({ selfSignupAfterStart: true, players: [{ id: 'a', name: 'Anna' }] })
+    expect(decideSignup(taken, request('anna'))).toEqual({ accepted: false, reason: 'duplicate' })
   })
 })

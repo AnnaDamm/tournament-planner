@@ -8,9 +8,11 @@ import { useAppStore } from '../storeHooks'
 import { checkOverdueReports } from '../tournamentCommands'
 import { applyInboxEvent } from './applyInboxEvent'
 import type { SignupAnswer } from '../domain/selfReport/signupAnswer'
+import type { SignupEvent } from '../domain/selfReport/signupRequest'
 import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
+import { pendingSignups } from './pendingSignups'
 import { runWhileShared } from './runWhileShared'
 import { deliverSignupAnswer } from './signupAnswers'
 import type { SseEvent } from './sseReader'
@@ -44,6 +46,13 @@ const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promi
   }
 }
 
+const pruneIntervalMs = 60_000
+
+/** Sign-ups that wait for the organiser's decision are shown on the registration page. */
+const holdSignup = (signup: SignupEvent, tournamentId: string) => {
+  pendingSignups.add({ ...signup, tournamentId, receivedAt: Date.now() })
+}
+
 /**
  * Applies what players' phones did to the open tournament of the organiser, and watches the time
  * limit for their answers. Both write, so only the tab that holds the inbox does either.
@@ -53,7 +62,7 @@ export const useSelfReportInbox = (session: LocalMasterConfig) => {
   useEffect(() => {
     const api = createOrganiserApi(session)
     const answerSignup = (answer: SignupAnswer) => void deliverSignupAnswer(api, answer)
-    const handle = (event: SseEvent) => applyInboxEvent(store, event, answerSignup)
+    const handle = (event: SseEvent) => applyInboxEvent(store, event, answerSignup, holdSignup)
     const checkOverdue = () => {
       store.dispatch(checkOverdueReports())
       // Another tab that takes over must already see who was notified.
@@ -61,13 +70,20 @@ export const useSelfReportInbox = (session: LocalMasterConfig) => {
     }
     const read = (signal: AbortSignal) => {
       watchOverdueReports(checkOverdue, signal)
-      return readInbox({ api, signal, handle, save })
+      // The host sends what it still keeps on every connection, so the list starts again.
+      return readInbox({ api, signal, handle, save, onOpen: pendingSignups.clear })
     }
     const shared = {
       tournamentId: store.getState().tournament.id,
       getSharedId: () => readIndex()?.activeId,
       subscribe: subscribeToLibrary,
     }
-    return runWhileShared(shared, (signal) => readInUsedTab(signal, read))
+    const pruning = window.setInterval(() => pendingSignups.prune(Date.now()), pruneIntervalMs)
+    const stopSharing = runWhileShared(shared, (signal) => readInUsedTab(signal, read))
+    return () => {
+      window.clearInterval(pruning)
+      stopSharing()
+      pendingSignups.clear()
+    }
   }, [session, store])
 }
