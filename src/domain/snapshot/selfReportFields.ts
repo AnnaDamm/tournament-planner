@@ -68,10 +68,15 @@ const sha256Hex = /^[0-9a-f]{64}$/
 /** The self-reporting settings that are well-formed; anything else falls back to the default. */
 export const parseSelfReportSettings = (
   raw: Record<string, unknown>,
-): Pick<TournamentSettings, 'selfReportingEnabled' | 'reportOverdueMinutes'> => {
-  const { selfReportingEnabled, reportOverdueMinutes } = raw
+): Pick<
+  TournamentSettings,
+  'selfReportingEnabled' | 'selfSignupEnabled' | 'reportOverdueMinutes'
+> => {
+  const { selfReportingEnabled, selfSignupEnabled, reportOverdueMinutes } = raw
   return {
     ...(typeof selfReportingEnabled === 'boolean' ? { selfReportingEnabled } : {}),
+    // Missing in files of earlier versions, which then get the default (on).
+    ...(typeof selfSignupEnabled === 'boolean' ? { selfSignupEnabled } : {}),
     ...(isWholeNumberIn(reportOverdueMinutes, 1, MAX_MINUTES) ? { reportOverdueMinutes } : {}),
   }
 }

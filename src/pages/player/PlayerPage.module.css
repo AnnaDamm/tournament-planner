@@ -141,4 +141,46 @@
     margin: 0;
     color: var(--color-text-secondary);
   }
+
+  .phone-signup-section {
+    display: grid;
+    justify-self: stretch;
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+  }
+
+  .phone-signup {
+    display: grid;
+    gap: 8px;
+
+    input,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid var(--color-border-input);
+      border-radius: 7px;
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      padding: 10px;
+      font: inherit;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .phone-signup-failure {
+    color: var(--color-text-error);
+    font-weight: 600;
+
+    /* Takes no room while empty, but stays a live region. */
+    &:empty {
+      position: absolute;
+    }
+  }
 }

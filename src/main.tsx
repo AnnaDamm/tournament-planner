@@ -5,7 +5,7 @@ import { locale } from './i18n'
 import { TournamentApp } from './layout/TournamentApp'
 import { ErrorBoundary } from './layout/ErrorBoundary'
 import { TournamentProvider } from './context/TournamentProvider'
-import { isPlayerPath, takePairingToken } from './live/pairingFragment'
+import { isPlayerPath, readSignupTarget, takePairingToken } from './live/pairingFragment'
 import { getLocalSession } from './liveSharing'
 import { PlayerApp } from './pages/player/PlayerApp'
 
@@ -26,7 +26,10 @@ const isPlayerPage =
   isPlayerPath(window.location.pathname, import.meta.env.BASE_URL)
 
 const app = isPlayerPage ? (
-  <PlayerApp initialToken={takePairingToken(window.location, window.history)} />
+  <PlayerApp
+    initialToken={takePairingToken(window.location, window.history)}
+    signupTournamentId={readSignupTarget(window.location)}
+  />
 ) : (
   <BrowserRouter basename={basename}>
     <TournamentProvider>

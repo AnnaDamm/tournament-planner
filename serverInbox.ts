@@ -6,7 +6,7 @@ const maxEventsPerDevice = 50
 const organiserGroup = 'organiser'
 
 export type InboxEvent = {
-  kind: 'paired' | 'unpaired' | 'report' | 'delivered' | 'read' | 'presence'
+  kind: 'paired' | 'unpaired' | 'report' | 'delivered' | 'read' | 'presence' | 'signup'
   tournamentId: string
   participantId: string
   deviceId: string
@@ -38,6 +38,9 @@ const isRepeat = (waiting: InboxEvent, incoming: InboxEvent) => {
   if (incoming.kind === 'report') {
     return waiting.submissionId === incoming.submissionId && waiting.action === incoming.action
   }
+  if (incoming.kind === 'signup') {
+    return waiting.signupId === incoming.signupId
+  }
   const isReceipt = incoming.kind === 'delivered' || incoming.kind === 'read'
   return isReceipt && waiting.messageId === incoming.messageId
 }
@@ -68,20 +71,23 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
   }
 
   return {
+    /** The id of the stored event, which `acknowledge` takes; undefined for a repeat. */
     push: (incoming: InboxEvent) => {
       if (buffer.some(({ event }) => isRepeat(event, incoming))) {
-        return
+        return undefined
       }
       makeRoom(incoming)
       const sequence = ids.next()
       const event = { ...incoming, at: new Date(now()).toISOString() }
+      const id = ids.format(sequence)
       const chunk = formatEvent({
-        id: ids.format(sequence),
+        id,
         event: event.kind,
         data: JSON.stringify(event),
       })
       buffer.push({ sequence, event, chunk })
       hub.sendToGroup(organiserGroup, chunk)
+      return id
     },
     /** Without a Last-Event-ID of this server start, everything unacknowledged is sent. */
     connect: (response: ServerResponse, lastEventId: string | undefined) => {

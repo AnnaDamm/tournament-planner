@@ -7,10 +7,12 @@ import { isOpenStateStored } from '../storagePersist'
 import { useAppStore } from '../storeHooks'
 import { checkOverdueReports } from '../tournamentCommands'
 import { applyInboxEvent } from './applyInboxEvent'
+import type { SignupAnswer } from '../domain/selfReport/signupAnswer'
 import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
 import { runWhileShared } from './runWhileShared'
+import { deliverSignupAnswer } from './signupAnswers'
 import type { SseEvent } from './sseReader'
 import { watchOverdueReports } from './watchOverdueReports'
 
@@ -50,7 +52,8 @@ export const useSelfReportInbox = (session: LocalMasterConfig) => {
   const store = useAppStore()
   useEffect(() => {
     const api = createOrganiserApi(session)
-    const handle = (event: SseEvent) => applyInboxEvent(store, event)
+    const answerSignup = (answer: SignupAnswer) => void deliverSignupAnswer(api, answer)
+    const handle = (event: SseEvent) => applyInboxEvent(store, event, answerSignup)
     const checkOverdue = () => {
       store.dispatch(checkOverdueReports())
       // Another tab that takes over must already see who was notified.

@@ -1,3 +1,4 @@
+import type { SignupAnswer } from '../domain/selfReport/signupAnswer'
 import type { LocalMasterConfig } from '../liveSharing'
 
 export type PairingTarget = { tournamentId: string; participantId: string }
@@ -56,6 +57,11 @@ export const createOrganiserApi = (session: LocalMasterConfig) => {
       const response = await request('/api/master/presence')
       const { onlineDeviceIds } = (await response.json()) as { onlineDeviceIds?: unknown }
       return Array.isArray(onlineDeviceIds) ? (onlineDeviceIds as string[]) : []
+    },
+    /** Tells the host whether a sign-up was accepted, so it can answer the waiting phone. */
+    answerSignup: async (answer: SignupAnswer) => {
+      const init = { method: 'POST', body: JSON.stringify(answer) }
+      await request('/api/master/signups/answer', init)
     },
     openInbox: (signal: AbortSignal) => request('/api/master/events', { signal }),
     acknowledgeEvents: async (ids: string[]) => {

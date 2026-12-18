@@ -3,6 +3,7 @@ import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import { pickTournamentSettings } from '../../domain/settings'
+import { getSignupClosedReason } from '../../domain/selfSignup'
 import { t, tf } from '../../i18n'
 import { createOrganiserApi } from '../../live/organiserApi'
 import type { LocalMasterConfig } from '../../liveSharing'
@@ -14,6 +15,7 @@ import { PairingCodeDialog } from './PairingCodeDialog'
 import { getRegistrationRows, getTeamNotice } from './registrationRows'
 import { RegistrationPresenterButton } from './RegistrationPresenterButton'
 import { RegistrationRow } from './RegistrationRow'
+import { SignupPanel } from './SignupPanel'
 import { useStatusAnnouncement } from './useStatusAnnouncement'
 
 export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
@@ -27,6 +29,7 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
   const teamNotice = getTeamNotice(snapshot)
   const isEnabled = snapshot.selfReportingEnabled === true
   const canShowCode = isEnabled && teamNotice !== 'drawFirst'
+  const canShowSignup = getSignupClosedReason(snapshot) === null
   const disabledNoticeId = useId()
   const teamNoticeId = useId()
   const explanations = [!isEnabled && disabledNoticeId, teamNotice === 'drawFirst' && teamNoticeId]
@@ -41,6 +44,10 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
     const settings = pickTournamentSettings(snapshot)
     dispatch(saveTournamentSettings({ ...settings, selfReportingEnabled: true }))
   }
+  const enableSignup = () => {
+    const settings = pickTournamentSettings(snapshot)
+    dispatch(saveTournamentSettings({ ...settings, selfSignupEnabled: true }))
+  }
   const revoke = (participantId: string) => {
     dispatch(revokeRegistration(participantId))
   }
@@ -50,11 +57,12 @@ export function RegistrationPage({ session }: { session: LocalMasterConfig }) {
       <PageTitle title={t('registrationTitle')}>
         <RegistrationPresenterButton
           session={session}
-          isAvailable={canShowCode && rows.length > 0}
+          isAvailable={(canShowCode && rows.length > 0) || canShowSignup}
           explanationIds={explanationIds}
         />
       </PageTitle>
       <p className={classNames(styles, 'registration-intro')}>{t('registrationIntro')}</p>
+      <SignupPanel snapshot={snapshot} viewerUrl={session.viewerUrl} onEnable={enableSignup} />
       {!isEnabled && (
         <div className={classNames(styles, 'registration-notice')}>
           <p id={disabledNoticeId}>{t('registrationDisabled')}</p>

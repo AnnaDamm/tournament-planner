@@ -27,6 +27,15 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
           ],
         },
         {
+          title: 'Self sign-up by QR code',
+          text: [
+            'The Registration page shows one QR code and a link for the whole tournament, headed "Self sign-up" and apart from the one-time codes of single players. In the large view, "Show sign-up QR code" puts it on the screen. Players scan it, type their name (for fixed teams the team name and, if they like, the members, one per line) and press "Sign up". They appear in the table as checked in, and their phone is registered at once: it shows its matches and can report results without a second scan.',
+            'The rules are those of "Add players": names are trimmed, an empty name or a name that is taken (capital letters do not matter) is refused with a message on the phone, a name may have 80 characters and a team 20 members. Signing up only works before the first round has started and while a bracket or groups can still take participants; afterwards the phone says that sign-up is closed.',
+            'The setting "Self sign-up by QR code" (in the settings, with the player reports) is on by default, also for earlier tournaments and imported backups. Switch it off if you want to add everybody yourself; then the page shows no code and the phones are told so. The organiser page has to be open, because it adds the people.',
+            'Against misuse, each phone can sign up 3 people per tournament, and the host accepts at most 20 attempts per minute per network address. A phone that signs up again replaces its registration.',
+          ],
+        },
+        {
           title: 'Report and confirm on the phone',
           text: [
             'The page on the phone shows who it is registered as, the current and next match (opponent, court, start time) and the own past matches. The player enters the result according to the scoring rules of the sport, with the own side first. The entry is checked like yours, and nothing is sent before a second step to check it.',
@@ -108,6 +117,15 @@ export const selfReportDocs: { en: DocPage[]; de: DocPage[] } = {
             'Eine neue Registrierung ersetzt das zuvor registrierte Handy; das alte verliert sofort den Zugriff. Ist ein Handy verloren oder weitergegeben, zeige einen neuen Code. Mit „Widerrufen“ entfernst du ein Handy ohne Ersatz.',
             '„QR-Codes präsentieren“ auf der Seite Registrierung, oder bei eingeschalteter Meldung auf der Seite Runden, öffnet eine Vollbildansicht für Beamer oder Tablet. Wähle Teilnehmende aus und drücke „QR-Code zeigen“: Name und ein großer Code erscheinen. Es ist nie mehr als ein Code zu sehen.',
             'Nach dem Scan bestätigt die Ansicht die Registrierung. „Nächste ohne Handy“ zeigt, wer als Nächstes noch kein Handy hat; mit „Nach dem Scan automatisch weiter“ geschieht das nach wenigen Sekunden von selbst. „Schließen“ oder Escape führt zurück zur vorherigen Seite.',
+          ],
+        },
+        {
+          title: 'Selbstanmeldung per QR-Code',
+          text: [
+            'Die Seite Registrierung zeigt einen QR-Code und einen Link für das ganze Turnier, unter der Überschrift „Selbstanmeldung“ und getrennt von den einmaligen Codes einzelner Spieler. In der großen Ansicht legt „Anmelde-QR-Code zeigen“ ihn auf den Bildschirm. Spieler scannen ihn, tippen ihren Namen (bei festen Teams den Teamnamen und, wenn sie möchten, die Mitglieder, eines pro Zeile) und drücken „Anmelden“. Sie stehen eingecheckt in der Tabelle, und ihr Handy ist sofort registriert: Es zeigt die Spiele und kann ohne zweiten Scan Ergebnisse melden.',
+            'Es gelten die Regeln von „Spieler hinzufügen“: Namen werden gekürzt, ein leerer oder schon vergebener Name (Groß-/Kleinschreibung zählt nicht) wird mit einer Meldung am Handy abgelehnt, ein Name darf 80 Zeichen haben und ein Team 20 Mitglieder. Angemeldet wird nur vor dem Start der ersten Runde und solange ein Turnierbaum oder Gruppen noch Teilnehmende aufnehmen können; danach sagt das Handy, dass die Anmeldung geschlossen ist.',
+            'Die Einstellung „Selbstanmeldung per QR“ (in den Einstellungen bei den Spieler-Meldungen) ist standardmäßig an, auch für frühere Turniere und eingespielte Sicherungen. Schalte sie aus, wenn du alle selbst eintragen willst; dann zeigt die Seite keinen Code, und die Handys erfahren es. Die Seite der Turnierleitung muss geöffnet sein, weil sie die Personen aufnimmt.',
+            'Gegen Missbrauch kann jedes Handy pro Turnier 3 Personen anmelden, und der Server nimmt höchstens 20 Versuche pro Minute je Netzwerkadresse an. Meldet sich ein Handy erneut an, ersetzt das seine Registrierung.',
           ],
         },
         {

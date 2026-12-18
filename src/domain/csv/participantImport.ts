@@ -56,7 +56,7 @@ const lookupCell = (record: string[], column: number) =>
   column >= 0 ? (record[column] ?? '').trim() : ''
 
 /** Line breaks and runs of spaces inside a name become a single space. */
-const cleanName = (value: string) => value.replace(/\s+/g, ' ').trim()
+export const cleanName = (value: string) => value.replace(/\s+/g, ' ').trim()
 
 /** Member names inside one cell are separated by a vertical bar or by line breaks. */
 export const splitMembers = (cell: string) =>

@@ -1,6 +1,7 @@
 import type { InboxOutcome } from '../domain/selfReport/inboxEvents'
-import { selfReportUpdated } from '../tournamentSlice'
-import type { Match } from '../tournamentTypes'
+import { withParticipantChange } from '../domain/phases/firstPhaseSeeding'
+import { participantsUpdated, selfReportUpdated } from '../tournamentSlice'
+import type { Match, Participant } from '../tournamentTypes'
 import { updateRoundMatch } from './rounds'
 import type { TournamentCommand } from './types'
 
@@ -16,9 +17,21 @@ const storeReportedResult =
     }
   }
 
+/** Adds a participant who signed up by QR code, like "Add participants" does. */
+const addSignedUpParticipant =
+  (participant: Participant): TournamentCommand =>
+  (dispatch, getState) => {
+    const state = getState().tournament
+    const players = [...state.players, participant]
+    dispatch(participantsUpdated(withParticipantChange(state, players)))
+  }
+
 export const applyInboxOutcome =
-  ({ selfReport, result }: InboxOutcome): TournamentCommand =>
+  ({ selfReport, result, signup }: InboxOutcome): TournamentCommand =>
   (dispatch) => {
+    if (signup?.participant) {
+      dispatch(addSignedUpParticipant(signup.participant))
+    }
     // The report first: the stored result is then recognised as the agreed one.
     if (selfReport) {
       dispatch(selfReportUpdated(selfReport))

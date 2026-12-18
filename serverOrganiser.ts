@@ -5,6 +5,8 @@ import { asRecord, isRecord, isShortString } from './serverJson.js'
 import type { PairingCodes } from './serverPairingCodes.js'
 import type { PlayerStreams } from './serverPlayerStreams.js'
 import type { Publication } from './serverPublication.js'
+import { readSignupAnswer } from './serverSignupInput.js'
+import type { Signups } from './serverSignups.js'
 
 const maxOrganiserRequestBytes = 4 * 1024
 // The organiser acknowledges in batches; this holds one batch of the longest ids of this server.
@@ -21,12 +23,13 @@ export type OrganiserOptions = {
   publication: Publication
   pairingCodes: PairingCodes
   inbox: Inbox
+  signups: Signups
   streams: PlayerStreams
 }
 
 /** The endpoints of the organiser. The router only offers them on the master listener. */
 export const createOrganiserEndpoints = (options: OrganiserOptions) => {
-  const { masterToken, publication, pairingCodes, inbox, streams } = options
+  const { masterToken, publication, pairingCodes, inbox, signups, streams } = options
 
   const isAuthorised = (request: IncomingMessage, response: ServerResponse) => {
     if (request.headers['x-tourny-master'] === masterToken) {
@@ -146,6 +149,26 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
       }
       response.setHeader('cache-control', 'no-store')
       writeJson(response, 200, { onlineDeviceIds: streams.onlineDeviceIds() })
+    },
+
+    /** What the organiser's browser made of a sign-up; the host answers the waiting phone. */
+    answerSignup: async (request: IncomingMessage, response: ServerResponse) => {
+      if (!isAuthorised(request, response)) {
+        return
+      }
+      const body = await readJsonRequest(request, response, maxOrganiserRequestBytes)
+      if (body === undefined) {
+        return
+      }
+      const answer = readSignupAnswer(body)
+      if (!answer) {
+        writeJson(response, 400, { error: 'Invalid sign-up answer' })
+        return
+      }
+      const tournamentName = asRecord(publication.latest()).tournamentName
+      signups.answer(answer, typeof tournamentName === 'string' ? tournamentName : '')
+      response.writeHead(204)
+      response.end()
     },
 
     acknowledgeEvents: async (request: IncomingMessage, response: ServerResponse) => {

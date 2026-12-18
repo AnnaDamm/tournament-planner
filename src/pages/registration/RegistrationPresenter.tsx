@@ -12,6 +12,9 @@ import { selectTournamentSnapshot } from '../../tournamentSelectors'
 import { PresenterControls } from './PresenterControls'
 import { getNextUnregisteredId } from './presenterRows'
 import { PresenterStage } from './PresenterStage'
+import { SignupStage } from './SignupStage'
+import { useSignupStage } from './useSignupStage'
+import { SignupStageButton } from './SignupStageButton'
 import { getRegistrationRows, getTeamNotice, type TeamNotice } from './registrationRows'
 
 type Props = {
@@ -41,6 +44,7 @@ export function RegistrationPresenter({ session, onClose }: Props) {
   // Every visit gets a new number, so showing the same participant again makes a new code.
   const [shown, setShown] = useState<{ participantId: string; visit: number } | null>(null)
   const [isAutoAdvancing, setAutoAdvancing] = useState(false)
+  const signupStage = useSignupStage(snapshot)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -61,7 +65,10 @@ export function RegistrationPresenter({ session, onClose }: Props) {
   const shownRow = rows.find((row) => row.id === shown?.participantId)
   const nextId = getNextUnregisteredId(rows, shownRow?.id ?? null)
   const registered = rows.filter((row) => row.status.kind === 'registered').length
+  const { canShow: canShowSignup, isOnStage: isSignupOnStage } = signupStage
+  const hasStage = !blockingNotice || canShowSignup
   const show = (participantId: string) => {
+    signupStage.hide()
     setShown((current) => ({ participantId, visit: (current?.visit ?? 0) + 1 }))
   }
 
@@ -76,10 +83,17 @@ export function RegistrationPresenter({ session, onClose }: Props) {
     show(nextId)
   }
 
+  const showSignup = () => {
+    setShown(null)
+    signupStage.show()
+  }
+
   let content = (
     <p className={classNames(styles, 'presenter-hint')}>{t('registrationPresenterIdle')}</p>
   )
-  if (shown && shownRow) {
+  if (isSignupOnStage) {
+    content = <SignupStage snapshot={snapshot} viewerUrl={session.viewerUrl} />
+  } else if (shown && shownRow) {
     content = (
       <PresenterStage
         key={shown.visit}
@@ -116,11 +130,13 @@ export function RegistrationPresenter({ session, onClose }: Props) {
             <X size={18} aria-hidden="true" /> {t('close')}
           </button>
         </div>
-        {blockingNotice ? (
+        {blockingNotice && (
           <p className={classNames(styles, 'presenter-hint')} role="alert">
             {blockingNotice}
           </p>
-        ) : (
+        )}
+        {canShowSignup && <SignupStageButton isShown={isSignupOnStage} onShow={showSignup} />}
+        {!blockingNotice && (
           <>
             <PresenterControls
               rows={rows}
@@ -135,10 +151,12 @@ export function RegistrationPresenter({ session, onClose }: Props) {
             <output className={classNames(sharedStyles, 'sr-only')}>
               {shownRow ? tf('registrationPresenterShowing', { name: shownRow.name }) : ''}
             </output>
-            <div ref={stageRef} className={classNames(styles, 'presenter-frame')} tabIndex={-1}>
-              {content}
-            </div>
           </>
+        )}
+        {hasStage && (
+          <div ref={stageRef} className={classNames(styles, 'presenter-frame')} tabIndex={-1}>
+            {content}
+          </div>
         )}
       </div>
     </Dialog>

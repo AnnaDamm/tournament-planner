@@ -8,13 +8,15 @@ import { readReportRequest } from './serverPlayerInput.js'
 import type { PlayerStreams } from './serverPlayerStreams.js'
 import type { Publication } from './serverPublication.js'
 import { createRateLimiter } from './serverRateLimit.js'
+import { refuse, refuseTooMany, requireLatestSnapshot } from './serverPlayerReplies.js'
+import { createSignupEndpoints } from './serverPlayerSignup.js'
+import type { Signups } from './serverSignups.js'
 import {
   accessRefusal,
   buildPlayerView,
   playerNames,
   reportRefusal,
   unreadMessages,
-  type Refusal,
 } from './serverSelfReportView.js'
 
 const maxPlayerRequestBytes = 4 * 1024
@@ -24,20 +26,12 @@ export type PlayerOptions = {
   devices: DeviceTable
   pairingCodes: PairingCodes
   inbox: Inbox
+  signups: Signups
   streams: PlayerStreams
   now: () => number
 }
 
 type PlayerContext = { device: Device; snapshot: JsonRecord }
-
-const refuse = (response: ServerResponse, { status, reason, error }: Refusal) => {
-  writeJson(response, status, { error, reason })
-}
-
-const refuseTooMany = (response: ServerResponse, retryAfterSeconds: number) => {
-  response.setHeader('retry-after', String(retryAfterSeconds))
-  writeJson(response, 429, { error: 'Too many requests' })
-}
 
 const sendNoContent = (response: ServerResponse) => {
   response.writeHead(204)
@@ -52,21 +46,13 @@ const deviceFields = ({ tournamentId, participantId, deviceId }: Device) => ({
 
 /** The endpoints of the paired phones. The router only offers them on the viewer listener. */
 export const createPlayerEndpoints = (options: PlayerOptions) => {
-  const { publication, devices, pairingCodes, inbox, streams, now } = options
+  const { publication, devices, pairingCodes, inbox, signups, streams, now } = options
   const pairingPerAddress = createRateLimiter({ perMinute: 10, now })
   const pairingOverall = createRateLimiter({ perMinute: 60, now })
   const reportLimit = createRateLimiter({ perMinute: 30, now })
   const receiptLimit = createRateLimiter({ perMinute: 60, now })
 
-  // Just after a restart the server knows nothing until the organiser uploads again.
-  const requireSnapshot = (response: ServerResponse) => {
-    const snapshot = publication.latest()
-    if (!snapshot) {
-      response.setHeader('retry-after', '5')
-      writeJson(response, 503, { error: 'The organiser is not connected yet' })
-    }
-    return snapshot
-  }
+  const requireSnapshot = (response: ServerResponse) => requireLatestSnapshot(publication, response)
 
   /** The device and the snapshot, whether or not the device may act on it at the moment. */
   const authenticate = (
@@ -146,6 +132,8 @@ export const createPlayerEndpoints = (options: PlayerOptions) => {
   }
 
   return {
+    ...createSignupEndpoints({ publication, signups, now }),
+
     pair: async (request: IncomingMessage, response: ServerResponse) => {
       const body = await readJsonRequest(request, response, maxPlayerRequestBytes)
       if (body === undefined) {
