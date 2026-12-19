@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it } from 'vitest'
+import { createInbox } from './serverInbox'
 import {
   bearer,
   startServer,
@@ -169,5 +170,39 @@ describe('organiser inbox', () => {
     const stream = await server.playerStream(anna)
     await server.app.close()
     await waitFor(() => inbox.isEnded() && stream.isEnded())
+  })
+})
+
+describe('the time a sign-up still lasts', () => {
+  it('is worked out again whenever the event is sent, and the end of the host is not sent', () => {
+    let time = 1_000_000
+    const sent: string[] = []
+    const hub = {
+      sendToGroup: (_group: string, chunk: string) => void sent.push(chunk),
+      add: () => undefined,
+      send: (_response: unknown, chunk: string) => void sent.push(chunk),
+    }
+    const ids = { next: () => 1, format: (sequence: number) => `boot.${sequence}`, parse: () => 0 }
+    const inbox = createInbox({ hub, ids, now: () => time } as unknown as Parameters<
+      typeof createInbox
+    >[0])
+    const signup = {
+      kind: 'signup' as const,
+      tournamentId: 't1',
+      participantId: '',
+      deviceId: 'signup:c',
+      signupId: 's1',
+      expiresAt: time + 45_000,
+    }
+
+    inbox.push(signup)
+    time += 20_000
+    inbox.connect({ writeHead: () => undefined, write: () => undefined } as never, undefined)
+
+    const [live, replayed] = sent.map((chunk) => JSON.parse(chunk.split('data: ')[1]))
+    expect(live.expiresInMs).toBe(45_000)
+    expect(replayed.expiresInMs).toBe(25_000)
+    expect(live).not.toHaveProperty('expiresAt')
+    expect(replayed).not.toHaveProperty('expiresAt')
   })
 })

@@ -74,22 +74,25 @@ export function SignupForm({
 
   // A reload while the organiser decides: wait on for the same sign-up instead of starting anew.
   useEffect(() => {
-    const resumed = isResuming
-      ? resumeSignup(getSignupServices(services), tournamentId, hooks)
-      : null
+    if (!isResuming) {
+      return undefined
+    }
+    // The development mode mounts twice; the first wait is stopped, so only one keeps asking.
+    const controller = new AbortController()
+    const resumed = resumeSignup(getSignupServices(services), tournamentId, {
+      ...hooks,
+      signal: controller.signal,
+    })
     if (!resumed) {
       return undefined
     }
-    let isCancelled = false
     onBusy(true)
     void resumed.then((result) => {
-      if (!isCancelled) {
+      if (!controller.signal.aborted) {
         finish(result)
       }
     })
-    return () => {
-      isCancelled = true
-    }
+    return () => controller.abort()
     // Only once per page: the services and the callbacks are stable for the life of the page.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])

@@ -3,6 +3,6 @@ export type SignupEvent = {
   signupId: string
   name: string
   members: string[]
-  /** When the host stops waiting for the answer (milliseconds); unset in events of older hosts. */
-  expiresAt?: number
+  /** How long the host still waits for the answer, when it sent the event (milliseconds). */
+  expiresInMs?: number
 }

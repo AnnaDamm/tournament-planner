@@ -13,7 +13,7 @@ export type InboxEvent = {
   [detail: string]: unknown
 }
 
-type StoredEvent = { sequence: number; event: InboxEvent; chunk: string }
+type StoredEvent = { sequence: number; event: InboxEvent }
 
 export type InboxOptions = {
   hub: ClientHub
@@ -70,6 +70,20 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
     }
   }
 
+  // The clock of the organiser's browser may differ from this one, so a sign-up says how long it
+  // still lasts instead of only when it ends. Worked out again whenever the event is sent.
+  const chunkOf = ({ sequence, event }: StoredEvent) => {
+    const { expiresAt, ...withoutEnd } = event
+    const hasEnd = event.kind === 'signup' && typeof expiresAt === 'number'
+    // The end on the clock of this server is of no use to the browser, so it is not sent.
+    const sent = hasEnd ? { ...withoutEnd, expiresInMs: Math.max(0, expiresAt - now()) } : event
+    return formatEvent({
+      id: ids.format(sequence),
+      event: event.kind,
+      data: JSON.stringify(sent),
+    })
+  }
+
   return {
     /** The id of the stored event, which `acknowledge` takes; undefined for a repeat. */
     push: (incoming: InboxEvent) => {
@@ -79,15 +93,10 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
       makeRoom(incoming)
       const sequence = ids.next()
       const event = { ...incoming, at: new Date(now()).toISOString() }
-      const id = ids.format(sequence)
-      const chunk = formatEvent({
-        id,
-        event: event.kind,
-        data: JSON.stringify(event),
-      })
-      buffer.push({ sequence, event, chunk })
-      hub.sendToGroup(organiserGroup, chunk)
-      return id
+      const stored = { sequence, event }
+      buffer.push(stored)
+      hub.sendToGroup(organiserGroup, chunkOf(stored))
+      return ids.format(sequence)
     },
     /** Without a Last-Event-ID of this server start, everything unacknowledged is sent. */
     connect: (response: ServerResponse, lastEventId: string | undefined) => {
@@ -97,7 +106,7 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
       const missed = buffer.filter(({ sequence }) => sequence > after)
       if (missed.length > 0) {
         // One write, so the backlog limit of the stream does not cut the replay short.
-        hub.send(response, missed.map(({ chunk }) => chunk).join(''))
+        hub.send(response, missed.map(chunkOf).join(''))
       }
     },
     /** Forgets exactly these events; ids of an earlier server start change nothing. */

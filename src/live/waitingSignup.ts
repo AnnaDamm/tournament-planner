@@ -1,5 +1,5 @@
 /** A phone that waits for the organiser forgets nothing when the page is reloaded. */
-const storageKey = 'tourny-signup-waiting'
+const storageKeyPrefix = 'tourny-signup-waiting'
 
 // The host keeps a sign-up an hour and its answer five minutes more.
 const rememberedMs = 66 * 60_000
@@ -15,33 +15,43 @@ const isWaiting = (value: unknown): value is Waiting => {
   )
 }
 
+// One entry per tournament, so a tab of another tournament never deletes this one.
+const keyOf = (tournamentId: string) => `${storageKeyPrefix}:${tournamentId}`
+
+const readEntry = (storage: Storage, key: string): Waiting | null => {
+  const parsed: unknown = JSON.parse(storage.getItem(key) ?? 'null')
+  return isWaiting(parsed) ? parsed : null
+}
+
 /**
- * The one sign-up this phone is waiting for. It is stored when the host takes the sign-up and
- * cleared when the answer is final, so a reload resumes waiting instead of signing up again.
+ * The sign-ups this phone is waiting for, one per tournament. A sign-up is stored when the host
+ * takes it and cleared when the answer is final, so a reload resumes waiting instead of signing
+ * up again.
  */
 export const createWaitingSignup = (getStorage: () => Storage, now: () => number) => ({
   save: (tournamentId: string, signupId: string) => {
     try {
       const waiting: Waiting = { tournamentId, signupId, startedAt: now() }
-      getStorage().setItem(storageKey, JSON.stringify(waiting))
+      getStorage().setItem(keyOf(tournamentId), JSON.stringify(waiting))
     } catch {
       // Without storage a reload starts again; the host refuses a name that is taken.
     }
   },
   find: (tournamentId: string): string | null => {
     try {
-      const parsed: unknown = JSON.parse(getStorage().getItem(storageKey) ?? 'null')
-      if (!isWaiting(parsed) || parsed.tournamentId !== tournamentId) {
+      const storage = getStorage()
+      const entry = readEntry(storage, keyOf(tournamentId))
+      if (!entry || entry.tournamentId !== tournamentId) {
         return null
       }
-      return now() - parsed.startedAt < rememberedMs ? parsed.signupId : null
+      return now() - entry.startedAt < rememberedMs ? entry.signupId : null
     } catch {
       return null
     }
   },
-  clear: () => {
+  clear: (tournamentId: string) => {
     try {
-      getStorage().removeItem(storageKey)
+      getStorage().removeItem(keyOf(tournamentId))
     } catch {
       // Nothing to clear without storage.
     }
