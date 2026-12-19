@@ -122,6 +122,9 @@ export const organiserPages: OrganiserPage[] = [
     open: async (page) => {
       await clickButton(page, 'Dokumentation')
       await page.waitForFunction(() => location.pathname.startsWith('/docs/'))
+      // The address changes a moment before the page does. Counting the Tab stops in between
+      // counts the page that is being left and gives too few presses for the documentation.
+      await page.waitForSelector('main article h1', { visible: true })
     },
   },
 ]
