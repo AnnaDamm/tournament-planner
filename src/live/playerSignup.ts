@@ -33,6 +33,8 @@ export type SignupResult =
 export type SignupHooks = {
   /** Called once, when it is clear that the organiser has to confirm the sign-up. */
   onAwaitingApproval?: () => void
+  /** Stops waiting, for example because the page that waits is gone; the sign-up stays stored. */
+  signal?: AbortSignal
 }
 
 /** Keeps the registration of this phone; the result says whether that worked. */
@@ -63,12 +65,12 @@ const approvalPatience = (services: SignupServices): Patience => ({
 const awaitAnswer = async (
   services: SignupServices,
   signupId: string,
-  { onAwaitingApproval }: SignupHooks,
+  { onAwaitingApproval, signal }: SignupHooks,
 ): Promise<SignupResult> => {
   let patience = normalPatience(services)
   let isAwaitingApproval = false
   let failedPolls = 0
-  while (services.now() < patience.deadline) {
+  while (services.now() < patience.deadline && !signal?.aborted) {
     const answer = await services.api.signupStatus(signupId)
     if (answer.kind === 'registered') {
       return storeRegistration(services, answer.registration)
@@ -119,7 +121,7 @@ export const signUp = async (
     return { kind: started.reason }
   }
   services.waiting?.save(body.tournamentId, started.signupId)
-  return waitForAnswer(services, started.signupId, hooks)
+  return waitForAnswer(services, body.tournamentId, started.signupId, hooks)
 }
 
 /**
@@ -127,10 +129,16 @@ export const signUp = async (
  * could not reach the host keeps its sign-up: the host may still hold it, and a reload (perhaps
  * with a better connection) waits on. The remembered sign-up expires by itself.
  */
-const waitForAnswer = async (services: SignupServices, signupId: string, hooks: SignupHooks) => {
+const waitForAnswer = async (
+  services: SignupServices,
+  tournamentId: string,
+  signupId: string,
+  hooks: SignupHooks,
+) => {
   const result = await awaitAnswer(services, signupId, hooks)
-  if (result.kind !== 'unreachable') {
-    services.waiting?.clear()
+  // A wait that was stopped has no answer; the next one (a reload) still needs the sign-up.
+  if (result.kind !== 'unreachable' && !hooks.signal?.aborted) {
+    services.waiting?.clear(tournamentId)
   }
   return result
 }
@@ -145,5 +153,5 @@ export const resumeSignup = (
   hooks: SignupHooks = {},
 ): Promise<SignupResult> | null => {
   const signupId = services.waiting?.find(tournamentId)
-  return signupId ? waitForAnswer(services, signupId, hooks) : null
+  return signupId ? waitForAnswer(services, tournamentId, signupId, hooks) : null
 }

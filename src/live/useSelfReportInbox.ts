@@ -13,7 +13,8 @@ import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
 import { acceptedSignups } from './acceptedSignups'
-import { defaultPendingLifetimeMs, pendingSignups } from './pendingSignups'
+import { createSignupHolder } from './holdSignup'
+import { pendingSignups } from './pendingSignups'
 import { runWhileShared } from './runWhileShared'
 import { deliverSignupAnswer } from './signupAnswers'
 import type { SseEvent } from './sseReader'
@@ -50,18 +51,11 @@ const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promi
 const pruneIntervalMs = 10_000
 
 /** Sign-ups that wait for the organiser's decision are shown on the registration page. */
-const holdSignup = (signup: SignupEvent, tournamentId: string, answer: AnswerSignup) => {
-  // Accepted before (the answer was lost, or the page was reloaded): answer again, add nobody.
-  const accepted = acceptedSignups.find(signup.signupId)
-  if (accepted) {
-    answer(accepted)
-    return
-  }
-  const expiresAt = signup.expiresAt ?? Date.now() + defaultPendingLifetimeMs
-  if (expiresAt > Date.now()) {
-    pendingSignups.add({ ...signup, tournamentId, expiresAt })
-  }
-}
+const holdSignup = createSignupHolder({
+  list: pendingSignups,
+  accepted: acceptedSignups,
+  now: Date.now,
+})
 
 /**
  * Applies what players' phones did to the open tournament of the organiser, and watches the time

@@ -152,24 +152,25 @@ describe('signing up when the organiser has to confirm', () => {
   })
 })
 
-describe('a phone that reloads while it waits', () => {
-  const memoryStorage = () => {
-    const values = new Map<string, string>()
-    return {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => void values.set(key, value),
-      removeItem: (key: string) => void values.delete(key),
-    } as Storage
-  }
-  const storage = memoryStorage()
+const memoryStorage = () => {
+  const values = new Map<string, string>()
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+  } as Storage
+}
 
+describe('a phone that reloads while it waits', () => {
+  // Every test gets its own storage, so none depends on what another one has left behind.
   const withMemory = (answers: SignupStatusAnswer[]) => {
     const { services, saved } = setup(answers)
+    const storage = memoryStorage()
     const waiting = createWaitingSignup(
       () => storage,
       () => services.now(),
     )
-    return { services: { ...services, waiting }, saved, waiting }
+    return { services: { ...services, waiting }, saved, waiting, storage }
   }
 
   it('remembers the sign-up while it waits and forgets it with the answer', async () => {
@@ -209,6 +210,17 @@ describe('a phone that reloads while it waits', () => {
     expect(waiting.find('t1')).toBe('s1')
   })
 
+  it('keeps the sign-up when the wait is stopped, so the next wait can take it up', async () => {
+    const { services, waiting } = withMemory([{ kind: 'pending', awaitsApproval: true }])
+    waiting.save('t1', 's1')
+    const controller = new AbortController()
+    controller.abort()
+
+    await resumeSignup(services, 't1', { signal: controller.signal })
+
+    expect(waiting.find('t1')).toBe('s1')
+  })
+
   it('has nothing to resume for another tournament or a refused sign-up', async () => {
     const { services, waiting } = withMemory([{ kind: 'refused', reason: 'declined' }])
     waiting.save('t1', 's1')
@@ -217,19 +229,53 @@ describe('a phone that reloads while it waits', () => {
     expect(await resumeSignup(services, 't1')).toEqual({ kind: 'declined' })
     expect(resumeSignup(services, 't1')).toBeNull()
   })
+})
 
-  it('forgets a sign-up the host cannot be keeping any more', () => {
-    const { services, waiting } = withMemory([])
-    waiting.save('t1', 's1')
-    const later = 70 * 60_000
+describe('the remembered sign-ups of a phone', () => {
+  const minute = 60_000
 
-    expect(
+  it('are forgotten when the host cannot be keeping them any more', () => {
+    const storage = memoryStorage()
+    const at = (time: number) =>
       createWaitingSignup(
         () => storage,
-        () => later,
-      ).find('t1'),
-    ).toBeNull()
-    expect(waiting.find('t1')).toBe('s1')
-    expect(services.waiting).toBe(waiting)
+        () => time,
+      )
+    at(0).save('t1', 's1')
+
+    expect(at(65 * minute).find('t1')).toBe('s1')
+    expect(at(67 * minute).find('t1')).toBeNull()
+  })
+
+  it('are kept per tournament, so one tournament never clears another', () => {
+    const storage = memoryStorage()
+    const waiting = createWaitingSignup(
+      () => storage,
+      () => 0,
+    )
+    waiting.save('t1', 's1')
+    waiting.save('t2', 's2')
+
+    waiting.clear('t1')
+
+    expect(waiting.find('t1')).toBeNull()
+    expect(waiting.find('t2')).toBe('s2')
+  })
+
+  it('still read the single entry of an earlier version, for its own tournament only', () => {
+    const storage = memoryStorage()
+    const entry = { tournamentId: 't1', signupId: 'old', startedAt: 0 }
+    storage.setItem('tourny-signup-waiting', JSON.stringify(entry))
+    const waiting = createWaitingSignup(
+      () => storage,
+      () => 1000,
+    )
+
+    expect(waiting.find('t2')).toBeNull()
+    expect(waiting.find('t1')).toBe('old')
+    waiting.clear('t2')
+    expect(waiting.find('t1')).toBe('old')
+    waiting.clear('t1')
+    expect(waiting.find('t1')).toBeNull()
   })
 })

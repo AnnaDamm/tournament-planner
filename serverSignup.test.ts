@@ -237,6 +237,24 @@ describe('signing up by QR code', () => {
     expect(JSON.parse(answers[10].body).reason).toBe('address-limit')
   })
 
+  it('tells the organiser how long the sign-up lasts, also when the event is sent again', async () => {
+    server = await startServer()
+    await openTournament()
+    const first = await server.inboxStream()
+    const { signupId } = JSON.parse((await signUp({ name: 'Anna' })).body)
+    await waitFor(() => first.events().some((event) => event.data.signupId === signupId))
+
+    const again = await server.inboxStream()
+    await waitFor(() => again.events().some((event) => event.data.signupId === signupId))
+
+    for (const stream of [first, again]) {
+      const event = stream.events().find((item) => item.data.signupId === signupId)
+      const remaining = Number(event?.data.expiresInMs)
+      expect(remaining).toBeGreaterThan(30_000)
+      expect(remaining).toBeLessThanOrEqual(45_000)
+    }
+  })
+
   it('drops invisible characters from names', async () => {
     server = await startServer()
     await openTournament()

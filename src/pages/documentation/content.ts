@@ -469,6 +469,9 @@ const en: DocPage[] = [
             title: 'Bugfixes',
             items: [
               'Participants who are added while a Swiss phase is running (with "Add players", by CSV import or by late self sign-up) are now paired from the next round that is paired: before, they stood in the table but were never given an opponent or a bye, and the round showed an empty place instead.',
+              'Accepting a waiting sign-up that the server had answered already no longer only says that the person was added: the message now says that the phone is not told (the person stands in the table and can be removed), and for a sign-up that had run out on the phone it says that the phone may still connect by itself.',
+              "How long a waiting sign-up is shown no longer depends on the clock of the organiser's computer: the server now says how long it still waits, so with a wrong clock sign-ups were hidden too early or shown although the phone had given up.",
+              'A phone that waits for a confirmation remembers the sign-up per tournament, so a second page of the phone for another tournament no longer makes it forget the waiting one after a reload; while a reload resumes waiting, only one page keeps asking the server.',
             ],
           },
         ],
@@ -1248,6 +1251,9 @@ const de: DocPage[] = [
             title: 'Fehlerbehebungen',
             items: [
               'Wer in einer laufenden Schweizer Phase hinzugefügt wird (mit „Spieler hinzufügen“, per CSV-Import oder durch Nachmeldung per QR-Code), wird jetzt ab der nächsten Runde gepaart, die gepaart wird: Vorher stand die Person in der Tabelle, bekam aber nie einen Gegner oder ein Freilos, und die Runde zeigte stattdessen einen leeren Platz.',
+              'Wer eine wartende Anmeldung annimmt, die der Server schon beantwortet hatte, liest nicht mehr nur, dass die Person aufgenommen wurde: Die Meldung sagt jetzt, dass das Handy nichts erfährt (die Person steht in der Tabelle und lässt sich entfernen), und bei einer Anmeldung, die am Handy schon abgelaufen war, dass sich das Handy vielleicht noch von selbst verbindet.',
+              'Wie lange eine wartende Anmeldung angezeigt wird, hängt nicht mehr von der Uhr des Computers der Turnierleitung ab: Der Server sagt jetzt, wie lange er noch wartet; bei falsch gehender Uhr wurden Anmeldungen zu früh ausgeblendet oder noch gezeigt, obwohl das Handy längst aufgegeben hatte.',
+              'Ein Handy, das auf eine Bestätigung wartet, merkt sich die Anmeldung pro Turnier; eine zweite Seite des Handys für ein anderes Turnier lässt es die wartende nach einem Neuladen nicht mehr vergessen, und beim Wiederaufnehmen des Wartens fragt nur eine Seite beim Server nach.',
             ],
           },
         ],

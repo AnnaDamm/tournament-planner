@@ -11,6 +11,9 @@
 ### Bugfixes
 
 - Participants who are added while a Swiss phase is running (with "Add players", by CSV import or by late self sign-up) are now paired from the next round that is paired: before, they stood in the table but were never given an opponent or a bye, and the round showed an empty place instead.
+- Accepting a waiting sign-up that the server had answered already no longer only says that the person was added: the message now says that the phone is not told (the person stands in the table and can be removed), and for a sign-up that had run out on the phone it says that the phone may still connect by itself.
+- How long a waiting sign-up is shown no longer depends on the clock of the organiser's computer: the server now says how long it still waits, so with a wrong clock sign-ups were hidden too early or shown although the phone had given up.
+- A phone that waits for a confirmation remembers the sign-up per tournament, so a second page of the phone for another tournament no longer makes it forget the waiting one after a reload; while a reload resumes waiting, only one page keeps asking the server.
 
 ## v5.0.0
 

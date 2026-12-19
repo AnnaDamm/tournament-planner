@@ -1,9 +1,12 @@
 import type { SignupEvent } from '../domain/selfReport/signupRequest'
 
 /** A sign-up that waits for the organiser's decision. */
-export type PendingSignup = SignupEvent & {
+export type PendingSignup = Omit<SignupEvent, 'expiresInMs'> & {
   tournamentId: string
-  /** When the host stops waiting for the answer (milliseconds). */
+  /**
+   * When the host stops waiting for the answer, on the clock of this browser: the host only says
+   * how long it still waits, because its clock may differ.
+   */
   expiresAt: number
 }
 
