@@ -122,13 +122,17 @@ export const signUp = async (
   return waitForAnswer(services, started.signupId, hooks)
 }
 
-/** Waits for the answer; once it is final, a reload has nothing left to resume. */
+/**
+ * Waits for the answer; once it is final, a reload has nothing left to resume. A phone that
+ * could not reach the host keeps its sign-up: the host may still hold it, and a reload (perhaps
+ * with a better connection) waits on. The remembered sign-up expires by itself.
+ */
 const waitForAnswer = async (services: SignupServices, signupId: string, hooks: SignupHooks) => {
-  try {
-    return await awaitAnswer(services, signupId, hooks)
-  } finally {
+  const result = await awaitAnswer(services, signupId, hooks)
+  if (result.kind !== 'unreachable') {
     services.waiting?.clear()
   }
+  return result
 }
 
 /**

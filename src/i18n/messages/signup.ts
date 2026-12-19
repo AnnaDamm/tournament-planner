@@ -2,7 +2,7 @@
 export const signupEn = {
   selfSignupSetting: 'Self sign-up by QR code',
   selfSignupSettingHelp:
-    'Players sign themselves up with one QR code for the whole tournament, until the first round starts. Each phone can sign up 3 people.',
+    'Players sign themselves up with one QR code for the whole tournament, before the first round starts or, if late sign-up is allowed, afterwards with your confirmation. Each phone can sign up 3 people.',
   selfSignupApprovalSetting: 'Confirm sign-ups',
   selfSignupApprovalSettingHelp:
     'Nobody is added before you accept. New sign-ups wait on the Registration page, and the phone says that it is waiting for confirmation.',
@@ -95,7 +95,7 @@ export const signupEn = {
 export const signupDe = {
   selfSignupSetting: 'Selbstanmeldung per QR',
   selfSignupSettingHelp:
-    'Spieler melden sich mit einem QR-Code für das ganze Turnier selbst an, bis die erste Runde startet. Jedes Handy kann 3 Personen anmelden.',
+    'Spieler melden sich mit einem QR-Code für das ganze Turnier selbst an, vor dem Start der ersten Runde oder, wenn Nachmeldung erlaubt ist, auch danach mit deiner Bestätigung. Jedes Handy kann 3 Personen anmelden.',
   selfSignupApprovalSetting: 'Anmeldungen bestätigen',
   selfSignupApprovalSettingHelp:
     'Niemand wird aufgenommen, bevor du zugestimmt hast. Neue Anmeldungen warten auf der Seite Registrierung, und das Handy sagt, dass es auf die Bestätigung wartet.',

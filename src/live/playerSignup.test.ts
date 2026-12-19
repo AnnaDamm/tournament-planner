@@ -199,6 +199,16 @@ describe('a phone that reloads while it waits', () => {
     expect(waiting.find('t1')).toBeNull()
   })
 
+  it('keeps waiting after a reload when the host could not be reached', async () => {
+    const outage = Array.from({ length: 5 }, () => ({ kind: 'unreachable' as const }))
+    const { services, waiting } = withMemory(outage)
+    waiting.save('t1', 's1')
+
+    expect(await resumeSignup(services, 't1')).toEqual({ kind: 'unreachable', signupId: 's1' })
+
+    expect(waiting.find('t1')).toBe('s1')
+  })
+
   it('has nothing to resume for another tournament or a refused sign-up', async () => {
     const { services, waiting } = withMemory([{ kind: 'refused', reason: 'declined' }])
     waiting.save('t1', 's1')
