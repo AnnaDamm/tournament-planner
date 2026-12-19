@@ -261,21 +261,4 @@ describe('the remembered sign-ups of a phone', () => {
     expect(waiting.find('t1')).toBeNull()
     expect(waiting.find('t2')).toBe('s2')
   })
-
-  it('still read the single entry of an earlier version, for its own tournament only', () => {
-    const storage = memoryStorage()
-    const entry = { tournamentId: 't1', signupId: 'old', startedAt: 0 }
-    storage.setItem('tourny-signup-waiting', JSON.stringify(entry))
-    const waiting = createWaitingSignup(
-      () => storage,
-      () => 1000,
-    )
-
-    expect(waiting.find('t2')).toBeNull()
-    expect(waiting.find('t1')).toBe('old')
-    waiting.clear('t2')
-    expect(waiting.find('t1')).toBe('old')
-    waiting.clear('t1')
-    expect(waiting.find('t1')).toBeNull()
-  })
 })

@@ -29,7 +29,7 @@ export const signupEn = {
   pendingSignupLate:
     '{name} was added. The sign-up had already run out on the phone; it may still connect by itself, otherwise give them the registration code.',
   pendingSignupAlreadyAnswered:
-    '{name} is in the table, but the server had already answered this sign-up, so the phone is not told. Remove the person if they should not take part.',
+    '{name} is in the table, but the server had already answered this sign-up. Remove the person if they should not take part.',
   pendingSignupPhoneGone:
     '{name} was added, but the phone is no longer waiting for the answer. Give them the registration code again if they want to follow the tournament.',
   pendingSignupNotAdded: '{name} could not be added: {reason}',
@@ -126,7 +126,7 @@ export const signupDe = {
   pendingSignupLate:
     '{name} wurde aufgenommen. Die Anmeldung war am Handy schon abgelaufen; es verbindet sich vielleicht noch von selbst, sonst gib den Anmeldecode weiter.',
   pendingSignupAlreadyAnswered:
-    '{name} steht in der Tabelle, aber der Server hatte diese Anmeldung schon beantwortet, das Handy erfährt davon also nichts. Entferne die Person, wenn sie nicht mitspielen soll.',
+    '{name} steht in der Tabelle, aber der Server hatte diese Anmeldung schon beantwortet. Entferne die Person, wenn sie nicht mitspielen soll.',
   pendingSignupPhoneGone:
     '{name} wurde aufgenommen, aber das Handy wartet nicht mehr auf die Antwort. Gib den Anmeldecode bei Bedarf noch einmal weiter, damit die Person dem Turnier folgen kann.',
   pendingSignupNotAdded: '{name} konnte nicht aufgenommen werden: {reason}',

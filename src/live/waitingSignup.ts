@@ -1,7 +1,5 @@
 /** A phone that waits for the organiser forgets nothing when the page is reloaded. */
 const storageKeyPrefix = 'tourny-signup-waiting'
-// Before 5.1.0 was released, one entry served all tournaments; it is still read.
-const legacyStorageKey = storageKeyPrefix
 
 // The host keeps a sign-up an hour and its answer five minutes more.
 const rememberedMs = 66 * 60_000
@@ -42,7 +40,7 @@ export const createWaitingSignup = (getStorage: () => Storage, now: () => number
   find: (tournamentId: string): string | null => {
     try {
       const storage = getStorage()
-      const entry = readEntry(storage, keyOf(tournamentId)) ?? readEntry(storage, legacyStorageKey)
+      const entry = readEntry(storage, keyOf(tournamentId))
       if (!entry || entry.tournamentId !== tournamentId) {
         return null
       }
@@ -53,11 +51,7 @@ export const createWaitingSignup = (getStorage: () => Storage, now: () => number
   },
   clear: (tournamentId: string) => {
     try {
-      const storage = getStorage()
-      storage.removeItem(keyOf(tournamentId))
-      if (readEntry(storage, legacyStorageKey)?.tournamentId === tournamentId) {
-        storage.removeItem(legacyStorageKey)
-      }
+      getStorage().removeItem(keyOf(tournamentId))
     } catch {
       // Nothing to clear without storage.
     }

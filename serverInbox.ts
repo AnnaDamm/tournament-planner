@@ -73,10 +73,10 @@ export const createInbox = ({ hub, ids, now }: InboxOptions) => {
   // The clock of the organiser's browser may differ from this one, so a sign-up says how long it
   // still lasts instead of only when it ends. Worked out again whenever the event is sent.
   const chunkOf = ({ sequence, event }: StoredEvent) => {
-    const hasEnd = event.kind === 'signup' && typeof event.expiresAt === 'number'
-    const sent = hasEnd
-      ? { ...event, expiresInMs: Math.max(0, Number(event.expiresAt) - now()) }
-      : event
+    const { expiresAt, ...withoutEnd } = event
+    const hasEnd = event.kind === 'signup' && typeof expiresAt === 'number'
+    // The end on the clock of this server is of no use to the browser, so it is not sent.
+    const sent = hasEnd ? { ...withoutEnd, expiresInMs: Math.max(0, expiresAt - now()) } : event
     return formatEvent({
       id: ids.format(sequence),
       event: event.kind,
