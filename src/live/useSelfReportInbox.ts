@@ -6,13 +6,14 @@ import { readIndex } from '../storageCore'
 import { isOpenStateStored } from '../storagePersist'
 import { useAppStore } from '../storeHooks'
 import { checkOverdueReports } from '../tournamentCommands'
-import { applyInboxEvent } from './applyInboxEvent'
+import { applyInboxEvent, type AnswerSignup } from './applyInboxEvent'
 import type { SignupAnswer } from '../domain/selfReport/signupAnswer'
 import type { SignupEvent } from '../domain/selfReport/signupRequest'
 import { createInboxOwnership } from './inboxOwnership'
 import { readInbox } from './inboxReader'
 import { createOrganiserApi } from './organiserApi'
-import { pendingSignups } from './pendingSignups'
+import { acceptedSignups } from './acceptedSignups'
+import { defaultPendingLifetimeMs, pendingSignups } from './pendingSignups'
 import { runWhileShared } from './runWhileShared'
 import { deliverSignupAnswer } from './signupAnswers'
 import type { SseEvent } from './sseReader'
@@ -46,11 +47,20 @@ const readInUsedTab = (signal: AbortSignal, read: (signal: AbortSignal) => Promi
   }
 }
 
-const pruneIntervalMs = 60_000
+const pruneIntervalMs = 10_000
 
 /** Sign-ups that wait for the organiser's decision are shown on the registration page. */
-const holdSignup = (signup: SignupEvent, tournamentId: string) => {
-  pendingSignups.add({ ...signup, tournamentId, receivedAt: Date.now() })
+const holdSignup = (signup: SignupEvent, tournamentId: string, answer: AnswerSignup) => {
+  // Accepted before (the answer was lost, or the page was reloaded): answer again, add nobody.
+  const accepted = acceptedSignups.find(signup.signupId)
+  if (accepted) {
+    answer(accepted)
+    return
+  }
+  const expiresAt = signup.expiresAt ?? Date.now() + defaultPendingLifetimeMs
+  if (expiresAt > Date.now()) {
+    pendingSignups.add({ ...signup, tournamentId, expiresAt })
+  }
 }
 
 /**
@@ -62,7 +72,9 @@ export const useSelfReportInbox = (session: LocalMasterConfig) => {
   useEffect(() => {
     const api = createOrganiserApi(session)
     const answerSignup = (answer: SignupAnswer) => void deliverSignupAnswer(api, answer)
-    const handle = (event: SseEvent) => applyInboxEvent(store, event, answerSignup, holdSignup)
+    const hold = (signup: SignupEvent, tournamentId: string) =>
+      holdSignup(signup, tournamentId, answerSignup)
+    const handle = (event: SseEvent) => applyInboxEvent(store, event, answerSignup, hold)
     const checkOverdue = () => {
       store.dispatch(checkOverdueReports())
       // Another tab that takes over must already see who was notified.
@@ -70,6 +82,8 @@ export const useSelfReportInbox = (session: LocalMasterConfig) => {
     }
     const read = (signal: AbortSignal) => {
       watchOverdueReports(checkOverdue, signal)
+      // Another tab takes over: its list is the one that counts, and it receives the events again.
+      signal.addEventListener('abort', pendingSignups.clear, { once: true })
       // The host sends what it still keeps on every connection, so the list starts again.
       return readInbox({ api, signal, handle, save, onOpen: pendingSignups.clear })
     }

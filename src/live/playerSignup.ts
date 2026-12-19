@@ -2,6 +2,7 @@ import type { PlayerApi } from './playerApi'
 import type { PlayerRegistration } from './playerSession'
 import { keepRegistration, type PairingServices } from './playerPairing'
 import type { SignupFailure, SignupRequestBody } from './signupApi'
+import type { WaitingSignup } from './waitingSignup'
 
 /** The host gives the organiser's browser 45 s; the phone waits a little longer for the answer. */
 const answerTimeoutMs = 55_000
@@ -20,6 +21,8 @@ export type SignupServices = PairingServices & {
   api: Pick<PlayerApi, 'pair' | 'unpair' | 'startSignup' | 'signupStatus'>
   wait: (delayMs: number) => Promise<void>
   now: () => number
+  /** Remembers the sign-up that is waited for, so a reload can resume it. */
+  waiting?: WaitingSignup
 }
 
 export type SignupResult =
@@ -115,5 +118,28 @@ export const signUp = async (
   if (started.kind === 'refused') {
     return { kind: started.reason }
   }
-  return awaitAnswer(services, started.signupId, hooks)
+  services.waiting?.save(body.tournamentId, started.signupId)
+  return waitForAnswer(services, started.signupId, hooks)
+}
+
+/** Waits for the answer; once it is final, a reload has nothing left to resume. */
+const waitForAnswer = async (services: SignupServices, signupId: string, hooks: SignupHooks) => {
+  try {
+    return await awaitAnswer(services, signupId, hooks)
+  } finally {
+    services.waiting?.clear()
+  }
+}
+
+/**
+ * Takes up waiting for a sign-up that was started before the page was reloaded; null when this
+ * phone is not waiting for one in this tournament.
+ */
+export const resumeSignup = (
+  services: SignupServices,
+  tournamentId: string,
+  hooks: SignupHooks = {},
+): Promise<SignupResult> | null => {
+  const signupId = services.waiting?.find(tournamentId)
+  return signupId ? waitForAnswer(services, signupId, hooks) : null
 }

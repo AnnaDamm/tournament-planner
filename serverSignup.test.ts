@@ -56,7 +56,7 @@ describe('signing up by QR code', () => {
     expect(event?.data).toMatchObject({ tournamentId: 't1', name: 'Neu', signupId })
     expect(await status(signupId)).toEqual({ status: 'pending', awaitsApproval: false })
 
-    expect((await answerAccepted(signupId)).status).toBe(204)
+    expect((await answerAccepted(signupId)).status).toBe(200)
 
     const done = await status(signupId)
     expect(done.status).toBe('registered')
@@ -175,7 +175,7 @@ describe('signing up by QR code', () => {
     time += 60_000
     expect(await status(signupId)).toEqual({ status: 'refused', reason: 'timeout' })
 
-    expect((await answerAccepted(signupId)).status).toBe(204)
+    expect((await answerAccepted(signupId)).status).toBe(200)
 
     const late = await status(signupId)
     expect(late.status).toBe('registered')
@@ -200,7 +200,7 @@ describe('signing up by QR code', () => {
     await openTournament()
     const { signupId } = JSON.parse((await signUp()).body)
 
-    expect((await answerAccepted('unknown-signup-id')).status).toBe(204)
+    expect((await answerAccepted('unknown-signup-id')).status).toBe(200)
     await answerAccepted(signupId, 'first')
     await answerAccepted(signupId, 'second')
 
@@ -294,7 +294,7 @@ describe('sign-ups that the organiser confirms', () => {
 
     expect(info).toMatchObject({ status: 'open', needsApproval: true, hasStarted: false })
     expect(await status(signupId)).toEqual({ status: 'pending', awaitsApproval: true })
-    expect((await answerAccepted(signupId)).status).toBe(204)
+    expect((await answerAccepted(signupId)).status).toBe(200)
     expect((await status(signupId)).status).toBe('registered')
   })
 

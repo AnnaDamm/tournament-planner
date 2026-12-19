@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SignupAnswer } from './domain/selfReport/signupAnswer'
 import { applyInboxEvent } from './live/applyInboxEvent'
+import { createAcceptedSignups } from './live/acceptedSignups'
 import { createPendingSignups, type PendingSignup } from './live/pendingSignups'
 import { acceptSignup, declineSignup } from './live/resolveSignup'
 import type { SignupEvent } from './domain/selfReport/signupRequest'
@@ -84,12 +85,21 @@ describe('a sign-up from the inbox', () => {
   })
 })
 
+const memory = () => {
+  const values = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+  } as Storage
+  return createAcceptedSignups(() => storage)
+}
+
 const approvalSnapshot = () => ({ ...openSnapshot(), selfSignupApproval: true })
 
 const pendingOf = (signup: SignupEvent, tournamentId: string): PendingSignup => ({
   ...signup,
   tournamentId,
-  receivedAt: 0,
+  expiresAt: 60 * 60_000,
 })
 
 describe('a sign-up that waits for the organiser', () => {
@@ -147,13 +157,28 @@ describe('a sign-up that waits for the organiser', () => {
     send('Neu', 's1')
     send('Neu', 's2')
     const [first, second] = held.map((signup) => pendingOf(signup, 'x'))
-    expect(acceptSignup(store, first)).toMatchObject({ accepted: true })
+    expect(held).toHaveLength(2)
+    expect(acceptSignup(store, first, memory())).toMatchObject({ accepted: true })
     const count = store.getState().tournament.players.length
 
-    const answer = acceptSignup(store, second ?? first)
+    const answer = acceptSignup(store, second, memory())
 
     expect(store.getState().tournament.players).toHaveLength(count)
     expect(answer).toMatchObject({ accepted: false, reason: 'duplicate' })
+  })
+
+  it('answers a repeated sign-up with the old answer and adds nobody twice', () => {
+    const { store, held, send } = setup(approvalSnapshot())
+    send('Neu', 's1')
+    const accepted = memory()
+    const pending = pendingOf(held[0], 'x')
+    const first = acceptSignup(store, pending, accepted)
+    const count = store.getState().tournament.players.length
+
+    const again = acceptSignup(store, pending, accepted)
+
+    expect(again).toEqual(first)
+    expect(store.getState().tournament.players).toHaveLength(count)
   })
 
   it('is answered with a friendly refusal when the organiser declines', () => {
@@ -177,12 +202,12 @@ describe('a sign-up that waits for the organiser', () => {
 })
 
 describe('the list of sign-ups that wait', () => {
-  const entry = (signupId: string, receivedAt = 0): PendingSignup => ({
+  const entry = (signupId: string, expiresAt = 60 * 60_000): PendingSignup => ({
     signupId,
     name: signupId,
     members: [],
     tournamentId: 't',
-    receivedAt,
+    expiresAt,
   })
 
   it('keeps each sign-up once, in order of arrival, although the host repeats events', () => {
@@ -197,14 +222,14 @@ describe('the list of sign-ups that wait', () => {
 
   it('forgets decided and too old sign-ups, and all of them when asked', () => {
     const list = createPendingSignups()
-    list.add(entry('old', 0))
-    list.add(entry('new', 100 * 60_000))
+    list.add(entry('expired', 1_000))
+    list.add(entry('waiting', 100 * 60_000))
     list.add(entry('decided', 100 * 60_000))
 
     list.remove('decided')
-    list.prune(110 * 60_000)
+    list.prune(2_000)
 
-    expect(list.getAll().map(({ signupId }) => signupId)).toEqual(['new'])
+    expect(list.getAll().map(({ signupId }) => signupId)).toEqual(['waiting'])
     list.clear()
     expect(list.getAll()).toEqual([])
   })

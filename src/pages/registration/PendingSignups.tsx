@@ -19,11 +19,12 @@ type Props = {
 export function PendingSignups({ signups, onAccept, onDecline }: Props) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  // Always rendered, so screen readers announce a new sign-up once it is filled in.
+  // The one live region is always on the page, so screen readers announce a change of the count.
   const announcement =
     signups.length > 0 ? tf('pendingSignupsTitle', { count: signups.length }) : ''
+  const liveRegion = <output className={classNames(sharedStyles, 'sr-only')}>{announcement}</output>
   if (signups.length === 0) {
-    return <output className={classNames(sharedStyles, 'sr-only')}>{announcement}</output>
+    return liveRegion
   }
 
   // The button disappears with the entry, so the focus moves on before it does. After the last
@@ -37,7 +38,7 @@ export function PendingSignups({ signups, onAccept, onDecline }: Props) {
 
   return (
     <section className={classNames(styles, 'pending-signups')} aria-labelledby={headingId}>
-      <output className={classNames(sharedStyles, 'sr-only')}>{announcement}</output>
+      {liveRegion}
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
         {tf('pendingSignupsTitle', { count: signups.length })}
       </h2>

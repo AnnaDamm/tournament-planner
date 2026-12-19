@@ -166,9 +166,11 @@ export const createOrganiserEndpoints = (options: OrganiserOptions) => {
         return
       }
       const tournamentName = asRecord(publication.latest()).tournamentName
-      signups.answer(answer, typeof tournamentName === 'string' ? tournamentName : '')
-      response.writeHead(204)
-      response.end()
+      const result = signups.answer(
+        answer,
+        typeof tournamentName === 'string' ? tournamentName : '',
+      )
+      writeJson(response, 200, { result })
     },
 
     acknowledgeEvents: async (request: IncomingMessage, response: ServerResponse) => {

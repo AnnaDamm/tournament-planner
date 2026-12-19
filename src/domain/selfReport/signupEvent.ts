@@ -9,14 +9,14 @@ const isText = (value: unknown): value is string => typeof value === 'string'
 
 /** The sign-up of an inbox event; null when it is not well-formed. */
 const readSignupEvent = (data: unknown): SignupEvent | null => {
-  const { signupId, name, members } = (data ?? {}) as Record<string, unknown>
+  const { signupId, name, members, expiresAt } = (data ?? {}) as Record<string, unknown>
   if (!isText(signupId) || signupId.length === 0 || signupId.length > maxSignupIdLength) {
     return null
   }
   if (!isText(name) || !Array.isArray(members) || !members.every(isText)) {
     return null
   }
-  return { signupId, name, members }
+  return { signupId, name, members, ...(typeof expiresAt === 'number' ? { expiresAt } : {}) }
 }
 
 export type SignupOptions = {

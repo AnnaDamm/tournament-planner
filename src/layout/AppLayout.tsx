@@ -144,15 +144,25 @@ export function AppLayout({
           <Icon size={18} aria-hidden="true" />
           {label}
           {/* An output is a live region, so the count is announced when a sign-up arrives. */}
-          {target === '/registration' && pendingSignupCount > 0 && (
+          {target === '/registration' && (
             <>
               {' '}
-              <output className={classNames(sharedStyles, styles, 'nav-badge')}>
-                {pendingSignupCount}
-                <span className={classNames(sharedStyles, 'sr-only')}>
-                  {' '}
-                  {t('pendingSignupsNav')}
-                </span>
+              {/* On the registration page the list announces itself. */}
+              <output
+                className={
+                  pendingSignupCount > 0 ? classNames(sharedStyles, styles, 'nav-badge') : ''
+                }
+                aria-live={location.pathname === '/registration' ? 'off' : 'polite'}
+              >
+                {pendingSignupCount > 0 && (
+                  <>
+                    {pendingSignupCount}
+                    <span className={classNames(sharedStyles, 'sr-only')}>
+                      {' '}
+                      {t('pendingSignupsNav')}
+                    </span>
+                  </>
+                )}
               </output>
             </>
           )}

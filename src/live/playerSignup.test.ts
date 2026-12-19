@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { checkLateSignup, signUp, storeRegistration, type SignupServices } from './playerSignup'
+import {
+  checkLateSignup,
+  resumeSignup,
+  signUp,
+  storeRegistration,
+  type SignupServices,
+} from './playerSignup'
+import { createWaitingSignup } from './waitingSignup'
 import type { PlayerRegistration } from './playerSession'
 import type { SignupStatusAnswer } from './signupApi'
 
@@ -142,5 +149,77 @@ describe('signing up when the organiser has to confirm', () => {
     const { services } = setup(Array.from({ length: 5000 }, () => waiting))
 
     expect(await signUp(services, body)).toEqual({ kind: 'timeout', signupId: 's1' })
+  })
+})
+
+describe('a phone that reloads while it waits', () => {
+  const memoryStorage = () => {
+    const values = new Map<string, string>()
+    return {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+    } as Storage
+  }
+  const storage = memoryStorage()
+
+  const withMemory = (answers: SignupStatusAnswer[]) => {
+    const { services, saved } = setup(answers)
+    const waiting = createWaitingSignup(
+      () => storage,
+      () => services.now(),
+    )
+    return { services: { ...services, waiting }, saved, waiting }
+  }
+
+  it('remembers the sign-up while it waits and forgets it with the answer', async () => {
+    const { services, waiting } = withMemory([
+      { kind: 'pending', awaitsApproval: true },
+      { kind: 'registered', registration },
+    ])
+    const pending = signUp(services, body)
+    // The host takes the sign-up first.
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(waiting.find('t1')).toBe('s1')
+    await pending
+
+    expect(waiting.find('t1')).toBeNull()
+  })
+
+  it('waits on for the same sign-up instead of signing up again', async () => {
+    const { services, waiting, saved } = withMemory([{ kind: 'registered', registration }])
+    waiting.save('t1', 's1')
+
+    const result = await resumeSignup(services, 't1')
+
+    expect(result).toEqual({ kind: 'registered', isStored: true, participantName: 'Anna' })
+    expect(saved).toEqual([registration])
+    expect(waiting.find('t1')).toBeNull()
+  })
+
+  it('has nothing to resume for another tournament or a refused sign-up', async () => {
+    const { services, waiting } = withMemory([{ kind: 'refused', reason: 'declined' }])
+    waiting.save('t1', 's1')
+
+    expect(resumeSignup(services, 'other')).toBeNull()
+    expect(await resumeSignup(services, 't1')).toEqual({ kind: 'declined' })
+    expect(resumeSignup(services, 't1')).toBeNull()
+  })
+
+  it('forgets a sign-up the host cannot be keeping any more', () => {
+    const { services, waiting } = withMemory([])
+    waiting.save('t1', 's1')
+    const later = 70 * 60_000
+
+    expect(
+      createWaitingSignup(
+        () => storage,
+        () => later,
+      ).find('t1'),
+    ).toBeNull()
+    expect(waiting.find('t1')).toBe('s1')
+    expect(services.waiting).toBe(waiting)
   })
 })

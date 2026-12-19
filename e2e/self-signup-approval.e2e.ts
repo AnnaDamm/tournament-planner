@@ -35,18 +35,17 @@ const openConfirming = async () => {
   const link = await readSignupLink(organiser)
   const phone = await openSignupPhone(session, link)
   await reloadUntilText(phone, 'Die Turnierleitung bestätigt jede Anmeldung.')
-  return { organiser, phone }
+  return { organiser, phone, link }
 }
 
 const waitingText = 'Wir warten darauf, dass die Turnierleitung deine Anmeldung bestätigt.'
 
-/** Signs another person up on a phone that is waiting already: the link is opened again. */
-const submitSignupAgain = async (phone: Page, name: string) => {
-  await expectText(phone, waitingText)
-  // Same address, so a reload: the fragment of the link stays while the sign-up waits.
-  await phone.reload({ waitUntil: 'load' })
-  await expectText(phone, 'Dein Name')
+/** Signs another person up on a second phone, because a phone that reloads resumes waiting. */
+const submitOnAnotherPhone = async (link: string, name: string) => {
+  const phone = await openSignupPhone(session, link)
   await submitSignup(phone, name)
+  await expectText(phone, waitingText)
+  return phone
 }
 
 /** Presses Tab until the control with this name has the focus. */
@@ -108,7 +107,7 @@ describe('confirming sign-ups', () => {
     await expectText(phone, 'Die Turnierleitung hat diese Anmeldung nicht angenommen.')
     await findByName(phone, 'Anmelden', 'button')
     await openSection(organiser, 'Tabelle')
-    expect(await getParticipantNames(organiser).catch(() => [])).toEqual([])
+    expect(await getParticipantNames(organiser)).toEqual([])
   })
 
   it('shows the count in the navigation on every page and keeps the list after a reload', async () => {
@@ -149,6 +148,23 @@ describe('confirming sign-ups', () => {
     expect(await getParticipantNames(organiser)).toEqual(['Bert'])
   })
 
+  it('keeps waiting for the same sign-up when the phone is reloaded', async () => {
+    const { organiser, phone } = await openConfirming()
+    await submitSignup(phone, 'Hanna')
+    await expectText(phone, waitingText)
+    await expectText(organiser, 'Anmeldungen warten auf Bestätigung (1)')
+
+    await phone.reload({ waitUntil: 'load' })
+
+    await expectText(phone, waitingText)
+    await findByName(phone, 'Warte auf Bestätigung …', 'button')
+    await expectText(organiser, 'Anmeldungen warten auf Bestätigung (1)')
+    await clickButton(organiser, 'Annehmen: Hanna')
+    await expectText(phone, 'Du bist als Hanna angemeldet.')
+    await openSection(organiser, 'Tabelle')
+    expect(await getParticipantNames(organiser)).toEqual(['Hanna'])
+  })
+
   it('refuses a sign-up that breaks a rule at once, without asking the organiser', async () => {
     const { organiser, phone } = await openConfirming()
     await addParticipants(organiser, ['Doris'])
@@ -161,9 +177,9 @@ describe('confirming sign-ups', () => {
   })
 
   it('can be decided with the keyboard, with accessible names, and moves the focus on', async () => {
-    const { organiser, phone } = await openConfirming()
+    const { organiser, phone, link } = await openConfirming()
     await submitSignup(phone, 'Emil')
-    await submitSignupAgain(phone, 'Frieda')
+    await submitOnAnotherPhone(link, 'Frieda')
     await expectText(organiser, 'Anmeldungen warten auf Bestätigung (2)')
     await findByName(organiser, 'Annehmen: Emil', 'button')
     await findByName(organiser, 'Ablehnen: Emil', 'button')

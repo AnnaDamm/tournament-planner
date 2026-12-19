@@ -183,6 +183,61 @@ describe('sign-ups waiting for a decision of the organiser', () => {
   })
 })
 
+describe('the answer of the organiser', () => {
+  it('is applied while the sign-up waits and ignored when repeated', () => {
+    const signups = create()
+    const signupId = startedId(start(signups, 1))
+
+    expect(accept(signups, signupId)).toBe('applied')
+    expect(accept(signups, signupId)).toBe('ignored')
+    signups.stop()
+  })
+
+  it('is late when the host had given up, but the person is added all the same', () => {
+    const signups = create()
+    const signupId = startedId(start(signups, 1))
+    time += signupTimeoutMs + 1000
+    vi.advanceTimersByTime(5000)
+
+    expect(accept(signups, signupId)).toBe('late')
+    signups.stop()
+  })
+
+  it('is unknown once the host has forgotten the sign-up: accepted after the hour and five minutes', () => {
+    const signups = create()
+    const signupId = startedId(start(signups, 1, { needsApproval: true }))
+    // First the host tells the phone "no answer", and five minutes later it forgets everything.
+    time += approvalTimeoutMs + 1000
+    vi.advanceTimersByTime(5000)
+    time += 6 * 60_000
+    vi.advanceTimersByTime(5000)
+
+    expect(accept(signups, signupId)).toBe('unknown')
+    signups.stop()
+  })
+
+  it('tells the browser of the organiser until when the phone waits', () => {
+    const pushed: Array<Record<string, unknown>> = []
+    const signups = createSignups({
+      inbox: {
+        push: (event: Record<string, unknown>) => {
+          pushed.push(event)
+          return 'event-x'
+        },
+        acknowledge: () => undefined,
+      },
+      devices,
+      now: () => time,
+    } as unknown as Parameters<typeof createSignups>[0])
+
+    start(signups, 1)
+    start(signups, 2, { needsApproval: true })
+
+    expect(pushed.map((data) => data.expiresAt)).toEqual([signupTimeoutMs, approvalTimeoutMs])
+    signups.stop()
+  })
+})
+
 describe('the limit per network address', () => {
   it('refuses more people from one address, however many phone identifiers they use', () => {
     const signups = create()
@@ -195,6 +250,20 @@ describe('the limit per network address', () => {
       reason: 'address-limit',
     })
     expect(start(signups, 100, { address: '10.1.1.2' }).kind).toBe('started')
+    signups.stop()
+  })
+
+  it('counts only open sign-ups, so answered people free their place', () => {
+    const signups = create()
+    const ids = []
+    for (let index = 0; index < maxSignupsPerAddress; index += 1) {
+      ids.push(startedId(start(signups, index, { address: '10.1.1.1' })))
+    }
+    expect(start(signups, 98, { address: '10.1.1.1' }).kind).toBe('refused')
+
+    accept(signups, ids[0])
+
+    expect(start(signups, 99, { address: '10.1.1.1' }).kind).toBe('started')
     signups.stop()
   })
 

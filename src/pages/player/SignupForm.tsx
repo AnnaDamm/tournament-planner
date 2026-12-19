@@ -1,10 +1,10 @@
 import styles from './PlayerPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import { t, tf } from '../../i18n'
-import { signUp } from '../../live/playerSignup'
+import { resumeSignup, signUp, type SignupResult } from '../../live/playerSignup'
 import { getSignupServices } from './signupServices'
 import { useLateSignup } from './useLateSignup'
 import { getSignupClientId } from '../../live/signupClient'
@@ -54,7 +54,11 @@ export function SignupForm({
   const [name, setName] = useState('')
   const [members, setMembers] = useState('')
   const [failure, setFailure] = useState<SignupFailure | null>(null)
-  const [isSending, setIsSending] = useState(false)
+  // Waiting for a sign-up from before a reload: the form starts out busy.
+  const [isResuming] = useState(
+    () => getSignupServices(services).waiting?.find(tournamentId) != null,
+  )
+  const [isSending, setIsSending] = useState(isResuming)
   const [isAwaitingApproval, setIsAwaitingApproval] = useState(false)
   // A sign-up that timed out may still have been added; its answer is looked for later.
   const [lateSignupId, setLateSignupId] = useState<string | null>(null)
@@ -66,18 +70,31 @@ export function SignupForm({
   // One id per attempt, so a request that is sent twice signs up once.
   const [requestId, setRequestId] = useState(createSubmissionId)
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (isSending) {
-      return
+  const hooks = { onAwaitingApproval: () => setIsAwaitingApproval(true) }
+
+  // A reload while the organiser decides: wait on for the same sign-up instead of starting anew.
+  useEffect(() => {
+    const resumed = isResuming
+      ? resumeSignup(getSignupServices(services), tournamentId, hooks)
+      : null
+    if (!resumed) {
+      return undefined
     }
-    setIsSending(true)
-    setFailure(null)
+    let isCancelled = false
     onBusy(true)
-    const clientId = getSignupClientId(() => window.localStorage)
-    const body = { tournamentId, clientId, requestId, name, members: splitLines(members) }
-    const hooks = { onAwaitingApproval: () => setIsAwaitingApproval(true) }
-    const result = await signUp(getSignupServices(services), body, hooks)
+    void resumed.then((result) => {
+      if (!isCancelled) {
+        finish(result)
+      }
+    })
+    return () => {
+      isCancelled = true
+    }
+    // Only once per page: the services and the callbacks are stable for the life of the page.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const finish = (result: SignupResult) => {
     setIsSending(false)
     setIsAwaitingApproval(false)
     onBusy(false)
@@ -96,6 +113,19 @@ export function SignupForm({
     if (isInputFailure(result.kind)) {
       nameRef.current?.focus()
     }
+  }
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (isSending) {
+      return
+    }
+    setIsSending(true)
+    setFailure(null)
+    onBusy(true)
+    const clientId = getSignupClientId(() => window.localStorage)
+    const body = { tournamentId, clientId, requestId, name, members: splitLines(members) }
+    finish(await signUp(getSignupServices(services), body, hooks))
   }
 
   const nameLabel = info.asksForTeams ? t('phoneSignupTeam') : t('phoneSignupName')

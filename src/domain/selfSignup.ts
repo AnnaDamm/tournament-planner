@@ -101,8 +101,8 @@ const getNameRefusal = (name: string, members: string[]): SignupRefusal | null =
 /**
  * Decides on a sign-up with the rules of "Add participants": names are trimmed, an empty name is
  * refused, a name that is taken (ignoring case) is refused. Self sign-up is only open before the
- * start, unless late sign-up is on. Members are only kept where the rows of the table are teams, like in the dialog. Whoever
- * signs up counts as checked in.
+ * start, unless late sign-up is on. Members are only kept where the rows of the table are teams,
+ * like in the dialog. Whoever signs up counts as checked in.
  */
 export const decideSignup = (snapshot: SignupSnapshot, request: SignupRequest): SignupDecision => {
   const closedReason = getSignupClosedReason(snapshot)

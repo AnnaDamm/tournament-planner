@@ -4,7 +4,7 @@ import { emulateColorScheme, findLowContrast } from './support/appearance'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { createFirstPhase, choosePhaseMode, startRoundNumber } from './support/phases'
-import { expectText, expectNoText, findByName, getPageText } from './support/queries'
+import { expectText, expectNoText, findByName } from './support/queries'
 import { useE2eSession } from './support/session'
 import { changeSettings } from './support/settings'
 import {
@@ -23,6 +23,7 @@ import {
   startRound,
 } from './support/tournament'
 import { getParticipantNames } from './support/participants'
+import { getByeNames } from './support/rounds'
 
 const session = useE2eSession()
 
@@ -78,8 +79,11 @@ describe('late sign-up after the start', () => {
     expect(await getMatches(organiser)).toEqual([{ first: 'Anna', second: 'Bernd' }])
     await fillScores(organiser, { first: 'Anna', second: 'Bernd', sets: [[11, 5]] })
     await createRound(organiser)
-    expect(await getPageText(organiser)).toContain('Cora')
-    expect((await getMatches(organiser)).length).toBe(2)
+    // Three people: one has the bye, the other two play. Cora is paired like everybody else.
+    const byes = await getByeNames(organiser)
+    const playing = (await getMatches(organiser)).flatMap(({ first, second }) => [first, second])
+    expect(byes).toHaveLength(1)
+    expect([...byes, ...playing]).toContain('Cora')
   })
 
   it('tells the phone when the organiser declines a late sign-up', async () => {

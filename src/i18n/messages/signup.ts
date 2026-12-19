@@ -26,6 +26,8 @@ export const signupEn = {
   pendingSignupDeclineFor: 'Decline: {name}',
   pendingSignupAccepted: '{name} was added.',
   pendingSignupDeclined: 'The sign-up of {name} was declined.',
+  pendingSignupPhoneGone:
+    '{name} was added, but the phone is no longer waiting for the answer. Give them the registration code again if they want to follow the tournament.',
   pendingSignupNotAdded: '{name} could not be added: {reason}',
   pendingSignupReasonDuplicate: 'the name is already taken.',
   pendingSignupReasonClosed: 'the bracket or groups cannot take more participants.',
@@ -117,6 +119,8 @@ export const signupDe = {
   pendingSignupDeclineFor: 'Ablehnen: {name}',
   pendingSignupAccepted: '{name} wurde aufgenommen.',
   pendingSignupDeclined: 'Die Anmeldung von {name} wurde abgelehnt.',
+  pendingSignupPhoneGone:
+    '{name} wurde aufgenommen, aber das Handy wartet nicht mehr auf die Antwort. Gib den Anmeldecode bei Bedarf noch einmal weiter, damit die Person dem Turnier folgen kann.',
   pendingSignupNotAdded: '{name} konnte nicht aufgenommen werden: {reason}',
   pendingSignupReasonDuplicate: 'der Name ist schon vergeben.',
   pendingSignupReasonClosed: 'Turnierbaum oder Gruppen können keine Teilnehmenden mehr aufnehmen.',

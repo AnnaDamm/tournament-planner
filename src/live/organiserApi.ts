@@ -1,6 +1,13 @@
 import type { SignupAnswer } from '../domain/selfReport/signupAnswer'
 import type { LocalMasterConfig } from '../liveSharing'
 
+/**
+ * What the host did with an answer: `applied`, `late` (the phone had given up, but still gets the
+ * registration if it looks again), `ignored` (answered before) or `unknown` (forgotten: nobody
+ * waits for it any more).
+ */
+export type SignupAnswerResult = 'applied' | 'late' | 'ignored' | 'unknown'
+
 export type PairingTarget = { tournamentId: string; participantId: string }
 export type PairingCode = { token: string; expiresAt: string }
 
@@ -59,9 +66,11 @@ export const createOrganiserApi = (session: LocalMasterConfig) => {
       return Array.isArray(onlineDeviceIds) ? (onlineDeviceIds as string[]) : []
     },
     /** Tells the host whether a sign-up was accepted, so it can answer the waiting phone. */
-    answerSignup: async (answer: SignupAnswer) => {
+    answerSignup: async (answer: SignupAnswer): Promise<SignupAnswerResult> => {
       const init = { method: 'POST', body: JSON.stringify(answer) }
-      await request('/api/master/signups/answer', init)
+      const response = await request('/api/master/signups/answer', init)
+      const { result } = (await response.json()) as { result?: unknown }
+      return result === 'late' || result === 'ignored' || result === 'unknown' ? result : 'applied'
     },
     openInbox: (signal: AbortSignal) => request('/api/master/events', { signal }),
     acknowledgeEvents: async (ids: string[]) => {

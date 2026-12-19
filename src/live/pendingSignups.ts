@@ -3,15 +3,15 @@ import type { SignupEvent } from '../domain/selfReport/signupRequest'
 /** A sign-up that waits for the organiser's decision. */
 export type PendingSignup = SignupEvent & {
   tournamentId: string
-  /** When the organiser's browser first saw it (milliseconds). */
-  receivedAt: number
+  /** When the host stops waiting for the answer (milliseconds). */
+  expiresAt: number
 }
 
-/**
- * How long the host keeps a sign-up that waits for a person (serverSignups.ts). After that the
- * phone has been told that nobody answered, so the entry is no use any more.
- */
-export const pendingSignupLifetimeMs = 60 * 60_000
+/** Used for events of a host that sends no time: the host keeps a waiting sign-up an hour. */
+export const defaultPendingLifetimeMs = 60 * 60_000
+
+/** The sign-ups that can still be answered: after that the phone has been told "no answer". */
+export const isStillWaiting = (signup: PendingSignup, now: number) => signup.expiresAt > now
 
 /**
  * The sign-ups the organiser has not decided on yet. They live in memory only: the host keeps
@@ -45,9 +45,9 @@ export const createPendingSignups = () => {
     remove: (signupId: string) => {
       replace(items.filter((item) => item.signupId !== signupId))
     },
-    /** Forgets what is too old to be answered. */
+    /** Forgets what can no longer be answered. */
     prune: (now: number) => {
-      const fresh = items.filter((item) => now - item.receivedAt < pendingSignupLifetimeMs)
+      const fresh = items.filter((item) => isStillWaiting(item, now))
       if (fresh.length !== items.length) {
         replace(fresh)
       }

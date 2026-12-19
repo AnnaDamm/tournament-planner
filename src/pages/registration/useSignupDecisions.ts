@@ -30,11 +30,16 @@ export const useSignupDecisions = (api: Pick<OrganiserApi, 'answerSignup'>) => {
   const store = useAppStore()
   const [message, setMessage] = useState('')
 
-  const finish = (signup: PendingSignup, answer: SignupAnswer | undefined, text: string) => {
+  const finish = async (signup: PendingSignup, answer: SignupAnswer | undefined, text: string) => {
     pendingSignups.remove(signup.signupId)
     setMessage(text)
-    if (answer) {
-      void deliverSignupAnswer(api, answer)
+    if (!answer) {
+      return
+    }
+    const delivered = await deliverSignupAnswer(api, answer)
+    // The host has forgotten the sign-up, or cannot be reached: nobody waits for the answer.
+    if (answer.accepted && (delivered === 'unknown' || delivered === 'failed')) {
+      setMessage(tf('pendingSignupPhoneGone', { name: signup.name }))
     }
   }
 
@@ -42,11 +47,11 @@ export const useSignupDecisions = (api: Pick<OrganiserApi, 'answerSignup'>) => {
     message,
     accept: (signup: PendingSignup) => {
       const answer = acceptSignup(store, signup)
-      finish(signup, answer, describeAnswer(signup.name, answer))
+      void finish(signup, answer, describeAnswer(signup.name, answer))
     },
     decline: (signup: PendingSignup) => {
       const text = tf('pendingSignupDeclined', { name: signup.name })
-      finish(signup, declineSignup(signup), text)
+      void finish(signup, declineSignup(signup), text)
     },
   }
 }
