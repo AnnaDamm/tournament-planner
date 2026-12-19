@@ -7,6 +7,7 @@ import {
   getMatchSideIds,
   getValidByeId,
   getValidByeIds,
+  isParticipantInRounds,
 } from '../../participants'
 import { compareRankingParticipants, getRankingParticipants } from '../../ranking/rank'
 import { pairGroup } from './pairGroup'
@@ -92,7 +93,13 @@ export const finalizedParticipantIds = (
     return new Set(players.map((player) => player.id))
   }
   const lastRound = expectDefined(rounds.at(-1), 'a last round')
-  const finalized = new Set<string>()
+  // Somebody who joined after the rounds were made has no open result to wait for: they are ready
+  // for the next pairing. Without this they would stay an empty place for good.
+  const finalized = new Set(
+    players
+      .filter((player) => !isParticipantInRounds(rounds, player.id))
+      .map((player) => player.id),
+  )
 
   const lastBye = getValidByeId(lastRound)
   if (lastBye) {

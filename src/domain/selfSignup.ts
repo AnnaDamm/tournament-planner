@@ -14,6 +14,8 @@ export type SignupRefusal =
   | 'disabled'
   | 'started'
   | 'closed'
+  /** The organiser said no to a sign-up that waited for approval. */
+  | 'declined'
   | 'empty-name'
   | 'name-too-long'
   | 'too-many-members'
@@ -28,9 +30,19 @@ export type SignupDecision =
 export const isSelfSignupEnabled = (settings: Pick<TournamentSettings, 'selfSignupEnabled'>) =>
   settings.selfSignupEnabled !== false
 
+/** Whether every sign-up waits for the organiser's decision; unset = off. */
+export const isSignupApprovalOn = (settings: Pick<TournamentSettings, 'selfSignupApproval'>) =>
+  settings.selfSignupApproval === true
+
+/** Whether people may also sign up after the first round started; unset = off. */
+export const isSignupAfterStartOn = (settings: Pick<TournamentSettings, 'selfSignupAfterStart'>) =>
+  settings.selfSignupAfterStart === true
+
 type SignupSnapshot = Pick<
   TournamentSnapshot,
   | 'selfSignupEnabled'
+  | 'selfSignupApproval'
+  | 'selfSignupAfterStart'
   | 'rounds'
   | 'players'
   | 'participantType'
@@ -41,15 +53,26 @@ type SignupSnapshot = Pick<
   | 'ratingDirection'
 >
 
+const hasStarted = (snapshot: Pick<TournamentSnapshot, 'rounds'>) =>
+  snapshot.rounds.some((round) => round.startedAt)
+
+/**
+ * Whether a sign-up waits for the organiser: always when approval is on, and always after the
+ * start, because a person who joins a running tournament must not surprise the organiser.
+ */
+export const doesSignupNeedApproval = (snapshot: SignupSnapshot) =>
+  isSignupApprovalOn(snapshot) || hasStarted(snapshot)
+
 /**
  * Why nobody can sign up at the moment, or null when it is open: the setting is off, the first
- * round has started, or the bracket or groups can no longer take more participants.
+ * round has started (and late sign-up is off), or the bracket or groups can no longer take more
+ * participants. A started Swiss phase can take people like "Add participants" does.
  */
 export const getSignupClosedReason = (snapshot: SignupSnapshot): SignupRefusal | null => {
   if (!isSelfSignupEnabled(snapshot)) {
     return 'disabled'
   }
-  if (snapshot.rounds.some((round) => round.startedAt)) {
+  if (hasStarted(snapshot) && !isSignupAfterStartOn(snapshot)) {
     return 'started'
   }
   // A tournament with more participants could not be loaded again.
@@ -78,8 +101,8 @@ const getNameRefusal = (name: string, members: string[]): SignupRefusal | null =
 /**
  * Decides on a sign-up with the rules of "Add participants": names are trimmed, an empty name is
  * refused, a name that is taken (ignoring case) is refused. Self sign-up is only open before the
- * start. Members are only kept where the rows of the table are teams, like in the dialog. Whoever
- * signs up counts as checked in.
+ * start, unless late sign-up is on. Members are only kept where the rows of the table are teams,
+ * like in the dialog. Whoever signs up counts as checked in.
  */
 export const decideSignup = (snapshot: SignupSnapshot, request: SignupRequest): SignupDecision => {
   const closedReason = getSignupClosedReason(snapshot)

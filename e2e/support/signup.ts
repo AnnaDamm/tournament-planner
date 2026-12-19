@@ -4,6 +4,7 @@ import { openSection } from './navigation'
 import { openPhone } from './pages'
 import { byName, clickButton, defaultWaitMs, expectText, fillLabelled } from './queries'
 import { enableRegistration } from './registration'
+import { changeSettings, setSettingChecked } from './settings'
 
 /**
  * The link of the sign-up code on the registration page. Unless told otherwise it switches
@@ -76,3 +77,39 @@ export const reloadUntilText = async (page: Page, text: string) => {
     }
   }
 }
+
+/** What the organiser may switch on for self sign-up, apart from the sign-up itself. */
+export type SignupSettings = { approval?: boolean; afterStart?: boolean }
+
+/** Ticks "Anmeldungen bestätigen" and "Nachmeldung nach dem Start erlauben" as asked and saves. */
+export const changeSignupSettings = async (
+  organiser: Page,
+  { approval, afterStart }: SignupSettings,
+) => {
+  await changeSettings(organiser, async () => {
+    if (approval !== undefined) {
+      await setSettingChecked(organiser, '#self-signup-approval', approval)
+    }
+    if (afterStart !== undefined) {
+      await setSettingChecked(organiser, '#self-signup-after-start', afterStart)
+    }
+  })
+}
+
+/** Opens the registration page and presses "Annehmen" or "Ablehnen" for this waiting sign-up. */
+export const decideSignup = async (
+  organiser: Page,
+  decision: 'Annehmen' | 'Ablehnen',
+  name: string,
+) => {
+  await openSection(organiser, 'Registrierung')
+  await clickButton(organiser, `${decision}: ${name}`)
+}
+
+/** The text of the navigation entry "Registrierung", with its count of waiting sign-ups. */
+export const readRegistrationNavText = (organiser: Page) =>
+  organiser.evaluate(() => {
+    const links = [...document.querySelectorAll('main nav a')]
+    const link = links.find((item) => (item.textContent ?? '').trim().startsWith('Registrierung'))
+    return (link?.textContent ?? '').replace(/\s+/g, ' ').trim()
+  })

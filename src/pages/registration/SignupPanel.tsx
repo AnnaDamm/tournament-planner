@@ -2,7 +2,11 @@ import styles from './RegistrationPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
 import { useId } from 'react'
-import { getSignupClosedReason, type SignupRefusal } from '../../domain/selfSignup'
+import {
+  getSignupClosedReason,
+  isSignupApprovalOn,
+  type SignupRefusal,
+} from '../../domain/selfSignup'
 import type { TournamentSnapshot } from '../../domain/types'
 import { t, type MessageKey } from '../../i18n'
 import { PairingLink } from './PairingLink'
@@ -29,6 +33,7 @@ export function SignupPanel({ snapshot, viewerUrl, onEnable }: Props) {
   const headingId = useId()
   const closedReason: SignupRefusal | null = getSignupClosedReason(snapshot)
   const link = getSignupLink(viewerUrl, snapshot.id)
+  const hasStarted = snapshot.rounds.some((round) => round.startedAt)
   return (
     <section className={classNames(styles, 'signup-panel')} aria-labelledby={headingId}>
       <h2 id={headingId}>{t('signupPanelTitle')}</h2>
@@ -47,10 +52,14 @@ export function SignupPanel({ snapshot, viewerUrl, onEnable }: Props) {
           )}
         </div>
       ) : (
-        <div className={classNames(styles, 'signup-code')}>
-          <SignupCode link={link} tournamentName={snapshot.tournamentName} />
-          <PairingLink link={link} label={t('signupLinkLabel')} />
-        </div>
+        <>
+          {hasStarted && <p>{t('signupLateNotice')}</p>}
+          {!hasStarted && isSignupApprovalOn(snapshot) && <p>{t('signupApprovalNotice')}</p>}
+          <div className={classNames(styles, 'signup-code')}>
+            <SignupCode link={link} tournamentName={snapshot.tournamentName} />
+            <PairingLink link={link} label={t('signupLinkLabel')} />
+          </div>
+        </>
       )}
     </section>
   )

@@ -1,8 +1,6 @@
-import styles from './PlayerPage.module.css'
-import { classNames } from '../../styles/classNames'
-import { tf } from '../../i18n'
 import type { PlayerRegistration } from '../../live/playerSession'
 import { PhoneSignup } from './PhoneSignup'
+import { SignupConfirmation } from './SignupConfirmation'
 import type { SignupFormProps } from './SignupForm'
 
 type Props = Omit<SignupFormProps, 'currentName' | 'tournamentId'> & {
@@ -18,13 +16,7 @@ export function SignupSection({ signedUp, registration, tournamentId, ...form }:
     return null
   }
   if (signedUp) {
-    // One message that fits: a phone that cannot report must not also be told it is connected.
-    const message = signedUp.reportsEnabled ? 'phoneSignupDone' : 'phoneSignupDoneNoReports'
-    return (
-      <output className={classNames(styles, 'phone-notices')}>
-        <p>{tf(message, { name: signedUp.name })}</p>
-      </output>
-    )
+    return <SignupConfirmation name={signedUp.name} reportsEnabled={signedUp.reportsEnabled} />
   }
   const isSameTournament = registration?.tournamentId === tournamentId
   const currentName = isSameTournament ? registration.participantName : null

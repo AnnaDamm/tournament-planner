@@ -12,10 +12,16 @@ export type InboxReaderOptions = {
   handle: (event: SseEvent) => boolean
   /** Stores what the events changed; false when that failed, so nothing is acknowledged. */
   save: () => boolean
+  /** Called when a connection is open, before its events: the host sends the kept ones again. */
+  onOpen?: () => void
 }
 
 /** Processes events in order and acknowledges the handled ones; the host keeps the others. */
-export const createInboxConsumer = ({ api, handle, save }: Omit<InboxReaderOptions, 'signal'>) => {
+export const createInboxConsumer = ({
+  api,
+  handle,
+  save,
+}: Pick<InboxReaderOptions, 'api' | 'handle' | 'save'>) => {
   return (events: SseEvent[]) => {
     const handled = events.filter((event) => handle(event))
     const ids = handled.flatMap((event) => (event.id ? [event.id] : []))
@@ -44,6 +50,7 @@ const pause = (signal: AbortSignal) =>
 
 const readOnce = async (options: InboxReaderOptions) => {
   const response = await options.api.openInbox(options.signal)
+  options.onOpen?.()
   if (response.body) {
     await readSseStream(response.body, createInboxConsumer(options))
   }

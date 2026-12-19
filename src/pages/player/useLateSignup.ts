@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { checkLateSignup, type SignupResult } from '../../live/playerSignup'
+import { checkLateSignup, storeRegistration, type SignupResult } from '../../live/playerSignup'
 import type { PhoneServices } from './phoneServices'
 import { getSignupServices } from './signupServices'
 
@@ -26,11 +26,13 @@ export const useLateSignup = (
         return
       }
       isChecking = true
-      const result = await checkLateSignup(getSignupServices(services), signupId)
+      const signupServices = getSignupServices(services)
+      const registration = await checkLateSignup(signupServices, signupId)
       isChecking = false
-      if (result?.kind === 'registered' && !isDone) {
+      // Stored only now: a registration that came in while the answer was on its way is newer.
+      if (registration && !isDone) {
         isDone = true
-        onFound(result)
+        onFound(storeRegistration(signupServices, registration))
       }
     }
     const handleVisibility = () => {

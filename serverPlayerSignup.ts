@@ -6,7 +6,7 @@ import type { Publication } from './serverPublication.js'
 import { createRateLimiter } from './serverRateLimit.js'
 import { readSignupRequest } from './serverSignupInput.js'
 import type { Signups } from './serverSignups.js'
-import { signupInfo, signupRefusal } from './serverSignupView.js'
+import { signupInfo, signupNeedsApproval, signupRefusal } from './serverSignupView.js'
 
 // A team with its members: up to 21 names of 80 characters, which may need four bytes each.
 const maxSignupRequestBytes = 8 * 1024
@@ -61,7 +61,8 @@ export const createSignupEndpoints = ({ publication, signups, now }: SignupEndpo
         return
       }
       const label = deviceLabel(request.headers['user-agent'])
-      const started = signups.start({ ...input.request, label })
+      const needsApproval = signupNeedsApproval(snapshot)
+      const started = signups.start({ ...input.request, label, address, needsApproval })
       if (started.kind === 'refused') {
         const isBusy = started.reason === 'busy'
         const status = isBusy ? 503 : 429

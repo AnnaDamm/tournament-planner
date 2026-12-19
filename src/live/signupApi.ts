@@ -10,6 +10,10 @@ export type SignupInfo = {
   asksForTeams: boolean
   /** Players can report results here; if not, signing up does not make the phone report. */
   reportsEnabled: boolean
+  /** The organiser has to confirm a sign-up before the person is added. */
+  needsApproval: boolean
+  /** The first round has started, so signing up means joining a running tournament. */
+  hasStarted: boolean
 }
 
 export type SignupInfoAnswer =
@@ -26,6 +30,8 @@ export type SignupFailure =
   | 'disabled'
   | 'other-tournament'
   | 'device-limit'
+  | 'address-limit'
+  | 'declined'
   | 'timeout'
   | 'busy'
   | 'tooMany'
@@ -45,7 +51,8 @@ export type SignupStartAnswer =
   | { kind: 'refused'; reason: SignupFailure; retryAfterMs?: number }
 
 export type SignupStatusAnswer =
-  | { kind: 'pending' }
+  /** `awaitsApproval`: the organiser has to decide, which may take a while. */
+  | { kind: 'pending'; awaitsApproval: boolean }
   | { kind: 'registered'; registration: PlayerRegistration }
   | { kind: 'refused'; reason: SignupFailure }
   | { kind: 'unknown' | 'unreachable' }
@@ -60,6 +67,8 @@ const failures: SignupFailure[] = [
   'disabled',
   'other-tournament',
   'device-limit',
+  'address-limit',
+  'declined',
   'timeout',
   'busy',
 ]
@@ -84,7 +93,9 @@ const isSignupInfo = (value: unknown): value is SignupInfo => {
     typeof info.tournamentName === 'string' &&
     typeof info.status === 'string' &&
     typeof info.asksForTeams === 'boolean' &&
-    typeof info.reportsEnabled === 'boolean'
+    typeof info.reportsEnabled === 'boolean' &&
+    typeof info.needsApproval === 'boolean' &&
+    typeof info.hasStarted === 'boolean'
   )
 }
 
@@ -148,9 +159,14 @@ export const createSignupApi = (send: typeof fetch) => ({
 })
 
 const readStatus = (body: unknown): SignupStatusAnswer => {
-  const state = (body ?? {}) as { status?: unknown; registration?: unknown; reason?: unknown }
+  const state = (body ?? {}) as {
+    status?: unknown
+    awaitsApproval?: unknown
+    registration?: unknown
+    reason?: unknown
+  }
   if (state.status === 'pending') {
-    return { kind: 'pending' }
+    return { kind: 'pending', awaitsApproval: state.awaitsApproval === true }
   }
   if (state.status === 'registered' && isPlayerRegistration(state.registration)) {
     return { kind: 'registered', registration: state.registration }
