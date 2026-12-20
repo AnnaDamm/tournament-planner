@@ -193,6 +193,7 @@ describe('what a viewer cannot do', () => {
       const viewer = await openViewer(path)
 
       await viewer.waitForFunction(() => location.pathname === '/table')
+      await viewer.waitForSelector('main nav a[aria-current="page"][href^="/table"]')
       expect(await getMainText(viewer)).not.toContain('Gespeicherte Turniere')
     },
   )

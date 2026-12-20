@@ -62,10 +62,12 @@ describe('the read-only tab', () => {
       await openReadOnly(page)
 
       await page.goto(new URL(`${path}?readonly=1`, session.host.organiserUrl).href)
-      await page.waitForSelector('main nav a')
 
-      if (path !== 'docs') {
+      if (path === 'docs') {
+        await page.waitForSelector('main nav[aria-label="Dokumentation"] a')
+      } else {
         await page.waitForFunction(() => location.pathname === '/table')
+        await page.waitForSelector('main nav a[aria-current="page"][href^="/table"]')
         expect(new URL(page.url()).searchParams.get('readonly')).toBe('1')
       }
       expect(await page.$(byRole('button', 'Turniereinstellungen'))).toBeNull()
