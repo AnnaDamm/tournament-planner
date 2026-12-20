@@ -19,6 +19,10 @@ contributors to install Node.js, npm, pnpm, or project dependencies on the host.
   It is not Docker's `exec`. In the Docker-only path it belongs after
   `docker run --rm <build-image> pnpm`.
 
+## Folder layout
+
+- `server/` is the LAN host backend (`server.ts` is the entry point, compiled flat to `dist-server/server.js`); `src/` is the web app, `e2e/` the browser tests, `scripts/` the helper scripts.
+
 ## Host-tool safeguards
 
 - Never call host `pnpm`, `npm`, or `node` merely because `pnpm` or

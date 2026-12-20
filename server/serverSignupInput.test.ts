@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanName } from './src/domain/cleanName'
+import { cleanName } from '../src/domain/cleanName'
 import { readSignupRequest } from './serverSignupInput'
 
 const ids = {

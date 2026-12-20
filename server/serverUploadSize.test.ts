@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { maxSnapshotSize } from './serverHttp'
-import { createEmptyTournamentSnapshot } from './src/domain/snapshot'
+import { createEmptyTournamentSnapshot } from '../src/domain/snapshot'
 import {
   MAX_LOG_ENTRIES,
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES,
   MAX_SUPERSEDED_SUBMISSIONS,
-} from './src/domain/selfReport/limits'
-import type { MatchReport, ReportSubmission, TournamentSnapshot } from './src/domain/types'
+} from '../src/domain/selfReport/limits'
+import type { MatchReport, ReportSubmission, TournamentSnapshot } from '../src/domain/types'
 
 const playerCount = 64
 const matchCount = (playerCount * (playerCount - 1)) / 2

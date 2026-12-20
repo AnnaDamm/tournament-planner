@@ -4,11 +4,11 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "dist-server",
-    "rootDir": ".",
+    "rootDir": "server",
     "types": ["node"],
     "skipLibCheck": true,
     "strict": true
   },
-  "include": ["server*.ts", "localNetwork.ts"],
-  "exclude": ["server*.test.ts", "server*.test-support.ts"]
+  "include": ["server/*.ts"],
+  "exclude": ["server/*.test.ts", "server/*.test-support.ts"]
 }

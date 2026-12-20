@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playerMatches } from '../../../serverPlayerMatches'
+import { playerMatches } from '../../../server/serverPlayerMatches'
 import type { PlayerMatch, PlayerReportView, PlayerSubmissionView } from '../../live/playerView'
 import { parsePlayerView } from '../../live/playerView'
 import { makePlayerMatch, makePlayerView } from '../../test/playerViewFixtures'

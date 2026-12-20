@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { startServer, waitFor, type TestServer } from './serverHarness.test-support'
-import { applyInboxEvent } from './src/live/applyInboxEvent'
-import { createInboxConsumer } from './src/live/inboxReader'
-import { createTournamentStore } from './src/store'
-import { reportSnapshot, WIN_A } from './src/test/reportMachine'
+import { applyInboxEvent } from '../src/live/applyInboxEvent'
+import { createInboxConsumer } from '../src/live/inboxReader'
+import { createTournamentStore } from '../src/store'
+import { reportSnapshot, WIN_A } from '../src/test/reportMachine'
 
 let server: TestServer
 
