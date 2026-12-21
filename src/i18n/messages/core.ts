@@ -71,6 +71,10 @@ export const coreEn = {
   importOpen: 'Open',
   importReplace: 'Replace',
   importReplaced: 'Replaced the current tournament with "{name}".',
+  leaveConfirmTitle: 'Discard changes?',
+  leaveConfirmDescription: 'Your unsaved changes will be lost if you leave now.',
+  leaveConfirmDiscard: 'Discard',
+  leaveConfirmKeep: 'Keep editing',
   autoStartNotice: 'Round 1 starts automatically at {time}.',
   autoStartWaiting:
     'Round 1 starts automatically as soon as at least 2 participants are registered.',
@@ -304,6 +308,11 @@ export const coreDe: { [Key in keyof typeof coreEn]: string } = {
   importOpen: 'Öffnen',
   importReplace: 'Ersetzen',
   importReplaced: 'Aktuelles Turnier durch „{name}“ ersetzt.',
+  leaveConfirmTitle: 'Änderungen verwerfen?',
+  leaveConfirmDescription:
+    'Deine nicht gespeicherten Änderungen gehen verloren, wenn du jetzt gehst.',
+  leaveConfirmDiscard: 'Verwerfen',
+  leaveConfirmKeep: 'Weiter bearbeiten',
   autoStartNotice: 'Runde 1 startet automatisch um {time}.',
   autoStartWaiting:
     'Runde 1 startet automatisch, sobald mindestens 2 Teilnehmende angemeldet sind.',

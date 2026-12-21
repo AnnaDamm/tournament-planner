@@ -16,7 +16,14 @@ import { useImportFlow } from './useImportFlow'
 import { SettingsDataCard } from './SettingsDataCard'
 import { SettingsNav } from './SettingsNav'
 import { returnFocusTo } from '../../shared/returnFocus'
-import { takeLeavingOnPurpose, useLeaveSettings } from '../../shared/leaveSettings'
+import {
+  clearLeavingOnPurpose,
+  readHistoryIndex,
+  takeLeavingOnPurpose,
+  useLeaveSettings,
+  wentBackInHistory,
+} from '../../shared/leaveSettings'
+import { useLeaveGuard } from '../../shared/useLeaveGuard'
 import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
 /** Only the open tournament can be replaced by an import or deleted with all the others. */
@@ -50,6 +57,10 @@ const readFocusedControl = () => {
   return focused instanceof HTMLElement && focused !== document.body ? focused : null
 }
 
+// Settings are plain JSON data, so serialising is a simple and reliable comparison.
+const isSame = (first: TournamentSettings, second: TournamentSettings) =>
+  JSON.stringify(first) === JSON.stringify(second)
+
 const sections = settingsSections.toSorted((first, second) => first.order - second.order)
 
 // oxlint-disable-next-line eslint/max-lines-per-function
@@ -60,6 +71,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Read while rendering: once the route has changed, the old page and its focus are already gone.
   const [opener] = useState(readFocusedControl)
+  const [openedAtIndex] = useState(readHistoryIndex)
   const sportLocked = sportLock !== 'unlocked'
   const [saveFailed, setSaveFailed] = useState(false)
   const [draft, setDraft] = useState<TournamentSettings>(settings)
@@ -69,6 +81,9 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
   // The lock can change without the settings changing, so the shown sport follows it.
   const shownDraft = lockSportToStored(draft, settings, sportLocked)
   const importFlow = useImportFlow(openActions ?? noImport)
+  const guard = useLeaveGuard(!isSame(shownDraft, baseline), {
+    onKeepEditing: clearLeavingOnPurpose,
+  })
 
   if (settings !== baseline) {
     // Stored settings changed (import, another tab, scheduled start). Adjusting state
@@ -89,7 +104,8 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     // Keyboard and screen reader users start at the top of the new page.
     headingRef.current?.focus()
     return () => {
-      if (!takeLeavingOnPurpose()) {
+      const leftOnPurpose = takeLeavingOnPurpose()
+      if (!leftOnPurpose && !wentBackInHistory(openedAtIndex, readHistoryIndex())) {
         return
       }
       // The router removes the page, so the control that opened it gets the focus back.
@@ -101,7 +117,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
         }
       })
     }
-  }, [opener])
+  }, [opener, openedAtIndex])
 
   const handleSave = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -120,6 +136,13 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     } else {
       dispatch(saveTournamentSettings(toSave))
     }
+    guard.allowLeaving()
+    close()
+  }
+
+  // Cancel throws the edits away on purpose, so nothing is asked.
+  const handleCancel = () => {
+    guard.allowLeaving()
     close()
   }
 
@@ -179,7 +202,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
               <button
                 className={classNames(sharedStyles, styles, 'button ghost')}
                 type="button"
-                onClick={() => close()}
+                onClick={handleCancel}
                 title={t('cancel')}
               >
                 {t('cancel')}
@@ -195,6 +218,7 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
           </div>
         </form>
       </div>
+      {guard.confirmDialog}
       {importFlow.pending && (
         <ImportConfirmDialog
           currentName={settings.tournamentName}

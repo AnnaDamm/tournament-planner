@@ -22,6 +22,7 @@ import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseCard } from './PhaseCard'
 import { getTeamsPhaseHint } from './teamsPhaseHint'
 import { usePhasesDraft } from './usePhasesDraft'
+import { useLeaveGuard } from '../../../shared/useLeaveGuard'
 
 const createPhase = (): Phase => ({
   id: createId(),
@@ -51,7 +52,8 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
   const tieBreakers = useAppSelector(selectTieBreakers)
   const participantType = useAppSelector(selectParticipantType)
   const teams = useAppSelector(selectTeams)
-  const { draft: phases, setDraft, changedUnderneath } = usePhasesDraft(storedPhases)
+  const { draft: phases, setDraft, changedUnderneath, isDirty } = usePhasesDraft(storedPhases)
+  const guard = useLeaveGuard(isDirty)
   const started = rounds.some((round) => round.startedAt)
   const teamsHint = getTeamsPhaseHint({
     participantType,
@@ -129,6 +131,25 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
     onClose()
   }
 
+  // Escape closes the editor like Cancel, but asks first when edits would be lost. Keys that are
+  // meant for something inside (an open select, a dialog) have been handled there already.
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+        return
+      }
+      if (document.querySelector('dialog[open]')) {
+        return
+      }
+      // Handled here, so the browser must not also treat this Escape as a request to close the
+      // confirmation that opens in response to it.
+      event.preventDefault()
+      guard.askBeforeDiscarding(onClose)
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  })
+
   const add = () => {
     const phase = createPhase()
     setPhases((current) => [...current, phase])
@@ -136,80 +157,83 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
   }
 
   return (
-    <div
-      className={classNames(sharedStyles, styles, 'phases-section round-card')}
-      role="group"
-      aria-labelledby="phases-title"
-    >
-      <h2 id="phases-title" ref={headingRef} tabIndex={-1}>
-        {t('phasesTitle')}
-      </h2>
-      <p className={classNames(sharedStyles, styles, 'setting-status')}>{t('phasesHelp')}</p>
-      {teamsHint && (
-        <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
-          {t(teamsHint)}
-        </p>
-      )}
-      <output className={classNames(sharedStyles, styles, 'setting-status')}>
-        {changedUnderneath ? t('phasesChangedUnderneath') : ''}
-      </output>
-      {phases.map((phase, index) => (
-        <PhaseCard
-          key={phase.id}
-          phase={phase}
-          index={index}
-          sportId={scoring.sport}
-          rulesId={scoring.rules}
-          defaultFormat={scoring.format}
-          tieBreakers={tieBreakers}
-          locked={locked(phase)}
-          playedRounds={rounds.filter((round) => round.phaseId === phase.id).length}
-          entrantCount={estimateEntrantCount(
-            phases,
-            index,
-            players.filter((player) => !player.withdrawn).length,
-          )}
-          superseded={isPhaseSuperseded(phases, index, rounds)}
-          canMoveUp={index > 0 && !locked(phase) && !locked(phases[index - 1])}
-          canMoveDown={index < phases.length - 1 && !locked(phase) && !locked(phases[index + 1])}
-          canRemove={phases.length > 1 && !locked(phase)}
-          onChange={(next) =>
-            setPhases((current) => current.map((item) => (item.id === phase.id ? next : item)))
-          }
-          onMove={(direction) => move(phase, direction)}
-          onRemove={() => remove(phase)}
-        />
-      ))}
-      <button
-        id="phase-add"
-        className={classNames(sharedStyles, styles, 'button ghost')}
-        type="button"
-        title={t('phasesAdd')}
-        onClick={add}
+    <>
+      <div
+        className={classNames(sharedStyles, styles, 'phases-section round-card')}
+        role="group"
+        aria-labelledby="phases-title"
       >
-        <Plus size={16} aria-hidden="true" /> {t('phasesAdd')}
-      </button>
-      <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
+        <h2 id="phases-title" ref={headingRef} tabIndex={-1}>
+          {t('phasesTitle')}
+        </h2>
+        <p className={classNames(sharedStyles, styles, 'setting-status')}>{t('phasesHelp')}</p>
+        {teamsHint && (
+          <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
+            {t(teamsHint)}
+          </p>
+        )}
+        <output className={classNames(sharedStyles, styles, 'setting-status')}>
+          {changedUnderneath ? t('phasesChangedUnderneath') : ''}
+        </output>
+        {phases.map((phase, index) => (
+          <PhaseCard
+            key={phase.id}
+            phase={phase}
+            index={index}
+            sportId={scoring.sport}
+            rulesId={scoring.rules}
+            defaultFormat={scoring.format}
+            tieBreakers={tieBreakers}
+            locked={locked(phase)}
+            playedRounds={rounds.filter((round) => round.phaseId === phase.id).length}
+            entrantCount={estimateEntrantCount(
+              phases,
+              index,
+              players.filter((player) => !player.withdrawn).length,
+            )}
+            superseded={isPhaseSuperseded(phases, index, rounds)}
+            canMoveUp={index > 0 && !locked(phase) && !locked(phases[index - 1])}
+            canMoveDown={index < phases.length - 1 && !locked(phase) && !locked(phases[index + 1])}
+            canRemove={phases.length > 1 && !locked(phase)}
+            onChange={(next) =>
+              setPhases((current) => current.map((item) => (item.id === phase.id ? next : item)))
+            }
+            onMove={(direction) => move(phase, direction)}
+            onRemove={() => remove(phase)}
+          />
+        ))}
         <button
+          id="phase-add"
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
-          title={t('cancel')}
-          onClick={onClose}
+          title={t('phasesAdd')}
+          onClick={add}
         >
-          {t('cancel')}
+          <Plus size={16} aria-hidden="true" /> {t('phasesAdd')}
         </button>
-        <button
-          className={classNames(sharedStyles, styles, 'button primary')}
-          type="button"
-          title={t('phasesSave')}
-          onClick={save}
-        >
-          {t('phasesSave')}
-        </button>
+        <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
+          <button
+            className={classNames(sharedStyles, styles, 'button ghost')}
+            type="button"
+            title={t('cancel')}
+            onClick={onClose}
+          >
+            {t('cancel')}
+          </button>
+          <button
+            className={classNames(sharedStyles, styles, 'button primary')}
+            type="button"
+            title={t('phasesSave')}
+            onClick={save}
+          >
+            {t('phasesSave')}
+          </button>
+        </div>
+        <output className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
+          {announcement}
+        </output>
       </div>
-      <output className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
-        {announcement}
-      </output>
-    </div>
+      {guard.confirmDialog}
+    </>
   )
 }
