@@ -137,9 +137,8 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
       ...shownDraft,
       tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
       scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
-      phases: shownDraft.phases.map((phase) =>
-        phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
-      ),
+      // The phases are edited on the rounds page; saving the settings keeps them as stored.
+      phases: settings.phases,
     }
     if (stored) {
       // Stay open when storing failed, so the edits are not lost.

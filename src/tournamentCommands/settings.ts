@@ -6,10 +6,11 @@ import { canRedrawEachRound, normalizeTeamSettings } from '../domain/teams/setti
 import { regenerateFirstPhaseRounds } from '../domain/phases/firstPhaseSeeding'
 import { getSportLock } from '../domain/sports/lock'
 import { createEvaluationContext } from '../tournament'
+import { pickTournamentSettings } from '../domain/settings'
 import { settingsSaved } from '../tournamentSlice'
 import { undoCheckpointed } from '../undoHistory'
 import type { SettingsSavedPayload } from '../tournamentSlice'
-import type { TournamentSettings, TournamentSnapshot } from '../tournamentTypes'
+import type { Phase, TournamentSettings, TournamentSnapshot } from '../tournamentTypes'
 import { updateRoundsForCourtCount } from '../tournamentActions'
 import { finishRoundChange } from './rounds'
 import { revokeRemovedParticipantDevices } from './selfReport'
@@ -119,4 +120,16 @@ export const saveTournamentSettings =
     dispatch(settingsSaved(saved))
     // Saving can dissolve teams, whose phones then belong to nobody.
     dispatch(revokeRemovedParticipantDevices())
+  }
+
+/**
+ * Saves the phases edited on the rounds page and nothing else of the settings. It goes through
+ * the same save as the settings page, so started phases stay as they are and rounds, teams and
+ * undo behave exactly as there.
+ */
+export const savePhases =
+  (phases: Phase[]): TournamentCommand =>
+  (dispatch, getState) => {
+    const settings = pickTournamentSettings(getState().tournament)
+    dispatch(saveTournamentSettings({ ...settings, phases }))
   }

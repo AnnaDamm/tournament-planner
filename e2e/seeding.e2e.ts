@@ -16,7 +16,8 @@ import {
   expectText,
   getPageText,
 } from './support/queries'
-import { changeSettings, chooseSetting } from './support/settings'
+import { chooseSetting } from './support/settings'
+import { changePhases } from './support/phases'
 import { useE2eSession } from './support/session'
 import {
   addParticipants,
@@ -35,7 +36,7 @@ const firstPhaseSeeding = 'fieldset[aria-labelledby^="phase-"] select[id$="-conf
 
 /** Makes the first phase a single-elimination bracket, optionally with random seeding. */
 const useBracket = async (page: Page, seeding: 'standard' | 'random' = 'standard') => {
-  await changeSettings(page, async () => {
+  await changePhases(page, async () => {
     await chooseSetting(page, firstPhaseMode, 'singleElimination')
     await chooseSetting(page, firstPhaseSeeding, seeding)
   })

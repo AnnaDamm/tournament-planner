@@ -1,7 +1,13 @@
 import type { Page } from 'puppeteer'
 import { openSection } from './navigation'
 import { openAddDialog, waitForDialogClosed } from './participants'
-import { choosePhaseMode, createFirstPhase, phaseField, startRoundNumber } from './phases'
+import {
+  changePhases,
+  choosePhaseMode,
+  createFirstPhase,
+  phaseField,
+  startRoundNumber,
+} from './phases'
 import { clickButton, fillLabelled } from './queries'
 import { enableRegistration } from './registration'
 import { typeIntoField } from './rounds'
@@ -42,7 +48,7 @@ const knockoutBracket: Scenario = {
   name: 'a knock-out bracket',
   setUp: async (page) => {
     await addParticipants(page, eightPlayers)
-    await changeSettings(page, async () => {
+    await changePhases(page, async () => {
       await choosePhaseMode(page, 1, 'singleElimination')
       await setSettingChecked(page, phaseField(1, '-config-third'), true)
     })
@@ -56,7 +62,7 @@ const groupPhase: Scenario = {
   name: 'two groups',
   setUp: async (page) => {
     await addParticipants(page, eightPlayers.slice(0, 7))
-    await changeSettings(page, async () => {
+    await changePhases(page, async () => {
       await choosePhaseMode(page, 1, 'roundRobin')
       await typeIntoField(page, phaseField(1, '-config-count'), '2')
     })

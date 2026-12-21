@@ -6,6 +6,7 @@ import { pickTournamentSettings } from '../domain/settings'
 import { makePlayers } from '../test/fixtures'
 import {
   applySettingsToSnapshot,
+  savePhases,
   saveTournamentSettings,
   startFirstPhase,
   updateRoundMatch,
@@ -132,5 +133,41 @@ describe('applySettingsToSnapshot on a snapshot that is not in the store', () =>
     const copy = structuredClone(snapshot)
     applySettingsToSnapshot(snapshot, { ...snapshot, tournamentName: 'Other' })
     expect(snapshot).toEqual(copy)
+  })
+})
+
+describe('savePhases', () => {
+  it('changes only the phases and keeps the other settings', () => {
+    const store = createTournamentStore({ ...createEmptyTournamentSnapshot(), courtCount: 3 })
+    const before = store.getState().tournament
+    const added: Phase = { ...before.phases[0], id: 'second', mode: 'singleElimination' }
+
+    store.dispatch(savePhases([...before.phases, added]))
+
+    const after = store.getState().tournament
+    expect(after.phases.map((phase) => phase.id)).toEqual([before.phases[0].id, 'second'])
+    expect(after.courtCount).toBe(3)
+    expect(pickTournamentSettings({ ...after, phases: before.phases })).toEqual(
+      pickTournamentSettings(before),
+    )
+  })
+
+  it('keeps a started phase as stored and does not drop it', () => {
+    const store = startedStore(bracketPhase)
+    const before = store.getState().tournament
+
+    store.dispatch(savePhases([{ ...before.phases[0], mode: 'roundRobin', name: 'Changed' }]))
+
+    expect(store.getState().tournament.phases).toEqual(before.phases)
+    expect(store.getState().tournament.rounds).toEqual(before.rounds)
+  })
+
+  it('saving the other settings keeps the stored phases', () => {
+    const store = startedStore(roundRobinPhase)
+    const before = store.getState().tournament
+
+    store.dispatch(saveTournamentSettings({ ...pickTournamentSettings(before), courtCount: 1 }))
+
+    expect(store.getState().tournament.phases).toEqual(before.phases)
   })
 })

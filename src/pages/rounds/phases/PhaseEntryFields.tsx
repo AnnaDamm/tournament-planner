@@ -1,4 +1,4 @@
-import styles from './PhasesSection.module.css'
+import styles from './PhasesPanel.module.css'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { t } from '../../../i18n'

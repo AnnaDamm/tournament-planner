@@ -5,6 +5,7 @@ import { openSection } from './support/navigation'
 import { isBlocked } from './support/participants'
 import { openOrganiser } from './support/pages'
 import {
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   expectPlacements,
@@ -31,12 +32,19 @@ const session = useE2eSession()
 const fivePlayers = ['Anna', 'Bernd', 'Clara', 'Dieter', 'Emil']
 
 /** The organiser with these participants and a single elimination as the only phase. */
-const openKnockout = async (players: string[], configure?: (page: Page) => Promise<void>) => {
+const openKnockout = async (
+  players: string[],
+  configurePhase?: (page: Page) => Promise<void>,
+  configureSettings?: (page: Page) => Promise<void>,
+) => {
   const page = await openOrganiser(session.context, session.host)
   await addParticipants(page, players)
-  await changeSettings(page, async () => {
+  if (configureSettings) {
+    await changeSettings(page, () => configureSettings(page))
+  }
+  await changePhases(page, async () => {
     await choosePhaseMode(page, 1, 'singleElimination')
-    await configure?.(page)
+    await configurePhase?.(page)
   })
   return page
 }
@@ -143,6 +151,7 @@ describe('creating a knock-out bracket', () => {
       chooseSetting(settingsPage, phaseField(1, '-config-seeding'), 'random'),
     )
 
+    await openSection(page, 'Tabelle')
     await expectText(
       page,
       'Die Setzung dieser Phase wird ausgelost, deshalb ändert die Reihenfolge in der Tabelle den Turnierbaum nicht.',
@@ -254,7 +263,7 @@ describe('playing a knock-out bracket', () => {
 
 describe('knock-out results without a draw', () => {
   it('refuses a football draw and asks for the result after extra time', async () => {
-    const page = await openKnockout(['Anna', 'Bernd'], (settingsPage) =>
+    const page = await openKnockout(['Anna', 'Bernd'], undefined, (settingsPage) =>
       chooseSetting(settingsPage, '#sport', 'football'),
     )
     await createFirstPhase(page, 'Turnierbaum erstellen')
@@ -274,7 +283,7 @@ describe('knock-out results without a draw', () => {
   })
 
   it('offers only a winner for matches without sets', async () => {
-    const page = await openKnockout(['Anna', 'Bernd'], (settingsPage) =>
+    const page = await openKnockout(['Anna', 'Bernd'], undefined, (settingsPage) =>
       chooseSetting(settingsPage, '#scoring-rules', 'outcomeOnly'),
     )
     await createFirstPhase(page, 'Turnierbaum erstellen')

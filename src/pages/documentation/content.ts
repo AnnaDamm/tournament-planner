@@ -455,6 +455,17 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
+        title: 'v5.2.0',
+        subsections: [
+          {
+            title: 'Features',
+            items: [
+              'The phases are now set on the Rounds page instead of the settings: a "Phases" panel at the top lists them, "Edit phases" opens the phase cards (add, remove and move phases, mode, who enters, own match format and tie-breakers) and "Save phases" applies them, "Cancel" discards the edits. Saving works exactly as the settings did before: started phases stay locked, rounds, teams and undo behave the same. The settings page and the settings of a stored tournament no longer show the phases and keep them as they are; only the open tournament has its phases edited, on its Rounds page. Viewers and phones get no edit controls.',
+            ],
+          },
+        ],
+      },
+      {
         title: 'v5.1.1',
         subsections: [
           {
@@ -1244,6 +1255,17 @@ const de: DocPage[] = [
     title: 'Versionshistorie',
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
+      {
+        title: 'v5.2.0',
+        subsections: [
+          {
+            title: 'Neue Funktionen',
+            items: [
+              'Die Phasen werden jetzt auf der Rundenseite statt in den Einstellungen festgelegt: Ein Bereich „Phasen“ oben listet sie auf, „Phasen bearbeiten“ öffnet die Phasenkarten (Phasen hinzufügen, entfernen und verschieben, Modus, wer startet, eigenes Spielformat und Tie-Breaker), „Phasen speichern“ übernimmt sie, „Abbrechen“ verwirft die Änderungen. Das Speichern funktioniert genau wie vorher in den Einstellungen: Gestartete Phasen bleiben gesperrt, Runden, Teams und Rückgängig verhalten sich gleich. Die Einstellungsseite und die Einstellungen eines gespeicherten Turniers zeigen die Phasen nicht mehr und lassen sie unverändert; nur beim geöffneten Turnier werden die Phasen auf seiner Rundenseite bearbeitet. Zuschauer und Handys bekommen keine Bearbeitungselemente.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v5.1.1',
         subsections: [

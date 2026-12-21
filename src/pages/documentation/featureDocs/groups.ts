@@ -11,11 +11,11 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Set up a group phase',
           items: [
-            'Open Tournament settings, add a phase (or change the mode of a phase) and choose Group phase.',
+            'Open Rounds, choose Edit phases, add a phase (or change the mode of a phase), choose Group phase and save the phases.',
             'Choose the number of groups (at most half as many as participants), whether every pairing meets once or twice (home and away) and how participants are distributed: in a snake by table order (A, B, B, A, ...) or drawn randomly.',
             'Groups play with the match format, the scoring rules and the tie-breakers of the phase. Draws are possible when the sport and scoring allow them.',
           ],
-          links: [{ label: 'Open Settings', to: '/settings' }],
+          links: [{ label: 'Open Rounds', to: '/rounds' }],
         },
         {
           title: 'Play the groups',
@@ -48,11 +48,11 @@ export const groupsDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Gruppenphase einrichten',
           items: [
-            'Öffne die Turniereinstellungen, füge eine Phase hinzu (oder ändere den Modus einer Phase) und wähle Gruppenphase.',
+            'Öffne die Runden, wähle „Phasen bearbeiten“, füge eine Phase hinzu (oder ändere den Modus einer Phase), wähle Gruppenphase und speichere die Phasen.',
             'Wähle die Anzahl der Gruppen (höchstens halb so viele wie Teilnehmende), ob jede Paarung einmal oder zweimal (Hin- und Rückspiel) stattfindet und wie verteilt wird: als Schlange nach Tabellenreihenfolge (A, B, B, A, ...) oder zufällig gelost.',
             'Die Gruppen spielen mit dem Spielformat, den Wertungsregeln und den Tie-Breakern der Phase. Unentschieden sind möglich, wenn Sportart und Wertung sie erlauben.',
           ],
-          links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
+          links: [{ label: 'Runden öffnen', to: '/rounds' }],
         },
         {
           title: 'Die Gruppen spielen',

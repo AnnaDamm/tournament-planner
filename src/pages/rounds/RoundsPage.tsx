@@ -11,6 +11,7 @@ import { RoundList } from './RoundList'
 import { RoundListActions } from './RoundListActions'
 import { RoundDialogs } from './RoundDialogs'
 import { CheckInStartPrompt } from './CheckInStartPrompt'
+import { PhasesPanel } from './phases/PhasesPanel'
 import { RoundsExportButton } from './RoundsExportButton'
 import { RoundsRegistrationButton } from './RoundsRegistrationButton'
 import { useCheckInStart } from './useCheckInStart'
@@ -222,7 +223,12 @@ export const RoundsPage = memo(function RoundsPage({
       <output className={classNames(sharedStyles, styles, 'setting-status')} aria-live="polite">
         {notice}
       </output>
-      {!readOnly && <AutoStartNotice />}
+      {!readOnly && (
+        <>
+          <AutoStartNotice />
+          <PhasesPanel players={players} rounds={rounds} />
+        </>
+      )}
       {rounds.length === 0 ? (
         <div className={classNames(sharedStyles, styles, 'empty')}>
           <Trophy size={30} aria-hidden="true" />

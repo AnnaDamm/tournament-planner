@@ -5,6 +5,7 @@ import { openSection } from './support/navigation'
 import { openOrganiser, openPhone } from './support/pages'
 import {
   addPhase,
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   expectPlacements,
@@ -16,7 +17,6 @@ import {
 import { byRole, defaultWaitMs, expectText, waitUntilEqual } from './support/queries'
 import { typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings } from './support/settings'
 import { addParticipants, createRound, fillScores, startRound } from './support/tournament'
 
 const session = useE2eSession()
@@ -27,7 +27,7 @@ const players = ['Anna', 'Bernd', 'Clara', 'Dieter']
 const openTwoPhases = async () => {
   const page = await openOrganiser(session.context, session.host)
   await addParticipants(page, players)
-  await changeSettings(page, async () => {
+  await changePhases(page, async () => {
     await choosePhaseMode(page, 1, 'singleElimination')
     await addPhase(page)
     await choosePhaseMode(page, 2, 'placement')
@@ -92,7 +92,7 @@ describe('phase tabs on the table page', () => {
 
   it('names a phase by its own name in the tabs and the round list', async () => {
     const page = await openTwoPhases()
-    await changeSettings(page, () => typeIntoField(page, phaseField(1, '-name'), 'Hauptrunde'))
+    await changePhases(page, () => typeIntoField(page, phaseField(1, '-name'), 'Hauptrunde'))
 
     await createFirstPhase(page, 'Turnierbaum erstellen')
 
@@ -104,7 +104,7 @@ describe('phase tabs on the table page', () => {
   it('numbers unnamed phases of the same mode so their tabs and buttons differ', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, ['Anna', 'Bernd'])
-    await changeSettings(page, () => addPhase(page))
+    await changePhases(page, () => addPhase(page))
 
     await openSection(page, 'Tabelle')
     expect((await getPhaseTabs(page)).names).toEqual([
@@ -125,7 +125,7 @@ describe('phase tabs on the table page', () => {
   it('shows participant names in the standings as body text, not as column headings', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, ['Anna', 'Bernd'])
-    await changeSettings(page, () => choosePhaseMode(page, 1, 'singleElimination'))
+    await changePhases(page, () => choosePhaseMode(page, 1, 'singleElimination'))
     await createFirstPhase(page, 'Turnierbaum erstellen')
 
     await openSection(page, 'Tabelle')

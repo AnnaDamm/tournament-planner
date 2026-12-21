@@ -1,17 +1,21 @@
-import styles from './PhasesSection.module.css'
+import styles from './PhasesPanel.module.css'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t, tf } from '../../../i18n'
 import { createId } from '../../../domain/ids'
 import { phaseModes } from '../../../domain/phases/registry'
 import { estimateEntrantCount } from '../../../domain/phases/entrantEstimate'
 import { isPhaseLocked, isPhaseSuperseded } from '../../../domain/phases/scope'
-import type { Phase } from '../../../domain/types'
+import type { Phase, Participant, Round } from '../../../domain/types'
+import { clampFormat } from '../../../domain/format'
+import { savePhases } from '../../../tournamentCommands'
+import { useAppDispatch, useAppSelector } from '../../../storeHooks'
+import { selectScoring, selectTieBreakers } from '../../../tournamentSelectors'
 import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseCard } from './PhaseCard'
-import type { SettingsSectionProps } from './types'
+import { usePhasesDraft } from './usePhasesDraft'
 
 const createPhase = (): Phase => ({
   id: createId(),
@@ -21,15 +25,37 @@ const createPhase = (): Phase => ({
   entry: { kind: 'all' },
 })
 
-export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSectionProps) {
+type Props = {
+  /** The stored phases the draft starts from. */
+  storedPhases: Phase[]
+  players: Participant[]
+  rounds: Round[]
+  /** Leaves the editor, after saving or cancelling. */
+  onClose: () => void
+}
+
+/** Phases with a match format of their own keep it within the limits of the sport. */
+const clampPhaseFormats = (phases: Phase[]) =>
+  phases.map((phase) => (phase.format ? { ...phase, format: clampFormat(phase.format) } : phase))
+
+// oxlint-disable-next-line eslint/max-lines-per-function
+export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) {
+  const dispatch = useAppDispatch()
+  const scoring = useAppSelector(selectScoring)
+  const tieBreakers = useAppSelector(selectTieBreakers)
+  const { draft: phases, setDraft, changedUnderneath } = usePhasesDraft(storedPhases)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const [announcement, setAnnouncement] = useState('')
   const [focusRequest, setFocusRequest] = useState<
     { id: string; direction: -1 | 1 } | { id: string | null; direction: 0 } | null
   >(null)
-  const { phases } = draft
-  const setPhases = (update: (phases: Phase[]) => Phase[]) =>
-    setDraft((current) => ({ ...current, phases: update(current.phases) }))
+  const setPhases = (update: (phases: Phase[]) => Phase[]) => setDraft(update)
   const locked = (phase: Phase) => isPhaseLocked(phase, rounds)
+
+  useEffect(() => {
+    // The editor replaces the button that opened it, so the focus moves to the editor.
+    headingRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     if (!focusRequest) {
@@ -83,6 +109,11 @@ export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSect
     setAnnouncement(tf('phasesRemoved', { name: getPhaseName(phase) }))
   }
 
+  const save = () => {
+    dispatch(savePhases(clampPhaseFormats(phases)))
+    onClose()
+  }
+
   const add = () => {
     const phase = createPhase()
     setPhases((current) => [...current, phase])
@@ -90,21 +121,27 @@ export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSect
   }
 
   return (
-    <section
-      className={classNames(sharedStyles, styles, 'phases-section')}
+    <div
+      className={classNames(sharedStyles, styles, 'phases-section round-card')}
+      role="group"
       aria-labelledby="phases-title"
     >
-      <h2 id="phases-title">{t('phasesTitle')}</h2>
+      <h2 id="phases-title" ref={headingRef} tabIndex={-1}>
+        {t('phasesTitle')}
+      </h2>
       <p className={classNames(sharedStyles, styles, 'setting-status')}>{t('phasesHelp')}</p>
+      <output className={classNames(sharedStyles, styles, 'setting-status')}>
+        {changedUnderneath ? t('phasesChangedUnderneath') : ''}
+      </output>
       {phases.map((phase, index) => (
         <PhaseCard
           key={phase.id}
           phase={phase}
           index={index}
-          sportId={draft.scoring.sport}
-          rulesId={draft.scoring.rules}
-          defaultFormat={draft.scoring.format}
-          tieBreakers={draft.tieBreakers}
+          sportId={scoring.sport}
+          rulesId={scoring.rules}
+          defaultFormat={scoring.format}
+          tieBreakers={tieBreakers}
           locked={locked(phase)}
           playedRounds={rounds.filter((round) => round.phaseId === phase.id).length}
           entrantCount={estimateEntrantCount(
@@ -132,9 +169,27 @@ export function PhasesSection({ draft, setDraft, rounds, players }: SettingsSect
       >
         <Plus size={16} aria-hidden="true" /> {t('phasesAdd')}
       </button>
+      <div className={classNames(sharedStyles, styles, 'dialog-actions')}>
+        <button
+          className={classNames(sharedStyles, styles, 'button ghost')}
+          type="button"
+          title={t('cancel')}
+          onClick={onClose}
+        >
+          {t('cancel')}
+        </button>
+        <button
+          className={classNames(sharedStyles, styles, 'button primary')}
+          type="button"
+          title={t('phasesSave')}
+          onClick={save}
+        >
+          {t('phasesSave')}
+        </button>
+      </div>
       <output className={classNames(sharedStyles, styles, 'sr-only')} aria-live="polite">
         {announcement}
       </output>
-    </section>
+    </div>
   )
 }

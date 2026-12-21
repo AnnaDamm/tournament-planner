@@ -4,23 +4,28 @@ import { isBlocked } from './support/participants'
 import { openOrganiser } from './support/pages'
 import {
   addPhase,
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
+  getPhaseTabs,
+  openPhaseEditor,
   phaseField,
+  savePhases,
   startRoundNumber,
   type PhaseMode,
 } from './support/phases'
-import { clickButton, expectText } from './support/queries'
+import { openSection } from './support/navigation'
+import { byRole, clickButton, defaultWaitMs, expectNoText, expectText } from './support/queries'
 import { getFieldValue, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, chooseSetting, openSettings, setSettingChecked } from './support/settings'
+import { chooseSetting, openSettings, setSettingChecked } from './support/settings'
 import { addParticipants } from './support/tournament'
 
 const session = useE2eSession()
 
-const openSettingsOfNewTournament = async () => {
+const openPhaseEditorOfNewTournament = async () => {
   const page = await openOrganiser(session.context, session.host)
-  await openSettings(page)
+  await openPhaseEditor(page)
   return page
 }
 
@@ -39,9 +44,44 @@ const cardText = (page: Page, phaseNumber: number) =>
     (card) => (card as HTMLElement).innerText,
   )
 
-describe('phases in the settings', () => {
+describe('phases on the rounds page', () => {
+  it('adds a phase, saves it and applies it to the tournament', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await addParticipants(page, ['Anna', 'Bernd'])
+    await openPhaseEditor(page)
+    await addPhase(page)
+    await typeIntoField(page, phaseField(2, '-name'), 'Finale')
+
+    await savePhases(page)
+
+    // The editor is closed and the list names both phases.
+    expect(await page.$('#phases-title ~ fieldset')).toBeNull()
+    await expectText(page, 'Finale')
+    await openSection(page, 'Tabelle')
+    expect((await getPhaseTabs(page)).names).toEqual(['Schweizer System', 'Finale'])
+  })
+
+  it('discards the edits with "Abbrechen"', async () => {
+    const page = await openPhaseEditorOfNewTournament()
+    await addPhase(page)
+
+    await clickButton(page, 'Abbrechen')
+
+    await page.waitForSelector(byRole('button', 'Phasen bearbeiten'), { timeout: defaultWaitMs })
+    await openSection(page, 'Tabelle')
+    expect(await page.$('[role="tablist"][aria-label="Phase"]')).toBeNull()
+  })
+
+  it('no longer offers the phases in the settings', async () => {
+    const page = await openOrganiser(session.context, session.host)
+
+    await openSettings(page)
+
+    await expectNoText(page, 'Phase hinzufügen')
+  })
+
   it('adds, names, moves and removes phases', async () => {
-    const page = await openSettingsOfNewTournament()
+    const page = await openPhaseEditorOfNewTournament()
     expect(await isBlocked(page, 'Phase entfernen: Phase 1')).toBe(true)
     expect(await isBlocked(page, 'Phase nach oben verschieben: Phase 1')).toBe(true)
     expect(await isBlocked(page, 'Phase nach unten verschieben: Phase 1')).toBe(true)
@@ -72,7 +112,7 @@ describe('phases in the settings', () => {
   })
 
   it('shows only the entry fields that the chosen entry needs', async () => {
-    const page = await openSettingsOfNewTournament()
+    const page = await openPhaseEditorOfNewTournament()
     await addPhase(page)
     const count = phaseField(2, '-entry-count')
     const remaining = phaseField(2, '-entry-remaining')
@@ -116,7 +156,7 @@ describe('phases in the settings', () => {
 
   for (const [mode, texts] of Object.entries(modeTexts)) {
     it(`offers the settings of the mode ${mode} with usable check boxes`, async () => {
-      const page = await openSettingsOfNewTournament()
+      const page = await openPhaseEditorOfNewTournament()
 
       await choosePhaseMode(page, 1, mode as PhaseMode)
 
@@ -138,7 +178,7 @@ describe('phases in the settings', () => {
   }
 
   it('asks for the number of sets of a round with its own format', async () => {
-    const page = await openSettingsOfNewTournament()
+    const page = await openPhaseEditorOfNewTournament()
     await choosePhaseMode(page, 1, 'singleElimination')
 
     await setSettingChecked(page, phaseField(1, '-config-format-0-own'), true)
@@ -148,7 +188,7 @@ describe('phases in the settings', () => {
   })
 
   it('plays a grand final reset by default', async () => {
-    const page = await openSettingsOfNewTournament()
+    const page = await openPhaseEditorOfNewTournament()
 
     await choosePhaseMode(page, 1, 'doubleElimination')
 
@@ -172,14 +212,12 @@ describe('phases in the settings', () => {
   })
 
   it('keeps the fields of two placement phases apart', async () => {
-    const page = await openSettingsOfNewTournament()
+    const page = await openPhaseEditorOfNewTournament()
     await choosePhaseMode(page, 1, 'placement')
     await addPhase(page)
     await choosePhaseMode(page, 2, 'placement')
 
-    const ids = await page.$$eval('dialog[open] [id]', (elements) =>
-      elements.map((element) => element.id),
-    )
+    const ids = await page.$$eval('main [id]', (elements) => elements.map((element) => element.id))
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
     // Every label of a phase card belongs to a field of the same card.
     const strayLabels = await page.$$eval('#phases-title ~ fieldset', (cards) =>
@@ -195,11 +233,11 @@ describe('phases in the settings', () => {
   it('locks a phase once it has started', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, ['Anna', 'Bernd'])
-    await changeSettings(page, () => choosePhaseMode(page, 1, 'singleElimination'))
+    await changePhases(page, () => choosePhaseMode(page, 1, 'singleElimination'))
     await createFirstPhase(page, 'Turnierbaum erstellen')
     await startRoundNumber(page, 1)
 
-    await openSettings(page)
+    await openPhaseEditor(page)
 
     expect(await cardText(page, 1)).toContain(
       'Diese Phase hat bereits begonnen und kann nicht mehr geändert werden.',
