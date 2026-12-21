@@ -18,7 +18,7 @@ import { openSection } from './support/navigation'
 import { byRole, clickButton, defaultWaitMs, expectNoText, expectText } from './support/queries'
 import { getFieldValue, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { chooseSetting, openSettings, setSettingChecked } from './support/settings'
+import { changeSettings, chooseSetting, openSettings, setSettingChecked } from './support/settings'
 import { addParticipants } from './support/tournament'
 
 const session = useE2eSession()
@@ -70,6 +70,22 @@ describe('phases on the rounds page', () => {
     await page.waitForSelector(byRole('button', 'Phasen bearbeiten'), { timeout: defaultWaitMs })
     await openSection(page, 'Tabelle')
     expect(await page.$('[role="tablist"][aria-label="Phase"]')).toBeNull()
+  })
+
+  it('warns live that teams drawn every round need Swiss phases only', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await changeSettings(page, async () => {
+      await chooseSetting(page, '#participant-type', 'teams')
+      await chooseSetting(page, '#teams-mode', 'drawEachRound')
+    })
+    await openPhaseEditor(page)
+
+    await choosePhaseMode(page, 1, 'singleElimination')
+
+    await expectText(
+      page,
+      'Neue Teams in jeder Runde funktionieren nur, wenn alle Phasen Schweizer System sind.',
+    )
   })
 
   it('no longer offers the phases in the settings', async () => {

@@ -81,3 +81,11 @@ export function mergeSettingsDraft(
   const droppedSport = locked !== merged
   return { draft: locked, keptUserEdits: droppedSport || !isSame(locked, incoming) }
 }
+
+/** The phases are edited on the rounds page, so saving the settings never changes them. */
+export function keepStoredPhases(
+  draft: TournamentSettings,
+  stored: TournamentSettings,
+): TournamentSettings {
+  return { ...draft, phases: stored.phases }
+}

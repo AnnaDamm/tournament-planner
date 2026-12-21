@@ -12,9 +12,15 @@ import type { Phase, Participant, Round } from '../../../domain/types'
 import { clampFormat } from '../../../domain/format'
 import { savePhases } from '../../../tournamentCommands'
 import { useAppDispatch, useAppSelector } from '../../../storeHooks'
-import { selectScoring, selectTieBreakers } from '../../../tournamentSelectors'
+import {
+  selectParticipantType,
+  selectScoring,
+  selectTeams,
+  selectTieBreakers,
+} from '../../../tournamentSelectors'
 import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseCard } from './PhaseCard'
+import { getTeamsPhaseHint } from './teamsPhaseHint'
 import { usePhasesDraft } from './usePhasesDraft'
 
 const createPhase = (): Phase => ({
@@ -43,7 +49,16 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
   const dispatch = useAppDispatch()
   const scoring = useAppSelector(selectScoring)
   const tieBreakers = useAppSelector(selectTieBreakers)
+  const participantType = useAppSelector(selectParticipantType)
+  const teams = useAppSelector(selectTeams)
   const { draft: phases, setDraft, changedUnderneath } = usePhasesDraft(storedPhases)
+  const started = rounds.some((round) => round.startedAt)
+  const teamsHint = getTeamsPhaseHint({
+    participantType,
+    teamMode: teams.mode,
+    phases,
+    started,
+  })
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [announcement, setAnnouncement] = useState('')
   const [focusRequest, setFocusRequest] = useState<
@@ -130,6 +145,11 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
         {t('phasesTitle')}
       </h2>
       <p className={classNames(sharedStyles, styles, 'setting-status')}>{t('phasesHelp')}</p>
+      {teamsHint && (
+        <p className={classNames(sharedStyles, styles, 'setting-status error')} role="alert">
+          {t(teamsHint)}
+        </p>
+      )}
       <output className={classNames(sharedStyles, styles, 'setting-status')}>
         {changedUnderneath ? t('phasesChangedUnderneath') : ''}
       </output>

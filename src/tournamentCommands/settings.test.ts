@@ -4,6 +4,7 @@ import type { Phase, TournamentSnapshot } from '../domain/types'
 import { createTournamentStore } from '../store'
 import { pickTournamentSettings } from '../domain/settings'
 import { makePlayers } from '../test/fixtures'
+import { keepStoredPhases } from '../pages/settings/mergeSettingsDraft'
 import {
   applySettingsToSnapshot,
   savePhases,
@@ -163,11 +164,18 @@ describe('savePhases', () => {
   })
 
   it('saving the other settings keeps the stored phases', () => {
-    const store = startedStore(roundRobinPhase)
-    const before = store.getState().tournament
+    const base = createEmptyTournamentSnapshot()
+    const store = createTournamentStore({
+      ...base,
+      phases: [base.phases[0], { ...base.phases[0], id: 'second', mode: 'singleElimination' }],
+    })
+    const stored = store.getState().tournament
+    // A draft of the settings page that does not know the second phase.
+    const draft = { ...pickTournamentSettings(stored), courtCount: 1, phases: [stored.phases[0]] }
 
-    store.dispatch(saveTournamentSettings({ ...pickTournamentSettings(before), courtCount: 1 }))
+    store.dispatch(saveTournamentSettings(keepStoredPhases(draft, pickTournamentSettings(stored))))
 
-    expect(store.getState().tournament.phases).toEqual(before.phases)
+    expect(store.getState().tournament.phases).toEqual(stored.phases)
+    expect(store.getState().tournament.courtCount).toBe(1)
   })
 })
