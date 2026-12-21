@@ -2,6 +2,7 @@ import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
+import { openPhaseEditor, savePhases } from './support/phases'
 import {
   button,
   byRole,
@@ -345,11 +346,10 @@ describe('planned rounds', () => {
   it('ends the Swiss phase after the suggested number of rounds', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, fourPlayers)
-    await clickButton(page, 'Turniereinstellungen')
+    await openPhaseEditor(page)
     await expectText(page, 'Vorschlag für 4 Teilnehmende: 2 Runden.')
     await clickButton(page, 'Vorschlag übernehmen (2 Runden)')
-    await clickButton(page, 'Speichern')
-    await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+    await savePhases(page)
 
     for (let round = 1; round <= 2; round += 1) {
       await createRound(page)

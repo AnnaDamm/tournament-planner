@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
 import { settingsSections } from './sections'
-import { lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
+import { keepStoredPhases, lockSportToStored, mergeSettingsDraft } from './mergeSettingsDraft'
 import { saveTournamentSettings } from '../../tournamentCommands'
 import { useAppDispatch } from '../../storeHooks'
 import type { TournamentSnapshot } from '../../tournamentTypes'
@@ -134,12 +134,9 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
   const handleSave = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
     const toSave = {
-      ...shownDraft,
+      ...keepStoredPhases(shownDraft, settings),
       tournamentName: shownDraft.tournamentName.trim() || 'Tourny',
       scoring: { ...shownDraft.scoring, format: clampFormat(shownDraft.scoring.format) },
-      phases: shownDraft.phases.map((phase) =>
-        phase.format ? { ...phase, format: clampFormat(phase.format) } : phase,
-      ),
     }
     if (stored) {
       // Stay open when storing failed, so the edits are not lost.
@@ -196,7 +193,6 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
               setDraft={setDraft}
               started={started}
               players={players}
-              rounds={rounds}
               sportLock={sportLock}
             />
           ))}

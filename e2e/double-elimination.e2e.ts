@@ -4,6 +4,7 @@ import { describeBracket, readBracket } from './support/brackets'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import {
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   expectPlacements,
@@ -16,7 +17,7 @@ import {
 import { expectNoText, expectText } from './support/queries'
 import { getRoundNames } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, setSettingChecked } from './support/settings'
+import { setSettingChecked } from './support/settings'
 import { addParticipants } from './support/tournament'
 
 const session = useE2eSession()
@@ -30,7 +31,7 @@ const startDoubleElimination = async (
 ) => {
   const page = await openOrganiser(session.context, session.host)
   await addParticipants(page, participants)
-  await changeSettings(page, async () => {
+  await changePhases(page, async () => {
     await choosePhaseMode(page, 1, 'doubleElimination')
     await configure?.(page)
   })

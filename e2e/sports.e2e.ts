@@ -4,6 +4,7 @@ import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import { expectMatchResult, getAlerts, getScoreFieldNames, typeIntoField } from './support/rounds'
+import { changePhases } from './support/phases'
 import { useE2eSession } from './support/session'
 import { changeSettings, chooseSetting, openSettings, setSettingChecked } from './support/settings'
 import { readTable } from './support/tables'
@@ -294,10 +295,8 @@ describe('group phase', () => {
   it('shows half a table point for a 1:1 draw in the group table', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, ['Anna', 'Bernd'])
-    await changeSettings(page, async () => {
-      await setSettingChecked(page, '#default-format-fixed-toggle', true)
-      await chooseSetting(page, firstPhaseMode, 'roundRobin')
-    })
+    await changeSettings(page, () => setSettingChecked(page, '#default-format-fixed-toggle', true))
+    await changePhases(page, () => chooseSetting(page, firstPhaseMode, 'roundRobin'))
     await openSection(page, 'Runden')
     await clickButton(page, 'Gruppen erstellen')
     await startRound(page)

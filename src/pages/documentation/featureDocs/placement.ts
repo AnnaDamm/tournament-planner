@@ -11,12 +11,12 @@ export const placementDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'How it works',
           items: [
-            'Open Tournament settings, add a phase (or change the mode of a phase) and choose Placement bracket.',
+            'Open Rounds, choose Edit phases, add a phase (or change the mode of a phase), choose Placement bracket and save the phases.',
             'In every round all participants play. The winners of a match keep playing for the upper half of the places of that match, the losers for the lower half. With 16 participants round 1 decides between places 1 to 8 and 9 to 16, round 2 between 1 to 4, 5 to 8, 9 to 12 and 13 to 16, and so on until every place is exact.',
             'N participants need ceil(log2 N) rounds, for example 4 rounds for 9 to 16 participants. Every match is labelled with the places it decides, for example "M19 · 5–8".',
             'Seeding: by the order of the table (the best seed plays the weakest) or drawn randomly when the bracket is created. In every group the first entry meets the last one.',
           ],
-          links: [{ label: 'Open Settings', to: '/settings' }],
+          links: [{ label: 'Open Rounds', to: '/rounds' }],
         },
         {
           title: 'Odd numbers and byes',
@@ -46,12 +46,12 @@ export const placementDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'So funktioniert es',
           items: [
-            'Öffne die Turniereinstellungen, füge eine Phase hinzu (oder ändere den Modus einer Phase) und wähle Platzierungsturnier.',
+            'Öffne die Runden, wähle „Phasen bearbeiten“, füge eine Phase hinzu (oder ändere den Modus einer Phase), wähle Platzierungsturnier und speichere die Phasen.',
             'In jeder Runde spielen alle. Die Sieger eines Spiels spielen weiter um die obere Hälfte der Plätze dieses Spiels, die Verlierer um die untere Hälfte. Bei 16 Teilnehmenden entscheidet Runde 1 zwischen den Plätzen 1 bis 8 und 9 bis 16, Runde 2 zwischen 1 bis 4, 5 bis 8, 9 bis 12 und 13 bis 16, und so weiter, bis jeder Platz genau feststeht.',
             'N Teilnehmende brauchen ceil(log2 N) Runden, zum Beispiel 4 Runden für 9 bis 16 Teilnehmende. Jedes Spiel nennt die Plätze, die es entscheidet, zum Beispiel „M19 · 5–8“.',
             'Setzung: nach Tabellenreihenfolge (Bester gegen Schwächsten) oder beim Erstellen zufällig gelost. In jeder Gruppe spielt der erste Eintrag gegen den letzten.',
           ],
-          links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
+          links: [{ label: 'Runden öffnen', to: '/rounds' }],
         },
         {
           title: 'Ungerade Zahlen und Freilose',

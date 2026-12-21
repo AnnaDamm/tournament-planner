@@ -11,12 +11,12 @@ export const eliminationDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Set up a knock-out phase',
           items: [
-            'Open Tournament settings, add a phase (or change the mode of a phase) and choose Single elimination.',
+            'Open Rounds, choose Edit phases, add a phase (or change the mode of a phase), choose Single elimination and save the phases.',
             'Seeding: by the order of the table (the best seed plays the weakest) or drawn randomly when the bracket is created.',
             'Optionally play a match for third place between the two semifinal losers.',
             'Give the final, the semifinals and the quarterfinals their own number of games (sets, frames, legs, maps) to win, for example a final over best of 7, semifinals over best of 5 and all earlier rounds over best of 3.',
           ],
-          links: [{ label: 'Open Settings', to: '/settings' }],
+          links: [{ label: 'Open Rounds', to: '/rounds' }],
         },
         {
           title: 'Play the bracket',
@@ -49,12 +49,12 @@ export const eliminationDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'K.-o.-Phase einrichten',
           items: [
-            'Öffne die Turniereinstellungen, füge eine Phase hinzu (oder ändere den Modus einer Phase) und wähle K.-o.-System.',
+            'Öffne die Runden, wähle „Phasen bearbeiten“, füge eine Phase hinzu (oder ändere den Modus einer Phase), wähle K.-o.-System und speichere die Phasen.',
             'Setzung: nach Tabellenreihenfolge (Bester gegen Schwächsten) oder beim Erstellen des Turnierbaums zufällig gelost.',
             'Optional wird ein Spiel um Platz 3 zwischen den beiden Halbfinal-Verlierern ausgetragen.',
             'Finale, Halbfinale und Viertelfinale erhalten eine eigene Anzahl zum Sieg nötiger Spiele (Sätze, Frames, Legs, Maps), zum Beispiel Finale über Best of 7, Halbfinale über Best of 5 und alle früheren Runden über Best of 3.',
           ],
-          links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
+          links: [{ label: 'Runden öffnen', to: '/rounds' }],
         },
         {
           title: 'Den Turnierbaum spielen',

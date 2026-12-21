@@ -11,7 +11,7 @@ export type PhaseMode =
 
 /**
  * A selector for a field of the phase card with this number (1 is the first phase) in the open
- * settings, by the end of its id: for example `phaseField(2, '-entry')` for "Wer startet in
+ * phase editor of the rounds page, by the end of its id: for example `phaseField(2, '-entry')` for "Wer startet in
  * dieser Phase" of phase 2 or `phaseField(1, '-config-third')` for "Spiel um Platz 3
  * austragen". Like the other settings fields they are found by id, because their labels also hold
  * long help texts; the ids start with a generated phase id, so only their end is fixed.
@@ -19,7 +19,7 @@ export type PhaseMode =
 export const phaseField = (phaseNumber: number, idSuffix: string) =>
   `#phases-title ~ fieldset:nth-of-type(${phaseNumber}) [id$="${idSuffix}"]`
 
-/** Chooses the mode of the phase with this number in the open settings. */
+/** Chooses the mode of the phase with this number in the open phase editor. */
 export const choosePhaseMode = async (page: Page, phaseNumber: number, mode: PhaseMode) => {
   await chooseSetting(page, phaseField(phaseNumber, '-mode'), mode)
 }
@@ -28,13 +28,36 @@ const countPhaseCards = (page: Page) =>
   page.$$eval('#phases-title ~ fieldset', (cards) => cards.length)
 
 /**
- * Adds a phase with "Phase hinzufügen" in the open settings and waits until its card is shown.
+ * Adds a phase with "Phase hinzufügen" in the open phase editor and waits until its card is shown.
  * A new phase is a Swiss phase that everyone from the previous phase enters.
  */
 export const addPhase = async (page: Page) => {
   const before = await countPhaseCards(page)
   await clickButton(page, 'Phase hinzufügen')
   await page.waitForSelector(phaseField(before + 1, '-mode'), { timeout: defaultWaitMs })
+}
+
+/** Opens the rounds page and its phase editor with "Phasen bearbeiten", and waits for the cards. */
+export const openPhaseEditor = async (page: Page) => {
+  await openSection(page, 'Runden')
+  await clickButton(page, 'Phasen bearbeiten')
+  await page.waitForSelector('#phases-title ~ fieldset', { timeout: defaultWaitMs })
+}
+
+/** Saves the open phase editor with "Phasen speichern" and waits until it is closed again. */
+export const savePhases = async (page: Page) => {
+  await clickButton(page, 'Phasen speichern')
+  await page.waitForSelector(byRole('button', 'Phasen bearbeiten'), { timeout: defaultWaitMs })
+}
+
+/**
+ * Opens the phase editor of the rounds page, lets `change` edit the phases, and saves them. For
+ * example `changePhases(page, () => choosePhaseMode(page, 1, 'singleElimination'))`.
+ */
+export const changePhases = async (page: Page, change: () => Promise<void>) => {
+  await openPhaseEditor(page)
+  await change()
+  await savePhases(page)
 }
 
 /**

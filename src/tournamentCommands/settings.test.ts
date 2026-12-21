@@ -4,8 +4,10 @@ import type { Phase, TournamentSnapshot } from '../domain/types'
 import { createTournamentStore } from '../store'
 import { pickTournamentSettings } from '../domain/settings'
 import { makePlayers } from '../test/fixtures'
+import { keepStoredPhases } from '../pages/settings/mergeSettingsDraft'
 import {
   applySettingsToSnapshot,
+  savePhases,
   saveTournamentSettings,
   startFirstPhase,
   updateRoundMatch,
@@ -132,5 +134,48 @@ describe('applySettingsToSnapshot on a snapshot that is not in the store', () =>
     const copy = structuredClone(snapshot)
     applySettingsToSnapshot(snapshot, { ...snapshot, tournamentName: 'Other' })
     expect(snapshot).toEqual(copy)
+  })
+})
+
+describe('savePhases', () => {
+  it('changes only the phases and keeps the other settings', () => {
+    const store = createTournamentStore({ ...createEmptyTournamentSnapshot(), courtCount: 3 })
+    const before = store.getState().tournament
+    const added: Phase = { ...before.phases[0], id: 'second', mode: 'singleElimination' }
+
+    store.dispatch(savePhases([...before.phases, added]))
+
+    const after = store.getState().tournament
+    expect(after.phases.map((phase) => phase.id)).toEqual([before.phases[0].id, 'second'])
+    expect(after.courtCount).toBe(3)
+    expect(pickTournamentSettings({ ...after, phases: before.phases })).toEqual(
+      pickTournamentSettings(before),
+    )
+  })
+
+  it('keeps a started phase as stored and does not drop it', () => {
+    const store = startedStore(bracketPhase)
+    const before = store.getState().tournament
+
+    store.dispatch(savePhases([{ ...before.phases[0], mode: 'roundRobin', name: 'Changed' }]))
+
+    expect(store.getState().tournament.phases).toEqual(before.phases)
+    expect(store.getState().tournament.rounds).toEqual(before.rounds)
+  })
+
+  it('saving the other settings keeps the stored phases', () => {
+    const base = createEmptyTournamentSnapshot()
+    const store = createTournamentStore({
+      ...base,
+      phases: [base.phases[0], { ...base.phases[0], id: 'second', mode: 'singleElimination' }],
+    })
+    const stored = store.getState().tournament
+    // A draft of the settings page that does not know the second phase.
+    const draft = { ...pickTournamentSettings(stored), courtCount: 1, phases: [stored.phases[0]] }
+
+    store.dispatch(saveTournamentSettings(keepStoredPhases(draft, pickTournamentSettings(stored))))
+
+    expect(store.getState().tournament.phases).toEqual(stored.phases)
+    expect(store.getState().tournament.courtCount).toBe(1)
   })
 })

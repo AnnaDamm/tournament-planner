@@ -1,4 +1,4 @@
-import styles from './PhasesSection.module.css'
+import styles from './PhasesPanel.module.css'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
@@ -12,7 +12,7 @@ import { DEFAULT_TIE_BREAKERS } from '../../../domain/ranking/registry'
 import { phaseViews } from '../../phaseViews/registry'
 import { getPhaseName } from '../../phaseViews/phaseName'
 import { PhaseEntryFields } from './PhaseEntryFields'
-import { TieBreakerListEditor } from './TieBreakerListEditor'
+import { TieBreakerListEditor } from '../../settings/sections/TieBreakerListEditor'
 
 type Props = {
   phase: Phase

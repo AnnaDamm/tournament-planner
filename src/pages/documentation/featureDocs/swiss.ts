@@ -11,9 +11,9 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Choose a variant',
           text: [
-            'Open Tournament settings, select the Swiss phase and choose the variant. The variant can be changed until the phase has started.',
+            'Open Rounds, choose Edit phases, select the Swiss phase and choose the variant. The variant can be changed until the phase has started.',
           ],
-          links: [{ label: 'Open Settings', to: '/settings' }],
+          links: [{ label: 'Open Rounds', to: '/rounds' }],
         },
         {
           title: 'Planned rounds',
@@ -57,9 +57,9 @@ export const swissDocs: { en: DocPage[]; de: DocPage[] } = {
         {
           title: 'Variante wählen',
           text: [
-            'Öffne die Turniereinstellungen, wähle die Schweizer Phase und die Variante. Die Variante lässt sich ändern, bis die Phase gestartet wurde.',
+            'Öffne die Runden, wähle „Phasen bearbeiten“, wähle die Schweizer Phase und die Variante. Die Variante lässt sich ändern, bis die Phase gestartet wurde.',
           ],
-          links: [{ label: 'Einstellungen öffnen', to: '/settings' }],
+          links: [{ label: 'Runden öffnen', to: '/rounds' }],
         },
         {
           title: 'Geplante Runden',

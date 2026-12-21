@@ -4,6 +4,7 @@ import { describeBracket, readBracket } from './support/brackets'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import {
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   expectPlacements,
@@ -17,7 +18,7 @@ import {
 import { expectText } from './support/queries'
 import { getRoundNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, setSettingChecked } from './support/settings'
+import { setSettingChecked } from './support/settings'
 import { addParticipants, fillScores, typeScores } from './support/tournament'
 
 const session = useE2eSession()
@@ -29,7 +30,7 @@ const fourPlayers = ['Anna', 'Bernd', 'Clara', 'Dieter']
 const startPlacement = async (players: string[], configure?: (page: Page) => Promise<void>) => {
   const page = await openOrganiser(session.context, session.host)
   await addParticipants(page, players)
-  await changeSettings(page, async () => {
+  await changePhases(page, async () => {
     await choosePhaseMode(page, 1, 'placement')
     await configure?.(page)
   })

@@ -17,6 +17,10 @@ export const phasesEn = {
   phasesEntryCount: 'Number of participants',
   phasesOwnFormat: 'Use an own match format in this phase',
   phasesAdd: 'Add phase',
+  phasesEdit: 'Edit phases',
+  phasesSave: 'Save phases',
+  phasesChangedUnderneath:
+    'The phases were changed elsewhere meanwhile. Your edits are kept; saving cannot change phases that have started.',
   phasesRemove: 'Remove phase',
   phasesMoveUp: 'Move phase up',
   phasesMoveDown: 'Move phase down',
@@ -63,6 +67,10 @@ export const phasesDe: { [Key in keyof typeof phasesEn]: string } = {
   phasesEntryCount: 'Anzahl Teilnehmende',
   phasesOwnFormat: 'Eigenes Spielformat in dieser Phase verwenden',
   phasesAdd: 'Phase hinzufügen',
+  phasesEdit: 'Phasen bearbeiten',
+  phasesSave: 'Phasen speichern',
+  phasesChangedUnderneath:
+    'Die Phasen wurden zwischenzeitlich anderswo geändert. Deine Änderungen bleiben erhalten; bereits gestartete Phasen lassen sich beim Speichern nicht mehr ändern.',
   phasesRemove: 'Phase entfernen',
   phasesMoveUp: 'Phase nach oben verschieben',
   phasesMoveDown: 'Phase nach unten verschieben',

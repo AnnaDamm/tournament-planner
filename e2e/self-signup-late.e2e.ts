@@ -3,10 +3,9 @@ import { findUnnamedControls } from './support/accessibilityAudit'
 import { emulateColorScheme, findLowContrast } from './support/appearance'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { createFirstPhase, choosePhaseMode, startRoundNumber } from './support/phases'
+import { changePhases, choosePhaseMode, createFirstPhase, startRoundNumber } from './support/phases'
 import { expectText, expectNoText, findByName } from './support/queries'
 import { useE2eSession } from './support/session'
-import { changeSettings } from './support/settings'
 import {
   changeSignupSettings,
   decideSignup,
@@ -105,7 +104,7 @@ describe('late sign-up after the start', () => {
   it('keeps a running bracket closed, like adding participants', async () => {
     const organiser = await openOrganiser(session.context, session.host)
     await addParticipants(organiser, ['Anna', 'Bernd', 'Clara', 'Dieter'])
-    await changeSettings(organiser, () => choosePhaseMode(organiser, 1, 'singleElimination'))
+    await changePhases(organiser, () => choosePhaseMode(organiser, 1, 'singleElimination'))
     await changeSignupSettings(organiser, { afterStart: true })
     // The code is only shown while the bracket can still take people.
     const link = await readSignupLink(organiser)

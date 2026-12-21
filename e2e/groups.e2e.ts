@@ -4,6 +4,7 @@ import { openSection } from './support/navigation'
 import { isBlocked } from './support/participants'
 import { openOrganiser } from './support/pages'
 import {
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   phaseField,
@@ -15,7 +16,7 @@ import {
 import { byRole, clickButton, defaultWaitMs, expectText, getPageText } from './support/queries'
 import { getRoundNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, chooseSetting } from './support/settings'
+import { chooseSetting } from './support/settings'
 import { addParticipants, getMatches } from './support/tournament'
 
 const session = useE2eSession()
@@ -29,7 +30,7 @@ type GroupOptions = { groups: number; legs?: '1' | '2' }
 const openGroupPhase = async (players: string[], { groups, legs = '1' }: GroupOptions) => {
   const page = await openOrganiser(session.context, session.host)
   await addParticipants(page, players)
-  await changeSettings(page, async () => {
+  await changePhases(page, async () => {
     await choosePhaseMode(page, 1, 'roundRobin')
     await typeIntoField(page, phaseField(1, '-config-count'), String(groups))
     await chooseSetting(page, phaseField(1, '-config-legs'), legs)

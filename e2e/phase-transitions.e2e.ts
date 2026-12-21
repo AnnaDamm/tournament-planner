@@ -4,6 +4,7 @@ import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
 import {
   addPhase,
+  changePhases,
   choosePhaseMode,
   createFirstPhase,
   expectPlacements,
@@ -20,7 +21,7 @@ import {
 import { byRole, expectNoText, expectText } from './support/queries'
 import { getRoundNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, chooseSetting } from './support/settings'
+import { chooseSetting } from './support/settings'
 import { readTable } from './support/tables'
 import { addParticipants, createRound, getMatches, startRound } from './support/tournament'
 
@@ -34,7 +35,7 @@ describe('from groups to a knock-out phase', () => {
   it('seeds the best of every group into the bracket and keeps both phases apart', async () => {
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, eightPlayers)
-    await changeSettings(page, async () => {
+    await changePhases(page, async () => {
       await choosePhaseMode(page, 1, 'roundRobin')
       await typeIntoField(page, phaseField(1, '-config-count'), '2')
       await addPhase(page)
@@ -96,7 +97,7 @@ describe('from groups to a knock-out phase', () => {
     const players = eightPlayers.slice(0, 6)
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, players)
-    await changeSettings(page, async () => {
+    await changePhases(page, async () => {
       await choosePhaseMode(page, 1, 'roundRobin')
       await typeIntoField(page, phaseField(1, '-config-count'), '2')
       await addPhase(page)
@@ -124,7 +125,7 @@ describe('from a Swiss phase to a knock-out phase', () => {
     const players = eightPlayers.slice(0, 4)
     const page = await openOrganiser(session.context, session.host)
     await addParticipants(page, players)
-    await changeSettings(page, async () => {
+    await changePhases(page, async () => {
       await addPhase(page)
       await choosePhaseMode(page, 2, 'singleElimination')
       await typeIntoField(page, phaseField(2, '-name'), 'Finalrunde')
