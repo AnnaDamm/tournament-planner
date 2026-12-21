@@ -44,7 +44,7 @@ const switchToBadminton = (store: ReturnType<typeof startedStore>) => {
       ...state,
       scoring: {
         sport: 'badminton',
-        format: { winningGames: 2, gamePoints: 21 },
+        format: { winningGames: 2, gamePoints: 15 },
         matchPoints: { win: 1, draw: 0.5, loss: 0 },
       },
     }),
@@ -104,7 +104,7 @@ describe('applySettingsToSnapshot on a snapshot that is not in the store', () =>
     const badminton = {
       ...snapshot.scoring,
       sport: 'badminton' as const,
-      format: { winningGames: 2, gamePoints: 21 },
+      format: { winningGames: 2, gamePoints: 15 },
     }
     const applied = applySettingsToSnapshot(snapshot, { ...snapshot, scoring: badminton })
     expect(applied.scoring.sport).toBe(sport)
@@ -116,7 +116,7 @@ describe('applySettingsToSnapshot on a snapshot that is not in the store', () =>
     const settings = pickTournamentSettings(snapshot)
     const badminton = {
       sport: 'badminton' as const,
-      format: { winningGames: 2, gamePoints: 21 },
+      format: { winningGames: 2, gamePoints: 15 },
       matchPoints: { win: 1, draw: 0.5, loss: 0 },
     }
     const applied = applySettingsToSnapshot(snapshot, { ...settings, scoring: badminton })

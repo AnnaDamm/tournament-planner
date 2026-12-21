@@ -40,7 +40,7 @@ export const badminton: Sport = {
   id: 'badminton',
   labelKey: 'sportsBadminton',
   rules: 'sets',
-  defaults: { format: { winningGames: 2, gamePoints: 21 }, matchPoints: { ...points } },
+  defaults: { format: { winningGames: 2, gamePoints: 15 }, matchPoints: { ...points } },
   terms: terms({}),
   editable: ['winningGames', 'gamePoints'],
 }

@@ -1,7 +1,7 @@
 {
   "name": "tourny",
   "private": true,
-  "version": "5.1.0",
+  "version": "5.1.1",
   "type": "module",
   "packageManager": "pnpm@12.25.1",
   "scripts": {

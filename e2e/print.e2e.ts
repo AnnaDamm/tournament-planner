@@ -211,7 +211,7 @@ describe('score sheets', () => {
       cells.map((cell) => cell.textContent),
     )
     expect(rowLabels).toEqual(['Satz 1', 'Satz 2', 'Satz 3', 'Gesamt'])
-    await expectText(page, 'Wer zuerst 2 Sätze gewinnt, 21 Punkte')
+    await expectText(page, 'Wer zuerst 2 Sätze gewinnt, 15 Punkte')
   })
 })
 

@@ -30,7 +30,7 @@ const match = (extra: Partial<Match>): Match => ({
 const round = (matches: Match[], extra: Partial<Round> = {}): Round => ({
   number: 3,
   phaseId: 'phase',
-  format: { winningGames: 2, gamePoints: 21 },
+  format: { winningGames: 2, gamePoints: 15 },
   matches,
   ...extra,
 })
@@ -43,7 +43,7 @@ describe('getPrintRound', () => {
       sideB: 'Ben',
       entry: 'games',
       gameCount: 3,
-      format: { winningGames: 2, gamePoints: 21 },
+      format: { winningGames: 2, gamePoints: 15 },
     })
   })
 
@@ -107,7 +107,7 @@ describe('getPrintRound', () => {
   })
 
   it('marks matches that already have a result', () => {
-    const played = match({ id: 'played', sets: [{ a: '21', b: '10' }] })
+    const played = match({ id: 'played', sets: [{ a: '15', b: '10' }] })
     const walkover = match({ id: 'wo', walkover: 'a' })
     const outcome = match({ id: 'out', outcome: 'draw' })
     const open = match({ id: 'open' })

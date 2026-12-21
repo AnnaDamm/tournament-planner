@@ -455,6 +455,17 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
+        title: 'v5.1.1',
+        subsections: [
+          {
+            title: 'Bugfixes',
+            items: [
+              'Badminton now starts with the current standard of 15 points per game (still best of three games) instead of 21 when you choose the sport for a new tournament or switch to it; existing tournaments and backups keep the points they stored.',
+            ],
+          },
+        ],
+      },
+      {
         title: 'v5.1.0',
         subsections: [
           {
@@ -1233,6 +1244,17 @@ const de: DocPage[] = [
     title: 'Versionshistorie',
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
+      {
+        title: 'v5.1.1',
+        subsections: [
+          {
+            title: 'Fehlerbehebungen',
+            items: [
+              'Badminton startet jetzt mit dem aktuellen Standard von 15 Punkten pro Satz (weiterhin Gewinnsätze bis 2) statt mit 21, wenn du die Sportart für ein neues Turnier wählst oder zu ihr wechselst; bestehende Turniere und Sicherungen behalten die gespeicherten Punkte.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v5.1.0',
         subsections: [
