@@ -23,7 +23,11 @@ export const useKeyboardMove = (onKeyboardMoveActiveChange: (active: boolean) =>
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+        return
+      }
+      // Escape then belongs to the open dialog or popover, and the move stays.
+      if (document.querySelector('dialog[open], :popover-open')) {
         return
       }
       event.preventDefault()

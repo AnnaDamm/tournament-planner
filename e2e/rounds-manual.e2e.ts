@@ -1,7 +1,7 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openOrganiser } from './support/pages'
-import { openPhaseEditor } from './support/phases'
+import { addPhase, openPhaseEditor } from './support/phases'
 import { button, byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import {
   getByeNames,
@@ -136,6 +136,30 @@ describe('manual pairing changes', () => {
     })
     expect(await page.$('#phases-title')).not.toBeNull()
     expect(await page.$$eval('dialog[open]', (dialogs) => dialogs.length)).toBe(0)
+  })
+
+  it('leaves the move to the question that is open: Escape closes only the question', async () => {
+    const page = await openWithRound()
+    await openPhaseEditor(page)
+    await addPhase(page)
+    const moveAnna = 'Teilnehmenden verschieben: Anna'
+    await clickButton(page, moveAnna)
+    await page.waitForSelector(`${byRole('button', moveAnna)}[aria-pressed="true"]`, {
+      timeout: defaultWaitMs,
+    })
+    const links = await page.$$('main nav a')
+    const texts = await Promise.all(links.map((link) => link.evaluate((a) => a.textContent ?? '')))
+    const tableLink = links.at(texts.findIndex((text) => text.trim().startsWith('Tabelle')))
+    expect(tableLink, texts.join(', ')).toBeDefined()
+    // A script click: the long page scrolls the link under the main area for a real one.
+    await tableLink?.evaluate((link) => link.click())
+    await expectText(page, 'Änderungen verwerfen?')
+
+    await page.keyboard.press('Escape')
+
+    await page.waitForFunction(() => document.querySelector('dialog[open]') === null)
+    expect(await page.$(`${byRole('button', moveAnna)}[aria-pressed="true"]`)).not.toBeNull()
+    expect(await page.$('#phases-title')).not.toBeNull()
   })
 
   it('keeps the participants of a match with a score in place', async () => {
