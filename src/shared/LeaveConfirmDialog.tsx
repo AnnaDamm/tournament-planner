@@ -14,7 +14,8 @@ type Props = {
 
 /**
  * Asks whether unsaved changes may be dropped. Mount it only while asking: it opens itself as a
- * modal and focuses the safe answer. The browser gives the focus back to the control that had it.
+ * modal and focuses the safe answer. Giving the focus back after "Keep editing" is up to
+ * `useLeaveGuard`.
  */
 export function LeaveConfirmDialog({ onDiscard, onKeep }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)

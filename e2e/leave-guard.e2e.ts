@@ -118,6 +118,8 @@ describe('leaving the settings with unsaved changes', () => {
     await clickButton(page, 'Weiter bearbeiten')
 
     expect(await countOpenDialogs(page)).toBe(0)
+    // The focus returns to the control that was used, not to the page heading.
+    expect(await waitUntilEqual(() => getFocusedName(page), 'Zurück')).toBe('Zurück')
     expect(await readPath(page)).toBe('/settings')
     expect(await page.$eval(nameField, (input) => (input as HTMLInputElement).value)).toMatch(
       / neu$/,
@@ -225,11 +227,18 @@ describe('the phase editor with unsaved changes', () => {
     const page = await openOrganiser(session.context, session.host)
     await openPhaseEditor(page)
     await addPhase(page)
+    await page.focus(phaseField(2, '-mode'))
 
     await page.keyboard.press('Escape')
     await expectAsked(page)
     await clickButton(page, 'Weiter bearbeiten')
     await page.waitForFunction(() => document.querySelector('dialog[open]') === null)
+    // The focus returns to the field that had it when Escape was pressed.
+    await page.waitForFunction(
+      (selector: string) => document.activeElement === document.querySelector(selector),
+      { timeout: defaultWaitMs },
+      phaseField(2, '-mode'),
+    )
 
     expect(await page.$(phaseField(2, '-mode'))).not.toBeNull()
     await page.keyboard.press('Escape')
@@ -258,6 +267,8 @@ describe('the phase editor with unsaved changes', () => {
     await expectAsked(page)
     await clickButton(page, 'Weiter bearbeiten')
     expect(await readPath(page)).toBe('/rounds')
+    // The focus returns to the link that was used.
+    expect(await waitUntilEqual(() => getFocusedName(page), 'Tabelle')).toBe('Tabelle')
 
     await clickNavigation(page, 'Tabelle')
     await expectAsked(page)

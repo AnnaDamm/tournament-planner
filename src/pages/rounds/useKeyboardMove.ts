@@ -23,19 +23,27 @@ export const useKeyboardMove = (onKeyboardMoveActiveChange: (active: boolean) =>
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+        return
+      }
+      // Escape then belongs to the open dialog or popover, and the move stays.
+      if (document.querySelector('dialog[open], :popover-open')) {
         return
       }
       event.preventDefault()
+      // Escape belongs to the move alone: other Escape handlers (the phase editor) must not
+      // also react to this key press.
+      event.stopPropagation()
       setKeyboardMove(null)
     }
 
-    document.addEventListener('keydown', handleKeyDown)
+    // The capture phase runs before every bubbling listener, whatever the order of registration.
+    document.addEventListener('keydown', handleKeyDown, true)
     document
       .querySelector<HTMLButtonElement>(`[data-keyboard-drop-target="${keyboardMove.roundIndex}"]`)
       ?.focus()
 
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [keyboardMove])
 
   const handleKeyboardSwap = useCallback(

@@ -51,7 +51,6 @@ export function PhasesPanel({ players, rounds }: Props) {
           ref={editButtonRef}
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
-          title={t('phasesEdit')}
           onClick={() => setEditing(true)}
         >
           <Pencil size={16} aria-hidden="true" /> {t('phasesEdit')}
