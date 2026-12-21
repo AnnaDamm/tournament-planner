@@ -1,16 +1,4 @@
 @layer components {
-  .tie-breakers-section {
-    display: grid;
-    gap: 14px;
-    padding-top: 4px;
-    border-top: 1px solid #e4e9e5;
-  }
-
-  .tie-breakers-section h2 {
-    margin: 0;
-    font-size: 16px;
-  }
-
   .tie-breaker-editor {
     display: grid;
     gap: 10px;

@@ -5,12 +5,13 @@ import { NumberField } from '../../../shared/form/NumberField'
 import { MAX_COURTS, MAX_MINUTES } from '../../../domain/snapshot/shape'
 import { getLocalMasterConfig } from '../../../liveSharing'
 import { SelfReportFields } from './SelfReportFields'
+import { SettingsCard } from './SettingsCard'
 import type { SettingsSectionProps } from './types'
 
 export function ScheduleSection(props: SettingsSectionProps) {
   const { draft, setDraft } = props
   return (
-    <>
+    <SettingsCard id="schedule" title={t('settingsSectionSchedule')}>
       <div className={classNames(sharedStyles, 'settings-field')}>
         <label htmlFor="scheduled-start">
           <b>{t('scheduledStart')}</b>
@@ -83,6 +84,6 @@ export function ScheduleSection(props: SettingsSectionProps) {
         />
       </div>
       {getLocalMasterConfig() && <SelfReportFields {...props} />}
-    </>
+    </SettingsCard>
   )
 }

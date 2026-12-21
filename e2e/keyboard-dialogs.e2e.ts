@@ -3,14 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { countTabStops, readFocus, tabThrough } from './support/keyboard'
 import { openSection } from './support/navigation'
 import { openOrganiser } from './support/pages'
-import { createTournament, openLibrary } from './support/library'
-import {
-  clickButton,
-  defaultWaitMs,
-  expectText,
-  findByName,
-  getFocusedName,
-} from './support/queries'
+import { clickButton, defaultWaitMs, findByName, getFocusedName } from './support/queries'
 import { scenarios } from './support/scenarios'
 import { toJsonFile } from './support/backup'
 import { changeSettings, openSettings, setSettingChecked } from './support/settings'
@@ -115,7 +108,6 @@ describe('dialogs and the keyboard', () => {
       { name: 'Anna' },
       { name: 'Nachricht an Anna senden' },
       { name: 'Benachrichtigungen' },
-      { name: 'Turniereinstellungen' },
       { name: 'Rundeneinstellungen', section: 'Runden' },
       { name: `Spieler vergleichen: ${sides}` },
       { name: `Spieleinstellungen: ${sides}` },
@@ -136,17 +128,6 @@ describe('dialogs and the keyboard', () => {
     await page.waitForSelector('#participant-type', { visible: true })
 
     const problems = await checkAll(page, [{ name: 'Alles löschen' }])
-
-    expect(problems).toEqual({})
-  })
-
-  it('open the settings of a tournament that is not open and return to its button', async () => {
-    const page = await openOrganiser(session.context, session.host)
-    await openLibrary(page)
-    await createTournament(page, 'Zweites')
-    await expectText(page, '„Zweites“ angelegt.')
-
-    const problems = await checkAll(page, [{ name: 'Einstellungen von Tourny öffnen' }])
 
     expect(problems).toEqual({})
   })
@@ -179,7 +160,7 @@ describe('dialogs and the keyboard', () => {
 describe('the question how to import a file', () => {
   const importQuestion = 'dialog[aria-labelledby="import-confirm-title"]'
 
-  /** The focus is inside the question itself, not only inside the settings dialog around it. */
+  /** The focus is inside the question itself, not only inside the settings page around it. */
   const isFocusInQuestion = (page: Page) =>
     page.evaluate(
       (selector: string) => document.activeElement?.closest(selector) != null,

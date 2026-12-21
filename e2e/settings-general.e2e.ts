@@ -5,7 +5,13 @@ import { openOrganiser } from './support/pages'
 import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import { getFieldValue, getScoreFieldNames, typeIntoField } from './support/rounds'
 import { useE2eSession } from './support/session'
-import { changeSettings, openSettings, saveSettings, setScheduledStart } from './support/settings'
+import {
+  changeSettings,
+  openSettings,
+  saveSettings,
+  setScheduledStart,
+  waitForSettingsClosed,
+} from './support/settings'
 import { readTable } from './support/tables'
 import {
   addParticipants,
@@ -69,7 +75,7 @@ describe('tournament name', () => {
     await typeIntoField(page, '#tournament-name', 'Verworfen')
 
     await clickButton(page, 'Abbrechen')
-    await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+    await waitForSettingsClosed(page)
 
     expect(await getHeaderName(page)).toBe('Tourny')
     await openSettings(page)

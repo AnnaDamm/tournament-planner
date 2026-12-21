@@ -4,11 +4,12 @@ import { t } from '../../../i18n'
 import { isAutoWalkoverEnabled } from '../../../domain/walkover'
 import { isCheckInEnabled } from '../../../domain/checkIn'
 import { getRatingDirection, type RatingDirection } from '../../../domain/rating'
+import { SettingsCard } from './SettingsCard'
 import type { SettingsSectionProps } from './types'
 
 export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
   return (
-    <>
+    <SettingsCard id="general" title={t('settingsSectionGeneral')}>
       <div className={classNames(sharedStyles, 'settings-field')}>
         <label htmlFor="tournament-name">
           <b>{t('tournamentName')}</b>
@@ -90,6 +91,6 @@ export function GeneralSection({ draft, setDraft }: SettingsSectionProps) {
           <option value="lowerBetter">{t('ratingLowerBetter')}</option>
         </select>
       </div>
-    </>
+    </SettingsCard>
   )
 }

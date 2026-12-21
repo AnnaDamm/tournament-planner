@@ -10,9 +10,8 @@ import {
 import { openOrganiser } from './support/pages'
 import { organiserPages, scenarios, type Scenario } from './support/scenarios'
 import { useE2eSession } from './support/session'
-import { waitForDialogClosed } from './support/participants'
 import { clickButton } from './support/queries'
-import { changeSettings, openSettings } from './support/settings'
+import { changeSettings, openSettings, waitForSettingsClosed } from './support/settings'
 import { typeIntoField } from './support/rounds'
 
 const session = useE2eSession()
@@ -60,8 +59,8 @@ describe('layout at phone, tablet and desktop widths', () => {
     const problems: string[] = []
     await openSettings(page)
     problems.push(...(await checkWidths(page, 'settings')))
-    await page.keyboard.press('Escape')
-    await waitForDialogClosed(page)
+    await clickButton(page, 'Abbrechen')
+    await waitForSettingsClosed(page)
     await clickButton(page, 'Spieler hinzufügen')
     await page.waitForSelector('dialog[open] textarea', { visible: true })
     problems.push(...(await checkWidths(page, 'add dialog')))

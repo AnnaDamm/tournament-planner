@@ -924,19 +924,11 @@
     display: none;
   }
 
-  :global(.app-shell):has(:global(.settings-modal)[open]) :global(.header-actions) {
-    z-index: 30;
-  }
-
   :global(.player-card) {
     flex-wrap: wrap;
   }
 
   body:has(:global(.mobile-side-nav):popover-open) {
-    overflow: hidden;
-  }
-
-  body:has(:global(.settings-modal)[open]) {
     overflow: hidden;
   }
 
@@ -1637,32 +1629,6 @@
       display: block;
       margin: 0;
     }
-  }
-
-  /* Settings use the browser's native modal lifecycle while looking like a
-     right-hand drawer. Escape and the native backdrop remain available. */
-  :global(.settings-modal) {
-    display: flex;
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    overflow: visible;
-    justify-content: flex-end;
-  }
-
-  dialog:global(.settings-modal):not([open]) {
-    display: none;
-  }
-
-  :global(.settings-modal)::backdrop {
-    background: var(--color-backdrop);
   }
 
   :global(.ranking-table) :global(.player-actions) {

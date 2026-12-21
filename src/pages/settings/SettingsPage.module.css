@@ -25,23 +25,102 @@
     margin-right: 9px;
   }
 
-  .settings-card {
+  .settings-page {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  .settings-page-head {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 18px;
+    margin-bottom: clamp(20px, 2.4vw, 36px);
+  }
+
+  .settings-page-head h1 {
+    margin: 6px 0 0;
+    font: 700 clamp(24px, 2.6vw, 42px) var(--font-family);
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-page-head > div {
+    min-width: 0;
+  }
+
+  .settings-page-head h1:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .settings-page-head :global(.button) {
+    flex: 0 0 auto;
+  }
+
+  .settings-target-name {
+    margin: 4px 0 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-layout {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
-  .settings-card label small {
+  .settings-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.7vw, 28px);
+    min-width: 0;
+  }
+
+  .settings-form label small {
     color: var(--color-text-hint);
     font-size: 12px;
+  }
+
+  .settings-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .settings-nav a {
+    display: inline-block;
+    padding: 6px 0;
+    color: inherit;
+    font-weight: 600;
+  }
+
+  /* Stays at the bottom edge of the window while the long form scrolls, so saving is always in reach. */
+  .settings-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border-divider);
+    background: var(--color-surface-raised);
+  }
+
+  .settings-save-bar-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
   }
 
   .settings-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
-    padding-top: 4px;
-    border-top: 1px solid var(--color-border-divider);
   }
 
   .setting-status {
@@ -61,65 +140,37 @@
   }
 
   .delete-all-button {
-    margin-top: 16px;
+    justify-self: start;
   }
 
-  .settings-card {
-    gap: clamp(18px, 1.7vw, 34px);
+  @media screen and (min-width: 1100px) {
+    .settings-page {
+      max-width: 1160px;
+    }
+
+    .settings-layout {
+      grid-template-columns: 200px minmax(0, 960px);
+      align-items: start;
+    }
+
+    .settings-nav {
+      position: sticky;
+      top: 24px;
+    }
+
+    .settings-nav ul {
+      flex-direction: column;
+      gap: 2px;
+    }
   }
 
   @media screen and (max-width: 760px) {
     .settings-actions :global(.button) {
       flex: 1 1 180px;
     }
-  }
 
-  .settings-drawer {
-    display: block;
-    position: relative;
-    width: min(580px, calc(100vw - 24px));
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    padding: clamp(24px, 3vw, 48px) clamp(18px, 3vw, 44px) 40px;
-    border-left: 1px solid var(--color-border-drawer);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    box-shadow: var(--shadow-drawer);
-  }
-
-  .settings-drawer-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 18px;
-    margin-bottom: 28px;
-  }
-
-  .settings-drawer-head h1 {
-    margin: 6px 0 0;
-    font: 700 clamp(28px, 2.6vw, 42px) var(--font-family);
-    letter-spacing: -0.04em;
-  }
-
-  .settings-target-name {
-    margin: 4px 0 0;
-    color: inherit;
-    overflow-wrap: anywhere;
-  }
-
-  .settings-drawer-close {
-    flex: 0 0 auto;
-  }
-
-  .settings-drawer .settings-card {
-    margin: 0 0 16px;
-    border-color: var(--color-border-drawer-card);
-    background: var(--color-surface);
-  }
-
-  .settings-drawer .delete-all-button {
-    width: 100%;
-    justify-content: center;
+    .settings-save-bar-buttons :global(.button) {
+      flex: 1 1 0;
+    }
   }
 }
