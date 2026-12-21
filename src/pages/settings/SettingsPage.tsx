@@ -81,8 +81,10 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
   // The lock can change without the settings changing, so the shown sport follows it.
   const shownDraft = lockSportToStored(draft, settings, sportLocked)
   const importFlow = useImportFlow(openActions ?? noImport)
+  const focusHeading = () => headingRef.current?.focus()
   const guard = useLeaveGuard(!isSame(shownDraft, baseline), {
     onKeepEditing: clearLeavingOnPurpose,
+    focusFallback: focusHeading,
   })
 
   if (settings !== baseline) {
@@ -168,7 +170,6 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
         <button
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
-          title={t('back')}
           onClick={() => close()}
         >
           <ArrowLeft size={16} aria-hidden="true" /> {t('back')}
@@ -203,15 +204,10 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
                 className={classNames(sharedStyles, styles, 'button ghost')}
                 type="button"
                 onClick={handleCancel}
-                title={t('cancel')}
               >
                 {t('cancel')}
               </button>
-              <button
-                className={classNames(sharedStyles, styles, 'button primary')}
-                type="submit"
-                title={t('save')}
-              >
+              <button className={classNames(sharedStyles, styles, 'button primary')} type="submit">
                 {t('save')}
               </button>
             </div>

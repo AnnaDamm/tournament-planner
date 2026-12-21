@@ -1,6 +1,7 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { openOrganiser } from './support/pages'
+import { openPhaseEditor } from './support/phases'
 import { button, byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import {
   getByeNames,
@@ -117,6 +118,24 @@ describe('manual pairing changes', () => {
       { first: 'Anna', second: 'Clara' },
       { first: 'Bernd', second: 'Dieter' },
     ])
+  })
+
+  it('cancels only the move with Escape while the phase editor is open', async () => {
+    const page = await openWithRound()
+    await openPhaseEditor(page)
+    const moveAnna = 'Teilnehmenden verschieben: Anna'
+
+    await clickButton(page, moveAnna)
+    await page.waitForSelector(`${byRole('button', moveAnna)}[aria-pressed="true"]`, {
+      timeout: defaultWaitMs,
+    })
+    await page.keyboard.press('Escape')
+
+    await page.waitForSelector(`${byRole('button', moveAnna)}[aria-pressed="false"]`, {
+      timeout: defaultWaitMs,
+    })
+    expect(await page.$('#phases-title')).not.toBeNull()
+    expect(await page.$$eval('dialog[open]', (dialogs) => dialogs.length)).toBe(0)
   })
 
   it('keeps the participants of a match with a score in place', async () => {

@@ -27,15 +27,19 @@ export const useKeyboardMove = (onKeyboardMoveActiveChange: (active: boolean) =>
         return
       }
       event.preventDefault()
+      // Escape belongs to the move alone: other Escape handlers (the phase editor) must not
+      // also react to this key press.
+      event.stopPropagation()
       setKeyboardMove(null)
     }
 
-    document.addEventListener('keydown', handleKeyDown)
+    // The capture phase runs before every bubbling listener, whatever the order of registration.
+    document.addEventListener('keydown', handleKeyDown, true)
     document
       .querySelector<HTMLButtonElement>(`[data-keyboard-drop-target="${keyboardMove.roundIndex}"]`)
       ?.focus()
 
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [keyboardMove])
 
   const handleKeyboardSwap = useCallback(

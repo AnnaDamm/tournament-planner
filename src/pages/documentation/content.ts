@@ -455,49 +455,21 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
-        title: 'v5.3.1',
-        subsections: [
-          {
-            title: 'Bugfixes',
-            items: [
-              'Unsaved changes are no longer dropped silently: when the settings page (also those of a stored tournament) or the phase editor of the Rounds page has edits, leaving through the navigation, the header, the "Back" button or the browser\'s Back button asks "Discard changes?" with "Discard" and "Keep editing"; closing or reloading the tab shows the browser\'s own warning. "Save" and "Cancel" leave without asking, and nothing is asked right after opening or saving.',
-              'Escape now closes the phase editor like "Cancel" (and asks first when there are edits).',
-              "Leaving the settings with the browser's Back button now returns the keyboard focus to the control that opened them, like the buttons of the page do.",
-              'The documentation of the default points per set now says that badminton uses 15.',
-            ],
-          },
-        ],
-      },
-      {
-        title: 'v5.3.0',
-        subsections: [
-          {
-            title: 'Features',
-            items: [
-              'The settings are now a page of their own instead of a narrow panel at the side: they open inside the normal layout with the header and the navigation, in wide cards for General, Schedule and reporting, Sport and scoring, Tie-breakers, Teams (only for team tournaments) and Data (export, import and "Delete all", moved here from the bottom of the panel). On wide screens a list of links on the left jumps to a card, on narrow screens and phones the cards sit in one column below it. "Save" and "Cancel" stay in a bar at the bottom of the window while you scroll, and the page has its own "Back" button as well as the one in the header. Saving, the notice about settings that changed in the meantime and the settings of tournaments that are not open work as before.',
-              'Because the settings are a page, Escape no longer closes them (it still closes the questions that open on top, such as the one about importing a file); "Cancel", "Back" and the settings button in the header leave the page without saving. Opening the page puts the keyboard focus on its heading, and leaving it returns the focus to the control that opened it.',
-            ],
-          },
-        ],
-      },
-      {
         title: 'v5.2.0',
         subsections: [
           {
             title: 'Features',
             items: [
-              'The phases are now set on the Rounds page instead of the settings: a "Phases" panel at the top lists them, "Edit phases" opens the phase cards (add, remove and move phases, mode, who enters, own match format and tie-breakers) and "Save phases" applies them, "Cancel" discards the edits. Saving works exactly as the settings did before: started phases stay locked, rounds, teams and undo behave the same. The settings page and the settings of a stored tournament no longer show the phases and keep them as they are; only the open tournament has its phases edited, on its Rounds page. Viewers and phones get no edit controls.',
+              'The settings are now a page of their own instead of a narrow panel at the side: they open inside the normal layout with the header and the navigation, in wide cards for General, Schedule and reporting, Sport and scoring, Tie-breakers, Teams (only for team tournaments) and Data (export, import and "Delete all", moved here from the bottom of the panel). On wide screens a list of links on the left jumps to a card, on narrow screens and phones the cards sit in one column below it. "Save" and "Cancel" stay in a bar at the bottom of the window while you scroll, and the page has its own "Back" button as well as the one in the header. Saving, the notice about settings that changed in the meantime and the settings of tournaments that are not open work as before. Escape no longer closes the page (it still closes the questions that open on top, such as the one about importing a file); opening the page puts the keyboard focus on its heading, and leaving it returns the focus to the control that opened it.',
+              'The phases are now set on the Rounds page instead of the settings: a "Phases" panel at the top lists them, "Edit phases" opens the phase cards (add, remove and move phases, mode, who enters, own match format and tie-breakers) and "Save phases" applies them, "Cancel" discards the edits, and Escape closes the editor like "Cancel". Saving works exactly as the settings did before: started phases stay locked, rounds, teams and undo behave the same. The settings page and the settings of a stored tournament no longer show the phases and keep them as they are; only the open tournament has its phases edited, on its Rounds page. Viewers and phones get no edit controls. While a keyboard move of a participant is active, Escape cancels only the move and leaves the editor open.',
+              'Unsaved changes are no longer dropped silently: when the settings page (also those of a stored tournament) or the phase editor has edits, leaving through the navigation, the header, the "Back" button, the browser\'s Back button or Escape (phase editor) asks "Discard changes?" with "Discard" and "Keep editing"; closing or reloading the tab shows the browser\'s own warning. "Save" and "Cancel" leave without asking, and nothing is asked right after opening or saving. After "Keep editing" the keyboard focus returns to the control that had it before the question appeared.',
             ],
           },
-        ],
-      },
-      {
-        title: 'v5.1.1',
-        subsections: [
           {
             title: 'Bugfixes',
             items: [
               'Badminton now starts with the current standard of 15 points per game (still best of three games) instead of 21 when you choose the sport for a new tournament or switch to it; existing tournaments and backups keep the points they stored.',
+              'The documentation of the default points per set now says that badminton uses 15.',
             ],
           },
         ],
@@ -1282,49 +1254,21 @@ const de: DocPage[] = [
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
       {
-        title: 'v5.3.1',
-        subsections: [
-          {
-            title: 'Fehlerbehebungen',
-            items: [
-              'Nicht gespeicherte Änderungen gehen nicht mehr stillschweigend verloren: Hat die Einstellungsseite (auch die eines gespeicherten Turniers) oder der Phasen-Editor der Rundenseite Änderungen, fragt das Verlassen über die Navigation, die Kopfzeile, den „Zurück“-Knopf oder den Zurück-Knopf des Browsers „Änderungen verwerfen?“ mit „Verwerfen“ und „Weiter bearbeiten“; beim Schließen oder Neuladen des Tabs erscheint die Warnung des Browsers. „Speichern“ und „Abbrechen“ verlassen die Seite ohne Rückfrage, und direkt nach dem Öffnen oder Speichern wird nichts gefragt.',
-              'Escape schließt den Phasen-Editor jetzt wie „Abbrechen“ (und fragt vorher nach, wenn es Änderungen gibt).',
-              'Beim Verlassen der Einstellungen mit dem Zurück-Knopf des Browsers kehrt der Tastaturfokus jetzt zu dem Element zurück, das sie geöffnet hat, wie bei den Knöpfen der Seite.',
-              'Die Dokumentation der Standardpunkte pro Satz nennt jetzt, dass Badminton 15 verwendet.',
-            ],
-          },
-        ],
-      },
-      {
-        title: 'v5.3.0',
-        subsections: [
-          {
-            title: 'Neue Funktionen',
-            items: [
-              'Die Einstellungen sind jetzt eine eigene Seite statt eines schmalen Menüs am Rand: Sie öffnen sich im normalen Layout mit Kopfzeile und Navigation, in breiten Karten für Allgemein, Zeitplan und Meldungen, Sport und Wertung, Tie-Breaker, Teams (nur bei Teamturnieren) und Daten (Export, Import und „Alles löschen“, vom unteren Ende des Menüs hierher verschoben). Auf breiten Bildschirmen springt eine Linkliste links zu einer Karte, auf schmalen Bildschirmen und Handys stehen die Karten in einer Spalte darunter. „Speichern“ und „Abbrechen“ bleiben beim Scrollen in einer Leiste am unteren Fensterrand, und die Seite hat neben dem Knopf in der Kopfzeile einen eigenen „Zurück“-Knopf. Speichern, der Hinweis auf zwischenzeitlich geänderte Einstellungen und die Einstellungen nicht geöffneter Turniere funktionieren wie bisher.',
-              'Weil die Einstellungen eine Seite sind, schließt Escape sie nicht mehr (es schließt weiterhin die Rückfragen, die darüber aufgehen, etwa die zum Importieren einer Datei); „Abbrechen“, „Zurück“ und der Einstellungsknopf in der Kopfzeile verlassen die Seite ohne Speichern. Beim Öffnen springt der Tastaturfokus auf die Überschrift der Seite, und beim Verlassen kehrt er zu dem Element zurück, das sie geöffnet hat.',
-            ],
-          },
-        ],
-      },
-      {
         title: 'v5.2.0',
         subsections: [
           {
             title: 'Neue Funktionen',
             items: [
-              'Die Phasen werden jetzt auf der Rundenseite statt in den Einstellungen festgelegt: Ein Bereich „Phasen“ oben listet sie auf, „Phasen bearbeiten“ öffnet die Phasenkarten (Phasen hinzufügen, entfernen und verschieben, Modus, wer startet, eigenes Spielformat und Tie-Breaker), „Phasen speichern“ übernimmt sie, „Abbrechen“ verwirft die Änderungen. Das Speichern funktioniert genau wie vorher in den Einstellungen: Gestartete Phasen bleiben gesperrt, Runden, Teams und Rückgängig verhalten sich gleich. Die Einstellungsseite und die Einstellungen eines gespeicherten Turniers zeigen die Phasen nicht mehr und lassen sie unverändert; nur beim geöffneten Turnier werden die Phasen auf seiner Rundenseite bearbeitet. Zuschauer und Handys bekommen keine Bearbeitungselemente.',
+              'Die Einstellungen sind jetzt eine eigene Seite statt eines schmalen Menüs am Rand: Sie öffnen sich im normalen Layout mit Kopfzeile und Navigation, in breiten Karten für Allgemein, Zeitplan und Meldungen, Sport und Wertung, Tie-Breaker, Teams (nur bei Teamturnieren) und Daten (Export, Import und „Alles löschen“, vom unteren Ende des Menüs hierher verschoben). Auf breiten Bildschirmen springt eine Linkliste links zu einer Karte, auf schmalen Bildschirmen und Handys stehen die Karten in einer Spalte darunter. „Speichern“ und „Abbrechen“ bleiben beim Scrollen in einer Leiste am unteren Fensterrand, und die Seite hat neben dem Knopf in der Kopfzeile einen eigenen „Zurück“-Knopf. Speichern, der Hinweis auf zwischenzeitlich geänderte Einstellungen und die Einstellungen nicht geöffneter Turniere funktionieren wie bisher. Escape schließt die Seite nicht mehr (es schließt weiterhin die Rückfragen, die darüber aufgehen, etwa die zum Importieren einer Datei); beim Öffnen springt der Tastaturfokus auf die Überschrift der Seite, und beim Verlassen kehrt er zu dem Element zurück, das sie geöffnet hat.',
+              'Die Phasen werden jetzt auf der Rundenseite statt in den Einstellungen festgelegt: Ein Bereich „Phasen“ oben listet sie auf, „Phasen bearbeiten“ öffnet die Phasenkarten (Phasen hinzufügen, entfernen und verschieben, Modus, wer startet, eigenes Spielformat und Tie-Breaker), „Phasen speichern“ übernimmt sie, „Abbrechen“ verwirft die Änderungen, und Escape schließt den Editor wie „Abbrechen“. Das Speichern funktioniert genau wie vorher in den Einstellungen: Gestartete Phasen bleiben gesperrt, Runden, Teams und Rückgängig verhalten sich gleich. Die Einstellungsseite und die Einstellungen eines gespeicherten Turniers zeigen die Phasen nicht mehr und lassen sie unverändert; nur beim geöffneten Turnier werden die Phasen auf seiner Rundenseite bearbeitet. Zuschauer und Handys bekommen keine Bearbeitungselemente. Solange eine Tastatur-Verschiebung eines Teilnehmenden aktiv ist, bricht Escape nur die Verschiebung ab und lässt den Editor offen.',
+              'Nicht gespeicherte Änderungen gehen nicht mehr stillschweigend verloren: Hat die Einstellungsseite (auch die eines gespeicherten Turniers) oder der Phasen-Editor Änderungen, fragt das Verlassen über die Navigation, die Kopfzeile, den „Zurück“-Knopf, den Zurück-Knopf des Browsers oder Escape (Phasen-Editor) „Änderungen verwerfen?“ mit „Verwerfen“ und „Weiter bearbeiten“; beim Schließen oder Neuladen des Tabs erscheint die Warnung des Browsers. „Speichern“ und „Abbrechen“ verlassen die Seite ohne Rückfrage, und direkt nach dem Öffnen oder Speichern wird nichts gefragt. Nach „Weiter bearbeiten“ kehrt der Tastaturfokus zu dem Element zurück, das ihn vor der Rückfrage hatte.',
             ],
           },
-        ],
-      },
-      {
-        title: 'v5.1.1',
-        subsections: [
           {
             title: 'Fehlerbehebungen',
             items: [
               'Badminton startet jetzt mit dem aktuellen Standard von 15 Punkten pro Satz (weiterhin Gewinnsätze bis 2) statt mit 21, wenn du die Sportart für ein neues Turnier wählst oder zu ihr wechselst; bestehende Turniere und Sicherungen behalten die gespeicherten Punkte.',
+              'Die Dokumentation der Standardpunkte pro Satz nennt jetzt, dass Badminton 15 verwendet.',
             ],
           },
         ],

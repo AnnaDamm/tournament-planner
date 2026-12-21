@@ -53,7 +53,9 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
   const participantType = useAppSelector(selectParticipantType)
   const teams = useAppSelector(selectTeams)
   const { draft: phases, setDraft, changedUnderneath, isDirty } = usePhasesDraft(storedPhases)
-  const guard = useLeaveGuard(isDirty)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const focusHeading = () => headingRef.current?.focus()
+  const guard = useLeaveGuard(isDirty, { focusFallback: focusHeading })
   const started = rounds.some((round) => round.startedAt)
   const teamsHint = getTeamsPhaseHint({
     participantType,
@@ -61,7 +63,6 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
     phases,
     started,
   })
-  const headingRef = useRef<HTMLHeadingElement>(null)
   const [announcement, setAnnouncement] = useState('')
   const [focusRequest, setFocusRequest] = useState<
     { id: string; direction: -1 | 1 } | { id: string | null; direction: 0 } | null
@@ -133,6 +134,13 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
 
   // Escape closes the editor like Cancel, but asks first when edits would be lost. Keys that are
   // meant for something inside (an open select, a dialog) have been handled there already.
+  // The listener is registered once and reads the latest callbacks through a ref, so its place in
+  // the order of document listeners never changes. A keyboard move cancels itself with Escape
+  // in the capture phase first and stops the event, so that one key press never does both.
+  const escapeActionRef = useRef(() => {})
+  useEffect(() => {
+    escapeActionRef.current = () => guard.askBeforeDiscarding(onClose)
+  })
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
@@ -144,11 +152,11 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
       // Handled here, so the browser must not also treat this Escape as a request to close the
       // confirmation that opens in response to it.
       event.preventDefault()
-      guard.askBeforeDiscarding(onClose)
+      escapeActionRef.current()
     }
     document.addEventListener('keydown', handleEscape)
     return () => document.removeEventListener('keydown', handleEscape)
-  })
+  }, [])
 
   const add = () => {
     const phase = createPhase()
@@ -206,7 +214,6 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
           id="phase-add"
           className={classNames(sharedStyles, styles, 'button ghost')}
           type="button"
-          title={t('phasesAdd')}
           onClick={add}
         >
           <Plus size={16} aria-hidden="true" /> {t('phasesAdd')}
@@ -215,7 +222,6 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
           <button
             className={classNames(sharedStyles, styles, 'button ghost')}
             type="button"
-            title={t('cancel')}
             onClick={onClose}
           >
             {t('cancel')}
@@ -223,7 +229,6 @@ export function PhasesEditor({ storedPhases, players, rounds, onClose }: Props) 
           <button
             className={classNames(sharedStyles, styles, 'button primary')}
             type="button"
-            title={t('phasesSave')}
             onClick={save}
           >
             {t('phasesSave')}
