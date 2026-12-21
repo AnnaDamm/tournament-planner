@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.3.1
+
+### Bugfixes
+
+- Unsaved changes are no longer dropped silently: when the settings page (also those of a stored tournament) or the phase editor of the Rounds page has edits, leaving through the navigation, the header, the "Back" button or the browser's Back button asks "Discard changes?" with "Discard" and "Keep editing"; closing or reloading the tab shows the browser's own warning. "Save" and "Cancel" leave without asking, and nothing is asked right after opening or saving.
+- Escape now closes the phase editor like "Cancel" (and asks first when there are edits).
+- Leaving the settings with the browser's Back button now returns the keyboard focus to the control that opened them, like the buttons of the page do.
+- The documentation of the default points per set now says that badminton uses 15.
+
 ## v5.3.0
 
 ### Features

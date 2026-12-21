@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './styles.css'
 import { locale } from './i18n'
 import { TournamentApp } from './layout/TournamentApp'
@@ -25,19 +25,32 @@ const isPlayerPage =
   getLocalSession()?.role === 'viewer' &&
   isPlayerPath(window.location.pathname, import.meta.env.BASE_URL)
 
+// A data router, because only that can ask before a page with unsaved changes is left
+// (useBlocker). One catch-all route keeps the routes inside the app as they are.
+const createAppRouter = () =>
+  createBrowserRouter(
+    [
+      {
+        path: '*',
+        element: (
+          <TournamentProvider>
+            <ErrorBoundary>
+              <TournamentApp />
+            </ErrorBoundary>
+          </TournamentProvider>
+        ),
+      },
+    ],
+    { basename },
+  )
+
 const app = isPlayerPage ? (
   <PlayerApp
     initialToken={takePairingToken(window.location, window.history)}
     signupTournamentId={readSignupTarget(window.location)}
   />
 ) : (
-  <BrowserRouter basename={basename}>
-    <TournamentProvider>
-      <ErrorBoundary>
-        <TournamentApp />
-      </ErrorBoundary>
-    </TournamentProvider>
-  </BrowserRouter>
+  <RouterProvider router={createAppRouter()} />
 )
 
 createRoot(rootElement).render(app)

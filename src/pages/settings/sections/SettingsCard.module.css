@@ -6,7 +6,7 @@
     border: 1px solid var(--color-border-drawer-card);
     border-radius: 12px;
     background: var(--color-surface);
-    /* Keeps the heading visible below the sticky header when a navigation link scrolls here. */
+    /* Leaves a little room above the heading when a navigation link scrolls here. */
     scroll-margin-top: 16px;
   }
 

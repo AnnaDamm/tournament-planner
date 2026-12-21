@@ -26,5 +26,6 @@ export function usePhasesDraft(stored: Phase[]) {
     }
   }
 
-  return { draft, setDraft, changedUnderneath }
+  const isDirty = !isSame(draft, baseline)
+  return { draft, setDraft, changedUnderneath, isDirty }
 }

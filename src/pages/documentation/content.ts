@@ -164,7 +164,7 @@ const en: DocPage[] = [
       {
         title: 'Default points per set',
         text: [
-          'The default is 21 and the minimum is 1. It is used for the synthetic score of counted byes. Changing it updates existing counted byes after Save.',
+          'The default is 21 (15 for badminton) and the minimum is 1. It is used for the synthetic score of counted byes. Changing it updates existing counted byes after Save.',
         ],
       },
       {
@@ -454,6 +454,20 @@ const en: DocPage[] = [
     title: 'Version history',
     summary: 'Released versions and the changes included in each release.',
     sections: [
+      {
+        title: 'v5.3.1',
+        subsections: [
+          {
+            title: 'Bugfixes',
+            items: [
+              'Unsaved changes are no longer dropped silently: when the settings page (also those of a stored tournament) or the phase editor of the Rounds page has edits, leaving through the navigation, the header, the "Back" button or the browser\'s Back button asks "Discard changes?" with "Discard" and "Keep editing"; closing or reloading the tab shows the browser\'s own warning. "Save" and "Cancel" leave without asking, and nothing is asked right after opening or saving.',
+              'Escape now closes the phase editor like "Cancel" (and asks first when there are edits).',
+              "Leaving the settings with the browser's Back button now returns the keyboard focus to the control that opened them, like the buttons of the page do.",
+              'The documentation of the default points per set now says that badminton uses 15.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v5.3.0',
         subsections: [
@@ -976,7 +990,7 @@ const de: DocPage[] = [
       {
         title: 'Standardpunkte pro Satz',
         text: [
-          'Standard sind 21 Punkte, das Minimum ist 1. Die Einstellung wird für die synthetische Wertung gewerteter Freilose verwendet. Eine Änderung aktualisiert bestehende Freilose nach dem Speichern.',
+          'Standard sind 21 Punkte (Badminton: 15), das Minimum ist 1. Die Einstellung wird für die synthetische Wertung gewerteter Freilose verwendet. Eine Änderung aktualisiert bestehende Freilose nach dem Speichern.',
         ],
       },
       {
@@ -1267,6 +1281,20 @@ const de: DocPage[] = [
     title: 'Versionshistorie',
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
+      {
+        title: 'v5.3.1',
+        subsections: [
+          {
+            title: 'Fehlerbehebungen',
+            items: [
+              'Nicht gespeicherte Änderungen gehen nicht mehr stillschweigend verloren: Hat die Einstellungsseite (auch die eines gespeicherten Turniers) oder der Phasen-Editor der Rundenseite Änderungen, fragt das Verlassen über die Navigation, die Kopfzeile, den „Zurück“-Knopf oder den Zurück-Knopf des Browsers „Änderungen verwerfen?“ mit „Verwerfen“ und „Weiter bearbeiten“; beim Schließen oder Neuladen des Tabs erscheint die Warnung des Browsers. „Speichern“ und „Abbrechen“ verlassen die Seite ohne Rückfrage, und direkt nach dem Öffnen oder Speichern wird nichts gefragt.',
+              'Escape schließt den Phasen-Editor jetzt wie „Abbrechen“ (und fragt vorher nach, wenn es Änderungen gibt).',
+              'Beim Verlassen der Einstellungen mit dem Zurück-Knopf des Browsers kehrt der Tastaturfokus jetzt zu dem Element zurück, das sie geöffnet hat, wie bei den Knöpfen der Seite.',
+              'Die Dokumentation der Standardpunkte pro Satz nennt jetzt, dass Badminton 15 verwendet.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v5.3.0',
         subsections: [
