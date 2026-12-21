@@ -149,10 +149,10 @@ describe('manual pairing changes', () => {
     })
     const links = await page.$$('main nav a')
     const texts = await Promise.all(links.map((link) => link.evaluate((a) => a.textContent ?? '')))
-    const tableLink = links.at(texts.findIndex((text) => text.trim().startsWith('Tabelle')))
-    expect(tableLink, texts.join(', ')).toBeDefined()
+    const tableIndex = texts.findIndex((text) => text.trim().startsWith('Tabelle'))
+    expect(tableIndex, `no "Tabelle" link among: ${texts.join(', ')}`).toBeGreaterThanOrEqual(0)
     // A script click: the long page scrolls the link under the main area for a real one.
-    await tableLink?.evaluate((link) => link.click())
+    await links[tableIndex]?.evaluate((link) => link.click())
     await expectText(page, 'Änderungen verwerfen?')
 
     await page.keyboard.press('Escape')
