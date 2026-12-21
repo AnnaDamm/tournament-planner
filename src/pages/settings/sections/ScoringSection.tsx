@@ -6,6 +6,7 @@ import { resolveScoringRules, getSport, sports } from '../../../domain/sports/re
 import type { SportId } from '../../../domain/sports/types'
 import type { ScoringRuleId } from '../../../domain/scoring/types'
 import { MatchFormatFields } from '../../../shared/form/MatchFormatFields'
+import { SettingsCard } from './SettingsCard'
 import type { SettingsSectionProps } from './types'
 
 const rulesOptionKeys = {
@@ -63,7 +64,7 @@ export function ScoringSection({ draft, setDraft, sportLock: lock }: SettingsSec
   }
 
   return (
-    <>
+    <SettingsCard id="scoring" title={t('settingsSectionScoring')}>
       <div className={classNames(sharedStyles, 'settings-field')}>
         <label htmlFor="sport">
           <b>{t('sport')}</b>
@@ -134,6 +135,6 @@ export function ScoringSection({ draft, setDraft, sportLock: lock }: SettingsSec
           />
         </div>
       ))}
-    </>
+    </SettingsCard>
   )
 }

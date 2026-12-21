@@ -11,6 +11,7 @@ import { t } from '../i18n'
 import type { LocalMasterConfig } from '../liveSharing'
 import { usePendingSignups } from '../live/usePendingSignups'
 import { useAppSelector } from '../storeHooks'
+import { isSettingsPath } from '../shared/leaveSettings'
 
 type Props = {
   tournamentName: string
@@ -45,7 +46,7 @@ export function AppLayout({
   const location = useLocation()
   const tournamentId = useAppSelector((state) => state.tournament.id)
   const pendingSignupCount = usePendingSignups(tournamentId).length
-  const isSettingsPage = location.pathname === '/settings'
+  const isSettingsPage = isSettingsPath(location.pathname)
   const locationSearchParams = new URLSearchParams(location.search)
   const isReadOnlyTab = locationSearchParams.get('readonly') === '1'
   const readonlyFocusMode = readOnly && locationSearchParams.get('focus') === '1'

@@ -15,16 +15,24 @@ const setReactInputValue = (input: Element, value: string) => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-/** Opens the "Turniereinstellungen" dialog and waits until its fields are shown. */
+// The first card of the settings page; it is gone once the page was left.
+const generalCard = '#settings-section-general'
+
+/** Opens the "Turniereinstellungen" page and waits until its fields are shown. */
 export const openSettings = async (page: Page) => {
   await clickButton(page, 'Turniereinstellungen')
   await page.waitForSelector('#participant-type', { visible: true, timeout: defaultWaitMs })
 }
 
-/** Saves the open settings with "Speichern" and waits until the dialog has closed. */
+/** Waits until the settings page has been left (saved, cancelled or back). */
+export const waitForSettingsClosed = async (page: Page) => {
+  await page.waitForSelector(generalCard, { hidden: true, timeout: defaultWaitMs })
+}
+
+/** Saves the open settings with "Speichern" and waits until the settings page has been left. */
 export const saveSettings = async (page: Page) => {
   await clickButton(page, 'Speichern')
-  await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+  await waitForSettingsClosed(page)
 }
 
 /**

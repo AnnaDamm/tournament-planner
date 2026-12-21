@@ -1,12 +1,11 @@
 import type { Page } from 'puppeteer'
 import { describe, expect, it } from 'vitest'
 import { auditAccessibility } from './support/accessibilityAudit'
-import { waitForDialogClosed } from './support/participants'
 import { openOrganiser } from './support/pages'
 import { clickButton } from './support/queries'
 import { organiserPages, scenarios, type Scenario } from './support/scenarios'
 import { useE2eSession } from './support/session'
-import { openSettings } from './support/settings'
+import { openSettings, waitForSettingsClosed } from './support/settings'
 
 const session = useE2eSession()
 
@@ -62,8 +61,8 @@ describe('accessible names, labels, references and headings of the main pages', 
 
     await openSettings(page)
     const settings = await auditAccessibility(page)
-    await page.keyboard.press('Escape')
-    await waitForDialogClosed(page)
+    await clickButton(page, 'Abbrechen')
+    await waitForSettingsClosed(page)
     await clickButton(page, 'Spieler hinzufügen')
     await page.waitForSelector('dialog[open] textarea', { visible: true })
     const addDialog = await auditAccessibility(page)

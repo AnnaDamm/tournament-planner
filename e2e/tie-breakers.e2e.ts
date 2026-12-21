@@ -5,7 +5,12 @@ import { openOrganiser } from './support/pages'
 import { expectParticipantNames, getParticipantNames, isBlocked } from './support/participants'
 import { byRole, clickButton, defaultWaitMs, expectText } from './support/queries'
 import { useE2eSession } from './support/session'
-import { chooseSetting, openSettings, saveSettings } from './support/settings'
+import {
+  chooseSetting,
+  openSettings,
+  saveSettings,
+  waitForSettingsClosed,
+} from './support/settings'
 import { readTable } from './support/tables'
 import {
   addParticipants,
@@ -171,7 +176,7 @@ describe('tie-breaker settings', () => {
     await clickButton(page, 'Nach unten: Letzte Niederlage')
 
     await clickButton(page, 'Abbrechen')
-    await page.waitForSelector('dialog[open]', { hidden: true, timeout: defaultWaitMs })
+    await waitForSettingsClosed(page)
     await openSettings(page)
 
     expect(await getTieBreakers(page)).toEqual(defaultOrder)

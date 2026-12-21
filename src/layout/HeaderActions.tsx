@@ -3,6 +3,7 @@ import sharedStyles from '../styles/shared.module.css'
 import { classNames } from '../styles/classNames'
 import { ArrowLeft, BookOpen, LockOpen, Settings2 } from 'lucide-react'
 import { useNavigate, type To } from 'react-router-dom'
+import { useLeaveSettings } from '../shared/leaveSettings'
 import { HeaderTooltip } from './HeaderTooltip'
 import { OrganiserNoticeCentre } from './notices/OrganiserNoticeCentre'
 import { PlayerSearch } from './PlayerSearch'
@@ -44,6 +45,7 @@ export function HeaderActions({
   onToggleViewParam,
 }: Props) {
   const navigate = useNavigate()
+  const leaveSettings = useLeaveSettings()
   return (
     <>
       <PlayerSearch
@@ -51,7 +53,7 @@ export function HeaderActions({
         participantTargets={participantTargets}
         nextMatchTargets={nextMatchTargets}
       />
-      {!readOnly && <UndoButton />}
+      {!readOnly && <UndoButton disabled={isSettingsPage} />}
       <OrganiserNoticeCentre readOnly={readOnly} localMaster={localMaster} />
       {!readOnly && (
         <button
@@ -103,7 +105,9 @@ export function HeaderActions({
             className={classNames(sharedStyles, styles, 'icon-btn settings-trigger')}
             aria-label={isSettingsPage ? t('back') : t('settings')}
             title={isSettingsPage ? t('back') : t('settings')}
-            onClick={() => (isSettingsPage ? navigate(-1) : navigate(pathWithSearch('/settings')))}
+            onClick={() =>
+              isSettingsPage ? leaveSettings() : navigate(pathWithSearch('/settings'))
+            }
           >
             {isSettingsPage ? (
               <ArrowLeft size={18} aria-hidden="true" />

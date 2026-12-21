@@ -1,4 +1,3 @@
-import styles from './TeamsSection.module.css'
 import settingsStyles from '../SettingsPage.module.css'
 import sharedStyles from '../../../styles/shared.module.css'
 import { classNames } from '../../../styles/classNames'
@@ -7,6 +6,7 @@ import { NumberField } from '../../../shared/form/NumberField'
 import { hasDrawnTeams } from '../../../domain/teams/draw'
 import { canRedrawEachRound, MAX_TEAM_SIZE, MIN_TEAM_SIZE } from '../../../domain/teams/settings'
 import type { TeamSettings } from '../../../domain/types'
+import { SettingsCard } from './SettingsCard'
 import type { SettingsSectionProps } from './types'
 
 const helpKeys = {
@@ -17,20 +17,13 @@ const helpKeys = {
 
 export function TeamsSection({ draft, setDraft, started, players }: SettingsSectionProps) {
   const hasTeams = hasDrawnTeams(players)
-  if (draft.participantType !== 'teams') {
-    return null
-  }
   const { mode, teamSize } = draft.teams
   const redrawAllowed = canRedrawEachRound(draft.phases)
   const update = (patch: Partial<TeamSettings>) =>
     setDraft((current) => ({ ...current, teams: { ...current.teams, ...patch } }))
 
   return (
-    <section
-      className={classNames(sharedStyles, styles, 'teams-section')}
-      aria-labelledby="teams-title"
-    >
-      <h2 id="teams-title">{t('teamsTitle')}</h2>
+    <SettingsCard id="teams" title={t('teamsTitle')}>
       <div className={classNames(sharedStyles, 'settings-field')}>
         <label htmlFor="teams-mode">
           <b>{t('teamsMode')}</b>
@@ -82,6 +75,6 @@ export function TeamsSection({ draft, setDraft, started, players }: SettingsSect
           onChange={(value) => update({ teamSize: value })}
         />
       </div>
-    </section>
+    </SettingsCard>
   )
 }

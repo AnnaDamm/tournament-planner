@@ -455,6 +455,18 @@ const en: DocPage[] = [
     summary: 'Released versions and the changes included in each release.',
     sections: [
       {
+        title: 'v5.3.0',
+        subsections: [
+          {
+            title: 'Features',
+            items: [
+              'The settings are now a page of their own instead of a narrow panel at the side: they open inside the normal layout with the header and the navigation, in wide cards for General, Schedule and reporting, Sport and scoring, Tie-breakers, Teams (only for team tournaments) and Data (export, import and "Delete all", moved here from the bottom of the panel). On wide screens a list of links on the left jumps to a card, on narrow screens and phones the cards sit in one column below it. "Save" and "Cancel" stay in a bar at the bottom of the window while you scroll, and the page has its own "Back" button as well as the one in the header. Saving, the notice about settings that changed in the meantime and the settings of tournaments that are not open work as before.',
+              'Because the settings are a page, Escape no longer closes them (it still closes the questions that open on top, such as the one about importing a file); "Cancel", "Back" and the settings button in the header leave the page without saving. Opening the page puts the keyboard focus on its heading, and leaving it returns the focus to the control that opened it.',
+            ],
+          },
+        ],
+      },
+      {
         title: 'v5.2.0',
         subsections: [
           {
@@ -1255,6 +1267,18 @@ const de: DocPage[] = [
     title: 'Versionshistorie',
     summary: 'Veröffentlichte Versionen und die enthaltenen Änderungen.',
     sections: [
+      {
+        title: 'v5.3.0',
+        subsections: [
+          {
+            title: 'Neue Funktionen',
+            items: [
+              'Die Einstellungen sind jetzt eine eigene Seite statt eines schmalen Menüs am Rand: Sie öffnen sich im normalen Layout mit Kopfzeile und Navigation, in breiten Karten für Allgemein, Zeitplan und Meldungen, Sport und Wertung, Tie-Breaker, Teams (nur bei Teamturnieren) und Daten (Export, Import und „Alles löschen“, vom unteren Ende des Menüs hierher verschoben). Auf breiten Bildschirmen springt eine Linkliste links zu einer Karte, auf schmalen Bildschirmen und Handys stehen die Karten in einer Spalte darunter. „Speichern“ und „Abbrechen“ bleiben beim Scrollen in einer Leiste am unteren Fensterrand, und die Seite hat neben dem Knopf in der Kopfzeile einen eigenen „Zurück“-Knopf. Speichern, der Hinweis auf zwischenzeitlich geänderte Einstellungen und die Einstellungen nicht geöffneter Turniere funktionieren wie bisher.',
+              'Weil die Einstellungen eine Seite sind, schließt Escape sie nicht mehr (es schließt weiterhin die Rückfragen, die darüber aufgehen, etwa die zum Importieren einer Datei); „Abbrechen“, „Zurück“ und der Einstellungsknopf in der Kopfzeile verlassen die Seite ohne Speichern. Beim Öffnen springt der Tastaturfokus auf die Überschrift der Seite, und beim Verlassen kehrt er zu dem Element zurück, das sie geöffnet hat.',
+            ],
+          },
+        ],
+      },
       {
         title: 'v5.2.0',
         subsections: [
