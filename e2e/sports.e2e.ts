@@ -75,7 +75,7 @@ const waitForAlert = async (page: Page, text: string) => {
 }
 
 describe('sport presets', () => {
-  it('badminton: best of three sets to 21 points', async () => {
+  it('badminton: best of three sets to 15 points', async () => {
     const page = await openMatch(chooseSport('badminton'))
 
     expect(await getScoreFieldNames(page)).toEqual([
@@ -88,15 +88,15 @@ describe('sport presets', () => {
       first: 'Anna',
       second: 'Bernd',
       sets: [
-        [21, 15],
-        [21, 18],
+        [15, 11],
+        [15, 12],
       ],
     })
 
     await expectResult(page, '2:0')
     const anna = rowOf(await readStandings(page), 'Anna')
     expect(anna?.['sätze']).toBe('2:0 (+2)')
-    expect(anna?.['punkte']).toBe('42:33 (+9)')
+    expect(anna?.['punkte']).toBe('30:23 (+7)')
   })
 
   it('volleyball: three sets to win to 25 points', async () => {

@@ -9,7 +9,7 @@ import { groupMatches, situationOf } from './matchModel'
 const scoring = { sport: 'badminton' } as const
 const sent = (side: 'a' | 'b'): PlayerSubmissionView => ({
   side,
-  entry: { sets: [{ a: '21', b: '1' }] },
+  entry: { sets: [{ a: '15', b: '1' }] },
   at: 'then',
   submissionId: `s-${side}`,
 })
@@ -57,7 +57,7 @@ describe('an open entry step', () => {
 
 describe('the lists of the page', () => {
   it('keeps a partly typed best of three among the running matches', () => {
-    const partly = makePlayerMatch({ result: { sets: [{ a: '21', b: '1' }] } })
+    const partly = makePlayerMatch({ result: { sets: [{ a: '15', b: '1' }] } })
     const walkover = makePlayerMatch({ matchId: 'm2', result: { walkover: 'a' } })
     const later = makePlayerMatch({ matchId: 'm3', isRoundStarted: false })
     const { current, next, past } = groupMatches(makePlayerView([partly, walkover, later]))

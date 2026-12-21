@@ -6,7 +6,7 @@ export const makePlayerMatch = (extra: Partial<PlayerMatch> = {}): PlayerMatch =
   side: 'b',
   names: { a: ['Ben'], b: ['Anna'] },
   isRoundStarted: true,
-  format: { winningGames: 2, gamePoints: 21 },
+  format: { winningGames: 2, gamePoints: 15 },
   ...extra,
 })
 

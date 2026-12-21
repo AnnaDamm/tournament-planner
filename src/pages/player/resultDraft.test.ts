@@ -17,23 +17,23 @@ const errorOf = (draft: Draft, scoring: PlayerScoring = { sport: 'badminton' }) 
 
 describe('building an entry from the form', () => {
   it('sends the games in the order a, b', () => {
-    const checked = checkDraft(badminton, games(['21', '15'], ['21', '09'], ['', '']), 'b')
+    const checked = checkDraft(badminton, games(['15', '11'], ['15', '09'], ['', '']), 'b')
 
     expect(checked).toEqual({
       entry: {
         sets: [
-          { a: '15', b: '21' },
-          { a: '9', b: '21' },
+          { a: '11', b: '15' },
+          { a: '9', b: '15' },
         ],
       },
     })
   })
 
   it('shows a reported entry from the own side again', () => {
-    const entry = { sets: [{ a: '15', b: '21' }] }
+    const entry = { sets: [{ a: '11', b: '15' }] }
 
-    expect(toDraft(entry, 'b').games).toEqual([{ own: '21', other: '15' }])
-    expect(describeFromSide(badminton, entry, 'a').games).toEqual([{ own: '15', other: '21' }])
+    expect(toDraft(entry, 'b').games).toEqual([{ own: '15', other: '11' }])
+    expect(describeFromSide(badminton, entry, 'a').games).toEqual([{ own: '11', other: '15' }])
   })
 
   it('turns "I won" into the side that won', () => {
@@ -47,13 +47,13 @@ describe('building an entry from the form', () => {
 
   it.each([
     ['nothing', games(['', '']), 'phoneErrorEmpty', 0],
-    ['one side only', games(['21', '']), 'phoneErrorBothScores', 0],
-    ['letters', games(['21', 'x']), 'phoneErrorBothScores', 0],
-    ['a tied game', games(['21', '15'], ['20', '20']), 'phoneErrorNoGameWinner', 1],
-    ['an undecided match', games(['21', '15']), 'phoneErrorNotFinished', null],
+    ['one side only', games(['15', '']), 'phoneErrorBothScores', 0],
+    ['letters', games(['15', 'x']), 'phoneErrorBothScores', 0],
+    ['a tied game', games(['15', '11'], ['14', '14']), 'phoneErrorNoGameWinner', 1],
+    ['an undecided match', games(['15', '11']), 'phoneErrorNotFinished', null],
     [
       'a game after the deciding one',
-      games(['21', '1'], ['21', '2'], ['21', '3']),
+      games(['15', '1'], ['15', '2'], ['15', '3']),
       'phoneErrorExtraGames',
       null,
     ],
@@ -82,6 +82,6 @@ describe('building an entry from the form', () => {
 
   it('offers a third game once the first two are shared', () => {
     expect(countGameFields(badminton, games(['', '']), 'b')).toBe(2)
-    expect(countGameFields(badminton, games(['21', '1'], ['1', '21']), 'b')).toBe(3)
+    expect(countGameFields(badminton, games(['15', '1'], ['1', '15']), 'b')).toBe(3)
   })
 })

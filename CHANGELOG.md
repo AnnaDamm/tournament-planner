@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.1.1
+
+### Bugfixes
+
+- Badminton now starts with the current standard of 15 points per game (still best of three games) instead of 21 when you choose the sport for a new tournament or switch to it; existing tournaments and backups keep the points they stored.
+
 ## v5.1.0
 
 ### Features
