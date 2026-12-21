@@ -183,10 +183,9 @@ describe('the header and the keyboard on the settings page', () => {
       .click()
     await expectText(page, 'Alle Turnierdaten gelöscht')
 
-    const isUndoDisabled = await page.$$eval('header button', (buttons) =>
-      buttons
-        .filter((candidate) => candidate.getAttribute('aria-label')?.startsWith('Rückgängig'))
-        .every((candidate) => candidate.getAttribute('aria-disabled') === 'true'),
+    // The button has a long, changing name, so it is found by its id; $eval fails when it is missing.
+    const undoState = await page.$eval('header #undo-button', (undoButton) =>
+      undoButton.getAttribute('aria-disabled'),
     )
     await page.keyboard.down('Control')
     await page.keyboard.press('KeyZ')
@@ -195,7 +194,7 @@ describe('the header and the keyboard on the settings page', () => {
     await waitForSettingsClosed(page)
     await openSection(page, 'Tabelle')
 
-    expect(isUndoDisabled).toBe(true)
+    expect(undoState).toBe('true')
     expect(await getParticipantNames(page)).toEqual([])
   })
 })
