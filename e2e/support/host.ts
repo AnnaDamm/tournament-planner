@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import type { Server } from 'node:http'
 import { createServer, type AddressInfo } from 'node:net'
 import { join, resolve } from 'node:path'
-import { createServerApp } from '../../serverApp'
+import { createServerApp } from '../../server/serverApp'
 
 /** A running Tourny host: the organiser's (master) and the phones' (viewer) address. */
 export type TestHost = {
