@@ -40,7 +40,7 @@ export const registerPhone = async (
 export type ReportingOptions = {
   /** Browser messages the phones may log, such as the failed requests of a phone that is offline. */
   phoneErrors?: KnownErrors
-  /** Changes the tournament settings (open dialog) before the phones register, for example the sport. */
+  /** Changes the tournament settings (on the settings page) before the phones register, for example the sport. */
   settings?: (organiser: Page) => Promise<void>
 }
 

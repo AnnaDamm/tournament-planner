@@ -12,10 +12,13 @@ const describeTarget = (target: EventTarget | null): ShortcutTarget | null => {
 /**
  * Ctrl+Z (Cmd+Z) undoes the last change. Text fields keep the native undo of their typing; outside
  * them the browser's native undo is always blocked, because it would silently revert the text
- * of a score input that was already committed. Open dialogs keep the key for themselves.
+ * of a score input that was already committed. Open dialogs keep the key for themselves, and so do pages that switch the shortcut off.
  */
-export function useUndoShortcut(onUndo: () => void) {
+export function useUndoShortcut(onUndo: () => void, enabled = true) {
   useEffect(() => {
+    if (!enabled) {
+      return
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !isUndoShortcut(event)) {
         return
@@ -31,5 +34,5 @@ export function useUndoShortcut(onUndo: () => void) {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onUndo])
+  }, [onUndo, enabled])
 }

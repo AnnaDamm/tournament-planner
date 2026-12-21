@@ -103,7 +103,6 @@
     --color-border-drawer-card: #e4eae5;
     --color-border-field: #dfe7e0;
     --color-border-input: #b9c7bd;
-    --color-border-drawer: #e2e8e3;
     --color-border-current-round: #cbd8c9;
     --color-border-tab-active: #dfe7e0;
     --color-border-comparison: #e4eae5;
@@ -201,7 +200,6 @@
       --color-border-drawer-card: #3d4b42;
       --color-border-field: #3d4b42;
       --color-border-input: #3d4b42;
-      --color-border-drawer: #425443;
       --color-border-current-round: #425443;
       --color-border-tab-active: #425443;
       --color-border-comparison: #35453a;
@@ -300,7 +298,6 @@
       --color-border-drawer-card: light-dark(#e4eae5, #3d4b42);
       --color-border-field: light-dark(#dfe7e0, #3d4b42);
       --color-border-input: light-dark(#b9c7bd, #3d4b42);
-      --color-border-drawer: light-dark(#e2e8e3, #425443);
       --color-border-current-round: light-dark(#cbd8c9, #425443);
       --color-border-tab-active: light-dark(#dfe7e0, #425443);
       --color-border-comparison: light-dark(#e4eae5, #35453a);
@@ -319,7 +316,6 @@
   ::backdrop {
     --border-dialog: 0;
     --shadow-dialog: 0 24px 70px rgb(23 32 29 / 24%), 0 6px 18px rgb(23 32 29 / 12%);
-    --shadow-drawer: -20px 0 48px rgb(21 31 26 / 22%), -4px 0 12px rgb(21 31 26 / 10%);
     --shadow-search-popover: 0 18px 42px rgb(23 32 29 / 20%), 0 4px 12px rgb(23 32 29 / 10%);
     --shadow-tooltip: 0 8px 22px rgb(23 32 29 / 28%);
     --shadow-mobile-nav: 16px 0 42px rgb(21 31 26 / 18%);
@@ -331,7 +327,6 @@
     ::backdrop {
       --border-dialog: 1px solid #425443;
       --shadow-dialog: 0 24px 80px rgb(0 0 0 / 58%), 0 6px 18px rgb(0 0 0 / 34%);
-      --shadow-drawer: -20px 0 48px rgb(0 0 0 / 48%), -4px 0 12px rgb(0 0 0 / 32%);
       --shadow-search-popover: 0 18px 42px rgb(0 0 0 / 48%), 0 4px 12px rgb(0 0 0 / 30%);
       --shadow-tooltip: 0 8px 22px rgb(0 0 0 / 48%);
       --shadow-mobile-nav: 16px 0 42px rgb(0 0 0 / 38%);

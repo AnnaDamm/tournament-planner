@@ -111,6 +111,11 @@
     background: var(--color-surface-raised);
   }
 
+  /* A control that gets the focus must not end up under the sticky save bar. */
+  :global(html):has(.settings-save-bar) {
+    scroll-padding-bottom: 120px;
+  }
+
   .settings-save-bar-buttons {
     display: flex;
     justify-content: flex-end;

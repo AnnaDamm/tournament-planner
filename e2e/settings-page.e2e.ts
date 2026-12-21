@@ -6,6 +6,9 @@ import { hasHorizontalOverflow } from './support/appearance'
 import { openOrganiser } from './support/pages'
 import { byRole, clickButton, defaultWaitMs, expectText, getFocusedName } from './support/queries'
 import { useE2eSession } from './support/session'
+import { getParticipantNames } from './support/participants'
+import { openSection } from './support/navigation'
+import { addParticipants } from './support/tournament'
 import { openSettings, waitForSettingsClosed } from './support/settings'
 
 const session = useE2eSession()
@@ -122,5 +125,77 @@ describe('the settings as a page', () => {
 
     expect(new URL(page.url()).pathname).toBe('/tournaments')
     expect(await getFocusedName(page)).toBe('Einstellungen von Tourny öffnen')
+  })
+})
+
+describe('the header and the keyboard on the settings page', () => {
+  it('leaves the settings of a stored tournament with the back button of the header', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await openLibrary(page)
+    await createTournament(page, 'Zweites')
+    await expectText(page, '„Zweites“ angelegt.')
+    await clickButton(page, 'Einstellungen von Tourny öffnen')
+    await page.waitForSelector('#participant-type', { visible: true, timeout: defaultWaitMs })
+
+    await page
+      .locator('header ' + byRole('button', 'Zurück'))
+      .setTimeout(defaultWaitMs)
+      .click()
+    await waitForSettingsClosed(page)
+
+    expect(new URL(page.url()).pathname).toBe('/tournaments')
+  })
+
+  it('does not scroll a focused control under the save bar', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await page.setViewport({ width: 1280, height: 500 })
+    await openSettings(page)
+
+    for (let press = 0; press < 120; press += 1) {
+      await page.keyboard.press('Tab')
+      if ((await getFocusedName(page)) === 'Alles löschen') {
+        break
+      }
+    }
+
+    expect(await getFocusedName(page)).toBe('Alles löschen')
+    const isCovered = await page.evaluate(() => {
+      const saveButton = [...document.querySelectorAll('button')].find(
+        (candidate) => candidate.textContent?.trim() === 'Speichern',
+      )
+      const bar = saveButton?.parentElement?.parentElement
+      const focused = document.activeElement
+      if (!bar || !focused) {
+        return true
+      }
+      return focused.getBoundingClientRect().bottom > bar.getBoundingClientRect().top
+    })
+    expect(isCovered).toBe(false)
+  })
+
+  it('has no undo here: the button is disabled and Ctrl+Z changes nothing', async () => {
+    const page = await openOrganiser(session.context, session.host)
+    await addParticipants(page, ['Anna', 'Bernd'])
+    await openSettings(page)
+    await clickButton(page, 'Alles löschen')
+    await page
+      .locator('dialog[aria-labelledby="delete-all-title"] ::-p-aria(Alles löschen)')
+      .click()
+    await expectText(page, 'Alle Turnierdaten gelöscht')
+
+    const isUndoDisabled = await page.$$eval('header button', (buttons) =>
+      buttons
+        .filter((candidate) => candidate.getAttribute('aria-label')?.startsWith('Rückgängig'))
+        .every((candidate) => candidate.getAttribute('aria-disabled') === 'true'),
+    )
+    await page.keyboard.down('Control')
+    await page.keyboard.press('KeyZ')
+    await page.keyboard.up('Control')
+    await clickButton(page, 'Abbrechen')
+    await waitForSettingsClosed(page)
+    await openSection(page, 'Tabelle')
+
+    expect(isUndoDisabled).toBe(true)
+    expect(await getParticipantNames(page)).toEqual([])
   })
 })

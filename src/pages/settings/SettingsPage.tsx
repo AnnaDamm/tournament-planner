@@ -1,9 +1,8 @@
 import styles from './SettingsPage.module.css'
 import sharedStyles from '../../styles/shared.module.css'
 import { classNames } from '../../styles/classNames'
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../../i18n'
 import type { TournamentSettings } from '../../tournamentTypes'
 import { clampFormat } from '../../domain/format'
@@ -17,6 +16,7 @@ import { useImportFlow } from './useImportFlow'
 import { SettingsDataCard } from './SettingsDataCard'
 import { SettingsNav } from './SettingsNav'
 import { returnFocusTo } from '../../shared/returnFocus'
+import { takeLeavingOnPurpose, useLeaveSettings } from '../../shared/leaveSettings'
 import { useSettingsSource, type StoredSettingsTarget } from './useSettingsSource'
 
 /** Only the open tournament can be replaced by an import or deleted with all the others. */
@@ -56,18 +56,7 @@ const sections = settingsSections.toSorted((first, second) => first.order - seco
 export function SettingsPage({ onExport, openActions, stored }: Props) {
   const dispatch = useAppDispatch()
   const { settings, rounds, sportLock, players } = useSettingsSource(stored)
-  const navigate = useNavigate()
-  const location = useLocation()
-  const hasStored = Boolean(stored)
-  // A page opened directly (bookmark, shared link) has no earlier app page to go back to.
-  const close = useCallback(() => {
-    if (location.key !== 'default') {
-      navigate(-1)
-      return
-    }
-    const parent = hasStored ? '/tournaments' : '/table'
-    navigate({ pathname: parent, search: location.search, hash: location.hash }, { replace: true })
-  }, [navigate, location.key, location.search, location.hash, hasStored])
+  const close = useLeaveSettings()
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Read while rendering: once the route has changed, the old page and its focus are already gone.
   const [opener] = useState(readFocusedControl)
@@ -100,6 +89,9 @@ export function SettingsPage({ onExport, openActions, stored }: Props) {
     // Keyboard and screen reader users start at the top of the new page.
     headingRef.current?.focus()
     return () => {
+      if (!takeLeavingOnPurpose()) {
+        return
+      }
       // The router removes the page, so the control that opened it gets the focus back.
       returnFocusTo(opener)
       // A list that this route leads back to may only be on the page a moment later.

@@ -263,7 +263,7 @@ describe('the settings of a tournament in the list', () => {
     await clickButton(page, 'Einstellungen von Tourny öffnen')
     await page.waitForSelector('#tournament-name', { visible: true, timeout: defaultWaitMs })
 
-    await clickButton(page, 'Zurück')
+    await page.locator('main ' + byRole('button', 'Zurück')).setTimeout(defaultWaitMs).click()
 
     await page.waitForSelector('#tournament-name', { hidden: true, timeout: defaultWaitMs })
     expect(new URL(page.url()).pathname).toBe('/tournaments')

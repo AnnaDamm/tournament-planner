@@ -17,9 +17,6 @@ const helpKeys = {
 
 export function TeamsSection({ draft, setDraft, started, players }: SettingsSectionProps) {
   const hasTeams = hasDrawnTeams(players)
-  if (draft.participantType !== 'teams') {
-    return null
-  }
   const { mode, teamSize } = draft.teams
   const redrawAllowed = canRedrawEachRound(draft.phases)
   const update = (patch: Partial<TeamSettings>) =>
